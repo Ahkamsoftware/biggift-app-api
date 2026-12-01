@@ -1,0 +1,221 @@
+import { Minus, Plus, Share2, ShoppingCart, Heart } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { useDispatch, useSelector } from 'react-redux';
+import { RootState, AppDispatch } from '@/lib/store';
+import { addToFavorites, removeFromFavorites } from '@/lib/features/favoritesSlice';
+import { useToast } from '@/hooks/use-toast';
+
+interface ProductInfoProps {
+  productId: number;
+  title: string;
+  productCode: string;
+  price: number;
+  originalPrice: number;
+  discount: number;
+  stock: number;
+  colors: string[];
+  sizes: string[];
+  selectedColor: string;
+  selectedSize: string;
+  quantity: number;
+  onColorChange: (color: string) => void;
+  onSizeChange: (size: string) => void;
+  onQuantityChange: (quantity: number) => void;
+  onAddToCart: () => void;
+  onCustomize: () => void;
+}
+
+export const ProductInfo = ({
+  productId,
+  title,
+  productCode,
+  price,
+  originalPrice,
+  discount,
+  stock,
+  colors,
+  sizes,
+  selectedColor,
+  selectedSize,
+  quantity,
+  onColorChange,
+  onSizeChange,
+  onQuantityChange,
+  onAddToCart,
+  onCustomize,
+}: ProductInfoProps) => {
+  const dispatch = useDispatch<AppDispatch>();
+  const { toast } = useToast();
+  
+  const { favorites } = useSelector((state: RootState) => state.favorites);
+  const isFavorited = favorites.some(fav => fav.id === productId);
+
+  const handleToggleFavorite = () => {
+    if (isFavorited) {
+      dispatch(removeFromFavorites(productId));
+      toast({ title: "Removed from Favorites" });
+    } else {
+      dispatch(addToFavorites(productId));
+      toast({ title: "Added to Favorites" });
+    }
+  };
+
+  const colorMap: Record<string, string> = {
+    Black: '#000000',
+    Red: '#EF4444',
+    White: '#FFFFFF',
+    Blue: '#3B82F6',
+    Gray: '#6B7280',
+  };
+  const sizeLabels = {
+    S: "Small",
+    M: "Medium",
+    L: "Large",
+    XL: "Extra Large",
+  }
+  return (
+    <div className="space-y-6">
+      {/* Title & Code */}
+      <div>
+        <h1 className="text-3xl font-bold text-foreground mb-2">{title}</h1>
+        <p className="text-muted-foreground">{productCode}</p>
+      </div>
+
+     {/* Price & Discount */}
+      <div className="flex items-center gap-3">
+        <span className="text-3xl font-bold text-foreground">₹{price}</span>
+        <span className="text-lg text-muted-foreground line-through">
+          ₹{originalPrice}
+        </span>
+        <Badge className="bg-gray-700 text-white rounded-md px-2 py-1">
+          {discount}% OFF
+        </Badge>
+        <div className="ml-auto flex gap-2">
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={handleToggleFavorite}
+            className={`rounded-md transition-colors ${
+              isFavorited ? 'bg-red-50 hover:bg-red-100 border-red-200' : ''
+            }`}
+          >
+            <Heart className={`h-4 w-4 ${isFavorited ? 'fill-red-500 text-red-500' : ''}`} />
+          </Button>
+          <Button
+            variant="outline"
+            size="icon"
+            className="rounded-md"
+          >
+            <Share2 className="h-4 w-4" />
+          </Button>
+        </div>
+      </div>
+
+      {/* Stock Status */}
+      <div className="flex items-center gap-2">
+        <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+        <span className="text-sm font-medium text-green-600">
+          In Stock ({stock} available)
+        </span>
+      </div>
+
+      {/* Color Selection */}
+      <div className="space-y-3">
+        <h3 className="font-medium">Color: {selectedColor}</h3>
+        <div className="flex gap-3">
+          {colors.map((color) => (
+            <button
+              key={color}
+              onClick={() => onColorChange(color)}
+              className={`w-10 h-10 rounded-full border-2 flex items-center justify-center ${
+                selectedColor === color
+                  ? "border-red-500"
+                  : "border-gray-300"
+              }`}
+              style={{
+                backgroundColor: colorMap[color] || color.toLowerCase(),
+              }}
+              title={color}
+            />
+          ))}
+        </div>
+      </div>
+
+      {/* Size Selection */}
+     <div className="space-y-3">
+        <h3 className="font-medium">
+          Size:{" "}
+          <span className="text-muted-foreground">
+            {sizeLabels[selectedSize] || selectedSize}
+          </span>
+        </h3>
+        <div className="flex gap-3">
+          {sizes.map((size) => (
+            <button
+              key={size}
+              onClick={() => onSizeChange(size)}
+              className={`px-4 py-2 text-sm font-medium rounded-md border transition-colors ${
+                selectedSize === size
+                  ? "bg-red-500 text-white border-red-500"
+                  : "bg-white text-gray-700 border-gray-300"
+              }`}
+            >
+              {size}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Quantity */}
+      <div className="space-y-3">
+        <h3 className="font-medium">Quantity</h3>
+        <div className="flex items-center gap-3">
+          <div className="flex items-center border rounded-md">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => onQuantityChange(quantity - 1)}
+              disabled={quantity <= 1}
+              className="h-10 w-10"
+            >
+              <Minus className="h-4 w-4" />
+            </Button>
+            <span className="px-4 py-2 min-w-[3rem] text-center">
+              {quantity}
+            </span>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => onQuantityChange(quantity + 1)}
+              disabled={quantity >= stock}
+              className="h-10 w-10"
+            >
+              <Plus className="h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      {/* Action Buttons */}
+      <div className="flex gap-3">
+        <Button
+          onClick={onAddToCart}
+          className="flex-1 bg-red-500 hover:bg-red-600 text-white"
+          size="lg"
+        >
+          <ShoppingCart className="mr-2 h-4 w-4" />
+          Add To Cart
+        </Button>
+        <Button
+          onClick={onCustomize}
+          variant="outline"
+          size="lg"
+          className="flex-1"
+        >
+          Customize
+        </Button>
+      </div>
+    </div>
+  );
+};

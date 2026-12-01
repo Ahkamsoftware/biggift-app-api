@@ -1,0 +1,203 @@
+// components/admin/EditSubCategoryModal.tsx
+import React from 'react';
+import {
+  Dialog,
+  DialogContent,
+} from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { productApi, Category, Subcategory } from '@/api/productApi';
+import { useToast } from '@/hooks/use-toast';
+
+interface EditSubCategoryModalProps {
+  open: boolean;
+  onClose: () => void;
+  onSave: (categoryId: string, subCategoryId: string, newSubCategoryName: string) => void;
+}
+
+export const EditSubCategoryModal: React.FC<EditSubCategoryModalProps> = ({
+  open,
+  onClose,
+  onSave,
+}) => {
+  const [selectedCategory, setSelectedCategory] = React.useState('');
+  const [selectedSubCategory, setSelectedSubCategory] = React.useState('');
+  const [newSubCategoryName, setNewSubCategoryName] = React.useState('');
+  const [categories, setCategories] = React.useState<Category[]>([]);
+  const [subCategories, setSubCategories] = React.useState<Subcategory[]>([]);
+  const [isLoading, setIsLoading] = React.useState(false);
+  const { toast } = useToast();
+
+  // Fetch categories on open
+  React.useEffect(() => {
+    if (!open) return;
+    productApi.getAllCategories()
+      .then(setCategories)
+      .catch((err) => console.error('Failed to fetch categories:', err));
+  }, [open]);
+
+  // Fetch subcategories when category changes
+  React.useEffect(() => {
+    if (!selectedCategory) return;
+    productApi.getAllSubcategories()
+      .then(setSubCategories)
+      .catch((err) => console.error('Failed to fetch subcategories:', err));
+  }, [selectedCategory]);
+
+  // Prefill name when subcategory is selected
+  React.useEffect(() => {
+    if (!selectedSubCategory) return;
+    productApi.getSubcategoryById(Number(selectedSubCategory))
+      .then((data) => setNewSubCategoryName(data.name))
+      .catch((err) => console.error('Failed to fetch subcategory:', err));
+  }, [selectedSubCategory]);
+
+  const filteredSubCategories = subCategories.filter(
+    (sub) => String(sub.category_id) === String(selectedCategory)
+  );
+
+  const handleSave = async () => {
+    if (!selectedCategory || !selectedSubCategory || !newSubCategoryName.trim()) return;
+
+    setIsLoading(true);
+    try {
+      await productApi.updateSubcategory(Number(selectedSubCategory), {
+        name: newSubCategoryName.trim(),
+        description: '',
+        display_order: 0,
+        is_active: true,
+      });
+
+      toast({
+        title: 'Sub-Category Updated',
+        description: `"${newSubCategoryName}" has been updated successfully.`,
+      });
+
+      onSave(selectedCategory, selectedSubCategory, newSubCategoryName);
+      handleClose();
+
+    } catch (err: any) {
+      toast({
+        title: 'Failed to Update Sub-Category',
+        description: err?.response?.data?.detail || err.message || 'Something went wrong.',
+        variant: 'destructive',
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleClose = () => {
+    setSelectedCategory('');
+    setSelectedSubCategory('');
+    setNewSubCategoryName('');
+    onClose();
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={handleClose}>
+      <DialogContent className="max-w-2xl p-0">
+        {/* Header */}
+        <div className="px-8 py-6 border-b">
+          <div className="flex items-start justify-between">
+            <div>
+              <h2 className="text-2xl font-bold text-gray-900">Edit Sub-Category</h2>
+              <p className="text-sm text-gray-500 mt-1">Edit Sub-Category for the products</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Content */}
+        <div className="px-8 py-6 space-y-6">
+
+          {/* Choose Category */}
+          <div className="space-y-2">
+            <label className="text-base font-semibold text-gray-900">
+              Choose Category<span className="text-red-600">*</span>
+            </label>
+            <Select
+              value={selectedCategory}
+              onValueChange={(value) => {
+                setSelectedCategory(value);
+                setSelectedSubCategory('');
+                setNewSubCategoryName('');
+              }}
+            >
+              <SelectTrigger className="bg-[#ECF2F9] border-gray-200 h-12" style={{ backgroundColor: '#ECF2F9' }}>
+                <SelectValue placeholder="Select Category" />
+              </SelectTrigger>
+              <SelectContent>
+                {categories.map((cat) => (
+                  <SelectItem key={cat.id} value={String(cat.id)}>
+                    {cat.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          {/* Choose Sub-Category */}
+          <div className="space-y-2">
+            <label className="text-base font-semibold text-gray-900">
+              Choose Sub-Category<span className="text-red-600">*</span>
+            </label>
+            <Select
+              value={selectedSubCategory}
+              onValueChange={setSelectedSubCategory}
+              disabled={!selectedCategory}
+            >
+              <SelectTrigger className="bg-[#ECF2F9] border-gray-200 h-12" style={{ backgroundColor: '#ECF2F9' }}>
+                <SelectValue placeholder="Select Sub-Category" />
+              </SelectTrigger>
+              <SelectContent>
+                {filteredSubCategories.length > 0 ? (
+                  filteredSubCategories.map((sub) => (
+                    <SelectItem key={sub.id} value={String(sub.id)}>
+                      {sub.name}
+                    </SelectItem>
+                  ))
+                ) : (
+                  <div className="px-4 py-3 text-sm text-gray-500">
+                    No sub-categories available
+                  </div>
+                )}
+              </SelectContent>
+            </Select>
+          </div>
+
+          {/* New Sub-Category Name */}
+          <div className="space-y-2">
+            <label className="text-base font-semibold text-gray-900">
+              Edit Sub-Category Name<span className="text-red-600">*</span>
+            </label>
+            <Input
+              placeholder="Enter Edit Sub-Category Name"
+              value={newSubCategoryName}
+              onChange={(e) => setNewSubCategoryName(e.target.value)}
+              disabled={!selectedSubCategory}
+              className="bg-[#ECF2F9] border-gray-200 h-12 text-base"
+              style={{ backgroundColor: '#ECF2F9' }}
+            />
+          </div>
+
+          {/* Save Button */}
+          <Button
+            onClick={handleSave}
+            disabled={!selectedCategory || !selectedSubCategory || !newSubCategoryName.trim() || isLoading}
+            className="w-full bg-red-600 hover:bg-red-700 text-white h-14 text-base font-semibold"
+          >
+            {isLoading ? 'Saving...' : 'Save'}
+          </Button>
+
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+};

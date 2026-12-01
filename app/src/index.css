@@ -1,0 +1,284 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* BigGift Blog Design System - Professional corporate blog with red accent */
+
+@layer base {
+  :root {
+    /* Core Background & Text */
+    --background: 0 0% 100%;
+    --foreground: 220 20% 14%;
+
+    /* Card Components */
+    --card: 0 0% 100%;
+    --card-foreground: 220 20% 14%;
+    --card-hover: 0 0% 98%;
+
+    /* BigGift Brand Red */
+    --brand-red: 0 88% 56%;
+    --brand-red-hover: 0 88% 50%;
+    --brand-red-light: 0 88% 96%;
+
+    /* Navigation & Interactive */
+    --primary: 0 88% 56%;
+    --primary-foreground: 0 0% 100%;
+    --primary-hover: 0 88% 50%;
+
+    /* Neutral System */
+    --neutral-50: 0 0% 98%;
+    --neutral-100: 220 14% 96%;
+    --neutral-200: 220 13% 91%;
+    --neutral-300: 220 9% 78%;
+    --neutral-400: 220 9% 65%;
+    --neutral-500: 220 9% 46%;
+    --neutral-600: 220 14% 35%;
+    --neutral-700: 220 20% 25%;
+    --neutral-800: 220 25% 18%;
+    --neutral-900: 220 39% 11%;
+
+    --corporate-red: 0 84% 60%;
+    --corporate-red-dark: 0 84% 50%;
+    --corporate-gray: 220 13% 91%;
+    --corporate-dark: 222.2 84% 4.9%;
+
+    /* Secondary Colors */
+    --secondary: 220 14% 96%;
+    --secondary-foreground: 220 20% 14%;
+
+    /* Muted Content */
+    --muted: 220 14% 96%;
+    --muted-foreground: 220 9% 46%;
+
+    /* Accent & Links */
+    --accent: 220 14% 96%;
+    --accent-foreground: 220 20% 14%;
+
+    /* Popover */
+    --popover: 0 0% 100%;
+    --popover-foreground: 220 20% 14%;
+
+    /* Status Colors */
+    --success: 142 76% 36%;
+    --success-foreground: 0 0% 100%;
+    --warning: 38 92% 50%;
+    --warning-foreground: 0 0% 100%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    /* Borders & Inputs */
+    --border: 220 13% 91%;
+    --input: 220 13% 91%;
+    --ring: 0 88% 56%;
+
+    /* Layout */
+    --radius: 0.75rem;
+    --radius-small: 0.5rem;
+
+    --sidebar-background: 0 0% 98%;
+
+    --sidebar-foreground: 240 5.3% 26.1%;
+
+    --sidebar-primary: 240 5.9% 10%;
+
+    --sidebar-primary-foreground: 0 0% 98%;
+
+    --sidebar-accent: 240 4.8% 95.9%;
+
+    --sidebar-accent-foreground: 240 5.9% 10%;
+
+    --sidebar-border: 220 13% 91%;
+
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+
+  .dark {
+    --background: 222.2 84% 4.9%;
+    --foreground: 210 40% 98%;
+
+    --card: 222.2 84% 4.9%;
+    --card-foreground: 210 40% 98%;
+
+    --popover: 222.2 84% 4.9%;
+    --popover-foreground: 210 40% 98%;
+
+    --primary: 210 40% 98%;
+    --primary-foreground: 222.2 47.4% 11.2%;
+
+    --secondary: 217.2 32.6% 17.5%;
+    --secondary-foreground: 210 40% 98%;
+
+    --muted: 217.2 32.6% 17.5%;
+    --muted-foreground: 215 20.2% 65.1%;
+
+    --accent: 217.2 32.6% 17.5%;
+    --accent-foreground: 210 40% 98%;
+
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 217.2 32.6% 17.5%;
+    --input: 217.2 32.6% 17.5%;
+    --ring: 212.7 26.8% 83.9%;
+    --sidebar-background: 240 5.9% 10%;
+    --sidebar-foreground: 240 4.8% 95.9%;
+    --sidebar-primary: 224.3 76.3% 48%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 240 3.7% 15.9%;
+    --sidebar-accent-foreground: 240 4.8% 95.9%;
+    --sidebar-border: 240 3.7% 15.9%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
+
+    --corporate-red: 0 84% 60%;
+    --corporate-red-dark: 0 84% 50%;
+    --corporate-gray: 217.2 32.6% 17.5%;
+    --corporate-dark: 210 40% 98%;
+  }
+}
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: 'Poppins', sans-serif;
+  }
+}
+/* @layer utilities {
+  .shadow-card-hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  }
+} */
+@layer components {
+  /* Blog Card Component */
+  .blog-card {
+  @apply bg-card border border-border rounded-lg overflow-hidden transition-all duration-300 hover:shadow-lg;
+  &:hover {
+    background-color: hsl(var(--card-hover));
+  }
+}
+  .blog-card-category {
+    @apply inline-flex items-center px-3 py-1 text-xs font-semibold text-primary-foreground bg-primary rounded-md;
+  }
+
+  /* Button Variants */
+  .btn-primary {
+  @apply bg-primary text-primary-foreground font-medium px-6 py-2 rounded-lg transition-colors duration-200;
+  &:hover {
+    background-color: hsl(var(--primary-hover));
+  }
+}
+
+  .btn-outline {
+    @apply border border-border text-foreground hover:bg-neutral-50 font-medium px-6 py-2 rounded-lg transition-colors duration-200;
+  }
+
+  /* Floating Components */
+  .floating-contact {
+  @apply fixed left-0 top-1/2 -translate-y-1/2 bg-primary text-primary-foreground font-semibold px-3 py-8 rounded-r-lg transition-all duration-300 z-50;
+  writing-mode: vertical-lr;
+  text-orientation: mixed;
+
+  &:hover {
+    background-color: hsl(var(--primary-hover));
+  }
+}
+
+  .floating-chat {
+  @apply fixed bottom-6 right-6 bg-primary text-primary-foreground w-14 h-14 rounded-full flex items-center justify-center transition-all duration-300 z-50 shadow-lg;
+  &:hover {
+    background-color: hsl(var(--primary-hover));
+  }
+}
+
+  /* Navigation */
+  .nav-link {
+    @apply text-foreground hover:text-primary font-medium transition-colors duration-200;
+  }
+
+  .nav-link-active {
+    @apply text-primary font-medium;
+  }
+}
+/* Keep only simple animations */
+@keyframes reverse-spin {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+.animate-reverse {
+  animation: reverse-spin 1s linear infinite;
+}
+
+/* Simple scrollbar styling */
+.scrollbar-thin {
+  scrollbar-width: thin;
+}
+
+.scrollbar-thin::-webkit-scrollbar {
+  width: 6px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background-color: #d1d5db;
+  border-radius: 3px;
+}
+/* Active navigation indicator */
+.nav-item-active {
+  position: relative;
+}
+
+.nav-item-active::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background-color: #ef4444; /* red-500 */
+  border-radius: 1px;
+}
+
+/* Smooth transitions for all navigation elements */
+.nav-item {
+  transition: all 0.2s ease-in-out;
+}
+
+.nav-item:hover {
+  transform: translateY(-1px);
+}
+
+@keyframes marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+@keyframes marquee-reverse {
+  0% { transform: translateX(-50%); }
+  100% { transform: translateX(0); }
+}
+
+.animate-marquee {
+  animation: marquee 20s linear infinite;
+}
+
+.animate-marquee-reverse {
+  animation: marquee-reverse 20s linear infinite;
+}
+
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+.custom-css li button{
+  border-radius: 0px;
+}

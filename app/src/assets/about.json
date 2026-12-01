@@ -1,0 +1,104 @@
+{
+  "story": {
+    "description": "Founded in 2004, BIGGIFT emerged with a vision to make corporate gifting meaningful, accessible, and impactful for businesses of all sizes. From our humble beginnings with a small team, we've grown into a trusted name in the corporate gifting industry.",
+    "stats": [
+      { "label": "Years of Excellence", "value": "20+" },
+      { "label": "Products Delivered", "value": "50K+" },
+      { "label": "Customer Satisfaction", "value": "98%" }
+    ],
+    "certification": "ISO 9001:2015 Certified"
+  },
+  "vision": "To become the global leader in corporate gifting with innovative solutions that create lasting impressions and build meaningful connections.",
+  "mission": "To simplify corporate gifting by providing exceptional products, seamless experiences, and personalized solutions that strengthen business relationships and celebrate achievements.",
+  "values": [
+    {
+      "title": "Customer First",
+      "description": "We prioritize our customers and their success in every decision we make.",
+      "icon": "heart"
+    },
+    {
+      "title": "Quality Excellence",
+      "description": "We deliver premium products and services that exceed expectations every time.",
+      "icon": "star"
+    },
+    {
+      "title": "Partnership",
+      "description": "We build long-term relationships based on trust, transparency, and mutual success.",
+      "icon": "handshake"
+    },
+    {
+      "title": "Innovation",
+      "description": "We continuously evolve and embrace new technologies to serve our clients better.",
+      "icon": "lightbulb"
+    },
+    {
+      "title": "Integrity",
+      "description": "We conduct our business with honesty, transparency, and ethical practices at our core.",
+      "icon": "shield"
+    },
+    {
+      "title": "Growth Mindset",
+      "description": "We embrace challenges and continuously learn to improve and expand our capabilities.",
+      "icon": "trending-up"
+    }
+  ],
+  "journey": [
+    {
+      "year": 2004,
+      "title": "Humble Beginnings",
+      "description": "BIGGIFT was founded with a big dream and a small team, determined to revolutionize corporate gifting."
+    },
+    {
+      "year": 2009,
+      "title": "Growth in Motion",
+      "description": "Expanded our client base and diversified product offerings to serve businesses across various industries."
+    },
+    {
+      "year": 2015,
+      "title": "Tech Transformation",
+      "description": "Invested heavily in technology to enhance customer experience and streamline operations."
+    },
+    {
+      "year": 2020,
+      "title": "Adapting to Change",
+      "description": "Successfully pivoted to meet pandemic challenges while introducing digital engagement strategies."
+    },
+    {
+      "year": 2024,
+      "title": "Sustainability Focus",
+      "description": "Launched our eco-friendly brand 'Soul Greenie' and achieved a 50% reduction in our carbon footprint."
+    },
+    {
+      "year": 2026,
+      "title": "Still Growing",
+      "description": "Our BIGGIFT journey is just getting started, with exciting plans for global expansion and innovation."
+    }
+  ],
+"leadership": [
+  {
+    "name": "Ms. Raj Agarwal",
+    "role": "Founder & CEO",
+    "bio": "With over 20+ years of experience in corporate gifting and business development, Raj leads BIGGIFT with vision and passion.",
+    "image": "https://randomuser.me/api/portraits/women/44.jpg"
+  },
+  {
+    "name": "Mr. Dinesh Agarwal",
+    "role": "Co-Founder & COO", 
+    "bio": "A marketing strategist with expertise in business growth and operational excellence, driving BIGGIFT's expansion.",
+    "image": "https://randomuser.me/api/portraits/men/46.jpg"
+  },
+  {
+    "name": "Bhavya Shetty",
+    "role": "General Manager",
+    "bio": "A tech innovator driving digital transformation and customer experience initiatives at BIGGIFT.",
+    "image": "https://randomuser.me/api/portraits/women/68.jpg"
+  },
+  {
+    "name": "Manjunath",
+    "role": "Head of Marketing",
+    "bio": "Creative expert leading brand marketing strategies and building strong client relationships across industries.",
+    "image": "https://randomuser.me/api/portraits/men/71.jpg"
+  }
+]
+
+}

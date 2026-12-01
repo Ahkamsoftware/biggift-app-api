@@ -1,0 +1,204 @@
+import { useEffect, useState } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { useDispatch, useSelector } from 'react-redux';
+import { RootState, AppDispatch } from '@/lib/store';
+import {
+  fetchProductDetail,
+  setSelectedColor,
+  setSelectedSize,
+  setQuantity,
+  setActiveImageIndex,
+  resetProductDetail,
+} from '@/lib/features/productDetailSlice';
+import { addToCart } from '@/lib/features/cartSlice';
+import { ProductBreadcrumb } from '@/components/product-detail/ProductBreadcrumb';
+import { ProductGallery } from '@/components/product-detail/ProductGallery';
+import { ProductInfo } from '@/components/product-detail/ProductInfo';
+import { FeatureBadges } from '@/components/product-detail/FeatureBadges';
+import { ProductTabs } from '@/components/product-detail/ProductTabs';
+import { ProductFooter } from '@/components/product-detail/ProductFooter';
+import { ContactButton } from '@/components/ui/ContactButton';
+import { toast } from 'sonner';
+
+import Footer from '@/components/screens/Home/Footer';
+import ContactUsFloating from '@/components/Floating/ContactUsFloating';
+import ChatFloating from '@/components/Floating/ChatFloating';
+
+export default function ProductDetailPage() {
+  const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  const dispatch = useDispatch<AppDispatch>();
+  const [activeTab, setActiveTab] = useState('description');
+
+  const {
+    product,
+    loading,
+    error,
+    selectedColor,
+    selectedSize,
+    quantity,
+    activeImageIndex,
+  } = useSelector((state: RootState) => state.productDetail);
+
+  useEffect(() => {
+    if (id) {
+      dispatch(fetchProductDetail(id));
+    }
+    return () => {
+      dispatch(resetProductDetail());
+    };
+  }, [dispatch, id]);
+
+  const handleAddToCart = () => {
+    if (!product) return;
+    
+    if (!selectedColor || !selectedSize) {
+      toast.error('Please select color and size');
+      return;
+    }
+
+    dispatch(addToCart({
+      product: {
+        id: parseInt(product.id.replace('BGP-', '')) || parseInt(product.id) || 1,
+        name: product.title,
+        type: 'Apparels',
+        price: product.price,
+        category: 'Apparels',
+        brand: 'BIGGIFT',
+        gender: 'Unisex',
+        sleeve: 'None',
+        color: selectedColor,
+        stock: true,
+        image: product.images[0],
+        customizationFee: 0,
+        views: ['front'],
+        images: { front: product.images[0] }
+      },
+      quantity: quantity,
+      customization: undefined, // No customization from this page
+    }));
+
+    toast.success('Product added to cart!');
+  };
+
+  const handleCustomize = () => {
+    if (!product) return;
+    navigate(`/products/${product.id}/customize`);
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
+          <p>Loading product details...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error || !product) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <h2 className="text-2xl font-bold mb-4">Product Not Found</h2>
+          <p className="text-muted-foreground mb-6">{error || 'The requested product could not be found.'}</p>
+          <button 
+            onClick={() => navigate('/')}
+            className="bg-primary text-primary-foreground px-6 py-2 rounded-md hover:bg-primary/90"
+          >
+            Back to Home
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-background">
+             {/* <ContactUsFloating /> */}
+      <ChatFloating />
+      <main className="container mx-auto px-4 py-6">
+        <ProductBreadcrumb productTitle={product.title} />
+        
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
+          {/* Product Gallery */}
+          <ProductGallery
+            images={product.images}
+            activeImageIndex={activeImageIndex}
+            onImageChange={(index) => dispatch(setActiveImageIndex(index))}
+          />
+
+          {/* Product Info */}
+          <div>
+            <ProductInfo
+              productId={parseInt(product.id.replace('BGP-', '')) || 0}
+              title={product.title}
+              productCode={product.id}
+              price={product.price}
+              originalPrice={product.originalPrice}
+              discount={product.discount}
+              stock={product.stock}
+              colors={product.colors}
+              sizes={product.sizes}
+              selectedColor={selectedColor}
+              selectedSize={selectedSize}
+              quantity={quantity}
+              onColorChange={(color) => dispatch(setSelectedColor(color))}
+              onSizeChange={(size) => dispatch(setSelectedSize(size))}
+              onQuantityChange={(qty) => dispatch(setQuantity(qty))}
+              onAddToCart={handleAddToCart}
+              onCustomize={handleCustomize}
+            />
+
+            {/* <FeatureBadges /> */}
+          </div>
+        </div>
+   {/* Thumbnail Gallery + FeatureBadges Row */}
+    <div className="grid grid-cols-2 gap-6">
+      {/* Thumbnail Gallery */}
+      <div className="w-full">
+       <div className="grid grid-cols-4 gap-3">
+  {product.images.map((image, index) => (
+    <button
+      key={index}
+      onClick={() => dispatch(setActiveImageIndex(index))}
+      className={`relative aspect-square rounded-md overflow-hidden border-2 transition-colors ${
+        activeImageIndex === index
+          ? "border-red-500"
+          : "border-transparent hover:border-gray-300"
+      }`}
+    >
+      <img
+        src={image}
+        alt={`Product view ${index + 1}`}
+        className="w-full h-full object-cover"
+        onError={(e) => {
+          e.currentTarget.src = "/placeholder.svg"
+        }}
+      />
+    </button>
+  ))}
+</div>
+      </div>
+
+      {/* Feature Badges */}
+      <div className="justify-end">
+        <FeatureBadges />
+      </div>
+    </div>
+
+        {/* Product Tabs */}
+        <ProductTabs
+          
+          description={product.description}
+          specifications={product.specifications}
+          activeTab={activeTab}
+          onTabChange={setActiveTab}
+        />
+      </main>
+
+     <Footer/>
+    </div>
+  );
+}

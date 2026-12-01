@@ -1,0 +1,144 @@
+{
+  "caseStudies": [
+    {
+      "id": "1",
+      "title": "TechCorp Employee Onboarding Revolution",
+      "subtitle": "Low employee engagement during onboarding process",
+      "category": "Technology",
+      "image": "https://images.unsplash.com/photo-1513475382585-d06e58bcb0e0?w=800&h=600&fit=crop",
+      "company": "TechCorp Solutions",
+      "challenge": "Low employee engagement during onboarding process",
+      "results": [
+        { "metric": "95% increase in employee satisfaction" },
+        { "metric": "95% increase in employee satisfaction" },
+        { "metric": "87 NPS score for onboarding experience" }
+      ],
+      "meta": {
+        "timeline": "3 months",
+        "employees": "500+ employees",
+        "views": 1250,
+        "comments": 234,
+        "duration": "6 months",
+        "clients": "10+ clients"
+      },
+      "tags": ["Technology", "Featured"],
+      "isFeatured": true
+    },
+    {
+      "id": "2",
+      "title": "FinanceFirst Client Appreciation Success",
+      "subtitle": "Declining client satisfaction and retention rates",
+      "category": "Finance",
+      "image": "https://images.unsplash.com/photo-1513475382585-d06e58bcb0e0?w=800&h=600&fit=crop",
+      "company": "FinanceFirst Bank",
+      "challenge": "Declining client satisfaction and retention rates",
+      "results": [
+        { "metric": "48% services in", "description": "client retention" },
+        { "metric": "92% client satisfaction", "description": "rating achieved" }
+      ],
+      "meta": {
+        "timeline": "4 months",
+        "employees": "200+ employees",
+        "views": 1260,
+        "comments": 234,
+        "duration": "8 months",
+        "clients": "15+ clients"
+      },
+      "tags": ["Finance"],
+      "isFeatured": false
+    },
+    {
+      "id": "3",
+      "title": "EcoGreen Sustainability Initiative",
+      "subtitle": "Aligning corporate gifts with sustainability goals",
+      "category": "Manufacturing",
+      "image": "https://images.unsplash.com/photo-1513475382585-d06e58bcb0e0?w=800&h=600&fit=crop",
+      "company": "EcoGreen Manufacturing",
+      "challenge": "Aligning corporate gifts with sustainability goals",
+      "results": [
+        { "metric": "96% eco-friendly", "description": "gifts sourced" },
+        { "metric": "25% cost", "description": "reduction achieved" }
+      ],
+      "meta": {
+        "timeline": "2 months",
+        "employees": "150+ employees",
+        "views": 1260,
+        "comments": 284,
+        "duration": "4 months",
+        "clients": "8+ clients"
+      },
+      "tags": ["Manufacturing"],
+      "isFeatured": false
+    },
+    {
+      "id": "4",
+      "title": "RetailMax Customer Loyalty Program",
+      "subtitle": "Increasing competition and customer churn in retail",
+      "category": "Retail",
+      "image": "https://images.unsplash.com/photo-1513475382585-d06e58bcb0e0?w=800&h=600&fit=crop",
+      "company": "RetailMax Stores",
+      "challenge": "Increasing competition and customer churn in retail",
+      "results": [
+        { "metric": "62% increase in", "description": "customer loyalty" },
+        { "metric": "35% boost in repeat", "description": "purchases" }
+      ],
+      "meta": {
+        "timeline": "6 months",
+        "employees": "800+ employees",
+        "views": 840,
+        "comments": 156,
+        "duration": "12 months",
+        "clients": "20+ clients"
+      },
+      "tags": ["Retail"],
+      "isFeatured": false
+    },
+    {
+      "id": "5",
+      "title": "EduPrime Academic Excellence Recognition",
+      "subtitle": "Recognizing faculty achievements & student success",
+      "category": "Education",
+      "image": "https://images.unsplash.com/photo-1513475382585-d06e58bcb0e0?w=800&h=600&fit=crop",
+      "company": "EduPrime University",
+      "challenge": "Recognizing faculty achievements & student success",
+      "results": [
+        { "metric": "85% increase in", "description": "faculty motivation" },
+        { "metric": "50% improvement in", "description": "student performance" }
+      ],
+      "meta": {
+        "timeline": "12 months",
+        "employees": "250+ employees",
+        "views": 850,
+        "comments": 145,
+        "duration": "18 months",
+        "clients": "5+ clients"
+      },
+      "tags": ["Education"],
+      "isFeatured": false
+    },
+    {
+      "id": "6",
+      "title": "HealthCare Plus Staff Appreciation",
+      "subtitle": "Boosting morale during challenging healthcare periods",
+      "category": "Healthcare",
+      "image": "https://images.unsplash.com/photo-1513475382585-d06e58bcb0e0?w=800&h=600&fit=crop",
+      "company": "HealthCare Plus",
+      "challenge": "Boosting morale during challenging healthcare periods",
+      "results": [
+        { "metric": "78% improvement in", "description": "staff satisfaction" },
+        { "metric": "45% reduction in", "description": "turnover rate" }
+      ],
+      "meta": {
+        "timeline": "8 months",
+        "employees": "600+ employees",
+        "views": 920,
+        "comments": 178,
+        "duration": "10 months",
+        "clients": "12+ clients"
+      },
+      "tags": ["Healthcare"],
+      "isFeatured": false
+    }
+  ],
+  "categories": ["All", "Technology", "Finance", "Manufacturing", "Retail", "Education", "Healthcare"]
+}

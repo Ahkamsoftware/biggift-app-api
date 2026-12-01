@@ -1,0 +1,86 @@
+{
+  "brandStores": [
+    {
+      "id": 1,
+      "title": "TechCorp Employee Portal",
+      "description": "A centralized hub with a curated catalog of branded merchandise for 250 employees in the technology sector.",
+      "image": "https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?auto=format&fit=crop&w=800&q=80",
+      "category": "Technology",
+      "employees": "250",
+      "products": "500+",
+      "satisfaction": "95%",
+      "tags": ["Custom branding", "Product integration", "Employee dashboard"]
+    },
+    {
+      "id": 2,
+      "title": "HealthPlus Wellness Store",
+      "description": "Healthcare provider portal offering wellness kits and branded merchandise to their distributed workforce.",
+      "image": "https://images.unsplash.com/photo-1588776814546-ec7c0e2d5b83?auto=format&fit=crop&w=800&q=80",
+      "category": "Healthcare",
+      "employees": "800+",
+      "products": "300+",
+      "satisfaction": "98%",
+      "tags": ["Custom branding", "Wellness programs", "Remote support"]
+    },
+    {
+      "id": 3,
+      "title": "FinanceFirst Executive Store",
+      "description": "Premium banking corporate store with executive gifts and branded materials for financial services professionals.",
+      "image": "https://images.unsplash.com/photo-1542744173-8e7e53415bb0?auto=format&fit=crop&w=800&q=80",
+      "category": "Finance",
+      "employees": "150+",
+      "products": "400+",
+      "satisfaction": "96%",
+      "tags": ["Executive gifts", "Custom branding", "Audit-ready"]
+    },
+    {
+      "id": 4,
+      "title": "EduSmart Learning Hub",
+      "description": "Customized brand store for educational institutions offering student and staff engagement merchandise.",
+      "image": "https://images.unsplash.com/photo-1581093588401-22b62b34f3f8?auto=format&fit=crop&w=800&q=80",
+      "category": "Education",
+      "employees": "1,200+",
+      "products": "600+",
+      "satisfaction": "94%",
+      "tags": ["Student kits", "Learning support", "Custom branding"]
+    }
+  ],
+  "features": [
+    {
+      "id": 1,
+      "title": "Dedicated Brand Store",
+      "description": "Get your own customized online store with your brand colors, logo, and product selection.",
+      "icon": "store"
+    },
+    {
+      "id": 2,
+      "title": "Custom Branding",
+      "description": "Complete brand customization with your logo, colors, and messaging across products.",
+      "icon": "palette"
+    },
+    {
+      "id": 3,
+      "title": "Employee Access Control",
+      "description": "Manage employee access levels, spending limits, and approval workflows.",
+      "icon": "shield"
+    },
+    {
+      "id": 4,
+      "title": "Curated Product Catalog",
+      "description": "Handpicked products that align with your brand values and budget requirements.",
+      "icon": "package"
+    },
+    {
+      "id": 5,
+      "title": "Multi-Location Delivery",
+      "description": "Seamless delivery to multiple offices and remote employees worldwide.",
+      "icon": "truck"
+    },
+    {
+      "id": 6,
+      "title": "Enterprise Security",
+      "description": "Bank-grade security with role-based access and audit trails.",
+      "icon": "lock"
+    }
+  ]
+}

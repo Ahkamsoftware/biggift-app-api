@@ -1,0 +1,203 @@
+// components/admin/AddCategoryModal.tsx
+import React from 'react';
+import { Edit } from 'lucide-react';
+import {
+  Dialog,
+  DialogContent,
+} from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { EditCategoryModal } from './EditCategoryModal';
+import { productApi } from '@/api/productApi';
+import { useToast } from '@/hooks/use-toast';
+import { ImageUpload } from './ImageUpload';
+
+interface AddCategoryModalProps {
+  open: boolean;
+  onClose: () => void;
+  onSave: (categoryName: string) => void;
+  onCategoryUpdated?: () => void;
+}
+
+export const AddCategoryModal: React.FC<AddCategoryModalProps> = ({
+  open,
+  onClose,
+  onSave,
+  onCategoryUpdated
+}) => {
+  const [categoryName, setCategoryName] = React.useState('');
+  const [description, setDescription] = React.useState('');
+  const [imageFile, setImageFile] = React.useState<File | null>(null);
+  const [isEditModalOpen, setIsEditModalOpen] = React.useState(false);
+  const [isLoading, setIsLoading] = React.useState(false);
+  const { toast } = useToast();
+
+  const handleReset = () => {
+    setCategoryName('');
+    setDescription('');
+    setImageFile(null);
+  };
+
+  const validateImage = (file: File): boolean => {
+    const allowedTypes = ['image/png', 'image/jpg', 'image/jpeg', 'image/webp'];
+    if (!allowedTypes.includes(file.type)) {
+      toast({
+        title: 'Invalid File Format',
+        description: 'Please upload only PNG, JPG, JPEG, or WebP images.',
+        variant: 'destructive',
+      });
+      return false;
+    }
+    const maxSize = 2 * 1024 * 1024; // 2MB
+    if (file.size > maxSize) {
+      toast({
+        title: 'File Too Large',
+        description: 'Image size should not exceed 2MB.',
+        variant: 'destructive',
+      });
+      return false;
+    }
+    return true;
+  };
+
+  const handleCreateCategory = async () => {
+    if (!categoryName.trim()) return;
+
+    setIsLoading(true);
+    try {
+      const slug = categoryName.trim().toLowerCase().replace(/\s+/g, '-');
+      const created = await productApi.createCategory({
+        name: categoryName.trim(),
+        slug,
+        description: description.trim(),
+        image_url: null,
+        display_order: 0,
+        is_active: true,
+      });
+
+      if (imageFile) {
+        try {
+          await productApi.uploadCategoryImage(created.id, imageFile);
+        } catch (uploadErr) {
+          console.error("Image upload failed:", uploadErr);
+          toast({
+            title: 'Image Upload Failed',
+            description: 'Category was created, but the image failed to upload.',
+          });
+        }
+      }
+
+      toast({
+        title: 'Category Created',
+        description: `"${categoryName}" has been created successfully.`,
+      });
+
+      onSave(categoryName);
+      handleReset();
+      onClose();
+
+    } catch (err: any) {
+      toast({
+        title: 'Failed to Create Category',
+        description: err?.response?.data?.detail || err.message || 'Something went wrong.',
+        variant: 'destructive',
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <>
+      <Dialog open={open} onOpenChange={() => { onClose(); handleReset(); }}>
+        <DialogContent className="max-w-2xl p-0 max-h-[80vh] overflow-y-auto">
+          {/* Header */}
+          <div className="px-8 py-6 border-b">
+            <div className="flex items-start justify-between">
+              <div>
+                <h2 className="text-2xl font-bold text-gray-900">Add New Category</h2>
+                <p className="text-sm text-gray-500 mt-1">Add New Category for the products</p>
+              </div>
+              <div className="flex items-center gap-3">
+                <button
+                  onClick={() => { onClose(); setIsEditModalOpen(true); }}
+                  className="flex items-center gap-2 text-red-600 hover:text-red-700 font-medium"
+                >
+                  <Edit className="w-4 h-4" />
+                  <span>Edit Exist Category</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Content */}
+          <div className="px-8 py-6 space-y-6">
+
+            {/* Category Name */}
+            <div className="space-y-2">
+              <label className="text-base font-semibold text-gray-900">
+                Category Name<span className="text-red-600">*</span>
+              </label>
+              <Input
+                placeholder="Enter Category Name"
+                value={categoryName}
+                onChange={(e) => setCategoryName(e.target.value)}
+                className="bg-[#ECF2F9] border-gray-200 h-12 text-base"
+              />
+            </div>
+
+            {/* Description */}
+            <div className="space-y-2">
+              <label className="text-base font-semibold text-gray-900">
+                Description
+              </label>
+              <Textarea
+                placeholder="Enter Description"
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                className="bg-[#ECF2F9] border-gray-200 min-h-[100px] text-base"
+              />
+            </div>
+
+            {/* Category Image */}
+            <ImageUpload
+              title="Category Image"
+              dimension="Square (1:1)"
+              recommendedSize="500x500 px"
+              value={imageFile}
+              onChange={(file) => {
+                if (file) {
+                  if (validateImage(file)) {
+                    setImageFile(file);
+                  }
+                } else {
+                  setImageFile(null);
+                }
+              }}
+            />
+
+            {/* Save Button */}
+            <Button
+              onClick={handleCreateCategory}
+              disabled={!categoryName.trim() || isLoading}
+              className="w-full bg-red-600 hover:bg-red-700 text-white h-14 text-base font-semibold"
+            >
+              {isLoading ? 'Saving...' : 'Save'}
+            </Button>
+
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <EditCategoryModal
+        open={isEditModalOpen}
+        onClose={() => setIsEditModalOpen(false)}
+        onSave={(categoryId, newCategoryName) => {
+          setIsEditModalOpen(false);
+          onCategoryUpdated?.();
+        }}
+      />
+    </>
+  );
+};

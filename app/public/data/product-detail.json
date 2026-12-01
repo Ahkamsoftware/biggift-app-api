@@ -1,0 +1,33 @@
+{
+  "id": "BGP-001",
+  "title": "Premium Welcome Kit",
+  "price": 1250,
+  "originalPrice": 1500,
+  "discount": 17,
+  "stock": 25,
+  "colors": ["Black", "Red", "White"],
+  "sizes": ["S", "M", "L", "XL"],
+  "images": [
+    "/images/products/welcome-kit-main.jpg",
+    "/images/products/welcome-kit-thumb1.jpg", 
+    "/images/products/welcome-kit-thumb2.jpg",
+    "/images/products/welcome-kit-thumb3.jpg"
+  ],
+  "description": {
+    "text": "A comprehensive welcome kit designed to make new employees feel valued and excited about joining your company. This premium package includes branded essentials that represent your company culture and values.",
+    "features": [
+      "Premium quality materials",
+      "Custom branding options available", 
+      "Eco-friendly packaging",
+      "Multiple color options",
+      "Fast delivery nationwide"
+    ]
+  },
+  "specifications": {
+    "material": "Premium Cotton & Leather",
+    "dimensions": "30cm x 20cm x 10cm", 
+    "weight": "800g",
+    "brand": "BIGGIFT",
+    "countryOfOrigin": "India"
+  }
+}

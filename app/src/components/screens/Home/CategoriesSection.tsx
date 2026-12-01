@@ -1,0 +1,78 @@
+import React from "react"
+import { cn } from "@/lib/utils"
+import { ArrowRight } from "lucide-react"
+
+interface Category {
+  title: string
+  description: string
+  image: string
+  link: string
+}
+
+interface CategoriesSectionProps {
+  heading: string
+  subheading: string
+  categories: Category[]
+  className?: string
+}
+
+export function CategoriesSection({
+  heading,
+  subheading,
+  categories,
+  className,
+}: CategoriesSectionProps) {
+  return (
+    <section className={cn("w-full py-12 pb-0 px-6 lg:px-12 bg-white", className)}>
+      {/* Heading */}
+      <div className="mb-6 text-center">
+        <h2 className="text-3xl font-bold text-gray-900">{heading}</h2>
+        <p className="mt-3 text-lg text-gray-600 max-w-2xl mx-auto">
+          {subheading}
+        </p>
+      </div>
+
+      {/* Categories Grid */}
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-5">
+        {categories.map(({ title, description, image, link }, i) => (
+          <div
+            key={i}
+            className="flex flex-col overflow-hidden rounded-2xl bg-white shadow-md transition hover:shadow-xl"
+          >
+            {/* Image */}
+            <img
+              src={image}
+              alt={title}
+              className="h-40 w-full object-cover"
+            />
+
+            {/* Content */}
+            <div className="flex flex-col flex-1 p-4">
+              <h3 className="text-lg font-semibold text-gray-900">{title}</h3>
+              <p className="mt-2 text-sm text-gray-600 line-clamp-2">
+                {description}
+              </p>
+              <a
+                href={link}
+                className="mt-4 inline-flex items-center text-sm font-semibold text-red-600 hover:underline"
+              >
+                Explore {title}
+                <span className="ml-1">→</span>
+              </a>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* View All Button */}
+      <div className="mt-10 flex justify-center">
+        <a
+          href="#"
+          className="inline-flex items-center rounded-lg bg-red-600 px-6 py-3 font-semibold text-white shadow hover:bg-red-700 transition"
+        >
+          View All Category&nbsp;<ArrowRight />
+        </a>
+      </div>
+    </section>
+  )
+}

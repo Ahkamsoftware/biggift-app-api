@@ -1,0 +1,62 @@
+{
+  "caseStudy": {
+    "id": "1",
+    "title": "TechCorp Employee Onboarding Revolution",
+    "subtitle": "Transforming workplace culture through strategic corporate gifting",
+    "category": "Technology",
+    "image": "https://images.unsplash.com/photo-1513475382585-d06e58bcb0e0?w=800&h=600&fit=crop",
+    "company": {
+      "name": "TechCorp Solutions",
+      "description": "Leading technology solutions provider"
+    },
+    "meta": {
+      "timeline": "3 months",
+      "employees": "500+ employees",
+      "views": 1250,
+      "publishedDate": "2024-03-15",
+      "duration": "6 months"
+    },
+    "tags": ["Technology", "Featured"],
+    "sections": {
+      "challenge": {
+        "title": "The Challenge",
+        "content": "Low employee engagement during onboarding process. New hires were struggling to integrate into company culture, leading to decreased productivity and higher turnover rates in the first 90 days."
+      },
+      "solution": {
+        "title": "Our Solution",
+        "content": "Custom welcome kits with branded tech accessories and personalized notes. We designed a comprehensive onboarding experience that combined practical technology gifts with meaningful personal touches to help new employees feel valued from day one."
+      },
+      "implementation": {
+        "title": "Implementation Process",
+        "content": "Collaborated with HR team to design personalized welcome packages, coordinated delivery timing with onboarding schedules, and established feedback collection mechanisms to continuously improve the program."
+      },
+      "details": {
+        "title": "Implementation Details",
+        "content": "Each welcome kit included premium branded merchandise, essential tech accessories, and a personalized welcome note from the CEO. The program was rolled out across multiple office locations with careful attention to timing and presentation."
+      }
+    },
+    "results": [
+      {
+        "metric": "95% increase",
+        "description": "in employee satisfaction",
+        "icon": "check"
+      },
+      {
+        "metric": "40% improvement",
+        "description": "in 90-day retention",
+        "icon": "check"
+      },
+      {
+        "metric": "87 NPS score",
+        "description": "for onboarding experience",
+        "icon": "check"
+      }
+    ],
+    "consultation": {
+      "title": "Ready to Transform Your Business?",
+      "description": "Let us help you create a similar success story. Our team of experts is ready to design a comprehensive corporate gifting solution for your organization.",
+      "primaryButton": "Get Your Consultation",
+      "secondaryButton": "Download All Case Studies"
+    }
+  }
+}

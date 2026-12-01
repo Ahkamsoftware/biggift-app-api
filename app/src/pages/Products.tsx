@@ -1,0 +1,176 @@
+
+
+
+import React, { useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { Loader2 } from 'lucide-react';
+import { SearchBar } from "@/components/ui/SearchBar";
+import { SortDropdown } from "@/components/Product/SortDropdown";
+import { FilterSidebar } from "@/components/Product/FilterSidebar";
+import { ProductCardSkeleton } from "@/components/ui/product-skeleton";
+import { ProductCard } from "@/components/Product/ProductCard";
+import { RootState, AppDispatch } from '../lib/store';
+import { fetchProducts, setFilters } from '../lib/features/productsSlice';
+import Breadcrumb from '@/components/Blog/Breadcrub';
+import ContactUsFloating from '@/components/Floating/ContactUsFloating';
+import ChatFloating from '@/components/Floating/ChatFloating';
+import ClearFilter from '@/components/molecules/ClearFilter';
+import Navbar from '@/components/Navbar/Navbar';
+import { useLocation } from 'react-router-dom';
+
+export const ProductScreen: React.FC = () => {
+  const dispatch = useDispatch<AppDispatch>();
+  const location = useLocation();
+  const { filteredProducts, loading, error, filters } = useSelector(
+    (state: RootState) => state.products
+  );
+  const searchParams = new URLSearchParams(location.search);
+  const categoryParam = searchParams.get('category');
+  const subCategoryParam = searchParams.get('subcategory') || searchParams.get('subCategory');
+
+  const breadcrumbItems = [
+    { label: 'Home', path: '/' },
+    { label: 'Products', path: '/products' },
+  ];
+
+  if (categoryParam) {
+    const formattedCategory = categoryParam.charAt(0).toUpperCase() + categoryParam.slice(1);
+    if (subCategoryParam) {
+      breadcrumbItems.push({ label: formattedCategory, path: `/products?category=${categoryParam}` });
+      breadcrumbItems.push({ label: subCategoryParam } as any);
+    } else {
+      breadcrumbItems.push({ label: formattedCategory } as any);
+    }
+  } else {
+    breadcrumbItems.push({ label: 'All Categories' } as any);
+  }
+  useEffect(() => {
+    dispatch(fetchProducts());
+    
+    // Parse URL to set initial filters based on category and subCategory
+    const lowerCategoryParam = categoryParam?.toLowerCase();
+
+    if (lowerCategoryParam) {
+      const initialFilters = {
+        categoryFilters: {
+          [lowerCategoryParam]: {
+            subcategories: subCategoryParam ? [subCategoryParam] : []
+          }
+        }
+      };
+      dispatch(setFilters(initialFilters as any));
+    }
+  }, [dispatch, location.search]);
+
+  const handleSearchChange = (searchQuery: string) => {
+    dispatch(setFilters({ searchQuery }));
+  };
+
+  if (error) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="text-center">
+          <h1 className="text-2xl font-bold text-destructive mb-2">Error Loading Products</h1>
+          <p className="text-muted-foreground">{error}</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-background">
+    
+      <ChatFloating />
+      {/* Header */}
+      {/* <div className="bg-background border-b border-border sticky top-0 z-10">
+        <div className="container mx-auto px-4 py-4">
+            <Breadcrumb items={breadcrumbItems} />
+            
+          <h1 className="text-2xl font-bold text-gray-900 mb-1">Ultimate Corporate Gifting Hub</h1>
+          <p className="text-gray-600 text-md">Transform your corporate gifting strategy with our handpicked collection.</p>
+     
+ 
+            
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+            
+          
+            <div className="flex flex-col sm:flex-row gap-4 lg:items-center">
+          
+              <SortDropdown />
+            </div>
+          </div>
+        </div>
+      </div> */}
+      {/* Main Content Section */}
+      <div className=" border-b border-gray-200">
+        <div className="max-w-full mx-auto px-6 py-4 
+                sm:mx-2 md:mx-4 lg:mx-8">
+          <Breadcrumb items={breadcrumbItems} />
+          <h1 className="text-2xl font-bold text-gray-900 mb-1">Ultimate Corporate Gifting Hub</h1>
+          <p className="text-gray-600 text-md">Transform your corporate gifting strategy with our handpicked collection.</p>
+        </div>
+      </div>
+      <div className="max-w-full mx-auto px-6 py-4 
+                sm:mx-2 md:mx-4 lg:mx-8 flex items-start">
+        {/* Sidebar */}
+        <div className="w-80 p-4 shadow-sm">
+          <ClearFilter />
+        </div>
+
+        {/* Main Content */}
+        <div className="flex-1 p-6">
+          <div className="flex justify-between items-center mb-4">
+            <div className="text-sm text-gray-600 font-medium">
+              {filteredProducts.length} Products Found
+            </div>
+            <SortDropdown />
+          </div>
+        </div>
+      </div>
+
+
+      <div className="max-w-full mx-auto px-6 py-4 
+                sm:mx-2 md:mx-4 lg:mx-8 flex">
+
+        <FilterSidebar className="hidden lg:block sticky top-[120px] h-[calc(100vh-120px)] overflow-y-auto" />
+
+
+        <div className="flex-1 p-6">
+          <div className="mb-6 flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              {loading && (
+                <span className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Loading products...
+                </span>
+              )}
+            </div>
+          </div>
+
+          {loading ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+              {[...Array(8)].map((_, i) => (
+                <ProductCardSkeleton key={i} />
+              ))}
+            </div>
+          ) : filteredProducts.length === 0 ? (
+            <div className="text-center py-12">
+              <h3 className="text-lg font-semibold text-muted-foreground mb-2">
+                No Products Found
+              </h3>
+              <p className="text-muted-foreground">
+                Try adjusting your filters or search query.
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-6">
+              {filteredProducts.map((product) => (
+                <ProductCard key={product.id} product={product} />
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};

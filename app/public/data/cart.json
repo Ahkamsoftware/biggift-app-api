@@ -1,0 +1,18 @@
+[
+  {
+    "id": 1,
+    "name": "Premium Cotton T-Shirt",
+    "description": "Logo on chest, Navy Blue, Size: L",
+    "price": 899,
+    "quantity": 2,
+    "image": "/lovable-uploads/6d7655de-b95c-481b-a007-8694171e84ee.png"
+  },
+  {
+    "id": 2,
+    "name": "Wireless Power Bank",
+    "description": "Company logo engraved, Black",
+    "price": 2499,
+    "quantity": 1,
+    "image": "/lovable-uploads/6d7655de-b95c-481b-a007-8694171e84ee.png"
+  }
+]

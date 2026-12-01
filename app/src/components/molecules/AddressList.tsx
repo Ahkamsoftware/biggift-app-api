@@ -1,0 +1,87 @@
+import React from "react";
+import { Card, CardContent } from "../ui/card";
+import { Button } from "../ui/button";
+import { Badge } from "../ui/badge";
+import { MapPin, Edit, Trash2, Phone } from "lucide-react";
+import { Address } from "../../types/Profile";
+
+interface AddressListProps {
+  addresses: Address[];
+  onEdit: (address: Address) => void;
+  onDelete: (id: number) => void;
+}
+
+const AddressList: React.FC<AddressListProps> = ({
+  addresses,
+  onEdit,
+  onDelete,
+}) => {
+  if (addresses.length === 0) {
+    return (
+      <div className="text-center py-8">
+        <MapPin className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+        <p className="text-muted-foreground">No addresses saved yet</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      {addresses.map((address) => (
+        <Card key={address.id} className="shadow-sm border rounded-xl">
+          <CardContent className="p-4">
+            {/* Header Row */}
+            <div className="flex justify-between items-start mb-3">
+              <div className="flex items-center gap-2">
+                <Badge className="bg-primary text-white rounded-md">
+                  {address.type}
+                </Badge>
+                {address.isDefault && (
+                  <Badge variant="outline" className="rounded-md">
+                    Default
+                  </Badge>
+                )}
+              </div>
+              <div className="flex gap-2">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => onEdit(address)}
+                  className="h-8 w-8 p-0"
+                >
+                  <Edit className="h-4 w-4" />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => onDelete(address.id)}
+                  className="h-8 w-8 p-0 text-destructive hover:text-destructive"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              </div>
+            </div>
+
+            {/* Address Content */}
+            <div className="space-y-2">
+              <h3 className="font-semibold text-gray-900">{address.name}</h3>
+              <p className="text-sm text-muted-foreground">
+                {address.address}, 
+               
+              
+              </p>
+               <p className="text-sm text-muted-foreground">
+               
+                {address.city}, {address.state} -{" "}
+                {address.pincode}
+              </p>
+              
+            </div>
+          </CardContent>
+        </Card>
+      ))}
+    </div>
+  );
+};
+
+export default AddressList;

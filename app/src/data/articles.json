@@ -1,0 +1,56 @@
+[
+  {
+    "id": 1,
+    "category": "Business Strategy",
+    "title": "The Psychology Of Corporate Gifting: Building Stronger Connections",
+    "snippet": "Discover how thoughtful corporate gifts can strengthen professional relationships and boost employee morale through ...",
+    "date": "1/15/2024",
+    "readTime": "5 min read",
+    "image": "https://images.unsplash.com/photo-1522770179533-24471fcdba45?auto=format&fit=crop&w=800&q=60"
+  },
+  {
+    "id": 2,
+    "category": "Trends",
+    "title": "2024 Corporate Gifting Trends: What To Expect This Year",
+    "snippet": "Stay ahead of the curve with our comprehensive guide to corporate gifting trends shaping the business landscape in ...",
+    "date": "1/15/2024",
+    "readTime": "5 min read",
+    "image": "https://images.unsplash.com/photo-1461749280684-dccba630e2f6?auto=format&fit=crop&w=800&q=60"
+  },
+  {
+    "id": 3,
+    "category": "Sustainability",
+    "title": "Sustainable Corporate Gifts: Good For Business And Planet",
+    "snippet": "Learn how eco-friendly corporate gifts can enhance your brand image while contributing to environmental sustainability.",
+    "date": "1/15/2024",
+    "readTime": "5 min read",
+    "image": "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=800&q=60"
+  },
+  {
+    "id": 4,
+    "category": "Tips & Guides",
+    "title": "How To Choose The Perfect Corporate Gift For Different Occasions",
+    "snippet": "A comprehensive guide to selecting appropriate corporate gifts for various business events, holidays, and milestones.",
+    "date": "1/15/2024",
+    "readTime": "5 min read",
+    "image": "https://images.unsplash.com/photo-1515377905703-c4788e51af15?auto=format&fit=crop&w=800&q=60"
+  },
+  {
+    "id": 5,
+    "category": "Business Strategy",
+    "title": "Remote Work Era: Adapting Corporate Gifting Strategies",
+    "snippet": "How companies are reimagining their gifting strategies to connect with remote and hybrid teams effectively.",
+    "date": "1/15/2024",
+    "readTime": "5 min read",
+    "image": "https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?auto=format&fit=crop&w=800&q=60"
+  },
+  {
+    "id": 6,
+    "category": "Business Strategy",
+    "title": "The ROI Of Corporate Gifting: Measuring Success",
+    "snippet": "Learn how to track and measure the return on investment of your corporate gifting initiatives with proven metrics.",
+    "date": "1/15/2024",
+    "readTime": "5 min read",
+    "image": "https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=800&q=60"
+  }
+]

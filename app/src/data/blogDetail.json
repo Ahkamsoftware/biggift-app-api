@@ -1,0 +1,60 @@
+{
+  "blog": {
+    "id": "1",
+    "title": "The Psychology Of Corporate Gifting: Building Stronger Business Relationships",
+    "subtitle": "Discover how thoughtful corporate gifts can strengthen professional relationships and boost employee morale through psychological principles and proven strategies.",
+    "category": "Business Strategy",
+    "image": "https://images.unsplash.com/photo-1497366216548-37526070297c?w=1200&h=600&fit=crop",
+    "excerpt": "Corporate gifting is more than just a business courtesy—it's a powerful tool that leverages psychological principles to build stronger relationships. When done thoughtfully, corporate gifts can significantly enhance business partnerships, improve employee satisfaction, and create lasting positive impressions that drive long-term success.",
+    "author": {
+      "name": "Sarah Marketing",
+      "bio": "Sarah is a seasoned marketing professional with over 10 years of experience in corporate communications and relationship building.",
+      "avatar": "https://images.unsplash.com/photo-1494790108755-2616b612b786?w=100&h=100&fit=crop&crop=face"
+    },
+    "meta": {
+      "timeline": "3 months",
+      "employees": "500+ employees", 
+      "views": 1250,
+      "publishedDate": "2024-01-15",
+      "readTime": "5 min read"
+    },
+    "content": [
+      {
+        "type": "paragraph",
+        "text": "Corporate gifting is more than just a business courtesy—it's a powerful tool that leverages psychological principles to build stronger relationships. When done thoughtfully, corporate gifts can significantly enhance business partnerships, improve employee satisfaction, and create lasting positive impressions that drive long-term success."
+      },
+      {
+        "type": "heading",
+        "text": "The Science Behind Gift-Giving"
+      },
+      {
+        "type": "paragraph", 
+        "text": "Research in psychology shows that gift-giving triggers the reciprocity principle, one of the most powerful psychological drivers in human behavior. When someone receives a gift, they feel compelled to return the favor, creating a positive cycle of mutual benefit and cooperation."
+      },
+      {
+        "type": "paragraph",
+        "text": "Additionally, thoughtful gifts activate the brain's reward system, releasing dopamine and creating positive associations with your brand or organization. This neurochemical response strengthens memory formation and emotional connections."
+      },
+      {
+        "type": "heading",
+        "text": "Key Psychological Principles in Corporate Gifting"
+      },
+      {
+        "type": "list",
+        "items": [
+          "Reciprocity: Creating mutual obligations and positive exchanges",
+          "Social proof: Demonstrating your company's values and culture",
+          "Personalization: Showing individual attention and care",
+          "Timing: Maximizing impact through strategic gift-giving moments"
+        ]
+      },
+      {
+        "type": "paragraph",
+        "text": "Understanding these principles allows organizations to create more meaningful and effective gifting strategies that go beyond simple transactional exchanges."
+      }
+    ],
+    "likes": 89,
+    "tags": ["Psychology", "Corporate", "Strategy", "Business Relationships"],
+    "relatedArticles": ["2", "4", "6"]
+  }
+}

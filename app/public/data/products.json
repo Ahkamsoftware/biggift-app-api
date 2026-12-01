@@ -1,0 +1,229 @@
+[
+  {
+    "id": 1,
+    "name": "Premium Corporate Shirt",
+    "type": "tshirt",
+    "price": 1299,
+    "category": "Apparels",
+    "brand": "Brand A",
+    "gender": "Male",
+    "sleeve": "Full",
+    "color": "Black",
+    "stock": true,
+    "image": "/images/products/shirt1.jpg",
+    "customizationFee": 200,
+    "views": ["front", "back", "side"],
+    "images": {
+      "front": "/images/products/shirt1.jpg",
+      "back": "/images/products/shirt1.jpg",
+      "side": "/images/products/shirt1.jpg"
+    }
+  },
+  {
+    "id": 2,
+    "name": "Executive Polo T-Shirt",
+    "type": "polo",
+    "price": 899,
+    "category": "Apparels", 
+    "brand": "Brand B",
+    "gender": "Unisex",
+    "sleeve": "Half",
+    "color": "Blue",
+    "stock": true,
+    "image": "/images/products/polo1.jpg",
+    "customizationFee": 180,
+    "views": ["front", "back"],
+    "images": {
+      "front": "/images/products/polo1.jpg",
+      "back": "/images/products/polo1.jpg"
+    }
+  },
+  {
+    "id": 3,
+    "name": "Corporate Blazer",
+    "type": "blazer",
+    "price": 3499,
+    "category": "Apparels",
+    "brand": "Brand C",
+    "gender": "Male",
+    "sleeve": "Full",
+    "color": "Gray",
+    "stock": true,
+    "image": "/images/products/blazer1.jpg",
+    "customizationFee": 250,
+    "views": ["front", "back"],
+    "images": {
+      "front": "/images/products/blazer1.jpg",
+      "back": "/images/products/blazer1.jpg"
+    }
+  },
+  {
+    "id": 4,
+    "name": "Business Casual Jacket",
+    "type": "jacket",
+    "price": 2799,
+    "category": "Apparels",
+    "brand": "Brand D",
+    "gender": "Male",
+    "sleeve": "Full",
+    "color": "Black",
+    "stock": true,
+    "image": "/images/products/jacket1.jpg",
+    "customizationFee": 220,
+    "views": ["front", "back"],
+    "images": {
+      "front": "/images/products/jacket1.jpg",
+      "back": "/images/products/jacket1.jpg"
+    }
+  },
+  {
+    "id": 5,
+    "name": "Professional Trousers",
+    "type": "trousers",
+    "price": 1899,
+    "category": "Apparels",
+    "brand": "Brand A",
+    "gender": "Male",
+    "sleeve": "None",
+    "color": "Navy",
+    "stock": true,
+    "image": "/images/products/trousers1.jpg",
+    "customizationFee": 150,
+    "views": ["side"],
+    "images": {
+      "side": "/images/products/trousers1.jpg"
+    }
+  },
+  {
+    "id": 6,
+    "name": "Corporate Uniform Set",
+    "type": "uniform",
+    "price": 4299,
+    "category": "Apparels",
+    "brand": "Brand B",
+    "gender": "Unisex",
+    "sleeve": "Full",
+    "color": "White",
+    "stock": true,
+    "image": "/images/products/uniform1.jpg",
+    "customizationFee": 300,
+    "views": ["front", "back", "side"],
+    "images": {
+      "front": "/images/products/uniform1.jpg",
+      "back": "/images/products/uniform1.jpg",
+      "side": "/images/products/uniform1.jpg"
+    }
+  },
+  {
+    "id": 7,
+    "name": "Branded Laptop Bag",
+    "type": "bag",
+    "price": 2299,
+    "category": "Bags",
+    "brand": "Brand C",
+    "gender": "Unisex",
+    "sleeve": "None",
+    "color": "Black",
+    "stock": true,
+    "image": "/images/products/laptop-bag1.jpg",
+    "customizationFee": 200,
+    "views": ["front", "back"],
+    "images": {
+      "front": "/images/products/laptop-bag1.jpg",
+      "back": "/images/products/laptop-bag1.jpg"
+    }
+  },
+  {
+    "id": 8,
+    "name": "Executive Briefcase",
+    "type": "briefcase",
+    "price": 3899,
+    "category": "Bags",
+    "brand": "Brand D",
+    "gender": "Unisex",
+    "sleeve": "None",
+    "color": "Brown",
+    "stock": true,
+    "image": "/images/products/briefcase1.jpg",
+    "customizationFee": 250,
+    "views": ["front", "side"],
+    "images": {
+      "front": "/images/products/briefcase1.jpg",
+      "side": "/images/products/briefcase1.jpg"
+    }
+  },
+  {
+    "id": 9,
+    "name": "Corporate Water Bottle",
+    "type": "bottle",
+    "price": 599,
+    "category": "Drinkware",
+    "brand": "Brand A",
+    "gender": "Unisex",
+    "sleeve": "None",
+    "color": "Silver",
+    "stock": true,
+    "image": "/images/products/bottle1.jpg",
+    "customizationFee": 100,
+    "views": ["front"],
+    "images": {
+      "front": "/images/products/bottle1.jpg"
+    }
+  },
+  {
+    "id": 10,
+    "name": "Premium Coffee Mug Set",
+    "type": "mug",
+    "price": 899,
+    "category": "Drinkware",
+    "brand": "Brand B",
+    "gender": "Unisex",
+    "sleeve": "None",
+    "color": "White",
+    "stock": true,
+    "image": "/images/products/mug-set1.jpg",
+    "customizationFee": 120,
+    "views": ["front", "back"],
+    "images": {
+      "front": "/images/products/mug-set1.jpg",
+      "back": "/images/products/mug-set1.jpg"
+    }
+  },
+  {
+    "id": 11,
+    "name": "Branded Notebook",
+    "type": "notebook",
+    "price": 299,
+    "category": "Electronics",
+    "brand": "Brand C",
+    "gender": "Unisex",
+    "sleeve": "None",
+    "color": "Blue",
+    "stock": true,
+    "image": "/images/products/notebook1.jpg",
+    "customizationFee": 150,
+    "views": ["front", "back"],
+    "images": {
+      "front": "/images/products/notebook1.jpg",
+      "back": "/images/products/pen-set1.jpg"
+    }
+  },
+  {
+    "id": 12,
+    "name": "Corporate Pen Set",
+    "type": "pen",
+    "price": 799,
+    "category": "Electronics",
+    "brand": "Brand D",
+    "gender": "Unisex",
+    "sleeve": "None",
+    "color": "Gold",
+    "stock": true,
+    "image": "/images/products/pen-set1.jpg",
+    "customizationFee": 80,
+    "views": ["front"],
+    "images": {
+      "front": "/images/products/pen-set1.jpg"
+    }
+  }
+]
