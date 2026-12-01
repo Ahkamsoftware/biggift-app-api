@@ -1,0 +1,2 @@
+# Cloudinary for image uploads
+cloudinary>=1.36.0

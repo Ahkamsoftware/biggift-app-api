@@ -1,0 +1,14 @@
+-r requirements.txt
+
+# Testing
+pytest
+pytest-asyncio
+httpx
+
+# Environment
+python-dotenv
+
+# Code Quality
+black
+flake8
+isort

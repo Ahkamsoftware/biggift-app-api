@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BigGift — Razorpay Integration Test</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg: #0d0f14;
+      --surface: #161b27;
+      --surface2: #1e2536;
+      --border: rgba(255, 255, 255, 0.08);
+      --accent: #6366f1;
+      --accent-glow: rgba(99, 102, 241, 0.25);
+      --green: #22c55e;
+      --red: #ef4444;
+      --yellow: #f59e0b;
+      --text: #e2e8f0;
+      --muted: #64748b;
+      --radius: 12px;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px;
+    }
+
+    /* ── Header ── */
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 32px;
+    }
+
+    .logo {
+      width: 44px;
+      height: 44px;
+      background: var(--accent);
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+    }
+
+    .header h1 {
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .header .sub {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .badge {
+      margin-left: auto;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--yellow);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    /* ── Layout ── */
+    .grid {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 900px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ── Card ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+    }
+
+    .card+.card {
+      margin-top: 16px;
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted);
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-title .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    /* ── Form ── */
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 5px;
+      font-weight: 500;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      transition: border 0.2s;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    /* ── Buttons ── */
+    .btn {
+      width: 100%;
+      padding: 11px 20px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: #4f52e0;
+      transform: translateY(-1px);
+    }
+
+    .btn-success {
+      background: rgba(34, 197, 94, 0.15);
+      color: var(--green);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+    }
+
+    .btn-success:hover {
+      background: rgba(34, 197, 94, 0.25);
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.1);
+      color: var(--red);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .btn-danger:hover {
+      background: rgba(239, 68, 68, 0.2);
+    }
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+
+    .btn-sm {
+      padding: 7px 14px;
+      font-size: 13px;
+      width: auto;
+    }
+
+    /* ── Status / Log ── */
+    .log-box {
+      background: #0a0c12;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+      line-height: 1.7;
+      max-height: 260px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    .log-success {
+      color: var(--green);
+    }
+
+    .log-error {
+      color: var(--red);
+    }
+
+    .log-info {
+      color: #60a5fa;
+    }
+
+    .log-warn {
+      color: var(--yellow);
+    }
+
+    /* ── Token pill ── */
+    .token-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+    }
+
+    .token-pill .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .token-pill .token-text {
+      font-size: 11px;
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+
+    /* ── Step tracker ── */
+    .steps {
+      display: flex;
+      gap: 0;
+      margin-bottom: 24px;
+    }
+
+    .step {
+      flex: 1;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 8px 4px;
+      border-bottom: 2px solid var(--border);
+      color: var(--muted);
+      transition: all 0.3s;
+    }
+
+    .step.active {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .step.done {
+      color: var(--green);
+      border-color: var(--green);
+    }
+
+    /* ── Cart item ── */
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .cart-item:last-child {
+      border-bottom: none;
+    }
+
+    .cart-item .name {
+      font-weight: 500;
+    }
+
+    .cart-item .price {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* ── Amount summary ── */
+    .amount-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      padding: 6px 0;
+      color: var(--muted);
+    }
+
+    .amount-row.total {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      border-top: 1px solid var(--border);
+      margin-top: 8px;
+      padding-top: 12px;
+    }
+
+    .amount-row.total .val {
+      color: var(--accent);
+    }
+
+    /* ── Pay button ── */
+    .pay-btn {
+      width: 100%;
+      margin-top: 18px;
+      padding: 14px;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      border: none;
+      border-radius: 10px;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: all 0.2s;
+      box-shadow: 0 4px 20px rgba(99, 102, 241, 0.35);
+    }
+
+    .pay-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 28px rgba(99, 102, 241, 0.5);
+    }
+
+    .pay-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    /* ── Success state ── */
+    .success-banner {
+      background: rgba(34, 197, 94, 0.08);
+      border: 1px solid rgba(34, 197, 94, 0.25);
+      border-radius: 10px;
+      padding: 20px;
+      text-align: center;
+      display: none;
+    }
+
+    .success-banner .icon {
+      font-size: 40px;
+      margin-bottom: 10px;
+    }
+
+    .success-banner h3 {
+      color: var(--green);
+      font-size: 18px;
+      margin-bottom: 6px;
+    }
+
+    .success-banner p {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .success-detail {
+      background: var(--surface2);
+      border-radius: 8px;
+      padding: 12px;
+      margin-top: 14px;
+      text-align: left;
+      font-size: 12px;
+      line-height: 1.8;
+    }
+
+    /* ── Divider ── */
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 18px 0;
+    }
+
+    .section-label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* ── scrollbar ── */
+    ::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 4px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="header">
+    <div class="logo">🎁</div>
+    <div>
+      <h1>BigGift — Payment Test</h1>
+      <div class="sub">Razorpay End-to-End Integration Testbed</div>
+    </div>
+    <div class="badge">TEST MODE</div>
+  </div>
+
+  <!-- Step Tracker -->
+  <div class="steps">
+    <div class="step active" id="step1">1. Login</div>
+    <div class="step" id="step2">2. Cart</div>
+    <div class="step" id="step3">3. Checkout</div>
+    <div class="step" id="step4">4. Pay</div>
+    <div class="step" id="step5">5. Confirm</div>
+  </div>
+
+  <div class="grid">
+
+    <!-- ══ LEFT COLUMN ══ -->
+    <div>
+
+      <!-- Auth Card -->
+      <div class="card">
+        <div class="card-title"><span class="dot"></span>Authentication</div>
+
+        <!-- Token status -->
+        <div class="token-pill">
+          <div class="status-dot" id="authDot" style="background: var(--red)"></div>
+          <div class="token-text" id="tokenText">Not logged in</div>
+        </div>
+
+        <div class="form-group">
+          <label>API Base URL</label>
+          <input id="baseUrl" value="http://localhost:8000/api/v1" />
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input id="email" type="email" value="superadmin@biggift.com" />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input id="password" type="password" value="admin123" />
+        </div>
+        <button class="btn btn-primary" onclick="doLogin()">🔐 Login</button>
+      </div>
+
+      <!-- Add to Cart Card -->
+      <div class="card">
+        <div class="card-title"><span class="dot"></span>Add Item to Cart</div>
+        <div class="form-group">
+          <label>Product ID</label>
+          <input id="productId" type="number" value="1" />
+        </div>
+        <div class="form-group">
+          <label>Variant ID (optional)</label>
+          <input id="variantId" type="number" placeholder="Leave blank if no variant" />
+        </div>
+        <div class="form-group">
+          <label>Quantity</label>
+          <input id="quantity" type="number" value="1" min="1" />
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-success" onclick="addToCart()">🛒 Add to Cart</button>
+          <button class="btn btn-danger btn-sm" onclick="clearCart()">🗑</button>
+        </div>
+      </div>
+
+      <!-- Shipping Card -->
+      <div class="card">
+        <div class="card-title"><span class="dot"></span>Shipping Address</div>
+        <div class="form-group">
+          <label>Address Line 1</label>
+          <input id="addr1" value="123 MG Road" />
+        </div>
+        <div class="form-group">
+          <label>City</label>
+          <input id="city" value="Mumbai" />
+        </div>
+        <div class="form-group">
+          <label>State</label>
+          <input id="state" value="Maharashtra" />
+        </div>
+        <div class="form-group">
+          <label>Pincode</label>
+          <input id="pincode" value="400001" />
+        </div>
+        <div class="form-group">
+          <label>Phone</label>
+          <input id="phone" value="9876543210" />
+        </div>
+        <button class="btn btn-primary" onclick="doCheckout()">🚀 Initiate Checkout</button>
+      </div>
+
+    </div>
+
+    <!-- ══ RIGHT COLUMN ═�        <div id="cartItems" style="min-height:60px; color:var(--muted); font-size:13px;">
+          Click "View Cart" to load items.
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="amount-row"><span>Subtotal</span><span id="subtotal">—</span></div>
+        <div class="amount-row"><span>Tax (GST)</span><span id="tax">—</span></div>
+        <div class="amount-row"><span>Shipping</span><span id="shipping">—</span></div>
+        <div class="amount-row total"><span>Total</span><span class="val" id="total">—</span></div>
+
+        <div style="display:flex; gap:8px; margin-top:14px;">
+          <button class="btn btn-success" onclick="viewCart()">🔄 View Cart</button>
+        </div>
+      </div>
+
+      <!-- Payment Panel -->
+      <div class="card">
+        <div class="card-title"><span class="dot"></span>Payment</div>
+
+        <!-- Hidden until checkout initiated -->
+        <div id="rzpDetails" style="display:none;">
+          <div class="section-label">Razorpay Session</div>
+          <div class="amount-row"><span>Internal Order ID</span><span id="rzpInternalId"
+              style="color:var(--accent)">—</span></div>
+          <div class="amount-row"><span>Order Number</span><span id="rzpOrderNum">—</span></div>
+          <div class="amount-row"><span>Razorpay Order ID</span><span id="rzpOrderId"
+              style="font-size:11px;color:var(--muted)">—</span></div>
+          <div class="amount-row"><span>Amount</span><span id="rzpAmount"
+              style="color:var(--green); font-weight:700">—</span></div>
+          <div class="divider"></div>
+        </div>
+
+        <button class="pay-btn" id="payBtn" disabled onclick="openRazorpay()">
+          💳 Pay with Razorpay
+        </button>
+
+        <!-- Success Banner -->
+        <div class="success-banner" id="successBanner">
+          <div class="icon">✅</div>
+          <h3>Payment Confirmed!</h3>
+          <p>Order has been confirmed by the backend.</p>
+          <div class="success-detail" id="successDetail"></div>
+        </div>
+      </div>
+
+      <!-- API Log -->
+      <div class="card">
+        <div class="card-title"><span class="dot"></span>API Log</div>
+        <div class="log-box" id="logBox">Waiting for actions...\n</div>
+        <button class="btn btn-danger btn-sm" style="margin-top:10px;" onclick="clearLog()">Clear Log</button>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // ── State ──────────────────────────────────────────────────
+    let TOKEN = '';
+    let checkout_data = null;  // { order_id, razorpay_order_id, razorpay_key, amount }
+
+    // ── Helpers ────────────────────────────────────────────────
+    function base() { return document.getElementById('baseUrl').value.replace(/\/$/, ''); }
+
+    function headers(contentType = true) {
+      const h = { 'Authorization': `Bearer ${TOKEN}` };
+      if (contentType) h['Content-Type'] = 'application/json';
+      return h;
+    }
+
+    function log(msg, type = 'info') {
+      const box = document.getElementById('logBox');
+      const time = new Date().toLocaleTimeString();
+      const cls = `log-${type}`;
+      box.innerHTML += `<span class="${cls}">[${time}] ${msg}</span>\n`;
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function clearLog() { document.getElementById('logBox').innerHTML = ''; }
+
+    function setStep(n) {
+      for (let i = 1; i <= 5; i++) {
+        const el = document.getElementById(`step${i}`);
+        el.className = 'step' + (i < n ? ' done' : i === n ? ' active' : '');
+      }
+    }
+
+    function fmtINR(amount) {
+      return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(amount);
+    }
+
+    // ── API Calls ──────────────────────────────────────────────
+
+    async function doLogin() {
+      const email = document.getElementById('email').value;
+      const pwd = document.getElementById('password').value;
+      log(`🔐 Logging in as ${email}...`);
+      try {
+        const res = await fetch(`${base()}/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: email, password: pwd, })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || data.detail || JSON.stringify(data));
+
+        TOKEN = data.access_token;
+        document.getElementById('authDot').style.background = 'var(--green)';
+        document.getElementById('tokenText').textContent = `Bearer ${TOKEN.substring(0, 28)}...`;
+        log(`✅ Login OK — token received`, 'success');
+        setStep(2);
+        await viewCart();
+      } catch (e) {
+        log(`❌ Login failed: ${e.message}`, 'error');
+      }
+    }
+
+    async function viewCart() {
+      if (!TOKEN) { log('⚠️ Login first!', 'warn'); return; }
+      log('🛒 Fetching cart summary...');
+      try {
+        const res = await fetch(`${base()}/customer/cart`, { headers: headers(false) });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || data.detail || JSON.stringify(data));
+
+        // Render items with removal support
+        const items = data.items || [];
+        const box = document.getElementById('cartItems');
+        if (items.length === 0) {
+          box.innerHTML = '<div style="color:var(--muted);font-size:13px;">Cart is empty — add items first.</div>';
+        } else {
+          box.innerHTML = items.map(it => `
+          <div class="cart-item">
+            <div style="display:flex; gap:10px; align-items:center;">
+              <div style="width:32px; height:32px; background:var(--surface2); border-radius:4px; overflow:hidden;">
+                ${it.product_thumbnail_url ? `<img src="${it.product_thumbnail_url}" style="width:100%; height:100%; object-fit:cover;">` : '🎁'}
+              </div>
+              <span>
+                <span class="name">${it.product_name}</span>
+                <span style="color:var(--muted);font-size:11px;display:block;">${it.product_sku} &nbsp;·&nbsp; Qty: ${it.quantity}</span>
+              </span>
+            </div>
+            <div style="text-align:right;">
+              <span class="price">${it.formatted_total_price}</span>
+              <button onclick="removeItem(${it.id})" style="background:none; border:none; color:var(--red); font-size:10px; cursor:pointer; display:block; margin-left:auto; padding:2px;">Remove</button>
+            </div>
+          </div>
+        `).join('');
+        }
+
+        document.getElementById('subtotal').textContent = data.formatted_subtotal;
+        document.getElementById('tax').textContent = data.formatted_tax;
+        document.getElementById('shipping').textContent = data.formatted_shipping || '₹0.00';
+        document.getElementById('total').textContent = data.formatted_total;
+
+        log(`✅ Cart synced: ${items.length} items, Total: ${data.formatted_total}`, 'success');
+        if (items.length > 0) setStep(3);
+      } catch (e) {
+        log(`❌ Cart fetch failed: ${e.message}`, 'error');
+      }
+    }
+
+    async function addToCart() {
+      if (!TOKEN) { log('⚠️ Login first!', 'warn'); return; }
+      const productId = parseInt(document.getElementById('productId').value);
+      const variantIdRaw = document.getElementById('variantId').value;
+      const quantity = parseInt(document.getElementById('quantity').value);
+      const body = { product_id: productId, quantity };
+      if (variantIdRaw) body.variant_id = parseInt(variantIdRaw);
+
+      log(`➕ Adding product_id=${productId} to cart...`);
+      try {
+        const res = await fetch(`${base()}/customer/cart/items`, {
+          method: 'POST', headers: headers(), body: JSON.stringify(body)
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || data.detail || JSON.stringify(data));
+        log(`✅ Item added successfully`, 'success');
+        await viewCart();
+      } catch (e) {
+        log(`❌ Add to cart failed: ${e.message}`, 'error');
+      }
+    }
+
+    async function removeItem(itemId) {
+      log(`🗑 Removing item ${itemId}...`);
+      try {
+        const res = await fetch(`${base()}/customer/cart/items/${itemId}`, {
+          method: 'DELETE', headers: headers(false)
+        });
+        if (res.status === 204) { log(`✅ Item removed`, 'success'); await viewCart(); }
+        else { const d = await res.json(); throw new Error(d.error || d.detail); }
+      } catch (e) {
+        log(`❌ Remove failed: ${e.message}`, 'error');
+      }
+    }
+
+    async function clearCart() {
+      if (!TOKEN) { log('⚠️ Login first!', 'warn'); return; }
+      log('🗑 Clearing entire cart...');
+      try {
+        const res = await fetch(`${base()}/customer/cart/clear`, {
+          method: 'DELETE', headers: headers(false)
+        });
+        if (res.status === 204) { log('✅ Cart cleared', 'success'); await viewCart(); }
+        else { const d = await res.json(); throw new Error(d.error || d.detail); }
+      } catch (e) {
+        log(`❌ Clear cart failed: ${e.message}`, 'error');
+      }
+    }
+
+    async function doCheckout() {
+      if (!TOKEN) { log('⚠️ Login first!', 'warn'); return; }
+      const body = {
+        line1: document.getElementById('addr1').value,
+        city: document.getElementById('city').value,
+        state: document.getElementById('state').value,
+        pincode: document.getElementById('pincode').value,
+        phone: document.getElementById('phone').value,
+      };
+      log('🚀 Promoting cart to order...');
+      try {
+        const res = await fetch(`${base()}/customer/checkout`, {
+          method: 'POST', headers: headers(), body: JSON.stringify(body)
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || data.detail || JSON.stringify(data));
+
+        checkout_data = data;
+        log(`✅ Order Created: #${data.order_number} (Internal ID: ${data.order_id})`, 'success');
+
+        // Update payment info
+        document.getElementById('rzpDetails').style.display = 'block';
+        document.getElementById('rzpInternalId').textContent = data.order_id;
+        document.getElementById('rzpOrderNum').textContent = data.order_number;
+        document.getElementById('rzpOrderId').textContent = data.razorpay_order_id || 'N/A';
+        document.getElementById('rzpAmount').textContent = fmtINR(data.amount);
+
+        if (data.razorpay_order_id) {
+          document.getElementById('payBtn').disabled = false;
+          setStep(4);
+        }
+      } catch (e) {
+        log(`❌ Checkout failed: ${e.message}`, 'error');
+      }
+    }
+
+    function openRazorpay() {
+      if (!checkout_data || !checkout_data.razorpay_order_id) return;
+      log('💳 Opening Razorpay modal...');
+
+      const options = {
+        key: checkout_data.razorpay_key,
+        amount: Math.round(checkout_data.amount * 100),
+        currency: 'INR',
+        name: 'BigGift',
+        description: `Order #${checkout_data.order_number}`,
+        order_id: checkout_data.razorpay_order_id,
+        prefill: {
+          email: document.getElementById('email').value,
+          contact: document.getElementById('phone').value,
+        },
+        handler: async function (response) {
+          log('🎉 Razorpay success!', 'success');
+          setStep(5);
+          await confirmPayment(response);
+        },
+        modal: { ondismiss: () => log('⚠️ Modal closed', 'warn') }
+      };
+
+      const rzp = new Razorpay(options);
+      rzp.open();
+    }
+
+    async function confirmPayment(rzpResponse) {
+      log('📡 Verifying with backend...');
+      try {
+        const body = {
+          order_id: checkout_data.order_id,
+          razorpay_payment_id: rzpResponse.razorpay_payment_id,
+          razorpay_signature: rzpResponse.razorpay_signature,
+        };
+        const res = await fetch(`${base()}/customer/checkout/${checkout_data.order_id}/confirm-payment`, {
+          method: 'POST', headers: headers(), body: JSON.stringify(body)
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || data.detail);
+
+        log(`✅ Payment confirmed for #${data.order_number}`, 'success');
+        showSuccess(data);
+      } catch (e) {
+        log(`❌ Confirmation failed: ${e.message}`, 'error');
+      }
+    }
+
+    function showSuccess(data) {
+      document.getElementById('payBtn').disabled = true;
+      document.getElementById('successBanner').style.display = 'block';
+      document.getElementById('successDetail').innerHTML = `
+        <b>Order Status:</b> ${data.status}<br>
+        <b>Payment Status:</b> ${data.payment_status}<br>
+        <b>Internal ID:</b> ${data.id}
+      `;
+    }
+  </script>
+</body>
+</html>
+
+        log(`❌ Backend confirmation failed: ${e.message}`, 'error');
+        log('   Note: Webhook will auto-confirm if RAZORPAY_WEBHOOK_SECRET is set.', 'warn');
+      }
+    }
+
+    function showSuccess(data) {
+      document.getElementById('payBtn').disabled = true;
+      const banner = document.getElementById('successBanner');
+      banner.style.display = 'block';
+      document.getElementById('successDetail').innerHTML = Object.entries(data)
+        .map(([k, v]) => `<b>${k}:</b> ${v}`)
+        .join('<br>');
+      setStep(5);
+    }
+  </script>
+</body>
+
+</html>

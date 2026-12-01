@@ -1,0 +1,1281 @@
+from decimal import Decimal
+from fastapi import (
+    APIRouter,
+    Depends,
+    HTTPException,
+    status,
+    Request,
+    UploadFile,
+    Query,
+)
+from app.core.ratelimit import rate_limit
+from fastapi.responses import RedirectResponse
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import select
+from typing import List, Optional
+
+from app.core.db import get_session
+from app.auth.dependencies import get_current_active_user, get_optional_current_user
+from app.rbac.dependencies import require_permission
+from app.core.tenant_context import (
+    get_vendor_id_from_context,
+    require_tenant_context,
+    TenantContext,
+)
+from app.users.models import User
+from app.products.service import CatalogService
+from app.products.admin_service import ProductAdminService
+from app.products.vendor_service import ProductVendorService
+from app.core.cloudinary_service import CloudinaryService
+from app.products.schemas import (
+    CategoryRead,
+    SubcategoryRead,
+    ProductRead,
+    ProductUpdate,
+    LeadCapture,
+    VariantRead,
+    VariantCreate,
+    ProductCreateRequest,
+)
+from app.core.permissions import PRODUCT_APPROVE, PRODUCT_CREATE, PRODUCT_UPDATE
+from app.products.models import CatalogLead, UrlRedirect, Product
+from app.products.enums import ProductStatus
+
+router = APIRouter()
+
+# --- Public Catalog Routes ---
+
+
+@router.get(
+    "/categories",
+    response_model=List[CategoryRead],
+    tags=["PUBLIC - PRODUCTS"],
+    summary="Get all product categories",
+    description="""
+    Retrieve complete category hierarchy with subcategories.
+    
+    **Access Control:**
+    - **Role Required**: None (Public endpoint)
+    - **Scope**: Public
+    - **Rate Limited**: No
+    
+    **Returns:**
+    - All active categories
+    - Nested subcategories within each category
+    - Used for navigation menus and category browsing
+    
+    **Caching:**
+    - Heavily cached (5 minutes)
+    - Safe for frequent polling
+    
+    **Example Success Response (200):**
+    ```json
+    [
+      {
+        "id": 1,
+        "name": "Electronics",
+        "slug": "electronics",
+        "description": "Tech gadgets and electronic items",
+        "image_url": "https://cdn.biggift.com/categories/electronics.jpg",
+        "is_active": true,
+        "display_order": 1,
+        "subcategories": [
+          {
+            "id": 10,
+            "name": "Smart Devices",
+            "slug": "smart-devices",
+            "category_id": 1,
+            "is_active": true,
+            "display_order": 1
+          },
+          {
+            "id": 11,
+            "name": "Headphones",
+            "slug": "headphones",
+            "category_id": 1,
+            "is_active": true,
+            "display_order": 2
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "name": "Home & Living",
+        "slug": "home-living",
+        "description": "Home decor and lifestyle products",
+        "subcategories": []
+      }
+    ]
+    ```
+    
+    **Use Cases:**
+    - Main navigation menu
+    - Category filter dropdowns
+    - Catalog organization
+    """
+)
+async def get_categories(db: AsyncSession = Depends(get_session)):
+    """
+    Retrieve all active categories and their subcategories.
+    Used for main navigation and structural browsing.
+    """
+    return await CatalogService.get_active_categories(db)
+
+
+from app.core.pagination import PaginatedParams, PaginatedResponse
+
+
+@router.get(
+    "/browse",
+    response_model=PaginatedResponse[ProductRead],
+    tags=["PUBLIC - PRODUCTS"],
+    summary="Browse product catalog",
+    description="""
+    Browse published products with advanced filtering, sorting, and pagination.
+    
+    **Access Control:**
+    - **Role Required**: None (Public endpoint)
+    - **Optional Auth**: Admins can see draft products when authenticated
+    - **Scope**: Public
+    
+    **Filtering Options:**
+    - `status`: Filter by PUBLISHED, DRAFT (admin only), ARCHIVED
+    - `category_id`: Filter by category
+    - `subcategory_id`: Filter by subcategory
+    - `vendor_id`: Filter by vendor/brand store
+    - `min_price`, `max_price`: Price range filtering
+    - `search`: Full-text search in name and description
+    - `is_customizable`: Filter customizable products
+    
+    **Sorting:**
+    - `sort_by`: name, price, created_at, popularity
+    - `sort_order`: asc, desc
+    
+    **Pagination:**
+    - `page`: Page number (default: 1)
+    - `page_size`: Items per page (default: 20, max: 100)
+    
+    **Caching:**
+    - Public results cached for 2 minutes
+    - Cache key includes all filter parameters
+    
+    **Example Request:**
+    ```
+    GET /api/v1/products/browse?category_id=1&min_price=500&max_price=2000&page=1&page_size=20&sort_by=price&sort_order=asc
+    ```
+    
+    **Example Success Response (200):**
+    ```json
+    {
+      "items": [
+        {
+          "id": 789,
+          "name": "Premium Leather Wallet",
+          "slug": "premium-leather-wallet-789",
+          "description": "Handcrafted genuine leather wallet",
+          "price": "1299.00",
+          "vendor_id": 45,
+          "vendor_name": "Artisan Crafts India",
+          "category_id": 5,
+          "category_name": "Accessories",
+          "subcategory_id": 12,
+          "status": "PUBLISHED",
+          "stock": 50,
+          "images": [
+            "https://res.cloudinary.com/biggift/image/upload/v1/product789_1.jpg"
+          ],
+          "is_customizable": true,
+          "average_rating": 4.5,
+          "total_reviews": 28,
+          "created_at": "2026-02-15T08:00:00Z"
+        }
+      ],
+      "total_count": 150,
+      "page": 1,
+      "page_size": 20,
+      "total_pages": 8
+    }
+    ```
+    
+    **Admin Special Access:**
+    - Admins with `PRODUCT_APPROVE` permission see draft products
+    - Useful for product review and approval workflows
+    
+    **Performance:**
+    - Optimized with database indexing
+    - Cached for public queries
+    - Supports high traffic
+    """,
+    responses={
+        422: {
+            "description": "Validation Error - Invalid filter parameters",
+            "content": {
+                "application/json": {
+                    "example": {
+                        "error": "Validation failed",
+                        "details": [{
+                            "field": "page",
+                            "message": "ensure this value is greater than 0",
+                            "type": "value_error.number"
+                        }],
+                        "status_code": 422,
+                        "path": "/api/v1/products/browse"
+                    }
+                }
+            }
+        }
+    }
+)
+async def browse_catalog(
+    status: Optional[ProductStatus] = None,
+    params: PaginatedParams = Depends(),
+    db: AsyncSession = Depends(get_session),
+    current_user: Optional[User] = Depends(get_optional_current_user),
+):
+    """
+    Paginated endpoint to browse published products.
+    Includes advanced filtering and sorting via global standard.
+    Admins can also see drafts.
+    """
+    from app.core.permissions import PRODUCT_APPROVE
+    from app.rbac.services import PermissionResolver
+
+    # Check if user is admin or should see drafts
+    include_drafts = False
+    if current_user:
+        user_perms = await PermissionResolver.resolve_user_permissions(db, current_user)
+        if PermissionResolver.check_permission(
+            current_user, user_perms, PRODUCT_APPROVE
+        ):
+            include_drafts = True
+
+    # Caching Logic for Browse
+    from app.core.cache import cache_service
+
+    # Create a stable cache key
+    cache_key = f"products:browse:{status}:{params.page}:{params.page_size}:{include_drafts}"
+
+    cached_data = await cache_service.get(cache_key)
+    if cached_data:
+        return cached_data
+
+    result = await CatalogService.get_published_products(
+        db,
+        params=params,
+        include_drafts=include_drafts,
+        status_filter=status,
+    )
+
+    # Convert SQLAlchemy models to Pydantic schemas then to dicts
+    serialized_result = {
+        "data": [ProductRead.model_validate(product).model_dump() for product in result["data"]],
+        "meta": result["meta"]
+    }
+
+    # Cache the serialized result
+    await cache_service.set(cache_key, serialized_result, ttl=300)
+
+    return serialized_result
+
+
+@router.get(
+    "/item/{slug}",
+    response_model=ProductRead,
+    dependencies=[Depends(rate_limit(60, 60))],
+    tags=["PUBLIC - PRODUCTS"],
+    summary="Get product details by slug",
+    description="""
+    Retrieve complete product information using URL-friendly slug identifier.
+    
+    **Access Control:**
+    - **Role Required**: None (Public endpoint)
+    - **Optional Auth**: Admins can see draft products
+    - **Scope**: Public
+    - **Rate Limit**: 60 requests per minute per IP
+    
+    **Product Slug:**
+    - Auto-generated from product name (e.g., "premium-leather-wallet-789")
+    - Includes product ID for uniqueness
+    - SEO-friendly URL structure
+    - Stable across name changes (301 redirects handled)
+    
+    **Returns:**
+    - Complete product details
+    - All product images
+    - Vendor information
+    - Stock availability
+    - Customization options (if applicable)
+    - Product variants (size, color, etc.)
+    - Reviews and ratings summary
+    
+    **SEO Features:**
+    - 301 redirects for changed slugs
+    - Canonical URL support
+    - Product not found returns 404
+    
+    **Example Request:**
+    ```
+    GET /api/v1/products/item/premium-leather-wallet-789
+    ```
+    
+    **Example Success Response (200):**
+    ```json
+    {
+      "id": 789,
+      "name": "Premium Leather Wallet",
+      "slug": "premium-leather-wallet-789",
+      "description": "Handcrafted genuine leather wallet with RFID protection. Perfect for corporate gifting.",
+      "price": "1299.00",
+      "vendor_id": 45,
+      "vendor_name": "Artisan Crafts India",
+      "category_id": 5,
+      "category_name": "Accessories",
+      "subcategory_id": 12,
+      "subcategory_name": "Wallets",
+      "sku": "WALLET-LEATHER-001",
+      "stock": 50,
+      "status": "PUBLISHED",
+      "images": [
+        "https://res.cloudinary.com/biggift/image/upload/v1/product789_1.jpg",
+        "https://res.cloudinary.com/biggift/image/upload/v1/product789_2.jpg"
+      ],
+      "is_customizable": true,
+      "customization_instructions": "Name engraving available (max 12 characters)",
+      "specifications": {
+        "material": "Genuine Leather",
+        "color": "Brown",
+        "dimensions": "11cm x 9cm x 2cm",
+        "weight": "120g"
+      },
+      "average_rating": 4.5,
+      "total_reviews": 28,
+      "created_at": "2026-02-15T08:00:00Z",
+      "updated_at": "2026-02-20T14:30:00Z"
+    }
+    ```
+    
+    **Use Cases:**
+    - Product detail pages
+    - Product previews
+    - Sharing product links
+    - Cart item details
+    
+    **Error Responses:**
+    - `404` - Product not found or unavailable
+    - `301` - Slug changed (redirects to new URL)
+    - `429` - Rate limit exceeded
+    """,
+    responses={
+        404: {
+            "description": "Not Found - Product does not exist or is unavailable",
+            "content": {
+                "application/json": {
+                    "example": {
+                        "error": "Product not found or unavailable.",
+                        "status_code": 404,
+                        "path": "/api/v1/products/item/invalid-slug"
+                    }
+                }
+            }
+        },
+        429: {
+            "description": "Too Many Requests - Rate limit exceeded",
+            "content": {
+                "application/json": {
+                    "example": {
+                        "error": "Rate limit exceeded. Try again later.",
+                        "status_code": 429,
+                        "path": "/api/v1/products/item/premium-leather-wallet-789"
+                    }
+                }
+            }
+        }
+    }
+)
+async def get_product_details(
+    slug: str,
+    db: AsyncSession = Depends(get_session),
+    current_user: Optional[User] = Depends(get_optional_current_user),
+):
+    """
+    Fetch full details for a product by slug.
+    Includes 301 redirect logic for changed slugs or discontinued products.
+    """
+    from app.core.permissions import PRODUCT_APPROVE
+    from app.rbac.services import PermissionResolver
+
+    # Check if user is admin
+    include_drafts = False
+    if current_user:
+        user_perms = await PermissionResolver.resolve_user_permissions(db, current_user)
+        if PermissionResolver.check_permission(
+            current_user, user_perms, PRODUCT_APPROVE
+        ):
+            include_drafts = True
+
+    # 1. Fetch product
+    product = await CatalogService.get_product_details(
+        db, slug, include_drafts=include_drafts
+    )
+
+    if product:
+        return product
+
+    # 2. Check for 301 Redirects (SEO Stability)
+    current_path = f"/item/{slug}"
+    result = await db.execute(
+        select(UrlRedirect).where(UrlRedirect.old_path == current_path)
+    )
+    redirect = result.scalar_one_or_none()
+
+    if redirect:
+        return RedirectResponse(
+            url=redirect.new_path, status_code=status.HTTP_301_MOVED_PERMANENTLY
+        )
+
+    # 3. Not found
+    raise HTTPException(
+        status_code=status.HTTP_404_NOT_FOUND,
+        detail="Product not found or unavailable.",
+    )
+
+
+# ========================================================================
+# DEPRECATED: Vendor Dashboard Routes
+# ========================================================================
+# 
+# These routes are DEPRECATED and will be removed in a future version.
+# Product management has been migrated to admin-only.
+# Vendors no longer create or manage products directly.
+#
+# Use admin routes (/admin/products) instead.
+# ========================================================================
+
+
+@router.get("/vendor/inventory", response_model=List[ProductRead], deprecated=True)
+async def get_vendor_inventory(
+    request: Request,
+    category_id: Optional[int] = Query(None),
+    subcategory_id: Optional[int] = Query(None),
+    current_user: User = Depends(get_current_active_user),
+    tenant: TenantContext = Depends(require_tenant_context),
+    db: AsyncSession = Depends(get_session),
+):
+    """
+    DEPRECATED: Fetch all products owned by the authenticated vendor.
+    
+    This endpoint is deprecated. Product management is now admin-only.
+    """
+    raise HTTPException(
+        status_code=status.HTTP_410_GONE,
+        detail="This endpoint is deprecated. Product management is now admin-only. Please contact an administrator."
+    )
+
+
+@router.post(
+    "/vendor/products",
+    response_model=ProductRead,
+    status_code=status.HTTP_201_CREATED,
+    deprecated=True,
+)
+async def vendor_create_product(
+    product_data: ProductCreateRequest,
+    request: Request,
+    current_user: User = Depends(get_current_active_user),
+    tenant: TenantContext = Depends(require_tenant_context),
+    db: AsyncSession = Depends(get_session),
+):
+    """
+    DEPRECATED: Vendor-specific product draft creation.
+    
+    This endpoint is deprecated. Product management is now admin-only.
+    """
+    raise HTTPException(
+        status_code=status.HTTP_410_GONE,
+        detail="This endpoint is deprecated. Product management is now admin-only. Please contact an administrator."
+    )
+
+@router.post("/vendor/submit/{product_id}", deprecated=True)
+async def submit_to_admin(
+    product_id: int,
+    request: Request,
+    current_user: User = Depends(get_current_active_user),
+    tenant: TenantContext = Depends(require_tenant_context),
+    db: AsyncSession = Depends(get_session),
+):
+    """
+    DEPRECATED: Submit a draft vendor product for platform approval.
+    
+    This endpoint is deprecated. Product management is now admin-only.
+    """
+    raise HTTPException(
+        status_code=status.HTTP_410_GONE,
+        detail="This endpoint is deprecated. Product management is now admin-only."
+    )
+
+
+# --- Admin Control Panel Routes ---
+
+
+@router.get(
+    "/admin/pending",
+    response_model=List[ProductRead],
+    summary="List pending product approvals",
+    description="""
+    Retrieve all products awaiting approval for publication.
+    
+    **Access Control:**
+    - **Role Required**: `SUPER_ADMIN` or `SUB_ADMIN`
+    - **Permission Required**: `PRODUCT_APPROVE`
+    - **Scope**: Global (cross-vendor)
+    - **Module**: Product Management
+    
+    **Product Lifecycle:**
+    - DRAFT → Created but not submitted
+    - PENDING → Submitted for approval (shown here)
+    - PUBLISHED → Approved and visible to customers
+    - ARCHIVED → Removed from catalog
+    
+    **Business Purpose:**
+    - Quality control before products go live
+    - Ensure catalog standards
+    - Verify vendor compliance
+    
+    **Returns:**
+    - Products with `status = PENDING`
+    - Sorted by submission date (oldest first)
+    - Includes vendor information
+    
+    **Example Success Response (200):**
+    ```json
+    [
+      {
+        "id": 789,
+        "name": "Premium Leather Wallet",
+        "description": "Handcrafted genuine leather wallet",
+        "price": "1299.00",
+        "vendor_id": 45,
+        "vendor_name": "Artisan Crafts India",
+        "status": "PENDING",
+        "submitted_at": "2026-02-27T09:00:00Z",
+        "created_at": "2026-02-26T14:30:00Z"
+      }
+    ]
+    ```
+    
+    **Next Steps:**
+    - Review product details
+    - Approve via `POST /admin/approve/{product_id}`
+    - Or reject (contact vendor for corrections)
+    
+    **Error Responses:**
+    - `401` - Not authenticated
+    - `403` - Missing PRODUCT_APPROVE permission
+    """,
+    responses={
+        401: {
+            "description": "Unauthorized",
+            "content": {
+                "application/json": {
+                    "example": {
+                        "error": "Could not validate credentials",
+                        "status_code": 401,
+                        "path": "/api/v1/products/admin/pending"
+                    }
+                }
+            }
+        },
+        403: {
+            "description": "Forbidden - Missing permission",
+            "content": {
+                "application/json": {
+                    "example": {
+                        "error": "Permission denied: PRODUCT_APPROVE required",
+                        "status_code": 403,
+                        "path": "/api/v1/products/admin/pending"
+                    }
+                }
+            }
+        }
+    }
+)
+@require_permission(PRODUCT_APPROVE)
+async def list_pending_approvals(
+    request: Request,
+    current_user: User = Depends(get_current_active_user),
+    db: AsyncSession = Depends(get_session),
+):
+    """
+    Platform-wide list of products awaiting publishing approval.
+    """
+    return await ProductAdminService.get_pending_reviews(db)
+
+
+@router.post(
+    "/admin/approve/{product_id}",
+    summary="Approve and publish product",
+    description="""
+    Approve pending product and publish to public catalog.
+    
+    **Access Control:**
+    - **Role Required**: `SUPER_ADMIN` or `SUB_ADMIN`
+    - **Permission Required**: `PRODUCT_APPROVE`
+    - **Scope**: Global
+    - **Module**: Product Management
+    
+    **Approval Actions:**
+    1. Changes product status from PENDING → PUBLISHED
+    2. Product becomes visible in public catalog
+    3. Vendor notified via email
+    4. Audit log created
+    
+    **Pre-Approval Checklist:**
+    - ✓ Product details complete and accurate
+    - ✓ Images meet quality standards
+    - ✓ Pricing reasonable and competitive
+    - ✓ Stock quantity specified
+    - ✓ Category correctly assigned
+    
+    **Example Success Response (200):**
+    ```json
+    {
+      "message": "Product successfully published."
+    }
+    ```
+    
+    **Error Responses:**
+    - `400` - Product already published or invalid status
+    - `401` - Not authenticated
+    - `403` - Missing PRODUCT_APPROVE permission
+    - `404` - Product not found
+    """,
+    responses={
+        400: {
+            "description": "Bad Request - Cannot approve product",
+            "content": {
+                "application/json": {
+                    "example": {
+                        "error": "Approval failed. Product may already be published or missing.",
+                        "status_code": 400,
+                        "path": "/api/v1/products/admin/approve/789"
+                    }
+                }
+            }
+        },
+        403: {
+            "description": "Forbidden - Missing permission",
+            "content": {
+                "application/json": {
+                    "example": {
+                        "error": "Permission denied: PRODUCT_APPROVE required",
+                        "status_code": 403,
+                        "path": "/api/v1/products/admin/approve/789"
+                    }
+                }
+            }
+        },
+        404: {
+            "description": "Not Found - Product does not exist",
+            "content": {
+                "application/json": {
+                    "example": {
+                        "error": "Product not found",
+                        "status_code": 404,
+                        "path": "/api/v1/products/admin/approve/789"
+                    }
+                }
+            }
+        }
+    }
+)
+@require_permission(PRODUCT_APPROVE)
+async def publish_vendor_product(
+    product_id: int,
+    request: Request,
+    current_user: User = Depends(get_current_active_user),
+    db: AsyncSession = Depends(get_session),
+):
+    """
+    Action to publish a vendor product to the global catalog.
+    """
+    success = await ProductAdminService.approve_product(db, product_id, current_user.id)
+    if not success:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Approval failed. Product may already be published or missing.",
+        )
+
+    # Audit Log
+    from app.audit.service import audit_service
+    from app.audit.enums import AuditAction, AuditEntity
+
+    await audit_service.log_action(
+        db,
+        user_id=current_user.id,
+        action=AuditAction.APPROVE,
+        entity_type=AuditEntity.PRODUCT,
+        entity_id=str(product_id),
+        request=request,
+    )
+
+    return {"message": "Product successfully published."}
+
+
+@router.get(
+    "/admin/products",
+    response_model=PaginatedResponse[ProductRead],
+    summary="List all products (admin view)",
+    description="""
+    Browse all products across all vendors with admin-level visibility.
+    
+    **Access Control:**
+    - **Role Required**: `SUPER_ADMIN` or `SUB_ADMIN`
+    - **Permission Required**: `PRODUCT_APPROVE`
+    - **Scope**: Global (cross-vendor)
+    - **Module**: Product Management
+    
+    **Admin Capabilities:**
+    - View products in any status (DRAFT, PENDING, PUBLISHED, ARCHIVED)
+    - See products from all vendors
+    - Access internal metadata not visible to public
+    
+    **Filtering:**
+    - `status`: Filter by product status
+    - `vendor_id`: Filter by vendor
+    - `category_id`, `subcategory_id`: Category filters
+    - Standard pagination parameters
+    
+    **Example Request:**
+    ```
+    GET /api/v1/products/admin/products?status=PENDING&page=1&page_size=20
+    ```
+    
+    **Example Success Response (200):**
+    ```json
+    {
+      "items": [
+        {
+          "id": 789,
+          "name": "Premium Leather Wallet",
+          "slug": "premium-leather-wallet-789",
+          "price": "1299.00",
+          "vendor_id": 45,
+          "vendor_name": "Artisan Crafts India",
+          "status": "PENDING",
+          "stock": 50,
+          "created_at": "2026-02-26T14:30:00Z",
+          "updated_at": "2026-02-27T09:00:00Z"
+        }
+      ],
+      "total_count": 850,
+      "page": 1,
+      "page_size": 20,
+      "total_pages": 43
+    }
+    ```
+    
+    **Use Cases:**
+    - Product approval workflow
+    - Catalog quality monitoring
+    - Vendor product auditing
+    - Bulk operations
+    
+    **Error Responses:**
+    - `401` - Not authenticated
+    - `403` - Missing PRODUCT_APPROVE permission
+    """,
+    responses={
+        403: {
+            "description": "Forbidden - Missing permission",
+            "content": {
+                "application/json": {
+                    "example": {
+                        "error": "Permission denied: PRODUCT_APPROVE required",
+                        "status_code": 403,
+                        "path": "/api/v1/products/admin/products"
+                    }
+                }
+            }
+        }
+    }
+)
+@require_permission(PRODUCT_APPROVE)
+async def list_admin_products(
+    request: Request,
+    current_user: User = Depends(get_current_active_user),
+    status: Optional[ProductStatus] = None,
+    params: PaginatedParams = Depends(),
+    db: AsyncSession = Depends(get_session),
+):
+    """
+    Paginated endpoint for admins to browse all products (including drafts).
+    """
+    result = await ProductAdminService.get_all_products(
+        db, params=params, status_filter=status
+    )
+    
+    # Convert SQLAlchemy models to Pydantic schemas then to dicts
+    return {
+        "data": [ProductRead.model_validate(product).model_dump() for product in result["data"]],
+        "meta": result["meta"]
+    }
+
+
+# --- Admin Product CRUD ---
+
+from app.products.schemas import ProductCreateRequest
+
+
+@router.post(
+    "/admin/products", response_model=ProductRead, status_code=status.HTTP_201_CREATED
+)
+@require_permission(PRODUCT_CREATE)
+async def create_product(
+    product_data: ProductCreateRequest,
+    request: Request,
+    current_user: User = Depends(get_current_active_user),
+    db: AsyncSession = Depends(get_session),
+):
+    """
+    Create a new product (Admin only).
+
+    Supports:
+    - Platform products (vendor_id = NULL)
+    - Brand Store products (vendor_id = specified vendor)
+    - Wizard completeness tracking
+    - Draft or Published status
+    """
+    product = await ProductAdminService.create_platform_product(
+        db, product_data, current_user.id
+    )
+    return product
+
+
+@router.patch("/admin/products/{product_id}", response_model=ProductRead)
+@require_permission(PRODUCT_UPDATE)
+async def update_product(
+    product_id: int,
+    product_data: ProductUpdate,
+    request: Request,
+    current_user: User = Depends(get_current_active_user),
+    db: AsyncSession = Depends(get_session),
+):
+    """
+    Update product details (Admin only).
+
+    Allows partial updates to product fields.
+    Automatically handles slug updates and creates 301 redirects.
+    """
+    product = await ProductAdminService.update_product(db, product_id, product_data)
+    return product
+
+
+@router.delete("/admin/products/{product_id}")
+@require_permission(PRODUCT_UPDATE)
+async def delete_product(
+    product_id: int,
+    request: Request,
+    current_user: User = Depends(get_current_active_user),
+    db: AsyncSession = Depends(get_session),
+):
+    """
+    Delete product (Admin only).
+
+    Performs soft delete by setting status to ARCHIVED.
+    """
+    success = await ProductAdminService.delete_product(db, product_id)
+    return {"message": "Product deleted successfully."}
+
+
+# --- Catalog Lead Capture ---
+
+
+@router.post(
+    "/catalogue/download",
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(rate_limit(5, 60))],
+)
+async def capture_catalog_lead(
+    lead_in: LeadCapture, db: AsyncSession = Depends(get_session)
+):
+    """
+    Capture lead data before catalog download.
+    Stores the user's information for sales follow-up.
+    """
+    lead = CatalogLead(
+        full_name=lead_in.full_name,
+        email=lead_in.email,
+        company_name=lead_in.company_name,
+        phone_number=lead_in.phone_number,
+        catalog_version=lead_in.catalog_version,
+        source_url=lead_in.source_url,
+    )
+    db.add(lead)
+    await db.commit()
+    await db.refresh(lead)
+
+    # In a real scenario, this would trigger a PDF generation or return a signed S3 URL
+    return {
+        "message": "Lead captured successfully. Starting download...",
+        "download_url": "/static/catalogs/latest.pdf",
+    }
+
+
+# ============================================================================
+# PRODUCT FILTERING BY OPTIONS
+# ============================================================================
+
+@router.get(
+    "/filter",
+    response_model=PaginatedResponse[ProductRead],
+    summary="Filter Products by Options",
+    description="""
+    Advanced product filtering by option values.
+    
+    Supports:
+    - Multiple option value selection (AND logic)
+    - Category/subcategory filtering
+    - Price range filtering
+    - Stock availability filtering
+    
+    Example:
+        GET /filter?option_value_ids=12,21&category_id=2&min_price=500&max_price=2000
+    """
+)
+async def filter_products(
+    params: PaginatedParams = Depends(),
+    option_value_ids: Optional[str] = Query(None, description="Comma-separated option value IDs"),
+    category_id: Optional[int] = Query(None, description="Filter by category"),
+    subcategory_id: Optional[int] = Query(None, description="Filter by subcategory"),
+    min_price: Optional[float] = Query(None, description="Minimum price filter"),
+    max_price: Optional[float] = Query(None, description="Maximum price filter"),
+    db: AsyncSession = Depends(get_session),
+):
+    """
+    Filter products by multiple criteria including option values.
+    
+    Returns only products that have variants matching ALL selected options
+    with available stock (quantity > 0).
+    """
+    # Parse option_value_ids from comma-separated string
+    option_values = []
+    if option_value_ids:
+        try:
+            option_values = [int(x.strip()) for x in option_value_ids.split(",") if x.strip()]
+        except ValueError:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Invalid option_value_ids format. Must be comma-separated integers."
+            )
+    
+    # Use filtering service
+    result = await CatalogService.filter_products_by_options(
+        db=db,
+        params=params,
+        option_value_ids=option_values,
+        category_id=category_id,
+        subcategory_id=subcategory_id,
+        min_price=min_price,
+        max_price=max_price,
+    )
+    
+    # Convert SQLAlchemy models to Pydantic schemas then to dicts
+    return {
+        "data": [ProductRead.model_validate(product).model_dump() for product in result["data"]],
+        "meta": result["meta"]
+    }
+
+
+# --- Image Upload ---
+
+from fastapi import File
+from app.core.cloudinary_service import CloudinaryService
+from app.products.extended_schemas import (
+    VariantUpdateRequest,
+    StockUpdateRequest,
+    BulkApproveRequest,
+    BulkArchiveRequest,
+    BulkStockUpdateRequest,
+    CategoryCreateRequest,
+    CategoryUpdateRequest,
+    SubcategoryCreateRequest,
+    SubcategoryUpdateRequest,
+)
+
+cloudinary_service = CloudinaryService()
+
+
+@router.post("/admin/products/{product_id}/images")
+@require_permission(PRODUCT_UPDATE)
+async def upload_product_images(
+    request: Request,
+    product_id: int,
+    files: List[UploadFile] = File(...),
+    current_user: User = Depends(get_current_active_user),
+    db: AsyncSession = Depends(get_session),
+):
+    """
+    Upload product images to Cloudinary.
+
+    Supports multiple image upload (max 10 images).
+    Automatically generates thumbnails.
+    """
+    # Verify product exists
+    from sqlalchemy import select
+
+    result = await db.execute(select(Product).where(Product.id == product_id))
+    product = result.scalar_one_or_none()
+
+    if not product:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Product not found"
+        )
+
+    # Upload images
+    uploaded_images = await cloudinary_service.upload_multiple_images(files, product_id)
+
+    # Update product thumbnail with first image
+    if uploaded_images and not product.thumbnail_url:
+        product.thumbnail_url = uploaded_images[0]["thumbnail_url"]
+        await db.commit()
+
+    return {
+        "message": f"Successfully uploaded {len(uploaded_images)} images",
+        "images": uploaded_images,
+    }
+
+
+# --- Variant Management ---
+
+
+@router.post("/admin/products/{product_id}/variants", response_model=VariantRead)
+@require_permission(PRODUCT_UPDATE)
+async def add_product_variant(
+    product_id: int,
+    variant_data: VariantCreate,
+    request: Request,
+    current_user: User = Depends(get_current_active_user),
+    db: AsyncSession = Depends(get_session),
+):
+    """
+    Add a new variant to existing product.
+    """
+    variant = await ProductAdminService.add_variant(db, product_id, variant_data)
+    return variant
+
+
+@router.patch("/admin/variants/{variant_id}", response_model=VariantRead)
+@require_permission(PRODUCT_UPDATE)
+async def update_variant(
+    variant_id: int,
+    variant_data: VariantUpdateRequest,
+    request: Request,
+    current_user: User = Depends(get_current_active_user),
+    db: AsyncSession = Depends(get_session),
+):
+    """
+    Update variant details.
+    """
+    update_dict = variant_data.model_dump(exclude_unset=True)
+    variant = await ProductAdminService.update_variant(db, variant_id, update_dict)
+    return variant
+
+
+@router.delete("/admin/variants/{variant_id}")
+@require_permission(PRODUCT_UPDATE)
+async def delete_variant(
+    variant_id: int,
+    request: Request,
+    current_user: User = Depends(get_current_active_user),
+    db: AsyncSession = Depends(get_session),
+):
+    """
+    Delete variant.
+    """
+    success = await ProductAdminService.delete_variant(db, variant_id)
+    return {"message": "Variant deleted successfully."}
+
+
+@router.patch("/admin/variants/{variant_id}/stock")
+@require_permission(PRODUCT_UPDATE)
+async def update_variant_stock(
+    variant_id: int,
+    stock_data: StockUpdateRequest,
+    request: Request,
+    current_user: User = Depends(get_current_active_user),
+    db: AsyncSession = Depends(get_session),
+):
+    """
+    Update variant stock quantity.
+    """
+    stock = await ProductAdminService.update_variant_stock(
+        db, variant_id, stock_data.quantity, stock_data.low_stock_threshold
+    )
+    return {"message": "Stock updated successfully.", "stock": stock}
+
+
+# --- Bulk Operations ---
+
+
+@router.post("/admin/bulk/approve")
+@require_permission(PRODUCT_APPROVE)
+async def bulk_approve_products(
+    bulk_data: BulkApproveRequest,
+    request: Request,
+    current_user: User = Depends(get_current_active_user),
+    db: AsyncSession = Depends(get_session),
+):
+    """
+    Bulk approve multiple products.
+    """
+    result = await ProductAdminService.bulk_approve_products(
+        db, bulk_data.product_ids, current_user.id
+    )
+    return result
+
+
+@router.post("/admin/bulk/archive")
+@require_permission(PRODUCT_UPDATE)
+async def bulk_archive_products(
+    bulk_data: BulkArchiveRequest,
+    request: Request,
+    current_user: User = Depends(get_current_active_user),
+    db: AsyncSession = Depends(get_session),
+):
+    """
+    Bulk archive multiple products.
+    """
+    result = await ProductAdminService.bulk_archive_products(db, bulk_data.product_ids)
+    return result
+
+
+@router.post("/admin/bulk/update-stock")
+@require_permission(PRODUCT_UPDATE)
+async def bulk_update_stock(
+    bulk_data: BulkStockUpdateRequest,
+    request: Request,
+    current_user: User = Depends(get_current_active_user),
+    db: AsyncSession = Depends(get_session),
+):
+    """
+    Bulk update stock for multiple variants.
+
+    Request format:
+    {
+        "updates": [
+            {"variant_id": 1, "quantity": 50},
+            {"variant_id": 2, "quantity": 30}
+        ]
+    }
+    """
+    result = await ProductAdminService.bulk_update_stock(db, bulk_data.updates)
+    return result
+
+
+# --- Category Management ---
+
+
+@router.post(
+    "/admin/categories",
+    response_model=CategoryRead,
+    status_code=status.HTTP_201_CREATED,
+)
+@require_permission(PRODUCT_CREATE)
+async def create_category(
+    category_data: CategoryCreateRequest,
+    request: Request,
+    current_user: User = Depends(get_current_active_user),
+    db: AsyncSession = Depends(get_session),
+):
+    """
+    Create new category.
+    """
+    category_dict = category_data.model_dump()
+    category = await ProductAdminService.create_category(db, category_dict)
+    return category
+
+
+@router.patch("/admin/categories/{category_id}", response_model=CategoryRead)
+@require_permission(PRODUCT_UPDATE)
+async def update_category(
+    category_id: int,
+    category_data: CategoryUpdateRequest,
+    request: Request,
+    current_user: User = Depends(get_current_active_user),
+    db: AsyncSession = Depends(get_session),
+):
+    """
+    Update category details.
+    """
+    update_dict = category_data.model_dump(exclude_unset=True)
+    category = await ProductAdminService.update_category(db, category_id, update_dict)
+    return category
+
+
+@router.delete("/admin/categories/{category_id}")
+@require_permission(PRODUCT_UPDATE)
+async def delete_category(
+    category_id: int,
+    request: Request,
+    current_user: User = Depends(get_current_active_user),
+    db: AsyncSession = Depends(get_session),
+):
+    """
+    Delete category (soft delete).
+    """
+    success = await ProductAdminService.delete_category(db, category_id)
+    return {"message": "Category deleted successfully."}
+
+
+@router.post(
+    "/admin/subcategories",
+    response_model=SubcategoryRead,
+    status_code=status.HTTP_201_CREATED,
+)
+@require_permission(PRODUCT_CREATE)
+async def create_subcategory(
+    subcategory_data: SubcategoryCreateRequest,
+    request: Request,
+    current_user: User = Depends(get_current_active_user),
+    db: AsyncSession = Depends(get_session),
+):
+    """
+    Create new subcategory.
+    """
+    subcategory_dict = subcategory_data.model_dump()
+    subcategory = await ProductAdminService.create_subcategory(db, subcategory_dict)
+    return subcategory
+
+
+@router.patch("/admin/subcategories/{subcategory_id}", response_model=SubcategoryRead)
+@require_permission(PRODUCT_UPDATE)
+async def update_subcategory(
+    subcategory_id: int,
+    subcategory_data: SubcategoryUpdateRequest,
+    request: Request,
+    current_user: User = Depends(get_current_active_user),
+    db: AsyncSession = Depends(get_session),
+):
+    """
+    Update subcategory details.
+    """
+    update_dict = subcategory_data.model_dump(exclude_unset=True)
+    subcategory = await ProductAdminService.update_subcategory(
+        db, subcategory_id, update_dict
+    )
+    return subcategory
+
+
+@router.delete("/admin/subcategories/{subcategory_id}")
+@require_permission(PRODUCT_UPDATE)
+async def delete_subcategory(
+    subcategory_id: int,
+    request: Request,
+    current_user: User = Depends(get_current_active_user),
+    db: AsyncSession = Depends(get_session),
+):
+    """
+    Delete subcategory (soft delete).
+    """
+    success = await ProductAdminService.delete_subcategory(db, subcategory_id)
+    return {"message": "Subcategory deleted successfully."}

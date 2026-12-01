@@ -1,0 +1,14 @@
+# CMS Scheduler Cron Jobs
+# Add these to your crontab or use a scheduler like APScheduler/Celery Beat
+
+# Auto-publish scheduled content (every minute)
+* * * * * cd /path/to/dev_biggift && python scripts/cms_scheduler.py auto-publish >> /var/log/cms_auto_publish.log 2>&1
+
+# Auto-unpublish expired content (every minute)
+* * * * * cd /path/to/dev_biggift && python scripts/cms_scheduler.py auto-unpublish >> /var/log/cms_auto_unpublish.log 2>&1
+
+# Cleanup unused media (monthly, 1st day at 2 AM)
+0 2 1 * * cd /path/to/dev_biggift && python scripts/cms_scheduler.py media-cleanup >> /var/log/cms_media_cleanup.log 2>&1
+
+# Cleanup old leads (daily at 3 AM)
+0 3 * * * cd /path/to/dev_biggift && python scripts/cms_scheduler.py lead-cleanup >> /var/log/cms_lead_cleanup.log 2>&1

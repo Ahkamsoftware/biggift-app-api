@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biggy Points Sandbox | Unified Wallet Test</title>
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --bg: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --border: rgba(255, 255, 255, 0.1);
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+            --success: #22c55e;
+            --error: #ef4444;
+            --accent: #c084fc;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: radial-gradient(circle at top right, #1e1b4b, #0f172a);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 2rem;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            margin-bottom: 3rem;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 600;
+            background: linear-gradient(to right, #818cf8, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .role-selector {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .role-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            padding: 0.75rem 1.5rem;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .role-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.4);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 1.5rem;
+        }
+
+        .side-col {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        h2 {
+            font-size: 1.1rem;
+            margin-bottom: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: var(--primary);
+        }
+
+        .step-num {
+            background: var(--primary);
+            color: white;
+            width: 1.5rem;
+            height: 1.5rem;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.35rem;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        input,
+        textarea,
+        select {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border);
+            border-radius: 0.75rem;
+            padding: 0.75rem;
+            color: white;
+            font-family: inherit;
+            font-size: 0.9rem;
+            transition: border-color 0.2s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        button {
+            width: 100%;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 0.75rem;
+            padding: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-top: 0.5rem;
+        }
+
+        button:hover {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+
+        button.secondary {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+        }
+
+        .console {
+            background: #020617;
+            border: 1px solid #1e293b;
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            height: 600px;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .console-header {
+            position: sticky;
+            top: 0;
+            background: #020617;
+            padding-bottom: 1rem;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid #1e293b;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .log-entry {
+            padding: 0.4rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+            word-break: break-all;
+        }
+
+        .log-time {
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            margin-right: 0.5rem;
+        }
+
+        .log-err {
+            color: var(--error);
+        }
+
+        .log-success {
+            color: var(--success);
+        }
+
+        .log-info {
+            color: var(--accent);
+        }
+
+        .balance-badge {
+            background: rgba(34, 197, 94, 0.1);
+            color: var(--success);
+            padding: 0.5rem 1rem;
+            border-radius: 0.75rem;
+            display: inline-block;
+            font-weight: 600;
+            margin-top: 1rem;
+        }
+
+        .split-item {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        pre {
+            font-size: 0.7rem;
+            margin-top: 0.5rem;
+            color: #cbd5e1;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Biggy Points Sandbox</h1>
+            <p style="color: var(--text-muted)">Unified Test Suite for Wallet Operations & Splits</p>
+        </header>
+
+        <div class="role-selector">
+            <button class="role-btn active" onclick="switchRole('admin')">Platform Admin</button>
+            <button class="role-btn" onclick="switchRole('vendor')">Vendor Admin</button>
+            <button class="role-btn" onclick="switchRole('employee')">Vendor Employee</button>
+        </div>
+
+        <div class="grid">
+            <div class="side-col">
+                <!-- Authentication Card -->
+                <div class="card">
+                    <h2><span class="step-num">1</span> Auth Session</h2>
+                    <div class="form-group">
+                        <label>Login Email</label>
+                        <input type="text" id="email" value="admin@example.com">
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="password" value="password123">
+                    </div>
+                    <button onclick="login()">Login & Fetch Profile</button>
+                    <div id="profileInfo" style="margin-top: 1rem; font-size: 0.8rem;"></div>
+                </div>
+
+                <!-- Admin Action Card -->
+                <div id="panel-admin" class="card role-panel">
+                    <h2><span class="step-num">2</span> Direct Credit</h2>
+                    <p style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 1rem;">No payment gateway
+                        required.</p>
+                    <div class="form-group">
+                        <label>Target Vendor ID</label>
+                        <input type="number" id="admin-vendor-id" value="1">
+                    </div>
+                    <div class="form-group">
+                        <label>Amount (INR)</label>
+                        <input type="number" id="admin-amount" value="1000">
+                    </div>
+                    <div class="form-group">
+                        <label>Reference/Note</label>
+                        <input type="text" id="admin-ref" placeholder="Offline Invoice #123">
+                    </div>
+                    <button onclick="adminDirectCredit()" style="background: var(--accent)">Apply Direct Credit</button>
+                </div>
+
+                <!-- Vendor Action Card -->
+                <div id="panel-vendor" class="card role-panel hidden">
+                    <h2><span class="step-num">2</span> Wallet Operations</h2>
+                    
+                    <!-- NEW: Manual Allocation Section -->
+                    <div style="margin-bottom: 2rem; border-bottom: 1px solid var(--border); padding-bottom: 1.5rem;">
+                        <h3 style="font-size: 0.9rem; margin-bottom: 1rem; color: var(--accent);">Internal Allocation (From Balance)</h3>
+                        <p style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 1rem;">Transfer points you already own to your staff.</p>
+                        <div class="form-group">
+                            <button class="secondary" onclick="loadEmployees()" style="font-size: 0.75rem; margin-bottom: 0.5rem;">Fetch Employee List</button>
+                            <select id="alloc-employee-id">
+                                <option value="">-- Select Employee --</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <input type="number" id="alloc-amount" placeholder="Amount to Distribute (₹)">
+                        </div>
+                        <button onclick="allocatePoints()" style="background: var(--accent);">Credit Employee Wallet</button>
+                    </div>
+
+                    <!-- Existing Top-up Section -->
+                    <div>
+                        <h3 style="font-size: 0.9rem; margin-bottom: 1rem; color: var(--success);">Purchase/Top-up (Razorpay)</h3>
+                        <div class="form-group">
+                            <label>Purchase Amount</label>
+                            <input type="number" id="vendor-amount" value="5000">
+                        </div>
+
+                        <div id="split-section" style="margin-top: 1.5rem; border-top: 1px solid var(--border); padding-top: 1rem;">
+                            <label style="margin-bottom: 0.5rem;">Immediate Distribution (Optional)</label>
+                            <div id="split-list">
+                                <!-- Splits added here -->
+                            </div>
+                            <button class="secondary" onclick="addSplitRow()" style="font-size: 0.7rem; padding: 0.4rem; margin-top: 0.5rem;">+ Add Employee Split</button>
+                        </div>
+
+                        <button onclick="initiateTopUp('vendor')" style="margin-top: 1.5rem; background: var(--success);">Buy & Distribute</button>
+                    </div>
+                </div>
+
+                <!-- Employee Action Card -->
+                <div id="panel-employee" class="card role-panel hidden">
+                    <h2><span class="step-num">2</span> Personal Top-up</h2>
+                    <div class="form-group">
+                        <label>Top-up Amount</label>
+                        <input type="number" id="employee-amount" value="500">
+                    </div>
+                    <button onclick="initiateTopUp('employee')">Start Razorpay Top-up</button>
+                </div>
+
+                <!-- Balance Card -->
+                <div class="card">
+                    <h2>Status Monitor</h2>
+                    <div id="balanceDisplay">Login to see balance</div>
+                    <button class="secondary" onclick="fetchBalance()" style="margin-top: 1rem;">Refresh
+                        Balance</button>
+                </div>
+            </div>
+
+            <div class="console-wrapper">
+                <div class="console" id="logs">
+                    <div class="console-header">
+                        <span>Transaction Logs</span>
+                        <button onclick="clearLogs()" style="width: auto; padding: 0.2rem 0.5rem; font-size: 0.7rem;"
+                            class="secondary">Clear</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let session = { token: null, user: null, profile: null, role: 'admin' };
+        const API_BASE = "http://localhost:8000/api/v1";
+
+        function log(msg, cls = '') {
+            const el = document.getElementById('logs');
+            const div = document.createElement('div');
+            div.className = `log-entry ${cls}`;
+            const time = new Date().toLocaleTimeString();
+            div.innerHTML = `<span class="log-time">${time}</span> ${typeof msg === 'object' ? '<pre>' + JSON.stringify(msg, null, 2) + '</pre>' : msg}`;
+            el.appendChild(div);
+            el.scrollTop = el.scrollHeight;
+        }
+
+        function clearLogs() {
+            document.getElementById('logs').innerHTML = `<div class="console-header"><span>Transaction Logs</span><button onclick="clearLogs()" style="width: auto; padding: 0.2rem 0.5rem; font-size: 0.7rem;" class="secondary">Clear</button></div>`;
+        }
+
+        function switchRole(role) {
+            session.role = role;
+            // Update UI buttons
+            document.querySelectorAll('.role-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.innerText.toLowerCase().includes(role));
+            });
+            // Update panels
+            document.querySelectorAll('.role-panel').forEach(panel => {
+                panel.classList.toggle('hidden', panel.id !== `panel-${role}`);
+            });
+
+            // Set default login based on role
+            const defaults = {
+                admin: ['admin@example.com', 'password123'],
+                vendor: ['vendor@example.com', 'password123'],
+                employee: ['employee@example.com', 'password123']
+            };
+            document.getElementById('email').value = defaults[role][0];
+            document.getElementById('password').value = defaults[role][1];
+
+            log(`Switched to ${role.toUpperCase()} context`, 'log-info');
+        }
+
+        async function login() {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            log(`Logging in as ${email}...`);
+
+            try {
+                // Determine login endpoint based on role
+                let loginPath = '/auth/customer/login'; // default
+                if (session.role === 'admin') loginPath = '/auth/admin/login';
+                else if (session.role === 'vendor') loginPath = '/auth/vendor/login';
+                else if (session.role === 'employee') loginPath = '/auth/employee/login';
+
+                const res = await fetch(`${API_BASE}${loginPath}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+                const data = await res.json();
+                if (!res.ok) throw data;
+
+                session.token = data.access_token;
+                session.user = data.user;
+                log("Auth Success!", 'log-success');
+
+                // Fetch profile to get vendor_id or employee_id
+                // Path: /api/v1/customer/profile/me
+                const pRes = await fetch(`${API_BASE}/customer/profile/me`, {
+                    headers: { 'Authorization': `Bearer ${session.token}` }
+                });
+                session.profile = await pRes.json();
+
+                document.getElementById('profileInfo').innerHTML = `
+                    <b>User:</b> ${session.user.full_name}<br>
+                    <b>Role:</b> ${session.user.user_type}<br>
+                    <b>UID:</b> ${session.user.id}
+                `;
+
+                fetchBalance();
+            } catch (e) {
+                log(e, 'log-err');
+            }
+        }
+
+        async function fetchBalance() {
+            if (!session.token) return;
+            log("Fetching wallet balance...");
+            try {
+                // All wallet routes are under /api/v1/vendor/wallet/ due to router inclusion
+                let url = `${API_BASE}/vendor/wallet/balance`;
+                
+                if (session.user.user_type.includes('ADMIN') && session.role !== 'employee') {
+                    const vId = session.role === 'admin' ? document.getElementById('admin-vendor-id').value : '';
+                    url = `${API_BASE}/vendor/wallet/vendor/balance${vId ? '?vendor_id=' + vId : ''}`;
+                }
+
+                const res = await fetch(url, {
+                    headers: { 'Authorization': `Bearer ${session.token}` }
+                });
+                const data = await res.json();
+                
+                if (res.ok) {
+                    const bal = data.balance !== undefined ? data.balance : (data.current_balance !== undefined ? data.current_balance : 0);
+                    document.getElementById('balanceDisplay').innerHTML = `
+                        <div class="balance-badge">Balance: ₹${bal}</div>
+                    `;
+                    log(`Balance Synced: ₹${bal}`, 'log-success');
+                } else {
+                    document.getElementById('balanceDisplay').innerText = data.detail || "Balance Unavail.";
+                    log(data.detail || "Balance Error", 'log-err');
+                }
+            } catch (e) { 
+                log(e.message || "Balance fetch failed", 'log-err'); 
+            }
+        }
+
+        // --- PLATFORM ADMIN ACTIONS ---
+        async function adminDirectCredit() {
+            const vendorId = document.getElementById('admin-vendor-id').value;
+            const amount = document.getElementById('admin-amount').value;
+            const ref = document.getElementById('admin-ref').value;
+
+            log(`Admin: Granting ₹${amount} direct credit to Vendor ${vendorId}...`);
+            try {
+                // Path: /api/v1/vendor/wallet/admin/credit
+                const res = await fetch(`${API_BASE}/vendor/wallet/admin/credit`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${session.token}`,
+                        'Content-Type': 'application/json',
+                        'X-Idempotency-Key': `admin_${Date.now()}`
+                    },
+                    body: JSON.stringify({
+                        vendor_id: parseInt(vendorId),
+                        amount: parseFloat(amount),
+                        reference: ref
+                    })
+                });
+                const data = await res.json();
+                if (!res.ok) throw data;
+                log("Direct Credit Applied Successfully!", 'log-success');
+                log(data);
+                fetchBalance();
+            } catch (e) { log(e, 'log-err'); }
+        }
+
+        // --- UNIFIED TOP-UP FLOW (VENDOR & EMPLOYEE) ---
+        async function loadEmployees() {
+            log("Loading employees for your vendor...");
+            try {
+                // Path: /api/v1/admin/users/employees
+                const res = await fetch(`${API_BASE}/admin/users/employees`, {
+                    headers: { 'Authorization': `Bearer ${session.token}` }
+                });
+                const response = await res.json();
+                if (!res.ok) throw response;
+
+                const select = document.getElementById('alloc-employee-id');
+                select.innerHTML = '<option value="">-- Select Employee --</option>';
+                
+                const employees = response.data || response.items || [];
+                employees.forEach(emp => {
+                    const opt = document.createElement('option');
+                    opt.value = emp.id;
+                    opt.textContent = `${emp.full_name || emp.email} (ID: ${emp.id})`;
+                    select.appendChild(opt);
+                });
+                log(`Loaded ${employees.length} employees.`, 'log-success');
+            } catch (e) { log(e, 'log-err'); }
+        }
+
+        async function allocatePoints() {
+            const userId = document.getElementById('alloc-employee-id').value;
+            const amount = document.getElementById('alloc-amount').value;
+
+            if (!userId || !amount) {
+                log("Please select employee and enter amount", 'log-err');
+                return;
+            }
+
+            log(`Allocating ₹${amount} to User ${userId}...`);
+            try {
+                // Correct Path: /api/v1/vendor/wallet/vendor/allocate
+                const res = await fetch(`${API_BASE}/vendor/wallet/vendor/allocate`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${session.token}`,
+                        'Content-Type': 'application/json',
+                        'X-Idempotency-Key': `alloc_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`
+                    },
+                    body: JSON.stringify({
+                        employee_user_id: parseInt(userId),
+                        amount: parseFloat(amount)
+                    })
+                });
+                const data = await res.json();
+                if (!res.ok) throw data;
+                
+                log("Allocation Successful!", 'log-success');
+                log(data);
+                fetchBalance();
+            } catch (e) { log(e, 'log-err'); }
+        }
+
+        async function initiateTopUp(type) {
+            const amountField = type === 'vendor' ? 'vendor-amount' : 'employee-amount';
+            const amount = document.getElementById(amountField).value;
+            
+            log(`Initiating ₹${amount} Top-up via Razorpay...`);
+            
+            try {
+                // Path: /api/v1/vendor/wallet/top-up/initiate
+                const res = await fetch(`${API_BASE}/vendor/wallet/top-up/initiate`, {
+                    method: 'POST',
+                    headers: { 
+                        'Authorization': `Bearer ${session.token}`,
+                        'Content-Type': 'application/json',
+                        'X-Idempotency-Key': `init_${Date.now()}`
+                    },
+                    body: JSON.stringify({ amount: parseFloat(amount) })
+                });
+                const data = await res.json();
+                if (!res.ok) throw data;
+                
+                log(`RZP Order Created: ${data.razorpay_order_id}`, 'log-info');
+                
+                // Open Razorpay
+                const options = {
+                    key: data.razorpay_key || "rzp_test_replace_me",
+                    amount: data.amount * 100,
+                    currency: "INR",
+                    name: "Biggy Points Wallet",
+                    description: `${type.toUpperCase()} Top-up`,
+                    order_id: data.razorpay_order_id,
+                    handler: function (response) {
+                        log("Payment Successful in Gateway. Confirming with backend...", 'log-success');
+                        confirmTopUp(data.razorpay_order_id, response, type);
+                    },
+                    theme: { color: "#6366f1" }
+                };
+                
+                const rzp = new Razorpay(options);
+                rzp.open();
+            } catch (e) { log(e, 'log-err'); }
+        }
+
+        async function confirmTopUp(orderId, rzpResponse, type) {
+            const payload = {
+                razorpay_order_id: orderId,
+                razorpay_payment_id: rzpResponse.razorpay_payment_id,
+                razorpay_signature: rzpResponse.razorpay_signature
+            };
+
+            // Add splits if vendor purchase
+            if (type === 'vendor') {
+                const splits = [];
+                document.querySelectorAll('.split-item').forEach(row => {
+                    const uid = row.querySelector('.split-uid').value;
+                    const amt = row.querySelector('.split-amt').value;
+                    if (uid && amt) {
+                        splits.push({ user_id: parseInt(uid), amount: parseFloat(amt) });
+                    }
+                });
+                if (splits.length > 0) {
+                    payload.employee_splits = splits;
+                    log(`Attaching ${splits.length} splits to confirmation request...`);
+                }
+            }
+
+            try {
+                // Path: /api/v1/vendor/wallet/top-up/confirm
+                const res = await fetch(`${API_BASE}/vendor/wallet/top-up/confirm`, {
+                    method: 'POST',
+                    headers: { 
+                        'Authorization': `Bearer ${session.token}`,
+                        'Content-Type': 'application/json',
+                        'X-Idempotency-Key': `conf_${Date.now()}`
+                    },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (!res.ok) throw data;
+                
+                log("TOP-UP CONFIRMED & CREDITED!", 'log-success');
+                log(data);
+                fetchBalance();
+            } catch (e) { log(e, 'log-err'); }
+        }
+
+        // --- SPLIT UI HELPERS ---
+        function addSplitRow() {
+            const list = document.getElementById('split-list');
+            const row = document.createElement('div');
+            row.className = 'split-item';
+            row.innerHTML = `
+                <input type="number" class="split-uid" placeholder="User ID">
+                <input type="number" class="split-amt" placeholder="Amount">
+                <button class="secondary" onclick="this.parentElement.remove()" style="width:auto; margin:0;">×</button>
+            `;
+            list.appendChild(row);
+        }
+    </script>
+</body>
+
+</html>
