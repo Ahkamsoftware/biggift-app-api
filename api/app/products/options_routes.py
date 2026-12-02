@@ -135,6 +135,34 @@ async def delete_option(
 # Admin: ProductOptionValue Management
 # ============================================================================
 
+@admin_router.get(
+    "/{option_id}/values",
+    response_model=List[ProductOptionValueRead],
+    summary="List values for option"
+)
+@require_permission(PRODUCT_CREATE)
+async def list_option_values(
+    request: Request,
+    option_id: int,
+    current_user: User = Depends(get_current_active_user),
+    db: AsyncSession = Depends(get_session),
+):
+    """
+    Get all values for a specific product option.
+
+    **Permissions**: Platform ADMIN only
+    """
+    option = await ProductOptionsService.get_option_by_id(db, option_id)
+
+    if not option:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Option with id {option_id} not found"
+        )
+
+    return option.values
+
+
 @admin_router.post(
     "/{option_id}/values",
     response_model=ProductOptionValueRead,

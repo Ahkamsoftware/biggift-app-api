@@ -43,16 +43,6 @@ export const categoryApi = {
     }
   },
 
-  getPublicCategories: async (): Promise<Category[]> => {
-    try {
-      const response = await axiosClient.get('/api/v1/public/products/categories');
-      return response.data.data || response.data || [];
-    } catch (error) {
-      console.error('Failed to fetch public categories:', error);
-      throw error;
-    }
-  },
-
   getCategory: async (id: number): Promise<Category> => {
     try {
       const response = await axiosClient.get(`/api/v1/admin/categories/${id}`);

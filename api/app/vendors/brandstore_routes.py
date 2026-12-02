@@ -11,19 +11,6 @@ from app.vendors.brandstore_service import BrandStoreService
 
 router = APIRouter(prefix="/brandstore", tags=["Admin: Brand Store"])
 
-@router.get(
-    "/meta",
-    dependencies=[Depends(PermissionChecker("client.view"))],
-)
-async def get_brand_store_meta(
-    db: AsyncSession = Depends(get_session),
-    current_user: User = Depends(get_current_user),
-):
-    """
-    Get meta counts for brand stores (pending and active).
-    """
-    return await BrandStoreService.get_brand_store_meta(db)
-
 
 @router.get(
     "",
