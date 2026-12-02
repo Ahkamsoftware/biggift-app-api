@@ -26,18 +26,6 @@ export const fetchCategories = createAsyncThunk(
   }
 );
 
-export const fetchPublicCategories = createAsyncThunk(
-  'categories/fetchPublicCategories',
-  async (_, { rejectWithValue }) => {
-    try {
-      const categories = await categoryApi.getPublicCategories();
-      return categories;
-    } catch (error: any) {
-      return rejectWithValue(error.message || 'Failed to fetch public categories');
-    }
-  }
-);
-
 export const createCategory = createAsyncThunk(
   'categories/createCategory',
   async (payload: { name: string; description?: string; displayOrder?: number }, { rejectWithValue }) => {
