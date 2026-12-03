@@ -20,10 +20,10 @@ def create_insecure_ssl_context():
 _LOCAL_HOSTS = {"localhost", "127.0.0.1", "postgres", "db", "database"}
 
 def _is_local_postgres(url: str) -> bool:
-    """Return True when connecting to a local/container postgres (no SSL needed)."""
+    """Return True when connecting to local/container or Railway internal postgres (no SSL needed)."""
     try:
         host = urlparse(url.replace("+asyncpg", "")).hostname or ""
-        return host in _LOCAL_HOSTS
+        return host in _LOCAL_HOSTS or host.endswith(".railway.internal")
     except Exception:
         return False
 

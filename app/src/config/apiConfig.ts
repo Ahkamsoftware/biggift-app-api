@@ -3,9 +3,10 @@ const API_URLS = {
   production: "https://api.biggift.in",
 };
 
-const apiEnv = (import.meta.env.VITE_API_ENV || "local") as keyof typeof API_URLS;
-
-export const API_BASE_URL = 
-  API_URLS[apiEnv] || 
-  import.meta.env.VITE_API_BASE_URL || 
+const apiEnv = import.meta.env.VITE_API_ENV as keyof typeof API_URLS | undefined;
+const rawBaseUrl =
+  import.meta.env.VITE_API_BASE_URL ||
+  (apiEnv ? API_URLS[apiEnv] : undefined) ||
   API_URLS.local;
+
+export const API_BASE_URL = rawBaseUrl.replace(/\/+$/, "");

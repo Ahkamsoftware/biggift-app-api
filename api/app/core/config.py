@@ -1,7 +1,8 @@
 from enum import Enum
-from typing import Optional, List
+import json
+from typing import Optional, List, Any, Annotated
 from pydantic import PostgresDsn, Field, SecretStr, AliasChoices, field_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import BaseSettings, SettingsConfigDict, NoDecode
 
 
 class Environment(str, Enum):
@@ -18,21 +19,62 @@ class StorageProvider(str, Enum):
 class AppConfig(BaseSettings):
     """Application-level configuration."""
 
-    PROJECT_NAME: str = "BigGift"
-    API_V1_STR: str = "/api/v1"
-    ENV: Environment = Environment.LOCAL
-    ALLOWED_HOSTS: List[str] = Field(default=["*"])  # Update in production
-    CURRENCY_SYMBOL: str = "₹"
-    REFUND_APPROVAL_THRESHOLD: float = 50000.0
-    LOYALTY_POINTS_PER_100_CURRENCY: int = 1
-    LOG_RETENTION_DAYS: int = 90
-    MEDIA_CLEANUP_BATCH_SIZE: int = 100
-    STORAGE_PROVIDER: StorageProvider = Field(default=StorageProvider.S3)
-    
+    PROJECT_NAME: str = Field(
+        default="BigGift", validation_alias=AliasChoices("APP_PROJECT_NAME", "PROJECT_NAME")
+    )
+    API_V1_STR: str = Field(
+        default="/api/v1", validation_alias=AliasChoices("APP_API_V1_STR", "API_V1_STR")
+    )
+    ENV: Environment = Field(
+        default=Environment.LOCAL, validation_alias=AliasChoices("APP_ENV", "ENV")
+    )
+    ALLOWED_HOSTS: Annotated[List[str], NoDecode] = Field(
+        default=["*"] , validation_alias=AliasChoices("APP_ALLOWED_HOSTS", "ALLOWED_HOSTS")
+    )
+    CURRENCY_SYMBOL: str = Field(
+        default="₹", validation_alias=AliasChoices("APP_CURRENCY_SYMBOL", "CURRENCY_SYMBOL")
+    )
+    REFUND_APPROVAL_THRESHOLD: float = Field(
+        default=50000.0,
+        validation_alias=AliasChoices("APP_REFUND_APPROVAL_THRESHOLD", "REFUND_APPROVAL_THRESHOLD"),
+    )
+    LOYALTY_POINTS_PER_100_CURRENCY: int = Field(
+        default=1,
+        validation_alias=AliasChoices("APP_LOYALTY_POINTS_PER_100_CURRENCY", "LOYALTY_POINTS_PER_100_CURRENCY"),
+    )
+    LOG_RETENTION_DAYS: int = Field(
+        default=90, validation_alias=AliasChoices("APP_LOG_RETENTION_DAYS", "LOG_RETENTION_DAYS")
+    )
+    MEDIA_CLEANUP_BATCH_SIZE: int = Field(
+        default=100,
+        validation_alias=AliasChoices("APP_MEDIA_CLEANUP_BATCH_SIZE", "MEDIA_CLEANUP_BATCH_SIZE"),
+    )
+    STORAGE_PROVIDER: StorageProvider = Field(
+        default=StorageProvider.S3,
+        validation_alias=AliasChoices("APP_STORAGE_PROVIDER", "STORAGE_PROVIDER"),
+    )
+
     # Shipping Configuration
-    SHIPPING_BASE_COST: float = 100.0
-    SHIPPING_PER_ITEM_COST: float = 20.0
-    SHIPPING_FREE_THRESHOLD: float = 5000.0
+    SHIPPING_BASE_COST: float = Field(
+        default=100.0, validation_alias=AliasChoices("APP_SHIPPING_BASE_COST", "SHIPPING_BASE_COST")
+    )
+    SHIPPING_PER_ITEM_COST: float = Field(
+        default=20.0, validation_alias=AliasChoices("APP_SHIPPING_PER_ITEM_COST", "SHIPPING_PER_ITEM_COST")
+    )
+    SHIPPING_FREE_THRESHOLD: float = Field(
+        default=5000.0,
+        validation_alias=AliasChoices("APP_SHIPPING_FREE_THRESHOLD", "SHIPPING_FREE_THRESHOLD"),
+    )
+
+    @field_validator("ALLOWED_HOSTS", mode="before")
+    @classmethod
+    def parse_allowed_hosts(cls, v: Any) -> Any:
+        if isinstance(v, str):
+            raw = v.strip()
+            if raw.startswith("["):
+                return json.loads(raw)
+            return [h.strip() for h in raw.split(",") if h.strip()]
+        return v
 
     model_config = SettingsConfigDict(env_prefix="APP_")
 
@@ -74,16 +116,55 @@ class DatabaseConfig(BaseSettings):
 class SecurityConfig(BaseSettings):
     """Security sensitive configuration."""
 
-    SECRET_KEY: str = Field(default="changeme_in_production")
-    ALGORITHM: str = "HS256"
-    ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24  # 1 day
-    REFRESH_TOKEN_EXPIRE_DAYS: int = 7
-    BACKEND_CORS_ORIGINS: List[str] = Field(default=["*"])  # Update in production
-    RATELIMIT_DEFAULT: str = "100/minute"
-    RATELIMIT_AUTH: str = "5/minute"
+    SECRET_KEY: str = Field(
+        default="changeme_in_production",
+        validation_alias=AliasChoices("SECURITY_SECRET_KEY", "SECRET_KEY"),
+    )
+    ALGORITHM: str = Field(
+        default="HS256", validation_alias=AliasChoices("SECURITY_ALGORITHM", "ALGORITHM")
+    )
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = Field(
+        default=60 * 24,
+        validation_alias=AliasChoices(
+            "SECURITY_ACCESS_TOKEN_EXPIRE_MINUTES", "ACCESS_TOKEN_EXPIRE_MINUTES"
+        ),
+    )
+    REFRESH_TOKEN_EXPIRE_DAYS: int = Field(
+        default=7,
+        validation_alias=AliasChoices("SECURITY_REFRESH_TOKEN_EXPIRE_DAYS", "REFRESH_TOKEN_EXPIRE_DAYS"),
+    )
+    BACKEND_CORS_ORIGINS: Annotated[List[str], NoDecode] = Field(
+        default=["*"],
+        validation_alias=AliasChoices("SECURITY_BACKEND_CORS_ORIGINS", "BACKEND_CORS_ORIGINS"),
+    )
+    RATELIMIT_DEFAULT: str = Field(
+        default="100/minute",
+        validation_alias=AliasChoices("SECURITY_RATELIMIT_DEFAULT", "RATELIMIT_DEFAULT"),
+    )
+    RATELIMIT_AUTH: str = Field(
+        default="5/minute",
+        validation_alias=AliasChoices("SECURITY_RATELIMIT_AUTH", "RATELIMIT_AUTH"),
+    )
 
-    SUPERADMIN_EMAIL: str = Field(default="superadmin@biggift.com")
-    SUPERADMIN_PASSWORD: str = Field(default="admin123")
+    SUPERADMIN_EMAIL: str = Field(
+        default="superadmin@biggift.com",
+        validation_alias=AliasChoices("SECURITY_SUPERADMIN_EMAIL", "SUPERADMIN_EMAIL"),
+    )
+    SUPERADMIN_PASSWORD: str = Field(
+        default="admin123",
+        validation_alias=AliasChoices("SECURITY_SUPERADMIN_PASSWORD", "SUPERADMIN_PASSWORD"),
+    )
+
+    @field_validator("BACKEND_CORS_ORIGINS", mode="before")
+    @classmethod
+    def parse_cors_origins(cls, v: Any) -> Any:
+        """Accept either a JSON array string or comma-separated origins."""
+        if isinstance(v, str):
+            raw = v.strip()
+            if raw.startswith("["):
+                return json.loads(raw)
+            return [origin.strip() for origin in raw.split(",") if origin.strip()]
+        return v
 
     model_config = SettingsConfigDict(env_prefix="SECURITY_")
 
@@ -103,8 +184,14 @@ class AWSConfig(BaseSettings):
 class EmailConfig(BaseSettings):
     """Email configuration."""
 
-    EMAILS_FROM_EMAIL: Optional[str] = Field(default="noreply@biggift.com")
-    EMAILS_FROM_NAME: Optional[str] = Field(default="BigGift")
+    EMAILS_FROM_EMAIL: Optional[str] = Field(
+        default="noreply@biggift.com",
+        validation_alias=AliasChoices("EMAIL_EMAILS_FROM_EMAIL", "EMAILS_FROM_EMAIL"),
+    )
+    EMAILS_FROM_NAME: Optional[str] = Field(
+        default="BigGift",
+        validation_alias=AliasChoices("EMAIL_EMAILS_FROM_NAME", "EMAILS_FROM_NAME"),
+    )
 
     model_config = SettingsConfigDict(env_prefix="EMAIL_")
 
@@ -149,8 +236,14 @@ class CloudinaryConfig(BaseSettings):
 class CeleryConfig(BaseSettings):
     """Celery configuration."""
 
-    BROKER_URL: str = Field(default="redis://localhost:6379/0")
-    RESULT_BACKEND: str = Field(default="redis://localhost:6379/0")
+    BROKER_URL: str = Field(
+        default="redis://localhost:6379/0",
+        validation_alias=AliasChoices("CELERY_BROKER_URL", "REDIS_URL"),
+    )
+    RESULT_BACKEND: str = Field(
+        default="redis://localhost:6379/0",
+        validation_alias=AliasChoices("CELERY_RESULT_BACKEND", "REDIS_URL"),
+    )
 
     model_config = SettingsConfigDict(env_prefix="CELERY_")
 
@@ -174,7 +267,11 @@ class Settings(
         return self.ENV == Environment.LOCAL
 
     model_config = SettingsConfigDict(
-        case_sensitive=True, env_file=".env", env_file_encoding="utf-8", extra="ignore"
+        case_sensitive=True,
+        env_prefix="",
+        env_file=".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
     )
 
 

@@ -180,7 +180,11 @@ async def run_async_migrations() -> None:
     # For Docker environment, we need to get the URL from environment or config
     import os
 
-    database_url = os.getenv("DB_DATABASE_URL", settings.DATABASE_URL).strip()
+    database_url = (
+        os.getenv("DATABASE_URL")
+        or os.getenv("DB_DATABASE_URL")
+        or settings.DATABASE_URL
+    ).strip()
     
     # Ensure we use the async driver
     if database_url.startswith("postgresql://"):
@@ -204,7 +208,7 @@ async def run_async_migrations() -> None:
     def _is_local_postgres(url: str) -> bool:
         try:
             host = urlparse(url.replace("+asyncpg", "")).hostname or ""
-            return host in _LOCAL_HOSTS
+            return host in _LOCAL_HOSTS or host.endswith(".railway.internal")
         except Exception:
             return False
 

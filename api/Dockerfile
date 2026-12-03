@@ -92,7 +92,7 @@ RUN groupadd -r appuser && useradd -r -g appuser appuser \
     && chown -R appuser:appuser /app
 
 # Healthcheck script
-RUN echo '#!/bin/sh\ncurl -f http://localhost:8000/health/ready || exit 1' > /usr/local/bin/healthcheck.sh \
+RUN echo '#!/bin/sh\ncurl -f "http://localhost:${PORT:-8000}/health/live" || exit 1' > /usr/local/bin/healthcheck.sh \
     && chmod +x /usr/local/bin/healthcheck.sh
 
 USER appuser
@@ -103,11 +103,5 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
 
 ENTRYPOINT ["/app/scripts/docker-entrypoint.sh"]
 
-# Use gunicorn with uvicorn workers for production
-CMD ["gunicorn", "app.main:app", \
-     "--workers", "4", \
-     "--worker-class", "uvicorn.workers.UvicornWorker", \
-     "--bind", "0.0.0.0:8000", \
-     "--access-logfile", "-", \
-     "--error-logfile", "-", \
-     "--log-level", "info"]
+# Use gunicorn with uvicorn workers for production (honors Railway's $PORT)
+CMD ["sh", "-c", "exec gunicorn app.main:app --workers ${WEB_CONCURRENCY:-2} --worker-class uvicorn.workers.UvicornWorker --bind 0.0.0.0:${PORT:-8000} --access-logfile - --error-logfile - --log-level info"]

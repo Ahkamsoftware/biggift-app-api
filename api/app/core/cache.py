@@ -22,7 +22,7 @@ class CacheService:
         if not self.redis:
             try:
                 # Try to get Redis URL from environment first, fallback to settings
-                redis_url = os.getenv('CELERY_BROKER_URL', settings.BROKER_URL)
+                redis_url = os.getenv('CELERY_BROKER_URL') or os.getenv('REDIS_URL') or settings.BROKER_URL
                 logger.info(f"Initializing Redis with URL: {redis_url}")
                 self.redis = Redis.from_url(
                     redis_url,
