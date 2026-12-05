@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, Query, status, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
-from typing import Optional
+from typing import Literal, Optional
 
 from app.core.db import get_session
 from app.auth.dependencies import get_current_user
@@ -31,7 +31,7 @@ async def get_brand_store_meta(
     dependencies=[Depends(PermissionChecker("client.view"))],
 )
 async def get_brand_store_list(
-    tab: str = Query("pending", enum=["pending", "active"]),
+    tab: Literal["pending", "active"] = Query("pending"),
     search: Optional[str] = Query(None, description="Search by company name or email"),
     status: Optional[str] = Query(None, description="Filter by vendor status"),
     page: int = Query(1, ge=1),
