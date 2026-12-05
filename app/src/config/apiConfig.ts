@@ -5,7 +5,7 @@ const API_URLS = {
 
 const apiEnv = (import.meta.env.VITE_API_ENV || "local") as keyof typeof API_URLS;
 
-export const API_BASE_URL = 
-  API_URLS[apiEnv] || 
-  import.meta.env.VITE_API_BASE_URL || 
+export const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL ||
+  API_URLS[apiEnv] ||
   API_URLS.local;
