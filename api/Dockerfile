@@ -28,10 +28,8 @@ RUN apt-get update \
 
 COPY requirements.txt ./
 
-# Build python wheels using BuildKit cache mount
-# This caches downloaded pip packages between builds but keeps them out of the final image
-RUN --mount=type=cache,target=/root/.cache/pip \
-    pip wheel --no-cache-dir --wheel-dir /app/wheels -r requirements.txt \
+# Build python wheels (no BuildKit cache mount — works with Colima classic builder)
+RUN pip wheel --no-cache-dir --wheel-dir /app/wheels -r requirements.txt \
     && pip wheel --no-cache-dir --wheel-dir /app/wheels "celery[redis]" redis gunicorn psycopg2-binary uvloop
 
 # ------------------------------------------------------------------------------
@@ -50,8 +48,8 @@ COPY --from=builder /app/wheels /wheels
 RUN pip install --no-cache-dir --no-index --find-links=/wheels /wheels/* \
     && rm -rf /wheels
 
-# Install dev dependencies if available
-COPY requirements-dev.txt* ./
+# Install dev dependencies if available (needs requirements.txt for -r include)
+COPY requirements.txt requirements-dev.txt* ./
 RUN if [ -f requirements-dev.txt ]; then \
         pip install --no-cache-dir -r requirements-dev.txt; \
     fi

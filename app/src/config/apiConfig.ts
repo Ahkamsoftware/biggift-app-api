@@ -1,5 +1,5 @@
 const API_URLS = {
-  local: "http://localhost:8000",
+  local: "http://localhost:8001",
   production: "https://api.biggift.in",
 };
 
