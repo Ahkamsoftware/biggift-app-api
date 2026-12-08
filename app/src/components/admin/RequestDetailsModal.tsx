@@ -168,7 +168,7 @@ export const RequestDetailsModal: React.FC<RequestDetailsModalProps> = ({
             {logoFile && (
               <div className="mt-3 flex items-center justify-between p-2.5 bg-gray-50 rounded-lg">
                 <span className="text-sm text-gray-700">{logoFile.name}</span>
-                <button onClick={() => setLogoFile(null)}>
+                <button aria-label="Close" onClick={() => setLogoFile(null)}>
                   <X className="w-4 h-4 text-gray-500 hover:text-gray-700" />
                 </button>
               </div>

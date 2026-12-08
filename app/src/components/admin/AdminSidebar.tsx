@@ -24,12 +24,9 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { useNavigate, useLocation } from "react-router-dom";
 import clsx from "clsx";
-import { brandConfig } from "@/config/brandConfig";
-import { useDispatch } from "react-redux";
-import { logoutAdmin } from "@/lib/features/authenticationSlice";
-import { AppDispatch } from "@/lib/store";
 import { vendorAdminApi } from "@/api/vendorAdminApi";
 import productRequestsAdminApi from "@/api/productRequestsAdminApi";
+import { useLogout } from "@/hooks/useLogout";
 
 interface AdminSidebarProps {
   // activeTab: string;
@@ -68,7 +65,6 @@ const profileItem: SidebarItem[] = [
 const AdminSidebar: React.FC<AdminSidebarProps> = ({ onTabChange }) => {
   const navigate = useNavigate();
   const location = useLocation();
-  const dispatch = useDispatch<AppDispatch>();
 
   const [pendingBrandStores, setPendingBrandStores] = useState(0);
   const [pendingProductRequests, setPendingProductRequests] = useState(0);
@@ -102,36 +98,20 @@ const AdminSidebar: React.FC<AdminSidebarProps> = ({ onTabChange }) => {
   const getActiveState = (path: string) =>
     location.pathname.startsWith(path);
 
-  const handleLogout = async () => {
-    try {
-      await dispatch(logoutAdmin()).unwrap();
-      navigate("/admin/login");
-    } catch (error) {
-      console.error("Logout failed:", error);
-      // Fallback
-      navigate("/admin/login");
-    }
+  const signOut = useLogout();
+  const handleLogout = () => {
+    void signOut("/login/admin");
   };
 
   return (
-    <Sidebar className="w-64 sm:w-72 lg:w-64 xl:w-72">
+    <Sidebar collapsible="none" className="h-full w-64 sm:w-72 lg:w-64 xl:w-72">
       <SidebarContent className="bg-card flex flex-col">
-
-        {/* Header */}
-        <div className="p-3 sm:p-4 border-b">
-          <div className="text-lg sm:text-xl font-bold text-primary">
-            {brandConfig.appName} Admin
-          </div>
-          <div className="text-xs sm:text-sm text-muted-foreground">
-            Platform Management
-          </div>
-        </div>
 
         {/* MAIN MENU (scrollable) */}
         <div className="flex-1 overflow-y-auto">
           <SidebarGroup>
             <SidebarGroupContent>
-              <SidebarMenu className="space-y-1 !px-0">
+              <SidebarMenu className="space-y-1 !px-0 pt-3">
                 {sidebarItems.map((item) => {
                   const badgeText = getBadge(item.id, item.badge);
                   return (

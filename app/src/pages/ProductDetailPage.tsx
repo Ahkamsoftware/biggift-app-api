@@ -1,3 +1,4 @@
+import { Seo } from "@/components/Seo";
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
@@ -16,12 +17,10 @@ import { ProductGallery } from '@/components/product-detail/ProductGallery';
 import { ProductInfo } from '@/components/product-detail/ProductInfo';
 import { FeatureBadges } from '@/components/product-detail/FeatureBadges';
 import { ProductTabs } from '@/components/product-detail/ProductTabs';
-import { ProductFooter } from '@/components/product-detail/ProductFooter';
 import { ContactButton } from '@/components/ui/ContactButton';
-import { toast } from 'sonner';
+import { notify } from "@/lib/notify";
 
 import Footer from '@/components/screens/Home/Footer';
-import ContactUsFloating from '@/components/Floating/ContactUsFloating';
 import ChatFloating from '@/components/Floating/ChatFloating';
 
 export default function ProductDetailPage() {
@@ -34,6 +33,7 @@ export default function ProductDetailPage() {
     product,
     loading,
     error,
+    errorStatus,
     selectedColor,
     selectedSize,
     quantity,
@@ -53,7 +53,7 @@ export default function ProductDetailPage() {
     if (!product) return;
     
     if (!selectedColor || !selectedSize) {
-      toast.error('Please select color and size');
+      notify.error('Please select color and size');
       return;
     }
 
@@ -61,9 +61,9 @@ export default function ProductDetailPage() {
       product: {
         id: parseInt(product.id.replace('BGP-', '')) || parseInt(product.id) || 1,
         name: product.title,
-        type: 'Apparels',
+        type: product.category || 'General',
         price: product.price,
-        category: 'Apparels',
+        category: product.category || 'General',
         brand: 'BIGGIFT',
         gender: 'Unisex',
         sleeve: 'None',
@@ -78,7 +78,7 @@ export default function ProductDetailPage() {
       customization: undefined, // No customization from this page
     }));
 
-    toast.success('Product added to cart!');
+    notify.success('Product added to cart!');
   };
 
   const handleCustomize = () => {
@@ -98,17 +98,39 @@ export default function ProductDetailPage() {
   }
 
   if (error || !product) {
+    // Only a 404 means the product doesn't exist; anything else (rate limit, timeout,
+    // offline, 5xx) is temporary and the shopper should be able to retry.
+    const notFound = !error || errorStatus === 404;
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <h2 className="text-2xl font-bold mb-4">Product Not Found</h2>
-          <p className="text-muted-foreground mb-6">{error || 'The requested product could not be found.'}</p>
-          <button 
-            onClick={() => navigate('/')}
-            className="bg-primary text-primary-foreground px-6 py-2 rounded-md hover:bg-primary/90"
-          >
-            Back to Home
-          </button>
+      <div className="min-h-screen flex items-center justify-center px-4">
+        <Seo title={notFound ? 'Product not found' : 'Product unavailable'} noindex />
+        <div className="text-center max-w-md" role={notFound ? undefined : 'alert'}>
+          <h1 className="text-2xl font-bold mb-4">
+            {notFound ? 'Product not found' : "We couldn't load this product"}
+          </h1>
+          <p className="text-muted-foreground mb-6">
+            {notFound
+              ? 'This product may have been removed or the link is incorrect.'
+              : error}
+          </p>
+          <div className="flex flex-col sm:flex-row gap-3 justify-center">
+            {!notFound && id && (
+              <button
+                onClick={() => dispatch(fetchProductDetail(id))}
+                className="bg-primary text-primary-foreground px-6 py-2 rounded-md hover:bg-primary/90"
+              >
+                Try again
+              </button>
+            )}
+            <button
+              onClick={() => navigate('/products')}
+              className={notFound
+                ? 'bg-primary text-primary-foreground px-6 py-2 rounded-md hover:bg-primary/90'
+                : 'border border-input px-6 py-2 rounded-md hover:bg-accent'}
+            >
+              Browse products
+            </button>
+          </div>
         </div>
       </div>
     );
@@ -116,10 +138,10 @@ export default function ProductDetailPage() {
 
   return (
     <div className="min-h-screen bg-background">
-             {/* <ContactUsFloating /> */}
+      <Seo title={product.title} description={product.description?.text} image={product.images?.[0]} />
       <ChatFloating />
       <main className="container mx-auto px-4 py-6">
-        <ProductBreadcrumb productTitle={product.title} />
+        <ProductBreadcrumb productTitle={product.title} category={product.category} />
         
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
           {/* Product Gallery */}
@@ -155,7 +177,7 @@ export default function ProductDetailPage() {
           </div>
         </div>
    {/* Thumbnail Gallery + FeatureBadges Row */}
-    <div className="grid grid-cols-2 gap-6">
+    <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
       {/* Thumbnail Gallery */}
       <div className="w-full">
        <div className="grid grid-cols-4 gap-3">

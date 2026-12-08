@@ -191,6 +191,10 @@ class CatalogService:
                 selectinload(Product.product_branding_areas).selectinload(ProductBrandingArea.reference_image),
                 selectinload(Product.subcategory).selectinload(Subcategory.category),
                 selectinload(Product.reviews),
+                # Read by ProductRead (images, vendor_ids, brand_stores); lazy loads
+                # here raise MissingGreenlet during serialization -> 500.
+                selectinload(Product.images),
+                selectinload(Product.curations),
             )
         )
 

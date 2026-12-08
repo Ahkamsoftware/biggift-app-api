@@ -159,6 +159,17 @@ class ProfileService:
         return await profile_resolver.resolve(user, db)
 
     @staticmethod
+    async def get_company_name(profile: ProfileType, db: AsyncSession) -> Optional[str]:
+        """Company (vendor) name for an employee or vendor-admin profile, else None."""
+        vendor_id = getattr(profile, "vendor_id", None)
+        if vendor_id is None:
+            return None
+        from app.vendors.models import Vendor
+
+        result = await db.execute(select(Vendor.company_name).where(Vendor.id == vendor_id))
+        return result.scalar_one_or_none()
+
+    @staticmethod
     async def update_profile(
         user: User, profile_data: Dict[str, Any], db: AsyncSession
     ) -> ProfileType:
@@ -173,18 +184,23 @@ class ProfileService:
         Returns:
             Updated profile object
         """
-        profile = await profile_resolver.resolve(user, db)
-
-        # Update fields
-        for key, value in profile_data.items():
-            if hasattr(profile, key) and value is not None:
-                setattr(profile, key, value)
-
-        await db.commit()
-        await db.refresh(profile)
-
-        # Invalidate cache
+        # Load from this session, never the resolver cache: a cached profile belongs to
+        # an earlier (closed) session, so committing it fails ("not persistent within
+        # this Session"), and editing it in place would leak unsaved values to later reads.
         profile_resolver.invalidate_cache(user.id)
+        profile = await profile_resolver.resolve(user, db, use_cache=False)
+
+        try:
+            # Update fields
+            for key, value in profile_data.items():
+                if hasattr(profile, key) and value is not None:
+                    setattr(profile, key, value)
+
+            await db.commit()
+            await db.refresh(profile)
+        finally:
+            # Whatever happened, the next read comes from the database.
+            profile_resolver.invalidate_cache(user.id)
 
         logger.info(
             f"Updated {type(profile).__name__} for user_id={user.id}",

@@ -2,7 +2,6 @@ import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { RootState, AppDispatch } from '../lib/store';
-import ContactUsFloating from '../components/Floating/ContactUsFloating';
 import ChatFloating from '../components/Floating/ChatFloating';
 
 import Footer from '@/components/screens/Home/Footer';
@@ -32,15 +31,6 @@ const ThemesPage: React.FC = () => {
     navigate(`/themes/${slug}`);
   };
 
-  const handleRequestCatalogue = () => {
-    console.log('Request custom catalogue');
-    // Open modal or navigate to request form
-  };
-
-  const handleContactSales = () => {
-    console.log('Contact sales team');
-    // Open contact modal or navigate to contact page
-  };
 
   if (loading) {
     return (
@@ -83,7 +73,6 @@ const ThemesPage: React.FC = () => {
          
           
           {/* Floating Components */}
-          {/* <ContactUsFloating /> */}
           <ChatFloating />
       <HeroSection />
 
@@ -108,10 +97,7 @@ const ThemesPage: React.FC = () => {
        </section>
       
        {/* Need Custom Catalogue Section */}
-       <NeedCustomCatalogue 
-         onRequestCatalogue={handleRequestCatalogue}
-         onContactSales={handleContactSales}
-     />
+       <NeedCustomCatalogue />
       
        {/* Footer */}
        
@@ -121,49 +107,6 @@ const ThemesPage: React.FC = () => {
     // <div className="min-h-screen bg-background">
      
       
-    //   {/* Hero Section */}
-    //   <HeroSection />
-      
-    //   {/* Breadcrumb */}
-    //   <div className="container mx-auto px-4 py-6">
-    //     <Breadcrumb items={breadcrumbItems} />
-    //   </div>
-      
-    //   {/* All Product Catalogues Section */}
-    //   <section className="container mx-auto px-4 pb-16">
-    //     <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-8">
-    //       All Themes
-    //     </h2>
-        
-    //     {/* Theme Cards Grid */}
-    //     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-    //       {themes.map((theme) => (
-    //         <ThemeCard
-    //           key={theme.id}
-    //           theme={theme}
-    //           onViewAll={() => handleThemeViewAll(theme.id)}
-    //         />
-    //       ))}
-    //     </div>
-    //   </section>
-      
-    //   {/* Need Custom Catalogue Section */}
-    //   <NeedCustomCatalogue 
-    //     onRequestCatalogue={handleRequestCatalogue}
-    //     onContactSales={handleContactSales}
-    //   />
-      
-    //   {/* Footer */}
-    //   <Footer />
-      
-    //   {/* Floating Buttons */}
-    //   <div className="fixed left-4 top-1/2 transform -translate-y-1/2 z-50">
-    //     <ContactUsFloating />
-    //   </div>
-    //   <div className="fixed bottom-6 right-6 z-50">
-    //     <ChatFloating />
-    //   </div>
-    // </div>
   );
 };
 

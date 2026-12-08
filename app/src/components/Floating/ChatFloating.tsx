@@ -165,7 +165,7 @@ const ChatFloating: React.FC = () => {
         <div
           role="dialog"
           aria-label="Chat with BIGGY"
-          className="biggy-window fixed bottom-20 sm:bottom-24 right-2 sm:right-6 z-50 flex flex-col w-[calc(100vw-1rem)] max-w-sm sm:w-96 h-[min(32rem,calc(100vh-7rem))] overflow-hidden rounded-3xl bg-white shadow-2xl border border-gray-100"
+          className="biggy-window fixed bottom-20 sm:bottom-24 right-2 sm:right-6 z-50 flex flex-col w-[calc(100vw-1rem)] max-w-sm sm:w-96 h-[min(32rem,calc(100dvh-7rem))] overflow-hidden rounded-3xl bg-white shadow-2xl border border-gray-100"
         >
           {/* Header */}
           <div className="relative bg-gradient-to-br from-brand-600 to-[#B51E17] text-white px-4 py-3 flex items-center gap-3">
@@ -222,7 +222,7 @@ const ChatFloating: React.FC = () => {
                       )}
                     >
                       {message.text}
-                      <div className={cn('mt-1 text-[10px]', isUser ? 'text-primary-foreground/70 text-right' : 'text-gray-400')}>
+                      <div className={cn('mt-1 text-xs', isUser ? 'text-primary-foreground/70 text-right' : 'text-gray-400')}>
                         {message.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                       </div>
                     </div>
@@ -309,7 +309,7 @@ const ChatFloating: React.FC = () => {
                 </svg>
               </button>
             </div>
-            <p className="mt-1.5 text-center text-[10px] text-gray-400">
+            <p className="mt-1.5 text-center text-xs text-gray-400">
               BIGGY answers questions about {brandConfig.appName} only
             </p>
           </form>

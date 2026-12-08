@@ -149,6 +149,18 @@ class EmployeeProfileUpdate(BaseModel):
     wallet_settings: Optional[Dict[str, Any]] = None
 
 
+class EmployeeSelfProfileUpdate(BaseModel):
+    """
+    What an employee may change on their own profile (PUT /customer/profile/me).
+
+    Company (vendor_id), employee ID, manager, department, job title and wallet
+    settings are set by the company admin and must not be self-editable: vendor_id
+    in particular is the tenant boundary. Any other field sent is ignored.
+    """
+
+    full_name: Optional[str] = Field(None, min_length=1, max_length=200)
+
+
 class EmployeeProfileResponse(EmployeeProfileBase):
     """Schema for EmployeeProfile response"""
 

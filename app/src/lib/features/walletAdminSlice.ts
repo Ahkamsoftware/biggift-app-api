@@ -1,3 +1,4 @@
+import { apiErrorMessage } from "@/lib/apiError";
 import { createAsyncThunk, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import walletAdminApi, {
   WalletTransaction,
@@ -35,12 +36,12 @@ const initialState: WalletAdminState = {
 
 export const fetchWalletTransactions = createAsyncThunk(
   'walletAdmin/fetchWalletTransactions',
-  async (params: ListTransactionsParams | undefined, { rejectWithValue }) => {
+  async (params: ListTransactionsParams | void, { rejectWithValue }) => {
     try {
-      return await walletAdminApi.getTransactions(params);
-    } catch (error: any) {
+      return await walletAdminApi.getTransactions(params || undefined);
+    } catch (error) {
       return rejectWithValue(
-        error.response?.data?.detail || error.message || 'Failed to fetch transactions',
+        apiErrorMessage(error, 'Failed to fetch transactions'),
       );
     }
   },
@@ -51,9 +52,9 @@ export const fetchWalletBalance = createAsyncThunk(
   async (_, { rejectWithValue }) => {
     try {
       return await walletAdminApi.getBalance();
-    } catch (error: any) {
+    } catch (error) {
       return rejectWithValue(
-        error.response?.data?.detail || error.message || 'Failed to fetch wallet balance',
+        apiErrorMessage(error, 'Failed to fetch wallet balance'),
       );
     }
   },
@@ -64,9 +65,9 @@ export const fetchTrackerMetrics = createAsyncThunk(
   async (_, { rejectWithValue }) => {
     try {
       return await walletAdminApi.getTrackerMetrics();
-    } catch (error: any) {
+    } catch (error) {
       return rejectWithValue(
-        error.response?.data?.detail || error.message || 'Failed to fetch tracker metrics',
+        apiErrorMessage(error, 'Failed to fetch tracker metrics'),
       );
     }
   },
@@ -77,9 +78,9 @@ export const generateVouchers = createAsyncThunk(
   async (payload: GenerateVouchersPayload, { rejectWithValue }) => {
     try {
       return await walletAdminApi.generateVouchers(payload);
-    } catch (error: any) {
+    } catch (error) {
       return rejectWithValue(
-        error.response?.data?.detail || error.message || 'Failed to generate vouchers',
+        apiErrorMessage(error, 'Failed to generate vouchers'),
       );
     }
   },
@@ -90,9 +91,9 @@ export const allocateVoucher = createAsyncThunk(
   async (payload: AllocateVoucherPayload, { rejectWithValue }) => {
     try {
       return await walletAdminApi.allocateToEmployee(payload);
-    } catch (error: any) {
+    } catch (error) {
       return rejectWithValue(
-        error.response?.data?.detail || error.message || 'Failed to allocate voucher',
+        apiErrorMessage(error, 'Failed to allocate voucher'),
       );
     }
   },
@@ -103,9 +104,9 @@ export const bulkAllocateVouchers = createAsyncThunk(
   async (payload: BulkAllocatePayload, { rejectWithValue }) => {
     try {
       return await walletAdminApi.bulkAllocate(payload);
-    } catch (error: any) {
+    } catch (error) {
       return rejectWithValue(
-        error.response?.data?.detail || error.message || 'Failed to bulk allocate vouchers',
+        apiErrorMessage(error, 'Failed to bulk allocate vouchers'),
       );
     }
   },

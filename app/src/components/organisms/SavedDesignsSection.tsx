@@ -126,7 +126,7 @@ const SavedDesignsSection: React.FC = () => {
                       Edit Design
                     </Button>
                   </Link>
-                  <Button 
+                  <Button aria-label="Delete" 
                     variant="ghost" 
                     size="icon" 
                     className="text-destructive hover:text-destructive hover:bg-destructive/10"

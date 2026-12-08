@@ -13,6 +13,11 @@ export interface DashboardMetrics {
   active_products?: number | MetricDetail | null;
   brand_stores?: number | MetricDetail | null;
   revenue?: string | number | MetricDetail | null;
+  // Client-admin (vendor) dashboard
+  total_orders?: MetricDetail | null;
+  team_members?: MetricDetail | null;
+  vouchers_distributed?: MetricDetail | null;
+  remaining_balance?: MetricDetail | null;
 }
 
 export type DashboardPriority = 'high' | 'medium' | 'low';

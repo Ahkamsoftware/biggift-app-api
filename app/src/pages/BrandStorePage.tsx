@@ -5,7 +5,6 @@ import { RootState, AppDispatch } from '../lib/store';
 import { loadBrandStoreData } from '../lib/features/brandStorreSlice';
 
 // Components
-import ContactUsFloating from '../components/Floating/ContactUsFloating';
 import ChatFloating from '../components/Floating/ChatFloating';
 import StoreCarousel from '../components/BrandStore/StoreCarousel';
 import FeatureHighlightCard from '../components/BrandStore/FeatureHighlightCard';
@@ -211,7 +210,6 @@ const BrandStorePage: React.FC = () => {
       </main>
 
       <Footer />
-      {/* <ContactUsFloating /> */}
       <ChatFloating />
     </div>
   );

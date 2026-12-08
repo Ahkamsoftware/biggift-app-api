@@ -22,7 +22,7 @@ const MenuList: FC<MenuListProps> = ({ items, variant = 'dropdown' }) => {
     }
 
     if (variant === 'login') {
-      return `flex items-center gap-3 px-4 py-3 rounded-xl w-full text-left focus:outline-none transition-all duration-200 ${
+      return `flex items-center gap-3 px-4 py-3 rounded-xl w-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-1 transition-all duration-200 ${
         item.active 
           ? 'bg-brand-600 text-white' 
           : 'text-gray-700 hover:bg-brand-600 hover:text-white'
@@ -30,14 +30,14 @@ const MenuList: FC<MenuListProps> = ({ items, variant = 'dropdown' }) => {
     }
 
     if (variant === 'categories') {
-      return `px-4 py-2.5 rounded-xl w-full text-left focus:outline-none transition-all duration-200 font-medium ${
+      return `px-4 py-2.5 rounded-xl w-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-1 transition-all duration-200 font-medium ${
         item.active
           ? 'bg-brand-600 text-white'
           : 'text-gray-700 hover:bg-brand-600 hover:text-white transform hover:translate-x-1'
       }`
     }
 
-    return `px-4 py-2.5 rounded-xl w-full text-left focus:outline-none transition-all duration-200 font-medium ${
+    return `px-4 py-2.5 rounded-xl w-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-1 transition-all duration-200 font-medium ${
       item.active
         ? 'bg-brand-600/10 text-brand-600 font-semibold'
         : 'text-gray-700 hover:bg-brand-600 hover:text-white'

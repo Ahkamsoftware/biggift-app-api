@@ -38,7 +38,7 @@ const FavoriteCard: React.FC<FavoriteCardProps> = ({
           <p className="text-brand-600 font-semibold text-lg">₹ {product.price}</p>
         </div>
 
-        <button
+        <button aria-label="Delete"
           onClick={() => onRemoveFromFavorites(product.id)}
           className="bg-white rounded-full p-2 shadow hover:bg-gray-100"
         >
@@ -55,7 +55,7 @@ const FavoriteCard: React.FC<FavoriteCardProps> = ({
         >
           Add to Cart
         </Button>
-        <Button variant="outline" size="icon" className="shrink-0">
+        <Button aria-label="View" variant="outline" size="icon" className="shrink-0">
           <Eye className="h-4 w-4" />
         </Button>
       </div>

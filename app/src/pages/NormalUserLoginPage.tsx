@@ -5,7 +5,6 @@ import { useSelector } from 'react-redux';
 import { FaArrowLeft } from 'react-icons/fa';
 import { useMenu } from '@/contexts/MenuContext';
 import AuthTabs from '@/components/Auth/AuthTabs';
-import ContactUsFloating from '@/components/Floating/ContactUsFloating';
 import ChatFloating from '@/components/Floating/ChatFloating';
 import Footer from '@/components/screens/Home/Footer';
 
@@ -65,7 +64,6 @@ export function NormalUserLoginPage() {
       </section>
 
       {/* Floating Buttons */}
-      {/* <ContactUsFloating /> */}
       <ChatFloating />
       </div>
       <Footer />

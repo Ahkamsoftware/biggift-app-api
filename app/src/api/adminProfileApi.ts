@@ -29,9 +29,9 @@ export interface AdminProfileUpdate {
 }
 
 export interface ChangePasswordRequest {
-  current_password: ChangePasswordRequest['current_password'];
-  new_password: ChangePasswordRequest['new_password'];
-  confirm_password: ChangePasswordRequest['confirm_password'];
+  current_password: string;
+  new_password: string;
+  confirm_password: string;
 }
 
 export const adminProfileApi = {

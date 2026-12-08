@@ -1,4 +1,5 @@
 // pages/client-admin/VoucherTracker.tsx
+import { notify } from "@/lib/notify";
 import React, { useState, useEffect, useMemo } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { AppDispatch, RootState } from '@/lib/store';
@@ -169,14 +170,14 @@ export default function VoucherTracker() {
       }));
 
       if (allocateVoucher.fulfilled.match(result)) {
-        alert('Points allocated successfully!');
+        notify.success('Points allocated successfully!');
         dispatch(fetchEmployeesList());
         dispatch(fetchTrackerMetrics());
       } else {
-        alert((result.payload as string) || 'Failed to allocate points');
+        notify.error((result.payload as string) || 'Failed to allocate points');
       }
     } catch (err) {
-      alert('Error allocating points');
+      notify.error('Error allocating points');
     }
   };
 
@@ -353,10 +354,10 @@ export default function VoucherTracker() {
                 </td>
                 <td className="px-4 lg:px-6 py-4">
                   <div className="flex items-center gap-2">
-                    <button onClick={() => handleViewHistory(employee)} className="p-2 hover:bg-gray-100 rounded-lg transition-colors" title="View History">
+                    <button aria-label="View History" onClick={() => handleViewHistory(employee)} className="p-2 hover:bg-gray-100 rounded-lg transition-colors" title="View History">
                       <Eye className="w-5 h-5 text-gray-600" />
                     </button>
-                    <button onClick={() => handleTopUp(employee)} className="p-2 hover:bg-gray-100 rounded-lg transition-colors" title="Top-up Vouchers">
+                    <button aria-label="Top-up Vouchers" onClick={() => handleTopUp(employee)} className="p-2 hover:bg-gray-100 rounded-lg transition-colors" title="Top-up Vouchers">
                       <Ticket className="w-5 h-5 text-gray-600" />
                     </button>
                   </div>

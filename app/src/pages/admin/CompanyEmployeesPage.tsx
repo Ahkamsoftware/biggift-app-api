@@ -1,9 +1,11 @@
 // pages/admin/CompanyEmployeesPage.tsx
+import { apiErrorMessage } from "@/lib/apiError";
+import { notify } from "@/lib/notify";
 import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { AppDispatch, RootState } from '@/lib/store';
-import { fetchEmployeesList, createVendorEmployee, deletePlatformUser } from '@/lib/features/userAdminSlice';
+import { fetchEmployeesList, createVendorEmployee, deletePlatformUser, bulkUploadEmployeesList } from '@/lib/features/userAdminSlice';
 import { fetchVendorsThunk } from '@/lib/features/vendorAdminSlice';
 import AdminLayout from '@/components/admin/AdminLayout';
 import { copyWithToast } from '@/utils/shareFeedback';
@@ -111,6 +113,22 @@ const CompanyEmployeesPage: React.FC = () => {
     });
   }, [employees, searchQuery, departmentFilter, statusFilter]);
 
+  const handleBulkUpload = async (file: File): Promise<boolean> => {
+    if (!companyId) return false;
+    const result = await dispatch(bulkUploadEmployeesList({ file, vendorId: Number(companyId) }));
+    if (bulkUploadEmployeesList.fulfilled.match(result)) {
+      const { total_rows, successful, failed } = result.payload;
+      notify.success(
+        `${successful} of ${total_rows} employees added${failed ? `, ${failed} failed` : ''}. Invite emails have been sent.`,
+        'Upload complete'
+      );
+      dispatch(fetchEmployeesList({ vendor_id: Number(companyId) }));
+      return true;
+    }
+    notify.error(apiErrorMessage(result.payload, 'Failed to upload employees'));
+    return false;
+  };
+
   const handleSaveEmployee = async (employeeData: EmployeeFormData) => {
     if (!companyId) return;
     try {
@@ -120,19 +138,20 @@ const CompanyEmployeesPage: React.FC = () => {
           full_name: employeeData.fullName,
           phone_number: employeeData.mobileNumber,
           department: employeeData.department,
-          password: 'TemporaryPassword123!',
+          vendor_id: Number(companyId),
+          // No password: the backend emails an invite so the employee sets their own.
         },
         vendorId: Number(companyId),
       }));
 
       if (createVendorEmployee.fulfilled.match(result)) {
-        alert('Employee added successfully!');
+        notify.success('An invite email has been sent so they can set their password.', 'Employee added');
         dispatch(fetchEmployeesList({ vendor_id: Number(companyId) }));
       } else {
-        alert((result.payload as string) || 'Failed to add employee');
+        notify.error((result.payload as string) || 'Failed to add employee');
       }
     } catch (err) {
-      alert('Error adding employee');
+      notify.error('Error adding employee');
     }
     setIsAddEmployeeOpen(false);
   };
@@ -146,15 +165,15 @@ const CompanyEmployeesPage: React.FC = () => {
     try {
       const result = await dispatch(deletePlatformUser(Number(employeeToDelete)));
       if (deletePlatformUser.fulfilled.match(result)) {
-        alert('Employee deleted successfully!');
+        notify.success('Employee deleted successfully!');
         if (companyId) {
           dispatch(fetchEmployeesList({ vendor_id: Number(companyId) }));
         }
       } else {
-        alert((result.payload as string) || 'Failed to delete employee');
+        notify.error((result.payload as string) || 'Failed to delete employee');
       }
     } catch (err) {
-      alert('Error deleting employee');
+      notify.error('Error deleting employee');
     } finally {
       setEmployeeToDelete(null);
     }
@@ -170,7 +189,7 @@ const CompanyEmployeesPage: React.FC = () => {
         {/* Header */}
         <div className="flex justify-between items-start">
           <div className="flex items-center gap-3">
-            <button
+            <button aria-label="Back"
               onClick={handleBack}
               className="p-1.5 hover:bg-gray-100 rounded transition-colors"
             >
@@ -192,7 +211,7 @@ const CompanyEmployeesPage: React.FC = () => {
 
         {/* Search and Filters */}
         <div className="bg-brand-50 rounded-lg p-4">
-          <div className="grid grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {/* Search */}
             <div className="relative">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
@@ -310,13 +329,13 @@ const CompanyEmployeesPage: React.FC = () => {
 
                   {/* Actions */}
                   <div className="flex gap-1">
-                    <button
+                    <button aria-label="View"
                       className="p-1.5 hover:bg-gray-100 rounded transition-colors"
                       title="View"
                     >
                       <Eye className="w-4 h-4 text-gray-600" />
                     </button>
-                    <button
+                    <button aria-label="Copy"
                       className="p-1.5 hover:bg-gray-100 rounded transition-colors"
                       title="Copy"
                       onClick={() => {
@@ -325,13 +344,13 @@ const CompanyEmployeesPage: React.FC = () => {
                     >
                       <Copy className="w-4 h-4 text-gray-600" />
                     </button>
-                    <button
+                    <button aria-label="Edit"
                       className="p-1.5 hover:bg-gray-100 rounded transition-colors"
                       title="Edit"
                     >
                       <Edit className="w-4 h-4 text-gray-600" />
                     </button>
-                    <button
+                    <button aria-label="Delete"
                       className="p-1.5 hover:bg-gray-100 rounded transition-colors"
                       title="Delete"
                       onClick={() => handleDeleteEmployeeClick(employee.id)}
@@ -353,6 +372,7 @@ const CompanyEmployeesPage: React.FC = () => {
           onClose={() => setIsAddEmployeeOpen(false)}
           companyName={companyName}
           onSave={handleSaveEmployee}
+          onBulkUpload={handleBulkUpload}
         />
         
         {/* Delete Confirmation Alert */}

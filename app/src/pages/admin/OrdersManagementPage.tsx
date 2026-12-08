@@ -187,14 +187,14 @@ const OrdersManagementPage: React.FC = () => {
         )}
 
         {/* Header */}
-        <div className="flex items-start justify-between">
+        <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h1 className="text-2xl font-bold text-gray-900">Orders Management</h1>
             <p className="text-sm text-gray-500 mt-1">
               Track and manage orders from all users and brand stores
             </p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button
               variant="outline"
               className="gap-2"
@@ -212,7 +212,7 @@ const OrdersManagementPage: React.FC = () => {
         </div>
 
         {/* User Type Tabs */}
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <TabGroup
             tabs={userTypeTabs}
             activeTab={activeUserType}
@@ -220,7 +220,7 @@ const OrdersManagementPage: React.FC = () => {
           />
           {activeUserType === 'brandstore' && (
             <Select value={brandFilter} onValueChange={setBrandFilter}>
-              <SelectTrigger className="w-[200px] bg-white border-gray-300">
+              <SelectTrigger className="w-full sm:w-[200px] bg-white border-gray-300">
                 <SelectValue placeholder="All Brandstore" />
               </SelectTrigger>
               <SelectContent>
@@ -231,7 +231,7 @@ const OrdersManagementPage: React.FC = () => {
         </div>
 
         {/* Stats Cards */}
-        <div className="grid grid-cols-5 gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
           {[
             { label: 'Total Orders', value: stats.total, color: 'text-gray-900' },
             { label: 'Pending', value: stats.pending, color: 'text-gray-900' },
@@ -343,7 +343,7 @@ const OrdersManagementPage: React.FC = () => {
                         <td className="px-6 py-4">
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
-                              <Button
+                              <Button aria-label="More actions"
                                 variant="ghost"
                                 size="sm"
                                 className="h-8 w-8 p-0"

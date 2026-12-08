@@ -1,3 +1,4 @@
+import { apiErrorMessage } from "@/lib/apiError";
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
 import axiosClient from '../../api/axiosClient';
 import brandStoreData from '@/data/brandStore.json';
@@ -66,9 +67,9 @@ export const submitBrandStoreRequest = createAsyncThunk(
       
       const response = await axiosClient.post('/api/v1/admin/vendors/apply', payload);
       return response.data;
-    } catch (error: any) {
+    } catch (error) {
       return rejectWithValue(
-        error.response?.data?.detail || error.response?.data?.message || 'Failed to submit request'
+        apiErrorMessage(error, 'Failed to submit request')
       );
     }
   }

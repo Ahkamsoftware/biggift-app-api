@@ -31,7 +31,8 @@ const initialState: ThemesState = {
 // Async thunk for fetching themes
 export const fetchThemes = createAsyncThunk(
   'themes/fetchThemes',
-  async (params?: { page?: number; page_size?: number; search?: string }) => {
+  async (params: { page?: number; page_size?: number; search?: string } | void) => {
+    params = params || undefined;
     const requestedPage = params?.page || 1;
     const response = await themePublicApi.getThemes({
       page: requestedPage,

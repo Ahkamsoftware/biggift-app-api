@@ -141,6 +141,14 @@ class OrderPaymentService(BaseOrderService):
             if existing_payment and existing_payment.id != order.id:
                 raise BusinessRuleViolation(f"Payment {razorpay_payment_id} already associated with Order {existing_payment.order_number}")
 
+        # A Razorpay order is only paid with gateway proof. Without this check,
+        # posting {order_id} alone would mark an unpaid order as CAPTURED.
+        # (Wallet orders confirm without Razorpay data.)
+        if order.payment_method == PaymentMethod.RAZORPAY and not razorpay_payment_id:
+            raise BusinessRuleViolation(
+                "Razorpay payment details are required to confirm this order."
+            )
+
         # Verify signature if Razorpay data is provided
         if razorpay_payment_id:
             if not razorpay_signature:

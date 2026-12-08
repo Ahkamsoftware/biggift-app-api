@@ -1,4 +1,5 @@
 // pages/client-admin/EmployeeList.tsx
+import { notify } from "@/lib/notify";
 import React, { useState, useMemo, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { AppDispatch, RootState } from '@/lib/store';
@@ -26,7 +27,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import EmployeeDetailsModal from '@/components/client/EmployeeDetailsModal';
-import EditEmployeeModal from '@/components/client/EditEmployeeModal';
+import EditEmployeeModal, { type EditableEmployee } from '@/components/client/EditEmployeeModal';
 import TopUpVouchersModal from '@/components/client/TopUpVouchersModal';
 import AddEmployeeModal from '@/components/client/AddEmployeeModal';
 import BulkUploadModal from '@/components/client/BulkUploadModal';
@@ -86,9 +87,10 @@ export default function EmployeeList() {
 
       return {
         id: String(emp.id),
-        name: emp.employee_profile?.full_name || emp.username || 'N/A',
+        name: emp.employee_profile?.full_name || emp.email.split('@')[0] || 'N/A',
         email: emp.email,
-        phone: emp.employee_profile?.phone_number || 'N/A',
+        // The employee list API doesn't return phone numbers.
+        phone: '',
         department: emp.employee_profile?.department || 'General',
         status: emp.status,
         voucherBalance: balance,
@@ -141,7 +143,7 @@ export default function EmployeeList() {
       link.click();
       window.URL.revokeObjectURL(url);
     } catch (err) {
-      alert('Failed to export employee records');
+      notify.error('Failed to export employee records');
     }
   };
 
@@ -160,13 +162,13 @@ export default function EmployeeList() {
       }));
 
       if (allocateVoucher.fulfilled.match(result)) {
-        alert('Points allocated successfully!');
+        notify.success('Points allocated successfully!');
         dispatch(fetchEmployeesList({ vendor_id: myVendorInfo?.id })); // refresh list
       } else {
-        alert((result.payload as string) || 'Failed to allocate points');
+        notify.error((result.payload as string) || 'Failed to allocate points');
       }
     } catch (err) {
-      alert('Error allocating points');
+      notify.error('Error allocating points');
     }
   };
 
@@ -182,26 +184,39 @@ export default function EmployeeList() {
     setIsEditModalOpen(true);
   };
 
+  // The edit modal works in 'Active' / 'Inactive'; the API uses ACTIVE, INACTIVE, INVITE_SENT...
+  const toUiStatus = (status: string): 'Active' | 'Inactive' =>
+    status?.toUpperCase() === 'ACTIVE' ? 'Active' : 'Inactive';
+
+  const editableEmployee: EditableEmployee | null = useMemo(
+    () => (selectedEmployeeLocal ? { ...selectedEmployeeLocal, status: toUiStatus(selectedEmployeeLocal.status) } : null),
+    [selectedEmployeeLocal]
+  );
+
   // Save edited employee
-  const handleSaveEmployee = async (updatedEmployee: Employee) => {
+  const handleSaveEmployee = async (updatedEmployee: EditableEmployee) => {
+    // Only send a status when the admin actually changed it; otherwise an
+    // invited (INVITE_SENT) or active employee would be flipped by any edit.
+    const original = selectedEmployeeLocal;
+    const statusChanged = !original || toUiStatus(original.status) !== updatedEmployee.status;
     try {
       const result = await dispatch(updatePlatformUser({
         userId: Number(updatedEmployee.id),
         data: {
           email: updatedEmployee.email,
           full_name: updatedEmployee.name,
-          status: updatedEmployee.status === 'Active' ? 'ACTIVE' : 'INACTIVE',
+          ...(statusChanged ? { status: updatedEmployee.status === 'Active' ? 'ACTIVE' : 'INACTIVE' } : {}),
         }
       }));
 
       if (updatePlatformUser.fulfilled.match(result)) {
-        alert('Employee updated successfully!');
+        notify.success('Employee updated successfully!');
         dispatch(fetchEmployeesList({ vendor_id: myVendorInfo?.id })); // refresh list
       } else {
-        alert((result.payload as string) || 'Failed to update employee');
+        notify.error((result.payload as string) || 'Failed to update employee');
       }
     } catch (err) {
-      alert('Error updating employee');
+      notify.error('Error updating employee');
     }
   };
 
@@ -210,12 +225,12 @@ export default function EmployeeList() {
     try {
       const result = await dispatch(resendInvite({ employeeId: Number(employeeId) }));
       if (resendInvite.fulfilled.match(result)) {
-        alert('Invite email resent successfully!');
+        notify.success('Invite email resent successfully!');
       } else {
-        alert((result.payload as string) || 'Failed to resend invite');
+        notify.error((result.payload as string) || 'Failed to resend invite');
       }
     } catch (err) {
-      alert('Error resending invite');
+      notify.error('Error resending invite');
     }
   };
 
@@ -229,13 +244,13 @@ export default function EmployeeList() {
       try {
         const result = await dispatch(deletePlatformUser(Number(employeeToDelete.id)));
         if (deletePlatformUser.fulfilled.match(result)) {
-          alert('Employee deleted successfully!');
+          notify.success('Employee deleted successfully!');
           dispatch(fetchEmployeesList({ vendor_id: myVendorInfo?.id }));
         } else {
-          alert((result.payload as string) || 'Failed to delete employee');
+          notify.error((result.payload as string) || 'Failed to delete employee');
         }
       } catch (err) {
-        alert('Error deleting employee');
+        notify.error('Error deleting employee');
       }
     }
   };
@@ -382,21 +397,21 @@ export default function EmployeeList() {
                   </td>
                   <td className="px-4 py-4">
                     <div className="flex items-center gap-1.5">
-                      <button className="p-2 hover:bg-gray-100 rounded-lg transition-colors" onClick={() => handleViewDetails(employee)} title="View Details">
+                      <button aria-label="View Details" className="p-2 hover:bg-gray-100 rounded-lg transition-colors" onClick={() => handleViewDetails(employee)} title="View Details">
                         <Eye className="w-4 h-4 text-gray-600" />
                       </button>
                       <button className="p-2 hover:bg-gray-100 rounded-lg transition-colors" onClick={() => handleTopUpVoucher(employee)} title="Top-up Vouchers">
                         <img src={VoucherImage} className="w-5 h-5" alt="Voucher" />
                       </button>
-                      <button className="p-2 hover:bg-gray-100 rounded-lg transition-colors" onClick={() => handleEdit(employee)} title="Edit Employee">
+                      <button aria-label="Edit Employee" className="p-2 hover:bg-gray-100 rounded-lg transition-colors" onClick={() => handleEdit(employee)} title="Edit Employee">
                         <Edit className="w-4 h-4 text-gray-600" />
                       </button>
                       {employee.status !== 'ACTIVE' && (
-                        <button className="p-2 hover:bg-gray-100 rounded-lg transition-colors text-brand-600" onClick={() => handleResendInvite(employee.id)} title="Resend Invite Email">
+                        <button aria-label="Resend Invite Email" className="p-2 hover:bg-gray-100 rounded-lg transition-colors text-brand-600" onClick={() => handleResendInvite(employee.id)} title="Resend Invite Email">
                           <Mail className="w-4 h-4" />
                         </button>
                       )}
-                      <button className="p-2 hover:bg-destructive/10 rounded-lg transition-colors text-destructive" onClick={() => handleDeleteEmployeeClick(employee.id, employee.name)} title="Delete Employee">
+                      <button aria-label="Delete Employee" className="p-2 hover:bg-destructive/10 rounded-lg transition-colors text-destructive" onClick={() => handleDeleteEmployeeClick(employee.id, employee.name)} title="Delete Employee">
                         <Trash2 className="w-4 h-4" />
                       </button>
                     </div>
@@ -485,7 +500,7 @@ export default function EmployeeList() {
 
       {/* Edit Employee Modal */}
       <EditEmployeeModal
-        employee={selectedEmployeeLocal}
+        employee={editableEmployee}
         isOpen={isEditModalOpen}
         onClose={() => {
           setIsEditModalOpen(false);

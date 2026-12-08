@@ -146,12 +146,12 @@ const VoucherTransactionsPage: React.FC = () => {
         )}
 
         {/* Header */}
-        <div className="flex justify-between items-start">
+        <div className="flex flex-wrap justify-between items-start gap-3">
           <div>
             <h1 className="text-2xl font-bold text-gray-900">Voucher &amp; Transaction Management</h1>
             <p className="text-sm text-gray-500 mt-1">Track voucher issuance, redemptions, and balances across all clients</p>
           </div>
-          <div className="flex gap-3">
+          <div className="flex flex-wrap gap-3">
             <Button variant="outline" className="flex items-center gap-2" onClick={() => { dispatch(fetchWalletTransactions()); dispatch(fetchTrackerMetrics()); }} disabled={loading}>
               <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
               Refresh
@@ -286,7 +286,7 @@ const VoucherTransactionsPage: React.FC = () => {
                       </div>
                       <div className="text-gray-600 text-sm">{new Date(transaction.created_at).toLocaleDateString()}</div>
                       <div>
-                        <button className="p-1.5 hover:bg-gray-100 rounded">
+                        <button aria-label="View" className="p-1.5 hover:bg-gray-100 rounded">
                           <Eye className="w-4 h-4 text-gray-600" />
                         </button>
                       </div>
@@ -315,7 +315,7 @@ const VoucherTransactionsPage: React.FC = () => {
                       {client.employeeCount} employees
                     </Badge>
                   </div>
-                  <div className="grid grid-cols-3 gap-4 mb-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
                     <div className="p-4 bg-info-light rounded-lg">
                       <p className="text-sm text-gray-700 text-center font-medium">Total Issued</p>
                       <p className="text-xl font-bold text-info text-center mt-1">₹{client.totalIssued.toLocaleString()}</p>

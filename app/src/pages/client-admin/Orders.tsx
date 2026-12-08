@@ -257,7 +257,7 @@ export default function Orders() {
                       <div className="text-sm text-gray-700">Delivery: {order.deliveryDate}</div>
                     </td>
                     <td className="px-4 py-4">
-                      <button className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
+                      <button aria-label="More actions" className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
                         <MoreVertical className="w-5 h-5 text-gray-600" />
                       </button>
                     </td>

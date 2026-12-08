@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
 import FavoriteCard from "../molecules/FavoriteCard";
 import { FavoriteProduct } from "../../types/Profile";
 import { Heart, ChevronLeft, ChevronRight } from "lucide-react";
-import { toast } from "sonner";
+import { notify } from "@/lib/notify";
 
 const FavoritesSection: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -44,13 +44,13 @@ const FavoritesSection: React.FC = () => {
         images: {}
       }
     }));
-    toast.success(`${product.name} added to cart!`);
+    notify.success(`${product.name} added to cart!`);
   }, [dispatch]);
 
   const handleRemoveFromFavorites = useCallback((productId: number) => {
     dispatch(removeFromFavorites(productId));
     dispatch(removeFromWishlist(productId));
-    toast.success("Removed from favorites");
+    notify.success("Removed from favorites");
   }, [dispatch]);
 
   // More reliable scroll detection

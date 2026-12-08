@@ -8,11 +8,16 @@ const mapProfile = (data: any): UserProfile => {
     email: data.email_address || data.email || '',
     phone: data.phone_number || data.phone || '',
     company: data.company_name || data.company || '',
-    designation: data.designation || '',
+    // Employees have a job_title instead of a designation
+    designation: data.designation || data.job_title || '',
     // No uploaded photo → empty, so the UI shows the user's initials instead of a stock photo
     avatar: data.profile_image_url || data.avatar || '',
     orders: data.orders_count || data.orders || 0,
     favorites: data.wishlist_count || data.favorites || 0,
+    employeeId: data.employee_id || undefined,
+    department: data.department || undefined,
+    workLocation: data.work_location || undefined,
+    walletBalance: data.current_balance != null ? Number(data.current_balance) : undefined,
   };
 };
 

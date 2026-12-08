@@ -146,7 +146,7 @@ export const ClientDetailsModal: React.FC<ClientDetailsModalProps> = ({
               Voucher & Order Analytics
             </h3>
 
-            <div className="grid grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
               {/* Total Vouchers Card */}
               <div className="bg-blue-50 rounded-2xl p-6 text-center">
                 <p className="text-base text-gray-600 font-medium mb-3">

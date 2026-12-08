@@ -250,7 +250,7 @@ export default function GoogleReviews() {
           <div className="relative flex items-center">
             {/* Left Button */}
             {filteredReviews.length > 3 && (
-              <button
+              <button aria-label="Previous"
                 onClick={handlePrev}
                 disabled={startIndex === 0}
                 className={`absolute -left-6 lg:-left-8 top-1/2 -translate-y-1/2 bg-white shadow-md border border-gray-100 p-3 rounded-full hover:bg-gray-50 transition z-10 ${
@@ -297,7 +297,7 @@ export default function GoogleReviews() {
 
             {/* Right Button */}
             {filteredReviews.length > 3 && (
-              <button
+              <button aria-label="Next"
                 onClick={handleNext}
                 disabled={startIndex + 3 >= filteredReviews.length}
                 className={`absolute -right-6 lg:-right-8 top-1/2 -translate-y-1/2 bg-white shadow-md border border-gray-100 p-3 rounded-full hover:bg-gray-50 transition z-10 ${

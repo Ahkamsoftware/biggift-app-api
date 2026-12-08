@@ -1,5 +1,6 @@
 import React from 'react';
 import { useDispatch, useSelector } from 'react-redux';
+import type { AppDispatch } from '@/lib/store';
 import { Eye, Save, ShoppingCart } from 'lucide-react';
 import { Button } from '../ui/button';
 import { useToast } from '../ui/use-toast';
@@ -19,7 +20,7 @@ export const ActionButtons: React.FC<ActionButtonsProps> = ({
   productName,
   basePrice,
 }) => {
-  const dispatch = useDispatch();
+  const dispatch = useDispatch<AppDispatch>();
   const { toast } = useToast();
   const customization = useSelector((state: RootState) => state.customization);
   const product = useSelector((state: RootState) =>

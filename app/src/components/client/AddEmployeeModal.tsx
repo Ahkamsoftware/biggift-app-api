@@ -1,3 +1,4 @@
+import { notify } from "@/lib/notify";
 import React, { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { AppDispatch, RootState } from '@/lib/store';
@@ -40,7 +41,7 @@ export default function AddEmployeeModal({ isOpen, onClose }: AddEmployeeModalPr
     e.preventDefault();
 
     if (!fullName.trim() || !email.trim()) {
-      alert('Name and Email are required.');
+      notify.error('Name and Email are required.');
       return;
     }
 
@@ -60,14 +61,14 @@ export default function AddEmployeeModal({ isOpen, onClose }: AddEmployeeModalPr
       }));
 
       if (createVendorEmployee.fulfilled.match(result)) {
-        alert('Employee added and invite sent successfully!');
+        notify.success('Employee added and invite sent successfully!');
         dispatch(fetchEmployeesList({ vendor_id: vendorId })); // Refresh list
         handleClose();
       } else {
-        alert((result.payload as string) || 'Failed to add employee');
+        notify.error((result.payload as string) || 'Failed to add employee');
       }
     } catch (err) {
-      alert('Error adding employee');
+      notify.error('Error adding employee');
     }
   };
 

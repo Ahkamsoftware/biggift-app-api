@@ -1,6 +1,7 @@
 import React from "react"
 import { ArrowRight, Eye } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { Link } from "react-router-dom"
 
 export interface Theme {
   title: string
@@ -59,14 +60,14 @@ export function ProductThemes({ themes, className }: ProductThemesProps) {
               </div>
 
               {/* Button */}
-              <a
-                href={link}
+              <Link
+                to={link}
                className="mt-6 inline-flex items-center justify-center gap-2 rounded-lg bg-white px-4 py-2 text-black font-semibold shadow hover:bg-brand-600 hover:text-white transition"
 
               >
                 <Eye className="h-4 w-4" />
                 View All
-              </a>
+              </Link>
             </div>
           </div>
         ))}
@@ -74,12 +75,12 @@ export function ProductThemes({ themes, className }: ProductThemesProps) {
 
       {/* View Product Themes Button */}
       <div className="mt-10 flex justify-center">
-        <a
-          href="#"
+        <Link
+          to="/themes"
           className="inline-flex items-center gap-2 rounded-lg bg-brand-600 px-6 py-3 font-semibold text-white shadow hover:bg-brand-700 transition"
         >
-          View Product Themes&nbsp;<ArrowRight />
-        </a>
+          View Product Themes&nbsp;<ArrowRight aria-hidden="true" />
+        </Link>
       </div>
     </section>
   )

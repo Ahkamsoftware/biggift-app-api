@@ -1,6 +1,7 @@
 import React from "react"
 import { cn } from "@/lib/utils"
 import { ArrowRight } from "lucide-react"
+import { Link } from "react-router-dom"
 
 interface Category {
   title: string
@@ -52,13 +53,13 @@ export function CategoriesSection({
               <p className="mt-2 text-sm text-gray-600 line-clamp-2">
                 {description}
               </p>
-              <a
-                href={link}
+              <Link
+                to={link}
                 className="mt-4 inline-flex items-center text-sm font-semibold text-brand-600 hover:underline"
               >
                 Explore {title}
-                <span className="ml-1">→</span>
-              </a>
+                <span className="ml-1" aria-hidden="true">→</span>
+              </Link>
             </div>
           </div>
         ))}
@@ -66,12 +67,12 @@ export function CategoriesSection({
 
       {/* View All Button */}
       <div className="mt-10 flex justify-center">
-        <a
-          href="#"
+        <Link
+          to="/products"
           className="inline-flex items-center rounded-lg bg-brand-600 px-6 py-3 font-semibold text-white shadow hover:bg-brand-700 transition"
         >
-          View All Category&nbsp;<ArrowRight />
-        </a>
+          View All Categories&nbsp;<ArrowRight aria-hidden="true" />
+        </Link>
       </div>
     </section>
   )

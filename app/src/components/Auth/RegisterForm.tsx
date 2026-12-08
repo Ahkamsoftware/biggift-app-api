@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { AppDispatch, RootState } from '@/lib/store';
-import { registerUser, clearError } from '@/lib/features/authenticationSlice';
+import { registerUser, clearError, loginNormalUser } from '@/lib/features/authenticationSlice';
+import { postLoginPath } from '@/lib/session';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -121,7 +122,7 @@ const RegisterForm: React.FC = () => {
           password: '',
           confirmPassword: ''
         });
-        navigate('/');
+        navigate(postLoginPath('customer'), { replace: true });
       } catch (loginErr) {
         toast({
           title: "Registration Successful",

@@ -64,7 +64,7 @@ export const applyVendorThunk = createAsyncThunk(
     try {
       const response = await vendorAdminApi.applyVendor(data);
       return response;
-    } catch (err: any) {
+    } catch (err) {
       return rejectWithValue(getErrorMessage(err, 'Failed to submit application'));
     }
   }
@@ -76,7 +76,7 @@ export const createVendorThunk = createAsyncThunk(
     try {
       const response = await vendorAdminApi.createVendor(data);
       return response;
-    } catch (err: any) {
+    } catch (err) {
       return rejectWithValue(getErrorMessage(err, 'Failed to create vendor'));
     }
   }
@@ -99,7 +99,7 @@ export const fetchVendorsThunk = createAsyncThunk(
     try {
       const response = await vendorAdminApi.listVendors(params);
       return response;
-    } catch (err: any) {
+    } catch (err) {
       return rejectWithValue(getErrorMessage(err, 'Failed to list vendors'));
     }
   }
@@ -111,7 +111,7 @@ export const fetchVendorDetailsThunk = createAsyncThunk(
     try {
       const response = await vendorAdminApi.getVendor(vendorId);
       return response;
-    } catch (err: any) {
+    } catch (err) {
       return rejectWithValue(getErrorMessage(err, `Failed to load vendor ${vendorId}`));
     }
   }
@@ -123,7 +123,7 @@ export const updateVendorThunk = createAsyncThunk(
     try {
       const response = await vendorAdminApi.updateVendor(vendorId, data);
       return response;
-    } catch (err: any) {
+    } catch (err) {
       return rejectWithValue(getErrorMessage(err, `Failed to update vendor ${vendorId}`));
     }
   }
@@ -135,7 +135,7 @@ export const suspendVendorThunk = createAsyncThunk(
     try {
       const response = await vendorAdminApi.suspendVendor(vendorId, data);
       return response;
-    } catch (err: any) {
+    } catch (err) {
       return rejectWithValue(getErrorMessage(err, `Failed to suspend vendor ${vendorId}`));
     }
   }
@@ -147,7 +147,7 @@ export const activateVendorThunk = createAsyncThunk(
     try {
       const response = await vendorAdminApi.activateVendor(vendorId);
       return response;
-    } catch (err: any) {
+    } catch (err) {
       return rejectWithValue(getErrorMessage(err, `Failed to activate vendor ${vendorId}`));
     }
   }
@@ -159,7 +159,7 @@ export const fetchVendorStatsThunk = createAsyncThunk(
     try {
       const response = await vendorAdminApi.getVendorStats(vendorId);
       return response;
-    } catch (err: any) {
+    } catch (err) {
       return rejectWithValue(getErrorMessage(err, `Failed to fetch stats for vendor ${vendorId}`));
     }
   }
@@ -171,7 +171,7 @@ export const fetchVendorTasksThunk = createAsyncThunk(
     try {
       const response = await vendorAdminApi.getVendorTasks(vendorId);
       return response;
-    } catch (err: any) {
+    } catch (err) {
       return rejectWithValue(getErrorMessage(err, `Failed to fetch tasks for vendor ${vendorId}`));
     }
   }
@@ -183,7 +183,7 @@ export const fetchVendorAnalyticsThunk = createAsyncThunk(
     try {
       const response = await vendorAdminApi.getVendorAnalytics(vendorId);
       return response;
-    } catch (err: any) {
+    } catch (err) {
       return rejectWithValue(getErrorMessage(err, `Failed to fetch analytics for vendor ${vendorId}`));
     }
   }
@@ -195,7 +195,7 @@ export const fetchMyVendorInfoThunk = createAsyncThunk(
     try {
       const response = await vendorAdminApi.getMyVendorInfo();
       return response;
-    } catch (err: any) {
+    } catch (err) {
       return rejectWithValue(getErrorMessage(err, 'Failed to fetch vendor info'));
     }
   }
@@ -207,7 +207,7 @@ export const fetchMyVendorAdminProfileThunk = createAsyncThunk(
     try {
       const response = await vendorAdminApi.getMyVendorAdminProfile();
       return response;
-    } catch (err: any) {
+    } catch (err) {
       return rejectWithValue(getErrorMessage(err, 'Failed to fetch vendor admin profile'));
     }
   }
@@ -219,7 +219,7 @@ export const updateMyVendorInfoThunk = createAsyncThunk(
     try {
       const response = await vendorAdminApi.updateMyVendorInfo(data);
       return response;
-    } catch (err: any) {
+    } catch (err) {
       return rejectWithValue(getErrorMessage(err, 'Failed to update vendor info'));
     }
   }
@@ -231,7 +231,7 @@ export const fetchMyVendorStatsThunk = createAsyncThunk(
     try {
       const response = await vendorAdminApi.getMyVendorStats();
       return response;
-    } catch (err: any) {
+    } catch (err) {
       return rejectWithValue(getErrorMessage(err, 'Failed to fetch vendor stats'));
     }
   }
@@ -243,7 +243,7 @@ export const fetchMyCuratedProductsThunk = createAsyncThunk(
     try {
       const response = await vendorAdminApi.getMyCuratedProducts();
       return response;
-    } catch (err: any) {
+    } catch (err) {
       return rejectWithValue(getErrorMessage(err, 'Failed to fetch curation list'));
     }
   }
@@ -255,7 +255,7 @@ export const addCuratedProductsThunk = createAsyncThunk(
     try {
       const response = await vendorAdminApi.addCuratedProducts(data);
       return response;
-    } catch (err: any) {
+    } catch (err) {
       return rejectWithValue(getErrorMessage(err, 'Failed to add curated products'));
     }
   }
@@ -267,7 +267,7 @@ export const removeCuratedProductThunk = createAsyncThunk(
     try {
       const response = await vendorAdminApi.removeCuratedProduct(productId);
       return { productId, response };
-    } catch (err: any) {
+    } catch (err) {
       return rejectWithValue(getErrorMessage(err, `Failed to remove product ID ${productId}`));
     }
   }

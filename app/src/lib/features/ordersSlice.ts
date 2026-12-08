@@ -1,6 +1,8 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import { ordersApi } from '../../api/ordersApi';
 import { Order } from '../../types/Profile';
+import { addToCart } from './cartSlice';
+import type { Product } from '../../api/api';
 
 interface OrdersState {
   orders: Order[];
@@ -22,12 +24,37 @@ export const fetchOrders = createAsyncThunk(
   }
 );
 
+/** Put an order's items back in the cart (each line at its original quantity). */
 export const reorderItems = createAsyncThunk(
   'orders/reorder',
-  async (orderId: string) => {
-    await ordersApi.reorder(orderId);
-    return orderId;
+  async (order: Order, { dispatch }) => {
+    let added = 0;
+    for (const item of order.items) {
+      if (!item.productId) continue;
+      try {
+        await dispatch(
+          addToCart({
+            product: {
+              id: item.productId,
+              name: item.name,
+              price: item.price,
+              image: item.image,
+            } as Product,
+            quantity: item.qty,
+          })
+        ).unwrap();
+        added += 1;
+      } catch {
+        // Product unavailable now: skip it, report the count.
+      }
+    }
+    return { added, total: order.items.length };
   }
+);
+
+export const cancelOrder = createAsyncThunk(
+  'orders/cancel',
+  async (payload: { orderId: string; reason: string }) => ordersApi.cancel(payload.orderId, payload.reason)
 );
 
 const ordersSlice = createSlice({
@@ -51,6 +78,9 @@ const ordersSlice = createSlice({
       .addCase(fetchOrders.rejected, (state, action) => {
         state.loading = false;
         state.error = action.error.message || 'Failed to fetch orders';
+      })
+      .addCase(cancelOrder.fulfilled, (state, action) => {
+        state.orders = state.orders.map((o) => (o.id === action.payload.id ? { ...o, ...action.payload, items: action.payload.items.length ? action.payload.items : o.items } : o));
       });
   },
 });

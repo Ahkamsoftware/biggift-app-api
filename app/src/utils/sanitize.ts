@@ -76,7 +76,7 @@ export const validateEmail = (email: string): boolean => {
 
 // Phone validation
 export const validatePhone = (phone: string): boolean => {
-  const phoneRegex = /^[\+]?[0-9\s\-\(\)]{1,20}$/;
+  const phoneRegex = /^[+]?[0-9\s\-()]{1,20}$/;
   return phoneRegex.test(phone);
 };
 

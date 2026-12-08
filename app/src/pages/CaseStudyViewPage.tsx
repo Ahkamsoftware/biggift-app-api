@@ -1,3 +1,4 @@
+import { Seo } from "@/components/Seo";
 import React, { useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
@@ -14,6 +15,7 @@ import ConsultationBanner from '@/components/CaseStudy/ConsultationBanner';
 import Footer from '@/components/screens/Home/Footer';
 
 import { Building, Calendar, CheckCircle, Eye, User } from 'lucide-react';
+import { safeHtml } from '@/utils/safeHtml';
 
 const ContentSection: React.FC<{ 
   title: string; 
@@ -26,7 +28,7 @@ const ContentSection: React.FC<{
       <h2 className="text-2xl font-bold text-gray-900 mb-4">{title}</h2>
       <div 
         className="text-gray-700 leading-relaxed text-lg prose max-w-none"
-        dangerouslySetInnerHTML={{ __html: htmlContent }}
+        dangerouslySetInnerHTML={safeHtml(htmlContent)}
       />
     </div>
   );
@@ -51,8 +53,8 @@ const CaseStudyViewPage: React.FC = () => {
     navigate('/contact');
   };
 
-  const handleDownloadClick = () => {
-    console.log('Download all case studies clicked');
+  const handleMoreCaseStudies = () => {
+    navigate('/case-studies');
   };
 
   if (loading && !caseStudyDetail) {
@@ -106,6 +108,7 @@ const CaseStudyViewPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-background">
+      <Seo title={caseStudyDetail.title} />
       <ChatFloating />
 
       <main className="container mx-auto px-4 py-8">
@@ -194,7 +197,7 @@ const CaseStudyViewPage: React.FC = () => {
                 className="w-full h-64 md:h-96 object-cover rounded-lg shadow-sm"
                 loading="lazy"
                 onError={(e) => {
-                  (e.target as HTMLImageElement).src = 'https://placehold.co/1200x600/f3f4f6/9ca3af?text=Case+Study';
+                  { const img = e.currentTarget as HTMLImageElement; if (!img.src.endsWith("/placeholder.svg")) img.src = "/placeholder.svg"; }
                 }}
               />
             </div>
@@ -218,7 +221,7 @@ const CaseStudyViewPage: React.FC = () => {
                     <CheckCircle className="w-6 h-6 text-success-600 flex-shrink-0 mt-0.5" />
                     <div 
                       className="text-gray-700 text-lg leading-relaxed font-semibold prose max-w-none"
-                      dangerouslySetInnerHTML={{ __html: highlight }}
+                      dangerouslySetInnerHTML={safeHtml(highlight)}
                     />
                   </div>
                 ))}
@@ -231,9 +234,9 @@ const CaseStudyViewPage: React.FC = () => {
             title="Ready to Transform Your Corporate Gifting?"
             description="Let's discuss how we can help you achieve similar results for your organization."
             primaryButton="Get Free Consultation"
-            secondaryButton="Download Catalog"
             onPrimaryClick={handleConsultationClick}
-            onSecondaryClick={handleDownloadClick}
+            secondaryButton="More Case Studies"
+            onSecondaryClick={handleMoreCaseStudies}
           />
         </div>
       </main>

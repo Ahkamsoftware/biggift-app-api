@@ -2,6 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { CaseStudy } from "../../lib/features/caseStudiesSlice";
 import { ArrowRightIcon, Building, EyeIcon, UserIcon } from "lucide-react";
+import { safeHtml } from '@/utils/safeHtml';
 
 interface CaseStudyCardProps {
   caseStudy: CaseStudy;
@@ -22,7 +23,7 @@ const CaseStudyCard: React.FC<CaseStudyCardProps> = ({ caseStudy }) => {
             alt={caseStudy.title}
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
             onError={(e) => {
-              (e.target as HTMLImageElement).src = 'https://placehold.co/600x400/f3f4f6/9ca3af?text=Case+Study';
+              { const img = e.currentTarget as HTMLImageElement; if (!img.src.endsWith("/placeholder.svg")) img.src = "/placeholder.svg"; }
             }}
           />
 
@@ -62,7 +63,7 @@ const CaseStudyCard: React.FC<CaseStudyCardProps> = ({ caseStudy }) => {
           <h4 className="text-sm font-semibold text-gray-900 mb-1">Challenge</h4>
           <div 
             className="text-sm text-gray-600 line-clamp-2"
-            dangerouslySetInnerHTML={{ __html: caseStudy.challenge }}
+            dangerouslySetInnerHTML={safeHtml(caseStudy.challenge)}
           />
         </div>
         
@@ -80,7 +81,7 @@ const CaseStudyCard: React.FC<CaseStudyCardProps> = ({ caseStudy }) => {
                 >
                   <div 
                     className="text-sm font-semibold text-brand-600 line-clamp-3 prose prose-sm max-w-none"
-                    dangerouslySetInnerHTML={{ __html: highlight }}
+                    dangerouslySetInnerHTML={safeHtml(highlight)}
                   />
                 </div>
               ))}

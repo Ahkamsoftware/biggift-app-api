@@ -1,4 +1,5 @@
 // components/admin/AddBlogModal.tsx
+import { apiErrorMessage } from "@/lib/apiError";
 import React, { useEffect } from 'react';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
@@ -139,11 +140,11 @@ export const AddBlogModal: React.FC<AddBlogModalProps> = ({ open, onClose, onSuc
       } else {
         setActiveTab("media");
       }
-    } catch (error: any) {
+    } catch (error) {
       toast({
         variant: "destructive",
         title: "Error",
-        description: error.response?.data?.message || "Failed to save content",
+        description: apiErrorMessage(error, "Failed to save content"),
       });
     }
   };
@@ -171,11 +172,11 @@ export const AddBlogModal: React.FC<AddBlogModalProps> = ({ open, onClose, onSuc
       } else {
         setActiveTab("schedule");
       }
-    } catch (error: any) {
+    } catch (error) {
       toast({
         variant: "destructive",
         title: "Error",
-        description: error.response?.data?.message || "Failed to save media",
+        description: apiErrorMessage(error, "Failed to save media"),
       });
     }
   };
@@ -205,11 +206,11 @@ export const AddBlogModal: React.FC<AddBlogModalProps> = ({ open, onClose, onSuc
 
       onSuccess();
       onClose();
-    } catch (error: any) {
+    } catch (error) {
       toast({
         variant: "destructive",
         title: "Error",
-        description: error.response?.data?.message || "Failed to save schedule settings",
+        description: apiErrorMessage(error, "Failed to save schedule settings"),
       });
     }
   };

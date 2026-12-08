@@ -1,10 +1,11 @@
 import axios from 'axios';
+import { getAccessToken } from '@/lib/session';
 import axiosClient from './axiosClient';
 
 const FALLBACK_IMAGE_URL = 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=600';
 const DEFAULT_COLORS = ['Red', 'Blue', 'Green'];
 const DEFAULT_SIZES = ['S', 'M', 'L', 'XL'];
-const getToken = () => localStorage.getItem('biggift-token') || localStorage.getItem('access_token');
+const getToken = () => getAccessToken();
 
 export interface Product {
   id: number;
@@ -123,8 +124,8 @@ export const apiService = {
       const detailResponse = await axiosClient.get(`/api/v1/public/products/item/${slug}`);
       const productData = detailResponse.data;
 
-      let parsedColors: string[] = [];
-      let parsedSizes: string[] = [];
+      const parsedColors: string[] = [];
+      const parsedSizes: string[] = [];
       if (productData.variants) {
         productData.variants.forEach((v: any) => {
           if (v.name) {
@@ -155,6 +156,7 @@ export const apiService = {
       return {
         id: String(productData.id),
         title: productData.name,
+        category: productData.category?.name || undefined,
         price,
         originalPrice,
         discount,
@@ -183,8 +185,8 @@ export const apiService = {
         brandingAreas: productData.branding_areas || []
       };
     } catch (error) {
-      console.error('Failed to load product detail from backend:', error);
-      throw new Error('Failed to load product detail');
+      // Rethrow as-is so callers can tell "not found" from "server busy / offline".
+      throw error;
     }
   },
 
@@ -277,6 +279,19 @@ export const apiService = {
       console.error('Failed to remove from cart:', error);
       throw error;
     }
+  },
+
+  // Change quantity of a server cart line
+  async updateBackendCartItem(itemId: number, quantity: number): Promise<any> {
+    if (!getToken()) throw new Error('Not logged in');
+    const response = await axiosClient.patch(`/api/v1/customer/cart/items/${itemId}`, { quantity });
+    return response.data;
+  },
+
+  // Empty the server cart
+  async clearBackendCart(): Promise<void> {
+    if (!getToken()) throw new Error('Not logged in');
+    await axiosClient.delete('/api/v1/customer/cart/clear');
   },
 
   // Upload logo

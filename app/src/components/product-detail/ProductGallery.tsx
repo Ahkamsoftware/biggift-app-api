@@ -31,7 +31,7 @@ export const ProductGallery = ({
       )}
 
       {/* Wishlist Button (circle) */}
-      <Button
+      <Button aria-label="Toggle favourite"
         variant="outline"
         size="icon"
         className="absolute top-4 right-4 z-10 rounded-full bg-background/80 backdrop-blur-sm"

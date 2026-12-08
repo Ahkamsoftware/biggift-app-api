@@ -4,12 +4,16 @@ import { X, Info, Download, Upload } from 'lucide-react';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { notify } from '@/lib/notify';
+import userAdminApi from '@/api/userAdminApi';
 
 interface AddEmployeeModalProps {
   open: boolean;
   onClose: () => void;
   companyName: string;
   onSave: (employeeData: EmployeeFormData) => void;
+  /** Upload a CSV of employees; resolve true on success to close the modal. */
+  onBulkUpload?: (file: File) => Promise<boolean>;
 }
 
 export interface EmployeeFormData {
@@ -24,9 +28,11 @@ export const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({
   onClose,
   companyName,
   onSave,
+  onBulkUpload,
 }) => {
   const [activeTab, setActiveTab] = useState('single');
   const [csvFile, setCSVFile] = useState<File | null>(null);
+  const [uploading, setUploading] = useState(false);
   const [formData, setFormData] = useState<EmployeeFormData>({
     fullName: '',
     email: '',
@@ -40,29 +46,40 @@ export const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({
     }
   };
 
-  const handleDownloadSample = () => {
-    // Create sample CSV content
-    const csvContent = 'Name,Email,Phone,Department\nJohn Doe,john@example.com,9876543210,Engineering';
-    const blob = new Blob([csvContent], { type: 'text/csv' });
-    const url = window.URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'employee_sample.csv';
-    link.click();
-    window.URL.revokeObjectURL(url);
+  // The backend's own template, so the columns always match what the importer expects.
+  const handleDownloadSample = async () => {
+    try {
+      const blob = await userAdminApi.downloadImportTemplate();
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'employee_import_template.csv';
+      link.click();
+      window.URL.revokeObjectURL(url);
+    } catch {
+      notify.error('Couldn\'t download the template. Please try again.');
+    }
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (activeTab === 'single') {
       onSave(formData);
       handleClose();
-    } else {
-      // Handle bulk upload
-      if (csvFile) {
-        console.log('Processing CSV file:', csvFile);
-        // Add your CSV processing logic here
-        handleClose();
-      }
+      return;
+    }
+    if (!csvFile) {
+      notify.error('Choose a CSV file to upload.');
+      return;
+    }
+    if (!onBulkUpload) {
+      notify.error('Bulk upload is not available here.');
+      return;
+    }
+    setUploading(true);
+    try {
+      if (await onBulkUpload(csvFile)) handleClose();
+    } finally {
+      setUploading(false);
     }
   };
 
@@ -289,7 +306,7 @@ export const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({
             </Button>
             <Button
               onClick={handleSave}
-              disabled={activeTab === 'bulk' && !csvFile}
+              disabled={uploading || (activeTab === 'bulk' && !csvFile)}
               className="w-full bg-brand-600 hover:bg-brand-700 text-white h-14 text-base font-semibold disabled:bg-gray-300 disabled:cursor-not-allowed"
             >
               {activeTab === 'single' ? 'Add Employee' : 'Add Employees'}

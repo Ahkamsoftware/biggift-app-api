@@ -1,3 +1,5 @@
+import { apiErrorMessage } from "@/lib/apiError";
+import { notify } from "@/lib/notify";
 import React, { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "@/lib/store";
@@ -64,7 +66,22 @@ interface UploadedImage {
   progress: number;
   status: "uploading" | "success" | "error";
   colorOptionValueId?: number | null;
+  /** Set for images that already live on the server. */
+  url?: string;
 }
+
+/** Open an uploaded image (server copy, or the local file) in a new tab. */
+const openImagePreview = (image: UploadedImage) => {
+  if (image.url) {
+    window.open(image.url, "_blank", "noopener,noreferrer");
+    return;
+  }
+  if (image.file && image.file.size > 0) {
+    const objectUrl = URL.createObjectURL(image.file);
+    window.open(objectUrl, "_blank", "noopener,noreferrer");
+    setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000);
+  }
+};
 
 interface Theme {
   id: string;
@@ -87,7 +104,6 @@ export default function AddProductDialog({
 }: AddProductDialogProps) {
   const dispatch = useDispatch<AppDispatch>();
   const options = useSelector((state: RootState) => state.options.options);
-  console.log("OPTIONS:", options);
   const [productType, setProductType] = React.useState<string>("");
   const [brandStore, setBrandStore] = React.useState<string>("");
   const [themeType, setThemeType] = React.useState<string>("");
@@ -262,7 +278,7 @@ export default function AddProductDialog({
     const trimmedValue = keyFeatureInput.trim();
 
     if (!trimmedValue) {
-      alert("Please enter a key feature");
+      notify.error("Please enter a key feature");
       return;
     }
 
@@ -272,7 +288,7 @@ export default function AddProductDialog({
     );
 
     if (isDuplicate) {
-      alert("This key feature already exists");
+      notify.error("This key feature already exists");
       return;
     }
 
@@ -384,6 +400,7 @@ export default function AddProductDialog({
                     file: new File([], 'thumbnail.jpg'),
                     progress: 100,
                     status: 'success',
+                    url: theme.thumbnail_image_url,
                   }
                 ]);
               } else {
@@ -458,6 +475,7 @@ export default function AddProductDialog({
                 progress: 100,
                 status: "success" as const,
                 colorOptionValueId: img.color_option_value_id || null,
+                url: img.image_url,
               }));
               setUploadedImages(mappedImages);
             }
@@ -534,6 +552,7 @@ export default function AddProductDialog({
                   file: new File([], 'thumbnail.jpg'),
                   progress: 100,
                   status: 'success',
+                  url: theme.thumbnail_image_url,
                 }
               ]);
             } else {
@@ -753,12 +772,12 @@ export default function AddProductDialog({
 
     Array.from(files).forEach((file) => {
       if (!file.type.startsWith("image/")) {
-        alert("Please upload only image files");
+        notify.error("Please upload only image files");
         return;
       }
 
       if (file.size > 2 * 1024 * 1024) {
-        alert("File size should not exceed 2MB");
+        notify.error("File size should not exceed 2MB");
         return;
       }
 
@@ -833,7 +852,7 @@ export default function AddProductDialog({
     const trimmedValue = brandingAreaInput.trim();
 
     if (!trimmedValue) {
-      alert("Please enter a branding area");
+      notify.error("Please enter a branding area");
       return;
     }
 
@@ -842,7 +861,7 @@ export default function AddProductDialog({
     );
 
     if (isDuplicate) {
-      alert("This branding area already exists");
+      notify.error("This branding area already exists");
       return;
     }
 
@@ -967,13 +986,12 @@ export default function AddProductDialog({
         title: "Theme Created",
         description: "Draft theme created. You can now fill step-by-step details.",
       });
-    } catch (error: any) {
+    } catch (error) {
       toast({
         variant: "destructive",
         title: "Error",
         description:
-          error?.response?.data?.message ||
-          "Failed to create theme draft",
+          apiErrorMessage(error, "Failed to create theme draft"),
       });
     }
   };
@@ -1026,15 +1044,16 @@ export default function AddProductDialog({
         file: new File([], 'thumbnail.jpg'),
         progress: 100,
         status: "success",
+        url: response.thumbnail_image_url || undefined,
       }]);
 
       toast({ title: "Success", description: "Theme thumbnail uploaded successfully" });
-    } catch (error: any) {
+    } catch (error) {
       setUploadedImages([]);
       toast({
         variant: "destructive",
         title: "Upload Failed",
-        description: error?.response?.data?.message || "Failed to upload theme thumbnail",
+        description: apiErrorMessage(error, "Failed to upload theme thumbnail"),
       });
     }
   };
@@ -1046,11 +1065,11 @@ export default function AddProductDialog({
       await themeMultiStepApi.deleteThumbnail(tId);
       setUploadedImages([]);
       toast({ title: "Success", description: "Thumbnail deleted successfully" });
-    } catch (error: any) {
+    } catch (error) {
       toast({
         variant: "destructive",
         title: "Error",
-        description: error?.response?.data?.message || "Failed to delete thumbnail",
+        description: apiErrorMessage(error, "Failed to delete thumbnail"),
       });
     }
   };
@@ -1173,9 +1192,7 @@ export default function AddProductDialog({
         title: "Error",
         description:
           error?.response?.data?.details?.[0]?.message ||
-          error?.response?.data?.error ||
-          error?.response?.data?.message ||
-          "Failed to save theme step",
+          apiErrorMessage(error, "Failed to save theme step"),
       });
     }
   };
@@ -1339,9 +1356,7 @@ export default function AddProductDialog({
         title: "Error",
         description:
           error?.response?.data?.details?.[0]?.message ||
-          error?.response?.data?.error ||
-          error?.response?.data?.message ||
-          "Failed to save basic details",
+          apiErrorMessage(error, "Failed to save basic details"),
       });
     }
   };
@@ -1401,9 +1416,7 @@ export default function AddProductDialog({
         title: "Error",
         description:
           error?.response?.data?.details?.[0]?.message ||
-          error?.response?.data?.error ||
-          error?.response?.data?.message ||
-          "Failed to save description",
+          apiErrorMessage(error, "Failed to save description"),
       });
     }
   };
@@ -1444,6 +1457,7 @@ export default function AddProductDialog({
         progress: 100,
         status: "success" as const,
         colorOptionValueId: img.color_option_value_id || null,
+        url: img.image_url,
       }));
       setUploadedImages(mappedImages);
 
@@ -1465,9 +1479,7 @@ export default function AddProductDialog({
         title: "Error",
         description:
           error?.response?.data?.details?.[0]?.message ||
-          error?.response?.data?.error ||
-          error?.response?.data?.message ||
-          "Failed to upload images",
+          apiErrorMessage(error, "Failed to upload images"),
       });
     }
   };
@@ -1542,9 +1554,7 @@ export default function AddProductDialog({
         title: "Error",
         description:
           error?.response?.data?.details?.[0]?.message ||
-          error?.response?.data?.error ||
-          error?.response?.data?.message ||
-          "Failed to save customization configurations",
+          apiErrorMessage(error, "Failed to save customization configurations"),
       });
     }
   };
@@ -1928,7 +1938,7 @@ export default function AddProductDialog({
                                               (c) => c.value === color,
                                             )?.label
                                           }
-                                          <button
+                                          <button aria-label="Close"
                                             onClick={() => handleColorToggle(color)}
                                             className="text-gray-500 hover:text-gray-700"
                                           >
@@ -1993,7 +2003,7 @@ export default function AddProductDialog({
                                             availableSizes.find((s) => s.value === size)
                                               ?.label
                                           }
-                                          <button
+                                          <button aria-label="Close"
                                             onClick={() => handleSizeToggle(size)}
                                             className="text-gray-500 hover:text-gray-700"
                                           >
@@ -2071,7 +2081,7 @@ export default function AddProductDialog({
                                         )
                                       }
                                     />
-                                    <Button
+                                    <Button aria-label="Remove"
                                       variant="ghost"
                                       size="icon"
                                       className="shrink-0"
@@ -2166,7 +2176,7 @@ export default function AddProductDialog({
                                       }
                                     />
 
-                                    <Button
+                                    <Button aria-label="Remove"
                                       type="button"
                                       variant="ghost"
                                       size="icon"
@@ -2323,15 +2333,18 @@ export default function AddProductDialog({
                                     </div>
                                     <div className="flex gap-2">
                                       {image.status === "success" && (
-                                        <Button
+                                        <Button aria-label="View image"
+                                          type="button"
                                           variant="ghost"
                                           size="icon"
                                           className="text-gray-400 hover:text-gray-600"
+                                          onClick={() => openImagePreview(image)}
+                                          disabled={!image.url && !(image.file && image.file.size > 0)}
                                         >
                                           <Eye className="h-4 w-4" />
                                         </Button>
                                       )}
-                                      <Button
+                                      <Button aria-label="Remove"
                                         variant="ghost"
                                         size="icon"
                                         className="text-brand-600 hover:text-brand-700"
@@ -2508,7 +2521,7 @@ export default function AddProductDialog({
                                       className="inline-flex items-center gap-2 px-4 py-2 bg-brand-100 text-gray-900 rounded-md text-sm"
                                     >
                                       {feature}
-                                      <button
+                                      <button aria-label="Close"
                                         onClick={() =>
                                           handleRemoveKeyFeature(index)
                                         }
@@ -2564,7 +2577,7 @@ export default function AddProductDialog({
                                           </div>
                                         </div>
                                         <div className="flex gap-2">
-                                          <Button
+                                          <Button aria-label="Remove"
                                             variant="ghost"
                                             size="icon"
                                             className="text-brand-600 hover:text-brand-700"
@@ -2722,7 +2735,7 @@ export default function AddProductDialog({
                                         <span className="text-sm text-gray-600 font-semibold">
                                           {product.stock}
                                         </span>
-                                        <Button
+                                        <Button aria-label="Remove"
                                           variant="ghost"
                                           size="icon"
                                           className="text-brand-600 hover:text-brand-700 hover:bg-brand-50"
@@ -2808,7 +2821,7 @@ export default function AddProductDialog({
                                 <span className="text-sm text-gray-600">
                                   {product.stock}
                                 </span>
-                                <Button
+                                <Button aria-label="Remove"
                                   variant="ghost"
                                   size="icon"
                                   className="text-brand-600 hover:text-brand-700"

@@ -50,7 +50,6 @@ const filteredSubCategories = subCategories
     setIsModalOpen(true);
   };
 const handleSubCategoryCreated = async (categoryId: string, subCategoryName: string) => {
-  console.log('New sub-category:', { categoryId, subCategoryName });
   setIsModalOpen(false);
   // Refetch immediately after creation
   const data = await productApi.getAllSubcategories();

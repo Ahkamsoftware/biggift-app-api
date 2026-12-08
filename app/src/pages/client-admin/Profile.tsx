@@ -1,4 +1,5 @@
 // pages/client-admin/ProfileSettings.tsx
+import { notify } from "@/lib/notify";
 import React, { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { AppDispatch, RootState } from '@/lib/store';
@@ -74,28 +75,28 @@ export default function ProfileSettings() {
       }));
 
       if (updateMyVendorInfoThunk.fulfilled.match(result)) {
-        alert('Company settings saved successfully!');
+        notify.success('Company settings saved successfully!');
       } else {
-        alert((result.payload as string) || 'Failed to save company settings');
+        notify.error((result.payload as string) || 'Failed to save company settings');
       }
-    } catch (err: any) {
-      alert('Error updating company settings');
+    } catch (err) {
+      notify.error('Error updating company settings');
     }
   };
 
   const handleUpdatePassword = async () => {
     if (!currentPassword || !newPassword || !confirmPassword) {
-      alert('Please fill in all password fields');
+      notify.error('Please fill in all password fields');
       return;
     }
 
     if (newPassword !== confirmPassword) {
-      alert('New passwords do not match');
+      notify.error('New passwords do not match');
       return;
     }
 
     if (!validatePassword(newPassword)) {
-      alert('Password does not meet requirements');
+      notify.error('Password does not meet requirements');
       return;
     }
 
@@ -107,16 +108,16 @@ export default function ProfileSettings() {
       }));
 
       if (changeVendorPassword.fulfilled.match(result)) {
-        alert('Password updated successfully!');
+        notify.success('Password updated successfully!');
         // Clear fields
         setCurrentPassword('');
         setNewPassword('');
         setConfirmPassword('');
       } else {
-        alert((result.payload as string) || 'Failed to update password');
+        notify.error((result.payload as string) || 'Failed to update password');
       }
-    } catch (err: any) {
-      alert('Error updating password');
+    } catch (err) {
+      notify.error('Error updating password');
     }
   };
 const tabs = [

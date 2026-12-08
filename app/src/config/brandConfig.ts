@@ -18,7 +18,7 @@ export const brandConfig = {
   logo: "/lovable-uploads/0cbd2354-fcec-42dd-9018-4a574a4b908b.png",
   logoAlt: "App Logo",
   /** Used in footer or secondary placements */
-  logoSecondary: "/src/assets/images/big_gift_tm.svg",
+  logoSecondary: "/images/big_gift_tm.svg",
   favicon: "/favicon.ico",
 
   // ── Contact Info ──
@@ -34,15 +34,17 @@ export const brandConfig = {
   },
 
   // ── Social Media Links ──
+  // Leave a network empty ("") to hide it; only real profiles belong here.
   social: {
-    facebook: "https://facebook.com",
-    twitter: "https://twitter.com",
-    instagram: "https://instagram.com",
-    linkedin: "https://linkedin.com",
+    facebook: "",
+    twitter: "",
+    instagram: "https://www.instagram.com/official_biggift/",
+    linkedin: "",
   },
 
   // ── Certifications ──
-  certifications: ["ISO 9001:2015 Certified", "GST:27ABCDE1234F1Z5"],
+  // Add the real GSTIN here before displaying it anywhere.
+  certifications: ["ISO 9001:2015 Certified"],
 
   // ── SEO ──
   seo: {
@@ -50,7 +52,7 @@ export const brandConfig = {
     description: "Professional corporate gifts, custom branded merchandise, and business gift solutions.",
     keywords: "corporate gifts, business gifts, branded merchandise, promotional products",
     ogImage: "/lovable-uploads/0cbd2354-fcec-42dd-9018-4a574a4b908b.png",
-    url: "https://biggift.com",
+    url: "https://biggift.in",
   },
 } as const;
 

@@ -38,7 +38,7 @@ const SearchFilterBar: React.FC<SearchFilterBarProps> = ({
 }) => {
   return (
     <div className={`bg-brand-100 p-3 rounded-lg ${className}`}>
-      <div className="flex gap-3">
+      <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3">
         <div className="flex-1 relative">
           <Search className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
           <Input
@@ -55,7 +55,7 @@ const SearchFilterBar: React.FC<SearchFilterBarProps> = ({
             value={filter.value} 
             onValueChange={filter.onChange}
           >
-            <SelectTrigger className={`${filter.width || 'w-[180px]'} bg-white border-gray-200`}>
+            <SelectTrigger className={`${filter.width || 'w-full sm:w-[180px]'} bg-white border-gray-200`}>
               <SelectValue placeholder={filter.placeholder} />
             </SelectTrigger>
             <SelectContent>

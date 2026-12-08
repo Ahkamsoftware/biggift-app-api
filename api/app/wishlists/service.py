@@ -50,8 +50,12 @@ class WishlistService:
         wishlist = result.scalar_one_or_none()
 
         if not wishlist:
-            # Create empty one if not exists
-            wishlist = await self.get_or_create_default(db, user_id)
+            # Create an empty one, then load it again with its items: the freshly
+            # created object has no items loaded, and lazy-loading them in async
+            # code fails (MissingGreenlet → 500 on a user's first wishlist visit).
+            await self.get_or_create_default(db, user_id)
+            result = await db.execute(stmt)
+            wishlist = result.scalar_one()
 
         return wishlist
 

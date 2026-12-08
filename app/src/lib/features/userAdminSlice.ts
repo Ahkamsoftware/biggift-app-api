@@ -1,3 +1,4 @@
+import { apiErrorMessage } from "@/lib/apiError";
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
 import {
   userAdminApi,
@@ -52,8 +53,8 @@ export const createSubAdminUser = createAsyncThunk(
     try {
       const response = await userAdminApi.createSubAdmin(data);
       return response;
-    } catch (err: any) {
-      const errorMsg = err.response?.data?.detail || err.message || 'Failed to create sub-admin';
+    } catch (err) {
+      const errorMsg = apiErrorMessage(err, 'Failed to create sub-admin');
       return rejectWithValue(errorMsg);
     }
   }
@@ -77,8 +78,8 @@ export const fetchUsersList = createAsyncThunk(
     try {
       const response = await userAdminApi.listUsers(params);
       return response;
-    } catch (err: any) {
-      const errorMsg = err.response?.data?.detail || err.message || 'Failed to fetch users';
+    } catch (err) {
+      const errorMsg = apiErrorMessage(err, 'Failed to fetch users');
       return rejectWithValue(errorMsg);
     }
   }
@@ -100,8 +101,8 @@ export const fetchBulkUploadHistory = createAsyncThunk(
     try {
       const response = await userAdminApi.listBulkUploadHistory(params);
       return response;
-    } catch (err: any) {
-      const errorMsg = err.response?.data?.detail || err.message || 'Failed to fetch bulk upload history';
+    } catch (err) {
+      const errorMsg = apiErrorMessage(err, 'Failed to fetch bulk upload history');
       return rejectWithValue(errorMsg);
     }
   }
@@ -121,14 +122,14 @@ export const fetchEmployeesList = createAsyncThunk(
       search?: string;
       sort_by?: string;
       sort_order?: 'asc' | 'desc';
-    } | undefined,
+    } | void,
     { rejectWithValue }
   ) => {
     try {
-      const response = await userAdminApi.listEmployees(params);
+      const response = await userAdminApi.listEmployees(params || undefined);
       return response;
-    } catch (err: any) {
-      const errorMsg = err.response?.data?.detail || err.message || 'Failed to fetch employees list';
+    } catch (err) {
+      const errorMsg = apiErrorMessage(err, 'Failed to fetch employees list');
       return rejectWithValue(errorMsg);
     }
   }
@@ -143,8 +144,8 @@ export const createVendorEmployee = createAsyncThunk(
     try {
       const response = await userAdminApi.createEmployee(data, vendorId);
       return response;
-    } catch (err: any) {
-      const errorMsg = err.response?.data?.detail || err.message || 'Failed to create employee';
+    } catch (err) {
+      const errorMsg = apiErrorMessage(err, 'Failed to create employee');
       return rejectWithValue(errorMsg);
     }
   }
@@ -156,8 +157,8 @@ export const fetchUserDetail = createAsyncThunk(
     try {
       const response = await userAdminApi.getUser(userId);
       return response;
-    } catch (err: any) {
-      const errorMsg = err.response?.data?.detail || err.message || 'Failed to fetch user details';
+    } catch (err) {
+      const errorMsg = apiErrorMessage(err, 'Failed to fetch user details');
       return rejectWithValue(errorMsg);
     }
   }
@@ -169,8 +170,8 @@ export const updatePlatformUser = createAsyncThunk(
     try {
       const response = await userAdminApi.updateUser(userId, data);
       return response;
-    } catch (err: any) {
-      const errorMsg = err.response?.data?.detail || err.message || 'Failed to update user';
+    } catch (err) {
+      const errorMsg = apiErrorMessage(err, 'Failed to update user');
       return rejectWithValue(errorMsg);
     }
   }
@@ -182,8 +183,8 @@ export const deletePlatformUser = createAsyncThunk(
     try {
       await userAdminApi.deleteUser(userId);
       return userId;
-    } catch (err: any) {
-      const errorMsg = err.response?.data?.detail || err.message || 'Failed to delete user';
+    } catch (err) {
+      const errorMsg = apiErrorMessage(err, 'Failed to delete user');
       return rejectWithValue(errorMsg);
     }
   }
@@ -198,8 +199,8 @@ export const bulkUploadEmployeesList = createAsyncThunk(
     try {
       const response = await userAdminApi.bulkUploadEmployees(file, vendorId, sendTestMail);
       return response;
-    } catch (err: any) {
-      const errorMsg = err.response?.data?.detail || err.message || 'Failed to upload bulk employees file';
+    } catch (err) {
+      const errorMsg = apiErrorMessage(err, 'Failed to upload bulk employees file');
       return rejectWithValue(errorMsg);
     }
   }
@@ -214,8 +215,8 @@ export const fetchEmployeeDetailed = createAsyncThunk(
     try {
       const response = await userAdminApi.getEmployeeDetail(employeeId, vendorId);
       return response;
-    } catch (err: any) {
-      const errorMsg = err.response?.data?.detail || err.message || 'Failed to fetch detailed employee view';
+    } catch (err) {
+      const errorMsg = apiErrorMessage(err, 'Failed to fetch detailed employee view');
       return rejectWithValue(errorMsg);
     }
   }
@@ -230,8 +231,8 @@ export const resendInvite = createAsyncThunk(
     try {
       const response = await userAdminApi.resendEmployeeInvite(employeeId, vendorId, sendTestMail);
       return response;
-    } catch (err: any) {
-      const errorMsg = err.response?.data?.detail || err.message || 'Failed to resend employee invite';
+    } catch (err) {
+      const errorMsg = apiErrorMessage(err, 'Failed to resend employee invite');
       return rejectWithValue(errorMsg);
     }
   }

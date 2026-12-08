@@ -549,3 +549,16 @@
   .ui-checkbox[data-state] { animation: none; }
   .ui-checkbox-mark { animation: none; stroke-dashoffset: 0; }
 }
+
+/* Confirm dialog icon: gentle pop when the dialog opens */
+@keyframes confirm-icon-pop {
+  0% { transform: scale(0.6); opacity: 0; }
+  60% { transform: scale(1.08); opacity: 1; }
+  100% { transform: scale(1); }
+}
+[role="alertdialog"][data-state="open"] .confirm-icon {
+  animation: confirm-icon-pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  [role="alertdialog"][data-state="open"] .confirm-icon { animation: none; }
+}

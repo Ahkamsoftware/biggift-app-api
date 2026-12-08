@@ -6,7 +6,7 @@ import { useMenu } from '@/contexts/MenuContext'
 import { useDispatch, useSelector } from 'react-redux'
 import { AppDispatch, RootState } from '@/lib/store'
 import { useToast } from '@/hooks/use-toast'
-import { setUser } from '@/lib/features/authSlice'
+import { postLoginPath } from '@/lib/session'
 import { loginEmployee, clearError } from '@/lib/features/authenticationSlice'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
@@ -67,12 +67,10 @@ export function EmployeeLoginPage() {
 
     setIsLoading(true)
 
-    const STATIC_PASSWORD = "employee123";
-
     try {
       const resultAction = await dispatch(
         loginEmployee({
-          email_address: formData.email,
+          email_address: formData.email.trim(),
           password: formData.password
         })
       );
@@ -83,30 +81,8 @@ export function EmployeeLoginPage() {
           description: "Welcome back to BIGGIFT!",
         });
         setFormData({ email: '', password: '', rememberMe: false });
-        window.location.href = '/client-employee/dashboard';
-        return;
-      }
-
-      // Fallback for static demo credentials
-      if (formData.password === STATIC_PASSWORD) {
-        console.warn("Live employee login failed. Falling back to local static session.");
-        localStorage.setItem('biggift-token', 'static-employee-token');
-        localStorage.setItem('biggift-refresh-token', 'static-refresh-token');
-        dispatch(setUser({
-          user: {
-            id: 2,
-            name: "Employee User",
-            email: formData.email,
-            phone: "0987654321"
-          },
-          token: "static-employee-token"
-        }));
-        toast({
-          title: "Login Successful (Demo Mode)",
-          description: "Welcome back to BIGGIFT (Local Session)!",
-        });
-        setFormData({ email: '', password: '', rememberMe: false });
-        window.location.href = '/client-employee/dashboard';
+        // Full reload so every slice re-reads the new session.
+        window.location.href = postLoginPath('employee');
         return;
       }
 
@@ -115,33 +91,14 @@ export function EmployeeLoginPage() {
         description: (resultAction.payload as string) || "Invalid email or password",
         variant: "destructive",
       });
-    } catch (err: any) {
-      if (formData.password === STATIC_PASSWORD) {
-        console.warn("Unexpected employee login error. Falling back to local static session.");
-        localStorage.setItem('biggift-token', 'static-employee-token');
-        localStorage.setItem('biggift-refresh-token', 'static-refresh-token');
-        dispatch(setUser({
-          user: {
-            id: 2,
-            name: "Employee User",
-            email: formData.email,
-            phone: "0987654321"
-          },
-          token: "static-employee-token"
-        }));
-        toast({
-          title: "Login Successful (Demo Mode)",
-          description: "Welcome back to BIGGIFT (Local Session)!",
-        });
-        setFormData({ email: '', password: '', rememberMe: false });
-        window.location.href = '/client-employee/dashboard';
-        return;
-      }
+    } catch (err: unknown) {
       toast({
         title: "Login Failed",
-        description: err.message || "Server error",
+        description: err instanceof Error ? err.message : "Server error",
         variant: "destructive",
       });
+    } finally {
+      setIsLoading(false)
     }
   }
 
@@ -262,6 +219,7 @@ export function EmployeeLoginPage() {
                       </div>
                       <button
                         type="button"
+                        onClick={() => navigate('/forgot-password/employee')}
                         className="text-sm text-brand-600 hover:text-brand-700 hover:underline whitespace-nowrap"
                       >
                         Forgot password?

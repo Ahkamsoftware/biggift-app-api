@@ -1,3 +1,4 @@
+import { apiErrorMessage } from "@/lib/apiError";
 import { createAsyncThunk, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import vendorCatalogApi, {
   VendorCatalogProduct,
@@ -29,9 +30,9 @@ export const fetchVendorCatalog = createAsyncThunk(
   async (params: BrowseCatalogParams | undefined, { rejectWithValue }) => {
     try {
       return await vendorCatalogApi.browseCatalog(params);
-    } catch (error: any) {
+    } catch (error) {
       return rejectWithValue(
-        error.response?.data?.detail || error.message || 'Failed to fetch catalog'
+        apiErrorMessage(error, 'Failed to fetch catalog')
       );
     }
   }

@@ -14,7 +14,7 @@ const BlogCard: React.FC<BlogCardProps> = ({ blog, size = 'default' }) => {
   const imageUrl =
     blog.media?.thumbnail ||
     blog.media?.desktop_banner ||
-    '/placeholder-blog.jpg';
+    '/placeholder.svg';
 
   const excerpt = blog.content?.description || blog.seo?.meta_description || '';
 
@@ -42,7 +42,7 @@ const BlogCard: React.FC<BlogCardProps> = ({ blog, size = 'default' }) => {
               alt={blog.title}
               className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105 cursor-pointer"
               onError={(e) => {
-                (e.target as HTMLImageElement).src = 'https://placehold.co/600x400/f3f4f6/9ca3af?text=Blog';
+                { const img = e.currentTarget as HTMLImageElement; if (!img.src.endsWith("/placeholder.svg")) img.src = "/placeholder.svg"; }
               }}
             />
           </div>

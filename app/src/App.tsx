@@ -3,20 +3,23 @@ import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "./lib/store";
 import { fetchFavorites, addToFavorites } from "./lib/features/favoritesSlice";
 import { addToWishlist } from "./lib/features/wishlistSlice";
-import { fetchBackendCart } from "./lib/features/cartSlice";
+import { clearAccountCart, syncCartAfterLogin } from "./lib/features/cartSlice";
+import { getRole } from "./lib/session";
 import ScrollToTop from "./components/ScrollToTop";
 import { Provider } from "react-redux";
 import { store } from "./lib/store";
 import { MenuProvider } from "./contexts/MenuContext";
 import { HelmetProvider } from "react-helmet-async";
-import { CartProvider } from "./contexts/CartContext";
 import { BrowserRouter, Routes, Route, useLocation, Outlet, Navigate } from "react-router-dom";
 import Navbar from "./components/Navbar/Navbar";
 import HomeScreen from "./components/screens/HomeScreen";
 import ClientAdminLayout from "./components/admin/ClientAdminLayout";
 import { Loader2 } from "lucide-react";
 import { Toaster } from "@/components/ui/toaster";
-import { Toaster as Sonner } from "@/components/ui/sonner";
+import ConfirmDialogHost from "@/components/feedback/ConfirmDialogHost";
+import { RouteSeo } from "@/components/Seo";
+import ErrorBoundary from "@/components/ErrorBoundary";
+import { RequireRole, SessionExpiryHandler } from "@/components/Auth/RequireRole";
 
 // Helper Loading Screen component
 function LoadingScreen() {
@@ -54,6 +57,10 @@ const IssueVoucherPage = lazy(() => import("./pages/admin/IssueVoucherPage"));
 const OrdersManagementPage = lazy(() => import("./pages/admin/OrdersManagementPage"));
 const ProfileSettingsPage = lazy(() => import("./pages/admin/ProfileSettingsPage"));
 const CompanyEmployeesPage = lazy(() => import("./pages/admin/CompanyEmployeesPage"));
+const NotFound = lazy(() => import("./pages/NotFound"));
+const ContactPage = lazy(() => import("./pages/Contact"));
+const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
+const SetupPassword = lazy(() => import("./pages/SetupPassword"));
 
 const ClientEmployeeDashboard = lazy(() => import("./pages/client-employee/Dashboard"));
 const ClientEmployeeOrders = lazy(() => import("./pages/client-employee/MyOrders"));
@@ -99,8 +106,15 @@ function AppLayout() {
   const prevTokenRef = useRef<string | null>(null);
   useEffect(() => {
     if (token && token !== prevTokenRef.current) {
-      dispatch(fetchFavorites());
-      dispatch(fetchBackendCart());
+      // Favorites and the server cart are shopper features (customer/employee accounts).
+      const role = getRole();
+      if (role === "customer" || role === "employee") {
+        dispatch(fetchFavorites());
+        dispatch(syncCartAfterLogin());
+      }
+    }
+    if (!token && prevTokenRef.current) {
+      dispatch(clearAccountCart());
     }
     prevTokenRef.current = token;
   }, [token, dispatch]);
@@ -111,35 +125,24 @@ function AppLayout() {
     const serverIds = new Set(favorites.map((f) => f.id));
     const localOnlyItems = wishlistItems.filter((item) => !serverIds.has(item.id));
     localOnlyItems.forEach((item) => {
-      dispatch(addToFavorites(item.id) as any);
+      dispatch(addToFavorites(item.id));
     });
+    // wishlistItems is intentionally omitted so this only runs after a server fetch.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [favorites, token, dispatch]);
-  // Note: wishlistItems is intentionally omitted so this only triggers after a server fetch.
-  // List all admin-only paths
-  const adminPrefixes = [
-    "/admin/dashboard",
-    "/client-employee",
-    "/admin/product-management",
-    "/admin/brand-stores",
-    "/admin/voucher-transactions",
-    "/admin/product-requests",
-    "/admin/customer-inquiries",
-    "/admin/role-management",
-    "/admin/settings",
-    "/admin/user-management",
-    "/admin/content-management"
-  ];
-  // Hide navbar on admin views
-  const isAdminScreen = adminPrefixes.some(prefix => location.pathname.startsWith(prefix));
+  // Employee portal pages live under this layout but have their own header.
+  const isAdminScreen = location.pathname.startsWith("/client-employee");
   return (
     // Grey page background only on the content area: the navbar strip is transparent
     // (floating Liquid Glass capsule), so it sits on the white body, not a grey band.
     <div className="min-h-screen flex flex-col">
       {!isAdminScreen && <Navbar />}
       <div className="flex-1 bg-gray-50">
-        <Suspense fallback={<LoadingScreen />}>
-          <Outlet />
-        </Suspense>
+        <ErrorBoundary resetKey={location.pathname}>
+          <Suspense fallback={<LoadingScreen />}>
+            <Outlet />
+          </Suspense>
+        </ErrorBoundary>
       </div>
     </div>
   );
@@ -150,11 +153,12 @@ function App() {
     <Provider store={store}>
       <HelmetProvider>
         <MenuProvider>
-          <CartProvider>
             <Toaster />
-            <Sonner />
+            <ConfirmDialogHost />
             <BrowserRouter>
             <ScrollToTop />
+            <RouteSeo />
+            <SessionExpiryHandler />
             <Suspense fallback={<LoadingScreen />}>
               <Routes>
                 {/* Main layout for public/non-admin pages */}
@@ -173,64 +177,94 @@ function App() {
                   <Route path="themes" element={<ThemesPage />} />
                   <Route path="themes/:id" element={<ThemeViewPage />} />
                   <Route path="about-us" element={<AboutUsPage />} />
+                  <Route path="contact" element={<ContactPage />} />
+                  <Route path="about" element={<Navigate to="/about-us" replace />} />
 
                   <Route path="login/normal" element={<NormalUserLoginPage />} />
                   <Route path="login/client-admin" element={<AdminLogin />} />
                   <Route path="login/admin" element={<AdminLogin />} />
                   <Route path="login/employee" element={<EmployeeLoginPage />} />
-                  <Route path="profile" element={<MyProfilePage />} />
-                  <Route path="dashboard" element={<MyProfilePage />} />
+                  {/* Old links */}
+                  <Route path="login" element={<Navigate to="/login/normal" replace />} />
+                  <Route path="admin/login" element={<Navigate to="/login/admin" replace />} />
+                  <Route path="forgot-password" element={<Navigate to="/forgot-password/normal" replace />} />
+                  <Route path="forgot-password/:type" element={<ForgotPassword />} />
+                  {/* Employee invite emails link here */}
+                  <Route path="setup-password" element={<SetupPassword />} />
+                  {/* Old vendor URLs: the vendor portal is /client-admin */}
+                  <Route path="vendor-login" element={<Navigate to="/login/client-admin" replace />} />
+                  <Route path="vendor-admin/*" element={<Navigate to="/client-admin" replace />} />
+                  <Route path="vendor-register" element={<Navigate to="/contact" replace />} />
+                  <Route path="vendor-forgot-password" element={<Navigate to="/forgot-password/client-admin" replace />} />
 
-                  <Route path="client-employee/dashboard" element={<ClientEmployeeDashboard />} />
-                  <Route path="client-employee/orders" element={<ClientEmployeeOrders />} />
-                  <Route path="client-employee/profile" element={<ClientEmployeeProfile />} />
-                  <Route path="client-employee/wallet" element={<ClientEmployeeWallet />} />
-                  <Route path="client-employee/transaction-history" element={<ClientEmployeeTransactionHistory />} />
-                  {/* fallback to home */}
-                  <Route path="*" element={<HomeScreen />} />
+                  <Route element={<RequireRole roles={["customer"]} />}>
+                    <Route path="profile" element={<MyProfilePage />} />
+                    <Route path="dashboard" element={<Navigate to="/profile" replace />} />
+                    <Route path="orders" element={<Navigate to="/profile?tab=orders" replace />} />
+                  </Route>
+
+                  <Route element={<RequireRole roles={["employee"]} />}>
+                    <Route path="client-employee/dashboard" element={<ClientEmployeeDashboard />} />
+                    <Route path="client-employee/orders" element={<ClientEmployeeOrders />} />
+                    <Route path="client-employee/profile" element={<ClientEmployeeProfile />} />
+                    <Route path="client-employee/wallet" element={<ClientEmployeeWallet />} />
+                    <Route path="client-employee/transaction-history" element={<ClientEmployeeTransactionHistory />} />
+                  </Route>
+
+                  <Route path="*" element={<NotFound />} />
                 </Route>
-                
+
                 <Route path="/client-admin/*" element={
-                  <ClientAdminLayout>
-                    <Suspense fallback={<LoadingScreen />}>
-                      <Routes>
-                        <Route path="dashboard" element={<ClientAdminDashboard />} />
-                        <Route path="employees" element={<EmployeeManagement />} />
-                        <Route path="employee-list" element={<EmployeeList />} />
-                        <Route path="voucher-purchase" element={<VoucherPurchase />} />
-                        <Route path="voucher-tracker" element={<VoucherTracker />} />
-                        <Route path="product-requests" element={<ProductRequests />} />
-                        <Route path="orders" element={<Orders />} />
-                        <Route path="profile" element={<Profile />} />
-                        <Route path="*" element={<Navigate to="/client-admin/dashboard" replace />} />
-                      </Routes>
-                    </Suspense>
-                  </ClientAdminLayout>
+                  <RequireRole roles={["vendor"]}>
+                    <ClientAdminLayout>
+                      <ErrorBoundary resetKey="client-admin">
+                        <Suspense fallback={<LoadingScreen />}>
+                          <Routes>
+                            <Route path="dashboard" element={<ClientAdminDashboard />} />
+                            <Route path="employees" element={<EmployeeManagement />} />
+                            <Route path="employee-list" element={<EmployeeList />} />
+                            <Route path="voucher-purchase" element={<VoucherPurchase />} />
+                            <Route path="voucher-tracker" element={<VoucherTracker />} />
+                            <Route path="product-requests" element={<ProductRequests />} />
+                            <Route path="orders" element={<Orders />} />
+                            <Route path="profile" element={<Profile />} />
+                            <Route path="*" element={<Navigate to="/client-admin/dashboard" replace />} />
+                          </Routes>
+                        </Suspense>
+                      </ErrorBoundary>
+                    </ClientAdminLayout>
+                  </RequireRole>
                 }
                 />
-                
-                {/* Admin-only routes: don't render Navbar */}
-                <Route path="/admin/dashboard" element={<AdminDashboard />} />
-                <Route path="/admin/product-management" element={<ProductManagementPage />} />
-                <Route path="/admin/brand-stores" element={<BrandStoresPage />} />
-                <Route path="/admin/voucher-transactions" element={<VoucherTransactionsPage />} />
-                <Route path="/admin/issue-voucher" element={<IssueVoucherPage />} />
-                <Route path="/admin/orders" element={<OrdersManagementPage />} />
-                <Route path="/admin/profile" element={<ProfileSettingsPage />} />
-                <Route path="/admin/product-requests" element={<ProductRequestsPage />} />
-                <Route path="/admin/customer-inquiries" element={<CustomerInquiriesPage />} />
-                <Route path="/admin/role-management" element={<RoleManagementPage />} />
-                <Route path="/admin/settings" element={<SettingsPage />} />
-                <Route path="/admin/user-management" element={<UserManagementPage />} />
-                <Route path="/admin/content-management" element={<ContentManagementPage />} />
-                <Route
-                  path="/admin/brand-stores/:companyId/employees"
-                  element={<CompanyEmployeesPage />}
-                />
+
+                {/* Admin portal: no public navbar */}
+                <Route path="/admin" element={
+                  <RequireRole roles={["admin"]}>
+                    <ErrorBoundary resetKey="admin">
+                      <Outlet />
+                    </ErrorBoundary>
+                  </RequireRole>
+                }>
+                  <Route index element={<Navigate to="/admin/dashboard" replace />} />
+                  <Route path="dashboard" element={<AdminDashboard />} />
+                  <Route path="product-management" element={<ProductManagementPage />} />
+                  <Route path="brand-stores" element={<BrandStoresPage />} />
+                  <Route path="brand-stores/:companyId/employees" element={<CompanyEmployeesPage />} />
+                  <Route path="voucher-transactions" element={<VoucherTransactionsPage />} />
+                  <Route path="issue-voucher" element={<IssueVoucherPage />} />
+                  <Route path="orders" element={<OrdersManagementPage />} />
+                  <Route path="profile" element={<ProfileSettingsPage />} />
+                  <Route path="product-requests" element={<ProductRequestsPage />} />
+                  <Route path="customer-inquiries" element={<CustomerInquiriesPage />} />
+                  <Route path="role-management" element={<RoleManagementPage />} />
+                  <Route path="settings" element={<SettingsPage />} />
+                  <Route path="user-management" element={<UserManagementPage />} />
+                  <Route path="content-management" element={<ContentManagementPage />} />
+                  <Route path="*" element={<Navigate to="/admin/dashboard" replace />} />
+                </Route>
               </Routes>
             </Suspense>
           </BrowserRouter>
-          </CartProvider>
         </MenuProvider>
       </HelmetProvider>
     </Provider>

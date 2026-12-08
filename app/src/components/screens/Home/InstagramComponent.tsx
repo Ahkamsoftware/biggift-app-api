@@ -2,32 +2,16 @@ import React, { useState } from "react"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 
 export default function InstagramFeed() {
+  // Our own product photography, each linking to the brand's Instagram profile.
+  const PROFILE = "https://www.instagram.com/official_biggift/"
   const posts = [
-    {
-      img: "https://picsum.photos/400/400?random=1",
-      link: "#",
-    },
-    {
-      img: "https://picsum.photos/400/400?random=2",
-      link: "#",
-    },
-    {
-      img: "https://picsum.photos/400/400?random=3",
-      link: "#",
-    },
-    {
-      img: "https://picsum.photos/400/400?random=4",
-      link: "#",
-    },
-    {
-      img: "https://picsum.photos/400/400?random=5",
-      link: "#",
-    },
-    {
-      img: "https://picsum.photos/400/400?random=6",
-      link: "#",
-    },
-  ]
+    { img: "/images/products/polo1.jpg", alt: "Branded polo t-shirt" },
+    { img: "/images/products/mug-set1.jpg", alt: "Custom printed mug set" },
+    { img: "/images/products/notebook1.jpg", alt: "Branded notebook" },
+    { img: "/images/products/bottle1.jpg", alt: "Custom water bottle" },
+    { img: "/images/products/laptop-bag1.jpg", alt: "Branded laptop bag" },
+    { img: "/images/products/pen-set1.jpg", alt: "Executive pen set" },
+  ].map((p) => ({ ...p, link: PROFILE }))
 
   const [startIndex, setStartIndex] = useState(0)
   const visiblePosts = posts.slice(startIndex, startIndex + 5)
@@ -46,8 +30,8 @@ export default function InstagramFeed() {
         {/* Header */}
         <div className="flex justify-center items-center gap-2 mb-3">
           <img
-            src="https://cdn-icons-png.flaticon.com/512/174/174855.png"
-            alt="Instagram"
+            src="/lovable-uploads/instagram.svg"
+            alt=""
             className="h-8 w-8"
           />
           <h2 className="text-2xl md:text-3xl font-bold">
@@ -61,7 +45,9 @@ export default function InstagramFeed() {
 
         {/* Follow Button */}
        <a
-          href="#"
+          href="https://www.instagram.com/official_biggift/"
+          target="_blank"
+          rel="noopener noreferrer"
           className="inline-flex items-center gap-2 bg-gradient-to-r from-pink-600 to-purple-600 text-white px-6 py-3 rounded-lg font-medium hover:opacity-90 transition"
         >
           <img
@@ -82,9 +68,11 @@ export default function InstagramFeed() {
         <div className="relative mt-12">
           {/* Left Arrow */}
           <button
+            type="button"
             onClick={handlePrev}
             disabled={startIndex === 0}
-            className={`absolute -left-6 top-1/2 -translate-y-1/2 bg-white shadow p-2 rounded-full z-10 ${
+            aria-label="Previous posts"
+            className={`hidden md:flex absolute -left-6 top-1/2 -translate-y-1/2 bg-white shadow p-2 rounded-full z-10 ${
               startIndex === 0 ? "opacity-40 cursor-not-allowed" : ""
             }`}
           >
@@ -99,12 +87,14 @@ export default function InstagramFeed() {
                 href={post.link}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="overflow-hidden rounded-xl shadow hover:scale-105 transform transition bg-white"
+                aria-label={`${post.alt} - see more on Instagram`}
+                className={`overflow-hidden rounded-xl shadow hover:scale-105 transform transition bg-white ${idx === 4 ? "hidden md:block" : ""}`}
               >
                 <img
                   src={post.img}
-                  alt={`Instagram post ${idx + 1}`}
-                  className="w-full h-64 object-cover" // fixed height
+                  alt={post.alt}
+                  loading="lazy"
+                  className="w-full aspect-square md:aspect-auto md:h-64 object-cover"
                 />
               </a>
             ))}
@@ -112,9 +102,11 @@ export default function InstagramFeed() {
 
           {/* Right Arrow */}
           <button
+            type="button"
             onClick={handleNext}
             disabled={startIndex + 5 >= posts.length}
-            className={`absolute -right-6 top-1/2 -translate-y-1/2 bg-white shadow p-2 rounded-full z-10 ${
+            aria-label="Next posts"
+            className={`hidden md:flex absolute -right-6 top-1/2 -translate-y-1/2 bg-white shadow p-2 rounded-full z-10 ${
               startIndex + 5 >= posts.length
                 ? "opacity-40 cursor-not-allowed"
                 : ""

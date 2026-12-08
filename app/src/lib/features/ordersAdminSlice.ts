@@ -1,3 +1,4 @@
+import { apiErrorMessage } from "@/lib/apiError";
 import { createAsyncThunk, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import ordersAdminApi, {
   OrderRead,
@@ -34,9 +35,9 @@ export const fetchAdminOrders = createAsyncThunk(
   async (params: ListOrdersParams | undefined, { rejectWithValue }) => {
     try {
       return await ordersAdminApi.listOrders(params);
-    } catch (error: any) {
+    } catch (error) {
       return rejectWithValue(
-        error.response?.data?.detail || error.message || 'Failed to fetch orders',
+        apiErrorMessage(error, 'Failed to fetch orders'),
       );
     }
   },
@@ -47,9 +48,9 @@ export const cancelAdminOrder = createAsyncThunk(
   async ({ orderId, reason }: { orderId: number; reason: string }, { rejectWithValue }) => {
     try {
       return await ordersAdminApi.cancelOrder(orderId, reason);
-    } catch (error: any) {
+    } catch (error) {
       return rejectWithValue(
-        error.response?.data?.detail || error.message || 'Failed to cancel order',
+        apiErrorMessage(error, 'Failed to cancel order'),
       );
     }
   },
@@ -68,9 +69,9 @@ export const markOrderShipped = createAsyncThunk(
         payload.trackingNumber,
         payload.trackingUrl,
       );
-    } catch (error: any) {
+    } catch (error) {
       return rejectWithValue(
-        error.response?.data?.detail || error.message || 'Failed to mark order as shipped',
+        apiErrorMessage(error, 'Failed to mark order as shipped'),
       );
     }
   },
@@ -84,9 +85,9 @@ export const markOrderDelivered = createAsyncThunk(
   ) => {
     try {
       return await ordersAdminApi.markDelivered(orderId, deliveryNotes);
-    } catch (error: any) {
+    } catch (error) {
       return rejectWithValue(
-        error.response?.data?.detail || error.message || 'Failed to mark order as delivered',
+        apiErrorMessage(error, 'Failed to mark order as delivered'),
       );
     }
   },

@@ -1,6 +1,5 @@
 // components/client/VoucherHistoryModal.tsx
 import React from 'react';
-import { X } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -68,12 +67,6 @@ const VoucherHistoryModal: React.FC<VoucherHistoryModalProps> = ({
                 View complete voucher transaction history and balance details for this employee.
               </p>
             </div>
-            <button
-              onClick={onClose}
-              className="text-gray-400 hover:text-gray-600 transition-colors"
-            >
-              <X className="w-6 h-6" />
-            </button>
           </div>
         </div>
 

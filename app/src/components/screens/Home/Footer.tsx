@@ -1,236 +1,23 @@
-// import React, { useState } from 'react'
-// import { 
-//   MapPin, 
-//   Phone, 
-//   Mail, 
-//   Clock, 
-//   Facebook, 
-//   Twitter, 
-//   Instagram, 
-//   Linkedin 
-// } from 'lucide-react'
-// import { cn } from '@/lib/utils'
-
-// interface FooterProps {
-//   className?: string
-// }
-
-// export function Footer({ className }: FooterProps) {
-//   const [email, setEmail] = useState('')
-
-//   const handleNewsletterSubmit = (e: React.FormEvent) => {
-//     e.preventDefault()
-//     console.log('Newsletter subscription:', email)
-//     setEmail('')
-//   }
-
-//   return (
-//     <footer className={cn('relative bg-gray-900 text-gray-300 py-16 overflow-hidden', className)}>
-//       {/* Background Grey Logo positioned on right side */}
-//       <div className="absolute inset-y-0 right-0 w-1/3 flex items-center justify-center pointer-events-none opacity-10">
-//         <img
-//           src="/lovable-uploads/0cbd2354-fcec-42dd-9018-4a574a4b908b.png"
-//           alt="BigGift Background Logo"
-//           className="w-full h-full object-contain"
-//           style={{ filter: 'grayscale(1) brightness(0.5)' }}
-//         />
-//       </div>
-
-//       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-//         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-//           {/* Left Side - Brand Info, Description, Get in Touch */}
-//           <div className="lg:col-span-5 space-y-6">
-//             {/* Brand Section */}
-//             <div className="flex items-center gap-3 mb-6">
-//               <img
-//                 src="/lovable-uploads/0cbd2354-fcec-42dd-9018-4a574a4b908b.png"
-//                 alt="BigGift Logo"
-//                 className="h-12 w-12 object-contain"
-//               />
-//               <span className="text-brand-600 text-xl font-bold">MULTI MARKETING</span>
-//             </div>
-
-//             <p className="text-gray-400 leading-relaxed">
-//               Your trusted partner for premium corporate gifting solutions. We help businesses build stronger 
-//               relationships through thoughtfully curated, high-quality branded merchandise.
-//             </p>
-
-//             {/* Get in Touch Section */}
-//             <div>
-//               <h3 className="text-white font-semibold text-lg mb-4">Get in Touch</h3>
-//               <div className="space-y-3">
-//                 <div className="flex items-start gap-3">
-//                   <MapPin className="h-5 w-5 text-brand-600 mt-0.5 flex-shrink-0" />
-//                   <span className="text-gray-400 text-sm">
-//                     Lakkasandra, Lakkasandra Extension,<br />
-//                     Wilson Garden, Bengaluru, Karnataka 560027
-//                   </span>
-//                 </div>
-
-//                 <div className="flex items-center gap-3">
-//                   <Phone className="h-5 w-5 text-brand-600 flex-shrink-0" />
-//                   <div className="text-gray-400 text-sm space-y-1">
-//                     <div>+91 7848992992</div>
-//                     <div>+91 9341362214</div>
-//                   </div>
-//                 </div>
-
-//                 <div className="flex items-center gap-3">
-//                   <Mail className="h-5 w-5 text-brand-600 flex-shrink-0" />
-//                   <div className="text-gray-400 text-sm space-y-1">
-//                     <div>admin@multimarketing.in</div>
-//                     <div>raj@multimarketing.in</div>
-//                   </div>
-//                 </div>
-
-//                 <div className="flex items-center gap-3">
-//                   <Clock className="h-5 w-5 text-brand-600 flex-shrink-0" />
-//                   <div className="text-gray-400 text-sm space-y-1">
-//                     <div>Mon-Fri: 9:00AM-7:00PM</div>
-//                     <div>Sat: 10:00AM-4:00PM</div>
-//                   </div>
-//                 </div>
-//               </div>
-//             </div>
-//           </div>
-
-//           {/* Middle - Navigation Links */}
-//           <div className="lg:col-span-4 grid grid-cols-2 md:grid-cols-4 lg:grid-cols-4 gap-6">
-//             {/* Company */}
-//             <div>
-//               <h3 className="text-white font-semibold mb-4">Company</h3>
-//               <ul className="space-y-2">
-//                 {['About Us', 'Our Team', 'Careers', 'Press & Media', 'Sustainability'].map((link) => (
-//                   <li key={link}>
-//                     <a href="#" className="text-gray-400 hover:text-brand-600 transition-colors text-sm">
-//                       {link}
-//                     </a>
-//                   </li>
-//                 ))}
-//               </ul>
-//             </div>
-
-//             {/* Services */}
-//             <div>
-//               <h3 className="text-white font-semibold mb-4">Services</h3>
-//               <ul className="space-y-2">
-//                 {['Corporate Gifts', 'Brand Store Setup', 'Custom Branding', 'Bulk Orders', 'Design Services'].map((link) => (
-//                   <li key={link}>
-//                     <a href="#" className="text-gray-400 hover:text-brand-600 transition-colors text-sm">
-//                       {link}
-//                     </a>
-//                   </li>
-//                 ))}
-//               </ul>
-//             </div>
-
-//             {/* Support */}
-//             <div>
-//               <h3 className="text-white font-semibold mb-4">Support</h3>
-//               <ul className="space-y-2">
-//                 {['Help Center', 'Contact Us', 'Track Order', 'Returns', 'FAQ'].map((link) => (
-//                   <li key={link}>
-//                     <a href="#" className="text-gray-400 hover:text-brand-600 transition-colors text-sm">
-//                       {link}
-//                     </a>
-//                   </li>
-//                 ))}
-//               </ul>
-//             </div>
-
-//             {/* Legal */}
-//             <div>
-//               <h3 className="text-white font-semibold mb-4">Legal</h3>
-//               <ul className="space-y-2">
-//                 {['Privacy Policy', 'Terms of Service', 'Cookie Policy', 'Refund Policy', 'Shipping Policy'].map((link) => (
-//                   <li key={link}>
-//                     <a href="#" className="text-gray-400 hover:text-brand-600 transition-colors text-sm">
-//                       {link}
-//                     </a>
-//                   </li>
-//                 ))}
-//               </ul>
-//             </div>
-//           </div>
 
           
-//           {/* <div className="lg:col-span-3 space-y-6"> */}
-          
-//             {/* <div>
-//               <h3 className="text-white font-semibold mb-4">Follow Us</h3>
-//               <div className="flex gap-3">
-//                 {[
-//                   { Icon: Facebook, label: 'Facebook', href: '#' },
-//                   { Icon: Twitter, label: 'Twitter', href: '#' },
-//                   { Icon: Instagram, label: 'Instagram', href: '#' },
-//                   { Icon: Linkedin, label: 'LinkedIn', href: '#' }
-//                 ].map(({ Icon, label, href }) => (
-//                   <a
-//                     key={label}
-//                     href={href}
-//                     aria-label={label}
-//                     className="w-10 h-10 bg-gray-700 rounded-lg flex items-center justify-center hover:bg-brand-600 transition-all duration-200 group"
-//                   >
-//                     <Icon className="h-5 w-5 text-gray-300 group-hover:text-white" />
-//                   </a>
-//                 ))}
-//               </div>
-//             </div> */}
-
-           
-//             {/* <div>
-//               <h3 className="text-white font-semibold mb-4">Stay Updated</h3>
-//               <p className="text-gray-400 text-sm mb-4">
-//                 Subscribe to our newsletter for the latest updates and offers.
-//               </p>
-//               <form onSubmit={handleNewsletterSubmit} className="flex">
-//                 <input
-//                   type="email"
-//                   value={email}
-//                   onChange={(e) => setEmail(e.target.value)}
-//                   placeholder="Enter your email"
-//                   className="flex-1 px-4 py-2 bg-gray-800 border border-gray-700 rounded-l-lg text-white placeholder-gray-400 focus:outline-none focus:border-brand-600"
-//                   required
-//                 />
-//                 <button
-//                   type="submit"
-//                   className="px-6 py-2 bg-brand-600 text-white rounded-r-lg hover:bg-brand-700 transition-colors focus:outline-none focus:ring-2 focus:ring-brand-600 focus:ring-offset-2 focus:ring-offset-gray-900"
-//                 >
-//                   Subscribe
-//                 </button>
-//               </form>
-//             </div> */}
-//           {/* </div> */}
-//         </div>
-
-//         {/* Copyright Section */}
-//         <div className="border-t border-gray-700 mt-12 pt-8 flex flex-col md:flex-row justify-between items-center">
-//           <div className="text-gray-400 text-sm mb-4 md:mb-0">
-//             Copyrights © 2025 BIGGIFT. A Brand of MULTI MARKETING Company. All Rights Reserved.
-//           </div>
-          
-//           {/* Certification Badges */}
-//           <div className="flex items-center gap-4 opacity-60">
-//             <div className="text-xs text-gray-500">
-//               ISO 9001:2015 Certified
-//             </div>
-//             <div className="text-xs text-gray-500">
-//               GST:27AACDE1234F1Z5
-//             </div>
-//           </div>
-//         </div>
-//       </div>
-//     </footer>
-//   )
-// }
 import { Mail, Phone, MapPin, Clock, Facebook, Twitter, Instagram, Linkedin } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import tm from "@/assets/images/big_gift_tm.svg";
 import wm from "@/assets/images/big_gift_watermark.svg";
+import { brandConfig } from "@/config/brandConfig";
+import { useNewsletter } from "@/hooks/useNewsletter";
 
-// src\assets\images\big_gift_tm.svg
+// Only networks with a real profile URL in brandConfig are shown.
+const SOCIAL_LINKS = [
+  { Icon: Facebook, href: brandConfig.social.facebook, label: "Facebook" },
+  { Icon: Twitter, href: brandConfig.social.twitter, label: "X (Twitter)" },
+  { Icon: Instagram, href: brandConfig.social.instagram, label: "Instagram" },
+  { Icon: Linkedin, href: brandConfig.social.linkedin, label: "LinkedIn" },
+].filter((link) => !!link.href);
+
 export default function Footer() {
+  const newsletter = useNewsletter("footer");
   return (
     <footer className="bg-gray-800 text-gray-400 relative overflow-hidden">
       {/* Background watermark - BIGGIFT text */}
@@ -364,17 +151,13 @@ export default function Footer() {
             <div className="space-y-4 pt-6 border-t border-gray-700">
               <h4 className="text-white font-semibold text-base">Follow Us</h4>
               <div className="flex gap-3">
-                {[
-                  { Icon: Facebook, href: "https://facebook.com" },
-                  { Icon: Twitter, href: "https://twitter.com" },
-                  { Icon: Instagram, href: "https://instagram.com" },
-                  { Icon: Linkedin, href: "https://linkedin.com" }
-                ].map(({ Icon, href }, idx) => (
+                {SOCIAL_LINKS.map(({ Icon, href, label }) => (
                   <a
-                    key={idx}
+                    key={label}
                     href={href}
                     target="_blank"
                     rel="noopener noreferrer"
+                    aria-label={`BIGGIFT on ${label}`}
                     className="w-10 h-10 bg-gray-700 hover:bg-brand-600 rounded-lg flex items-center justify-center transition-colors duration-200"
                   >
                     <Icon className="w-5 h-5 text-white" />
@@ -396,17 +179,23 @@ export default function Footer() {
     </div>
 
     {/* Right: Email + Button */}
-    <form className="flex w-full max-w-md">
+    <form onSubmit={newsletter.submit} noValidate className="flex w-full max-w-md">
+      <label htmlFor="footer-newsletter-email" className="sr-only">Email for newsletter</label>
       <input
+        id="footer-newsletter-email"
         type="email"
+        autoComplete="email"
+        value={newsletter.email}
+        onChange={(e) => newsletter.setEmail(e.target.value)}
         placeholder="Enter your email"
-        className="flex-1 px-4 py-3 bg-gray-700 text-white placeholder-gray-400 rounded-l-lg focus:outline-none focus:ring-2 focus:ring-brand-600 border-0"
+        className="min-w-0 flex-1 px-4 py-3 bg-gray-700 text-white placeholder-gray-400 rounded-l-lg focus:outline-none focus:ring-2 focus:ring-brand-600 border-0"
       />
       <button
         type="submit"
-        className="px-6 py-3 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-r-lg transition-colors duration-200"
+        disabled={newsletter.submitting}
+        className="shrink-0 px-4 sm:px-6 py-3 bg-brand-600 hover:bg-brand-700 disabled:opacity-60 text-white font-semibold rounded-r-lg transition-colors duration-200"
       >
-        Subscribe
+        {newsletter.submitting ? "…" : "Subscribe"}
       </button>
     </form>
 
@@ -420,7 +209,7 @@ export default function Footer() {
         {/* Copyright */}
         <div className="mt-12 pt-6 border-t border-gray-700">
           <div className="flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-gray-500">
-            <p>Copyrights © 2025 BIGGIFT. A Brand of MULTI MARKETING Company. All Rights Reserved.</p>
+            <p>Copyright © {new Date().getFullYear()} BIGGIFT. A Brand of MULTI MARKETING Company. All Rights Reserved.</p>
             <p>
               Developed and maintained by{' '}
               <a

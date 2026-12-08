@@ -1,4 +1,6 @@
 
+import { confirmAction } from "@/lib/notify";
+import { apiErrorMessage } from "@/lib/apiError";
 import React, { useState } from 'react';
 import AdminLayout from '@/components/admin/AdminLayout';
 import { Button } from '@/components/ui/button';
@@ -215,9 +217,8 @@ const BrandStoresPage: React.FC = () => {
       setSelectedClient(null);
       setLogoFile(null);
       fetchData();
-    } catch (error: any) {
-      const errorMsg = error?.response?.data?.detail || error?.response?.data?.message || "Failed to save client";
-      alert("Error Details: " + JSON.stringify(error?.response?.data || error.message));
+    } catch (error) {
+      const errorMsg = apiErrorMessage(error, "Failed to save client");
       toast({ variant: "destructive", title: "Error", description: errorMsg });
     }
   };
@@ -256,9 +257,8 @@ const BrandStoresPage: React.FC = () => {
       setRequestToApprove(null);
       setApprovalLogoFile(null);
       setIsRequestDetailsOpen(false);
-    } catch (error: any) {
-      const errorMsg = error?.response?.data?.detail || error?.response?.data?.message || "Failed to approve";
-      alert("Error Details: " + JSON.stringify(error?.response?.data || error.message));
+    } catch (error) {
+      const errorMsg = apiErrorMessage(error, "Failed to approve");
       toast({ variant: "destructive", title: "Error", description: errorMsg });
     }
   };
@@ -269,19 +269,19 @@ const BrandStoresPage: React.FC = () => {
       toast({ title: "Success", description: "Request rejected" });
       fetchData();
       setIsRequestDetailsOpen(false);
-    } catch (error: any) {
-      toast({ variant: "destructive", title: "Error", description: error?.response?.data?.message || "Failed to reject" });
+    } catch (error) {
+      toast({ variant: "destructive", title: "Error", description: apiErrorMessage(error, "Failed to reject") });
     }
   };
 
   const handleDeleteClient = async (id: string) => {
-    if (window.confirm("Are you sure you want to delete this brand store?")) {
+    if (await confirmAction({ description: "Are you sure you want to delete this brand store?", confirmLabel: "Delete", destructive: true })) {
       try {
         await vendorAdminApi.deleteBrandStore(id);
         toast({ title: "Success", description: "Brand store deleted successfully" });
         fetchData();
-      } catch (error: any) {
-        toast({ variant: "destructive", title: "Error", description: error?.response?.data?.detail || error?.response?.data?.message || "Failed to delete brand store" });
+      } catch (error) {
+        toast({ variant: "destructive", title: "Error", description: apiErrorMessage(error, "Failed to delete brand store") });
       }
     }
   };
@@ -412,17 +412,17 @@ const BrandStoresPage: React.FC = () => {
                       </Badge>
                     </div>
                     <div className="flex gap-1">
-                      <button
+                      <button aria-label="View"
                         onClick={() => handleViewClient(client)}
                         className="p-1.5 hover:bg-gray-100 rounded">
                         <Eye className="w-4 h-4 text-gray-600" />
                       </button>
-                      <button
+                      <button aria-label="Edit"
                         onClick={() => handleEditClient(client)}
                         className="p-1.5 hover:bg-gray-100 rounded">
                         <Edit className="w-4 h-4 text-gray-600" />
                       </button>
-                      <button 
+                      <button aria-label="Delete" 
                         onClick={() => handleDeleteClient(client.id)}
                         className="p-1.5 hover:bg-gray-100 rounded">
                         <Trash2 className="w-4 h-4 text-destructive" />
@@ -695,7 +695,7 @@ const BrandStoresPage: React.FC = () => {
               {logoFile && (
                 <div className="flex items-center justify-between p-2 bg-gray-50 rounded">
                   <span className="text-sm text-gray-700">{logoFile.name}</span>
-                  <button onClick={() => setLogoFile(null)}>
+                  <button aria-label="Close" onClick={() => setLogoFile(null)}>
                     <X className="w-4 h-4 text-gray-500" />
                   </button>
                 </div>
@@ -789,7 +789,7 @@ const BrandStoresPage: React.FC = () => {
             {approvalLogoFile && (
               <div className="mt-3 flex items-center justify-between p-2.5 bg-gray-50 rounded-lg">
                 <span className="text-sm text-gray-700">{approvalLogoFile.name}</span>
-                <button onClick={() => setApprovalLogoFile(null)}>
+                <button aria-label="Close" onClick={() => setApprovalLogoFile(null)}>
                   <X className="w-4 h-4 text-gray-500 hover:text-gray-700" />
                 </button>
               </div>

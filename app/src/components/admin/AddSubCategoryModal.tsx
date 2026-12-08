@@ -1,4 +1,5 @@
 // components/admin/AddSubCategoryModal.tsx
+import { apiErrorMessage } from "@/lib/apiError";
 import React from 'react';
 import { Edit } from 'lucide-react';
 import {
@@ -45,12 +46,28 @@ export const AddSubCategoryModal: React.FC<AddSubCategoryModalProps> = ({
     setSelectedCategory(categoryId || '');
   }, [categoryId]);
 
-  // Fetch categories for dropdown
+  const [categoriesStatus, setCategoriesStatus] = React.useState<'idle' | 'loading' | 'error'>('idle');
+
+  // Fetch categories every time the modal opens so the list is never stale/empty
   React.useEffect(() => {
+    if (!open) return;
+    let cancelled = false;
+    setCategoriesStatus('loading');
     productApi.getAllCategories()
-      .then(setCategories)
-      .catch((err) => console.error('Failed to fetch categories:', err));
-  }, []);
+      .then((data) => {
+        if (cancelled) return;
+        setCategories(data);
+        setCategoriesStatus('idle');
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        console.error('Failed to fetch categories:', err);
+        setCategoriesStatus('error');
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [open]);
 
   const handleSave = async () => {
     if (!selectedCategory || !subCategoryName.trim()) return;
@@ -72,10 +89,10 @@ export const AddSubCategoryModal: React.FC<AddSubCategoryModalProps> = ({
 
       onSave(selectedCategory, subCategoryName);
       setSubCategoryName('');
-    } catch (err: any) {
+    } catch (err) {
       toast({
         title: 'Failed to Create Sub-Category',
-        description: err?.response?.data?.detail || err.message || 'Something went wrong.',
+        description: apiErrorMessage(err, 'Something went wrong.'),
         variant: 'destructive',
       });
     } finally {
@@ -126,6 +143,15 @@ export const AddSubCategoryModal: React.FC<AddSubCategoryModalProps> = ({
                       {cat.name}
                     </SelectItem>
                   ))}
+                  {categories.length === 0 && (
+                    <div className="px-3 py-2 text-sm text-gray-500">
+                      {categoriesStatus === 'loading'
+                        ? 'Loading categories…'
+                        : categoriesStatus === 'error'
+                          ? 'Could not load categories. Close and reopen to retry.'
+                          : 'No categories yet. Create a category first.'}
+                    </div>
+                  )}
                 </SelectContent>
               </Select>
             </div>
@@ -160,7 +186,6 @@ export const AddSubCategoryModal: React.FC<AddSubCategoryModalProps> = ({
         open={isEditModalOpen}
         onClose={() => setIsEditModalOpen(false)}
         onSave={async (categoryId, subCategoryId, newSubCategoryName) => {
-    console.log('Edit sub-category:', { categoryId, subCategoryId, newSubCategoryName });
     setIsEditModalOpen(false);
     // Refetch after update
     const data = await productApi.getAllSubcategories();

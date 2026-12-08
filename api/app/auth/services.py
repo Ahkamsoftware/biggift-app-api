@@ -215,10 +215,9 @@ class AuthService:
         user = result.scalar_one_or_none()
 
         if not user:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="Account with this email does not exist."
-            )
+            # Same response whether or not the account exists, so this
+            # endpoint cannot be used to discover registered emails.
+            return
 
         otp_code = "".join(secrets.choice("0123456789") for _ in range(6))
         expires_at = datetime.utcnow() + timedelta(minutes=10)
@@ -272,7 +271,7 @@ class AuthService:
             .where(OTP.expires_at > datetime.utcnow())
             .order_by(OTP.created_at.desc())
         )
-        otp = result.scalar_one_or_none()
+        otp = result.scalars().first()
         if not otp:
             return False
 

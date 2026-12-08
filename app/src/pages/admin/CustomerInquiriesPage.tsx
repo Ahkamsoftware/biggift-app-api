@@ -75,7 +75,7 @@ const CustomerInquiriesPage: React.FC = () => {
         title: 'Status Updated',
         description: `Enquiry status changed to ${status}`,
       });
-    } catch (err: any) {
+    } catch (err) {
       toast({
         title: 'Update Failed',
         description: err || 'Failed to update status',
@@ -94,7 +94,7 @@ const CustomerInquiriesPage: React.FC = () => {
         title: 'Priority Updated',
         description: `Enquiry priority set to ${priority}`,
       });
-    } catch (err: any) {
+    } catch (err) {
       toast({
         title: 'Update Failed',
         description: err || 'Failed to update priority',
@@ -122,7 +122,7 @@ const CustomerInquiriesPage: React.FC = () => {
       setReplyMessage('');
       // Reload details to capture the updated replies timeline
       dispatch(fetchEnquiryDetails(selectedEnquiry.id));
-    } catch (err: any) {
+    } catch (err) {
       toast({
         title: 'Reply Failed',
         description: err || 'Failed to send reply',

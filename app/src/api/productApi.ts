@@ -48,7 +48,6 @@ export interface Category {
 export const productApi = {
   getAllProducts: async (): Promise<Product[]> => {
     try {
-      console.log('🌐 Making live API request to /api/v1/public/products/');
       const response = await axiosClient.get('/api/v1/public/products/');
       const items = response.data.items || [];
       return items.map((item: any) => ({

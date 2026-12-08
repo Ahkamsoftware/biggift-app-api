@@ -1,3 +1,4 @@
+import { notify } from "@/lib/notify";
 import React, { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { AppDispatch, RootState } from '@/lib/store';
@@ -45,7 +46,7 @@ export default function EmployeeManagement() {
 
   const handleAddEmployee = async () => {
     if (!formData.fullName || !formData.email || !formData.department) {
-      alert('Please fill in all required fields');
+      notify.error('Please fill in all required fields');
       return;
     }
 
@@ -63,7 +64,7 @@ export default function EmployeeManagement() {
       }));
 
       if (createVendorEmployee.fulfilled.match(result)) {
-        alert('Employee added successfully!');
+        notify.success('Employee added successfully!');
         setFormData({
           fullName: '',
           email: '',
@@ -71,16 +72,16 @@ export default function EmployeeManagement() {
           department: '',
         });
       } else {
-        alert((result.payload as string) || 'Failed to add employee');
+        notify.error((result.payload as string) || 'Failed to add employee');
       }
     } catch (err) {
-      alert('Error adding employee');
+      notify.error('Error adding employee');
     }
   };
 
   const handleBulkUpload = async () => {
     if (!csvFile) {
-      alert('Please select a CSV file');
+      notify.error('Please select a CSV file');
       return;
     }
 
@@ -93,13 +94,13 @@ export default function EmployeeManagement() {
       }));
 
       if (bulkUploadEmployeesList.fulfilled.match(result)) {
-        alert(`Bulk upload processed successfully! Total: ${result.payload.total_rows}, Successful: ${result.payload.successful}, Failed: ${result.payload.failed}`);
+        notify.error(`Bulk upload processed successfully! Total: ${result.payload.total_rows}, Successful: ${result.payload.successful}, Failed: ${result.payload.failed}`);
         setCSVFile(null);
       } else {
-        alert((result.payload as string) || 'Failed to upload CSV file');
+        notify.error((result.payload as string) || 'Failed to upload CSV file');
       }
     } catch (err) {
-      alert('Error uploading file');
+      notify.error('Error uploading file');
     }
   };
 

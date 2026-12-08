@@ -15,7 +15,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 
-interface Employee {
+export interface EditableEmployee {
   id: string;
   name: string;
   email: string;
@@ -29,10 +29,10 @@ interface Employee {
 }
 
 interface EditEmployeeModalProps {
-  employee: Employee | null;
+  employee: EditableEmployee | null;
   isOpen: boolean;
   onClose: () => void;
-  onSave: (employee: Employee) => void;
+  onSave: (employee: EditableEmployee) => void | Promise<void>;
 }
 
 const EditEmployeeModal: React.FC<EditEmployeeModalProps> = ({
@@ -41,7 +41,7 @@ const EditEmployeeModal: React.FC<EditEmployeeModalProps> = ({
   onClose,
   onSave,
 }) => {
-  const [formData, setFormData] = useState<Employee | null>(null);
+  const [formData, setFormData] = useState<EditableEmployee | null>(null);
 
   useEffect(() => {
     if (employee) {

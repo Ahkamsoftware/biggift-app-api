@@ -1,4 +1,5 @@
 // components/admin/EditCategoryModal.tsx
+import { apiErrorMessage } from "@/lib/apiError";
 import React from 'react';
 import {
   Dialog,
@@ -120,10 +121,10 @@ export const EditCategoryModal: React.FC<EditCategoryModalProps> = ({
       onSave(selectedCategory, newCategoryName, '');
       handleClose();
 
-    } catch (err: any) {
+    } catch (err) {
       toast({
         title: 'Failed to Update Category',
-        description: err?.response?.data?.detail || err.message || 'Something went wrong.',
+        description: apiErrorMessage(err, 'Something went wrong.'),
         variant: 'destructive',
       });
     } finally {

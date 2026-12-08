@@ -7,13 +7,13 @@ import { useDispatch, useSelector } from 'react-redux'
 import { AppDispatch, RootState } from '@/lib/store'
 import { useToast } from '@/hooks/use-toast'
 import { setUser } from '@/lib/features/authSlice'
-import { loginUser, clearError } from '@/lib/features/authenticationSlice'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import Footer from '@/components/screens/Home/Footer'
 import { API_BASE_URL } from '@/config/apiConfig'
+import { postLoginPath, setSession } from '@/lib/session'
 
 export function AdminLogin() {
   const { goHome } = useMenu()
@@ -91,9 +91,8 @@ export function AdminLogin() {
         throw new Error(data?.detail || data?.message || 'Invalid email or password')
       }
 
-      // Store tokens
-      localStorage.setItem('access_token', data.access_token)
-      localStorage.setItem('refresh_token', data.refresh_token)
+      // One session at a time: replaces any customer/employee tokens in this browser.
+      setSession(isClientAdmin ? 'vendor' : 'admin', data.access_token, data.refresh_token)
 
       if (!isClientAdmin) {
         // Dispatch user to Redux
@@ -118,8 +117,9 @@ export function AdminLogin() {
 
       setFormData({ email: '', password: '', rememberMe: false })
 
-      // Navigate to correct dashboard
-      window.location.href = isClientAdmin ? '/client-admin/dashboard' : '/admin/dashboard'
+      // Back to the page that asked for login, else the portal home.
+      // Full reload so every slice re-reads the new session.
+      window.location.href = postLoginPath(isClientAdmin ? 'vendor' : 'admin', location.search)
 
     } catch (err: any) {
       toast({
@@ -243,6 +243,7 @@ export function AdminLogin() {
                       </div>
                       <button
                         type="button"
+                        onClick={() => navigate(isClientAdmin ? '/forgot-password/client-admin' : '/forgot-password/admin')}
                         className="text-sm text-brand-600 hover:text-brand-700 hover:underline whitespace-nowrap"
                       >
                         Forgot password?

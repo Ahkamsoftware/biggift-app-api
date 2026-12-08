@@ -194,7 +194,7 @@ const IssueVoucherPage: React.FC = () => {
         )}
         {/* Header */}
         <div className="flex items-center gap-3">
-          <button 
+          <button aria-label="Back" 
             onClick={() => navigate(-1)}
             className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
           >
@@ -208,9 +208,9 @@ const IssueVoucherPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="grid grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Left Section - Select Employees */}
-          <div className="col-span-2 space-y-6">
+          <div className="lg:col-span-2 space-y-6">
             <Card className="p-6 border-gray-200">
               <h3 className="text-lg font-semibold mb-4">Select Employees</h3>
               
@@ -326,7 +326,7 @@ const IssueVoucherPage: React.FC = () => {
                           min="0"
                         />
                         <span className="text-sm text-gray-600 min-w-[50px]">Points</span>
-                        <button
+                        <button aria-label="Delete"
                           onClick={() => handleRemoveEmployee(employee.id)}
                           className="p-1.5 hover:bg-brand-50 rounded text-brand-600 transition-colors"
                         >

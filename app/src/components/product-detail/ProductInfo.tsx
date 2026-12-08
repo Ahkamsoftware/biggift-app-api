@@ -92,7 +92,7 @@ export const ProductInfo = ({
           {discount}% OFF
         </Badge>
         <div className="ml-auto flex gap-2">
-          <Button
+          <Button aria-label="Toggle favourite"
             variant="outline"
             size="icon"
             onClick={handleToggleFavorite}
@@ -102,7 +102,7 @@ export const ProductInfo = ({
           >
             <Heart className={`h-4 w-4 ${isFavorited ? 'fill-brand-600 text-brand-600' : ''}`} />
           </Button>
-          <Button
+          <Button aria-label="Share"
             variant="outline"
             size="icon"
             className="rounded-md"
@@ -172,7 +172,7 @@ export const ProductInfo = ({
         <h3 className="font-medium">Quantity</h3>
         <div className="flex items-center gap-3">
           <div className="flex items-center border rounded-md">
-            <Button
+            <Button aria-label="Decrease quantity"
               variant="ghost"
               size="icon"
               onClick={() => onQuantityChange(quantity - 1)}
@@ -184,7 +184,7 @@ export const ProductInfo = ({
             <span className="px-4 py-2 min-w-[3rem] text-center">
               {quantity}
             </span>
-            <Button
+            <Button aria-label="Increase quantity"
               variant="ghost"
               size="icon"
               onClick={() => onQuantityChange(quantity + 1)}
@@ -198,10 +198,10 @@ export const ProductInfo = ({
       </div>
 
       {/* Action Buttons */}
-      <div className="flex gap-3">
+      <div className="flex flex-col min-[360px]:flex-row gap-3">
         <Button
           onClick={onAddToCart}
-          className="flex-1 bg-brand-600 hover:bg-brand-600 text-white"
+          className="w-full min-[360px]:w-auto min-[360px]:flex-1 bg-brand-600 hover:bg-brand-600 text-white"
           size="lg"
         >
           <ShoppingCart className="mr-2 h-4 w-4" />
@@ -211,7 +211,7 @@ export const ProductInfo = ({
           onClick={onCustomize}
           variant="outline"
           size="lg"
-          className="flex-1"
+          className="w-full min-[360px]:w-auto min-[360px]:flex-1"
         >
           Customize
         </Button>

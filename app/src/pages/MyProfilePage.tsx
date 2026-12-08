@@ -1,9 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { RootState, AppDispatch } from '../lib/store';
 import { fetchProfile } from '../lib/features/profileSlice';
-import { logout } from '../lib/features/authenticationSlice';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import TabNavigation from '../components/layout/TabNavigation';
 import ProfileCard from '../components/molecules/ProfileCard';
 import FavoritesSection from '../components/organisms/FavoritesSection';
@@ -13,21 +12,31 @@ import { TabsContent } from '../components/ui/tabs';
 import Breadcrumb from '@/components/Blog/Breadcrub';
 import AddressSection from '@/components/organisms/AddressSection';
 import ProfileForm from '@/components/organisms/ProfileForm';
-import ContactUsFloating from '@/components/Floating/ContactUsFloating';
 import ChatFloating from '@/components/Floating/ChatFloating';
 import Footer from '@/components/screens/Home/Footer';
+import { useLogout } from '@/hooks/useLogout';
+import InstallAppCard from '@/components/InstallAppCard';
 
 const ProfilePage: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
   const { profile, loading, error } = useSelector((state: RootState) => state.profile);
-  const [activeTab, setActiveTab] = useState('profile');
+  // The tab lives in the URL (?tab=orders) so links like "My Orders" and the
+  // browser back button land on the right section.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const TABS = ['profile', 'orders', 'favorites', 'designs', 'address'];
+  const requested = searchParams.get('tab') || 'profile';
+  const activeTab = TABS.includes(requested) ? requested : 'profile';
+  const setActiveTab = (tab: string) => {
+    const next = new URLSearchParams(searchParams);
+    if (tab === 'profile') next.delete('tab'); else next.set('tab', tab);
+    setSearchParams(next);
+  };
   const navigate = useNavigate();
 
   // Same logout as the header menu
+  const signOut = useLogout();
   const handleLogout = () => {
-    dispatch(logout());
-    localStorage.clear();
-    navigate('/');
+    void signOut('/');
   };
 
   useEffect(() => {
@@ -80,6 +89,7 @@ const ProfilePage: React.FC = () => {
             {/* Profile Card - Always visible */}
             <div className="lg:col-span-1">
               <ProfileCard profile={profile} onLogout={handleLogout} />
+              <InstallAppCard kind="customer" className="mt-6" />
             </div>
             
             {/* Main Content Area */}
@@ -115,7 +125,6 @@ const ProfilePage: React.FC = () => {
         </div>
       </div>
       {/* Floating Buttons */}
-      {/* <ContactUsFloating /> */}
       <ChatFloating />
 
       <Footer />

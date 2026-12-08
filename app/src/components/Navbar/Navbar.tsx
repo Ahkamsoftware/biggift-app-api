@@ -12,10 +12,11 @@ import cartIcon from "../../assets/images/cart-icon.svg"
 import { brandConfig } from "@/config/brandConfig";
 import LiquidGlass from "@/components/ui/LiquidGlass";
 import { useDispatch, useSelector } from "react-redux";
+import type { AppDispatch } from "@/lib/store";
 import { RootState } from "../../lib/store";
-import { logout } from "../../lib/features/authenticationSlice";
 import { fetchPublicCategories } from "../../lib/features/categoriesSlice";
 import CartSidebar from "../CartSidebar";
+import { useLogout } from "@/hooks/useLogout";
 
 const Navbar: React.FC = () => {
   const {
@@ -27,7 +28,7 @@ const Navbar: React.FC = () => {
     closeAll,
   } = useMenu();
 
-  const dispatch = useDispatch();
+  const dispatch = useDispatch<AppDispatch>();
   const navRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
   const location = useLocation();
@@ -40,11 +41,9 @@ const Navbar: React.FC = () => {
   const [userType, setUserType] = useState<'normal' | 'client-admin' | 'employee' | null>(null);
   const isActive = (path: string) => location.pathname.startsWith(path);
 
-  const handleLogout = () => {
-    dispatch(logout());
-    localStorage.clear();
-    setUserType(null);
-    navigate("/");
+  const signOut = useLogout();
+  const handleLogout = async () => {
+    if (await signOut("/")) setUserType(null);
   };
 
   // ---- Desktop dropdowns: open on hover, close when the pointer leaves ----
@@ -177,11 +176,8 @@ const Navbar: React.FC = () => {
       icon: FaUser,
       active: false,
       onClick: () => {
-        dispatch(logout());
-        localStorage.clear();
-        setUserType(null);
-        navigate("/");
         closeAll();
+        void handleLogout();
       },
       bgColor: "bg-white",
       textColor: "text-gray-900"
@@ -429,7 +425,7 @@ const menuItems = isAuthenticated ? profileItems : loginItems;
                             {
                               label: "Logout",
                               icon: FaSignOutAlt,
-                              onClick: () => { handleLogout(); closeAll(); },
+                              onClick: () => { closeAll(); void handleLogout(); },
                             },
                           ]}
                         />

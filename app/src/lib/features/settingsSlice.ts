@@ -1,3 +1,4 @@
+import { apiErrorMessage } from "@/lib/apiError";
 import { createAsyncThunk, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import settingsApi, {
   SystemSettingResponse,
@@ -28,12 +29,12 @@ const initialState: SettingsState = {
 
 export const fetchSettings = createAsyncThunk(
   'settings/fetchSettings',
-  async (group?: string, { rejectWithValue }) => {
+  async (group: string | void, { rejectWithValue }) => {
     try {
-      return await settingsApi.listSettings(group);
-    } catch (error: any) {
+      return await settingsApi.listSettings(group || undefined);
+    } catch (error) {
       return rejectWithValue(
-        error.response?.data?.detail || error.message || 'Failed to fetch settings',
+        apiErrorMessage(error, 'Failed to fetch settings'),
       );
     }
   },
@@ -47,9 +48,9 @@ export const updateSetting = createAsyncThunk(
   ) => {
     try {
       return await settingsApi.updateSetting(key, data);
-    } catch (error: any) {
+    } catch (error) {
       return rejectWithValue(
-        error.response?.data?.detail || error.message || 'Failed to update setting',
+        apiErrorMessage(error, 'Failed to update setting'),
       );
     }
   },
@@ -60,9 +61,9 @@ export const fetchGroupValues = createAsyncThunk(
   async (group: string, { rejectWithValue }) => {
     try {
       return await settingsApi.getGroupValues(group);
-    } catch (error: any) {
+    } catch (error) {
       return rejectWithValue(
-        error.response?.data?.detail || error.message || 'Failed to fetch group values',
+        apiErrorMessage(error, 'Failed to fetch group values'),
       );
     }
   },

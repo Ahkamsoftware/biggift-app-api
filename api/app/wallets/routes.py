@@ -41,6 +41,7 @@ from app.wallets.spend_service import SpendService
 from app.wallets.enums import WalletType, TransactionType, TransactionReason
 from app.core.idempotency import get_idempotency_key, idempotency_manager
 from app.core.ratelimit import rate_limit
+from app.core.config import settings
 
 router = APIRouter(prefix="/wallet", tags=["VENDOR - WALLET"])
 
@@ -807,7 +808,8 @@ async def initiate_top_up(
             user_type=current_user.user_type.value,
             metadata=request.metadata,
         )
-        return result
+        # The browser needs the public key id to open Razorpay Checkout
+        return {**result, "razorpay_key": settings.KEY_ID}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
@@ -821,9 +823,14 @@ async def confirm_top_up(
 ):
     """Verify Razorpay payment and credit wallet (Vendor or Employee)."""
     try:
-        # 1. Verify Payment Signature (Security)
-        # Note: In a real app, we'd verify the signature properly here
-        # For now, we trust the Razorpay API call below
+        # 1. Verify the checkout signature: proves Razorpay issued this
+        #    payment id for this order id.
+        if not await payment_gateway_service.verify_payment_signature(
+            confirm_data.razorpay_order_id,
+            confirm_data.razorpay_payment_id,
+            confirm_data.razorpay_signature,
+        ):
+            raise HTTPException(status_code=400, detail="Payment verification failed")
 
         # 2. Get Order Details from Gateway
         order_payments = await payment_gateway_service.get_order_payments(
@@ -832,11 +839,26 @@ async def confirm_top_up(
         if not order_payments or not order_payments.get("items"):
             raise HTTPException(status_code=400, detail="No payments found for order")
 
-        payment = order_payments["items"][0]
-        if payment["status"] != "captured":
-            # Some payments might be authorized but not captured
-            # But usually checkout flow captures them
-            pass
+        payment = next(
+            (
+                p
+                for p in order_payments["items"]
+                if p.get("id") == confirm_data.razorpay_payment_id
+            ),
+            None,
+        )
+        if payment is None:
+            raise HTTPException(status_code=400, detail="Payment does not belong to this order")
+        if payment.get("status") not in ("captured", "authorized"):
+            raise HTTPException(
+                status_code=400,
+                detail=f"Payment is not complete (status: {payment.get('status')})",
+            )
+
+        # The order was created for a specific user in /top-up/initiate
+        order_user = (payment.get("notes") or {}).get("user_id")
+        if order_user is not None and str(order_user) != str(current_user.id):
+            raise HTTPException(status_code=403, detail="This payment belongs to another account")
 
         amount_paise = payment["amount"]
         amount = Decimal(amount_paise) / 100
@@ -875,12 +897,27 @@ async def confirm_top_up(
 
                         emp_query = await db.execute(
                             select(EmployeeProfile).where(
-                                EmployeeProfile.user_id == user_id
+                                EmployeeProfile.user_id == user_id,
+                                EmployeeProfile.vendor_id == vendor_id,
                             )
                         )
                         emp_profile = emp_query.scalar_one_or_none()
                         if emp_profile:
                             emp_id = emp_profile.id
+
+                    if not emp_id or split_amount <= 0:
+                        split_results.append(
+                            {
+                                "employee_id": emp_id,
+                                "user_id": user_id,
+                                "amount": float(split_amount),
+                                "status": "failed",
+                                "error": "Employee not found in your organisation"
+                                if not emp_id
+                                else "Amount must be greater than zero",
+                            }
+                        )
+                        continue
 
                     if emp_id and split_amount > 0:
                         try:
@@ -896,6 +933,7 @@ async def confirm_top_up(
                             split_results.append(
                                 {
                                     "employee_id": emp_id,
+                                    "user_id": user_id,
                                     "amount": float(split_amount),
                                     "status": "success",
                                     "transaction_id": allocation["transaction_id"],
@@ -905,6 +943,7 @@ async def confirm_top_up(
                             split_results.append(
                                 {
                                     "employee_id": emp_id,
+                                    "user_id": user_id,
                                     "amount": float(split_amount),
                                     "status": "failed",
                                     "error": str(e),
@@ -946,6 +985,15 @@ async def confirm_top_up(
         await db.commit()
         return result
 
+    except HTTPException:
+        await db.rollback()
+        raise
+    except DuplicateTransactionError:
+        await db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="This payment has already been processed",
+        )
     except Exception as e:
         await db.rollback()
         raise HTTPException(status_code=500, detail=str(e))

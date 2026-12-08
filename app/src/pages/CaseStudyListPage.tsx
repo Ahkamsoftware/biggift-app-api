@@ -17,8 +17,10 @@ import CaseStudyCard from '@/components/CaseStudy/CaseStudyCard';
 import ConsultationBanner from '@/components/CaseStudy/ConsultationBanner';
 import Footer from '@/components/screens/Home/Footer';
 import { Input } from '@/components/ui/input';
+import { useNavigate } from 'react-router-dom';
 
 const CaseStudyListPage: React.FC = () => {
+  const navigate = useNavigate();
   const dispatch = useDispatch<AppDispatch>();
   const [searchTerm, setSearchTerm] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
@@ -71,11 +73,11 @@ const CaseStudyListPage: React.FC = () => {
   };
 
   const handleConsultationClick = () => {
-    console.log('Request consultation clicked');
+    navigate('/contact');
   };
 
-  const handleDownloadClick = () => {
-    console.log('Download all case studies clicked');
+  const handleBrowseCatalogue = () => {
+    navigate('/catalogue');
   };
 
   const breadcrumbItems = [
@@ -215,7 +217,7 @@ const CaseStudyListPage: React.FC = () => {
 
         <ConsultationBanner 
           onPrimaryClick={handleConsultationClick}
-          onSecondaryClick={handleDownloadClick}
+          onSecondaryClick={handleBrowseCatalogue}
         />
       </main>
 

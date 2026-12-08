@@ -1,3 +1,4 @@
+import { apiErrorMessage } from "@/lib/apiError";
 import React, { useEffect, useState } from 'react';
 import AdminLayout from '@/components/admin/AdminLayout';
 import { Upload, Edit2, Loader2 } from 'lucide-react';
@@ -94,10 +95,10 @@ const ProfileSettingsPage: React.FC = () => {
         timezone: data.timezone || 'UTC',
         avatar: data.profile_image?.url || '',
       });
-    } catch (error: any) {
+    } catch (error) {
       toast({
         title: 'Error loading profile',
-        description: error.response?.data?.message || error.message || 'Something went wrong',
+        description: apiErrorMessage(error, 'Something went wrong'),
         variant: 'destructive',
       });
     } finally {
@@ -124,10 +125,10 @@ const ProfileSettingsPage: React.FC = () => {
         title: 'Success',
         description: 'Profile photo uploaded successfully',
       });
-    } catch (error: any) {
+    } catch (error) {
       toast({
         title: 'Upload failed',
-        description: error.response?.data?.message || error.message || 'Failed to upload photo',
+        description: apiErrorMessage(error, 'Failed to upload photo'),
         variant: 'destructive',
       });
     } finally {
@@ -162,10 +163,10 @@ const ProfileSettingsPage: React.FC = () => {
         title: 'Success',
         description: 'Profile updated successfully',
       });
-    } catch (error: any) {
+    } catch (error) {
       toast({
         title: 'Update failed',
-        description: error.response?.data?.message || error.message || 'Failed to update profile',
+        description: apiErrorMessage(error, 'Failed to update profile'),
         variant: 'destructive',
       });
     } finally {
@@ -217,10 +218,10 @@ const ProfileSettingsPage: React.FC = () => {
         title: 'Success',
         description: 'Password changed successfully',
       });
-    } catch (error: any) {
+    } catch (error) {
       toast({
         title: 'Error',
-        description: error.response?.data?.message || error.message || 'Failed to change password',
+        description: apiErrorMessage(error, 'Failed to change password'),
         variant: 'destructive',
       });
     } finally {

@@ -49,7 +49,7 @@ export default function DownloadCatalogueModal({ open, onClose, onSubmit }) {
 
   return (
    <div className="fixed inset-0 bg-black/20 flex items-center justify-center z-50">
-  <div className="bg-white rounded-xl p-8 shadow-xl w-1/2 max-w-[600px] min-w-[300px]">
+  <div className="bg-white rounded-xl p-5 sm:p-8 shadow-xl w-[calc(100%-2rem)] sm:w-1/2 max-w-[600px] max-h-[calc(100dvh-2rem)] overflow-y-auto">
   
            <button
       onClick={onClose}

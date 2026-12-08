@@ -1,3 +1,4 @@
+import { apiErrorMessage } from "@/lib/apiError";
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
 import {
   productMultiStepApi,
@@ -56,8 +57,8 @@ export const createStep1Draft = createAsyncThunk(
     try {
       const response = await productMultiStepApi.createStep1(data);
       return response;
-    } catch (err: any) {
-      const errorMsg = err.response?.data?.detail || err.message || 'Failed to create product basic details';
+    } catch (err) {
+      const errorMsg = apiErrorMessage(err, 'Failed to create product basic details');
       return rejectWithValue(errorMsg);
     }
   }
@@ -69,8 +70,8 @@ export const updateStep2Details = createAsyncThunk(
     try {
       const response = await productMultiStepApi.updateStep2(productId, data);
       return response;
-    } catch (err: any) {
-      const errorMsg = err.response?.data?.detail || err.message || 'Failed to update description & SEO';
+    } catch (err) {
+      const errorMsg = apiErrorMessage(err, 'Failed to update description & SEO');
       return rejectWithValue(errorMsg);
     }
   }
@@ -100,8 +101,8 @@ export const uploadStep3ProductImage = createAsyncThunk(
         isPrimary
       );
       return response;
-    } catch (err: any) {
-      const errorMsg = err.response?.data?.detail || err.message || 'Failed to upload product image';
+    } catch (err) {
+      const errorMsg = apiErrorMessage(err, 'Failed to upload product image');
       return rejectWithValue(errorMsg);
     }
   }
@@ -113,8 +114,8 @@ export const fetchStep3Images = createAsyncThunk(
     try {
       const response = await productMultiStepApi.getStep3Images(productId);
       return response;
-    } catch (err: any) {
-      const errorMsg = err.response?.data?.detail || err.message || 'Failed to fetch product images';
+    } catch (err) {
+      const errorMsg = apiErrorMessage(err, 'Failed to fetch product images');
       return rejectWithValue(errorMsg);
     }
   }
@@ -126,8 +127,8 @@ export const deleteStep3ProductImage = createAsyncThunk(
     try {
       const response = await productMultiStepApi.deleteStep3Image(productId, imageId);
       return response;
-    } catch (err: any) {
-      const errorMsg = err.response?.data?.detail || err.message || 'Failed to delete product image';
+    } catch (err) {
+      const errorMsg = apiErrorMessage(err, 'Failed to delete product image');
       return rejectWithValue(errorMsg);
     }
   }
@@ -139,8 +140,8 @@ export const fetchStep4Customization = createAsyncThunk(
     try {
       const response = await productMultiStepApi.getStep4Customization(productId);
       return response;
-    } catch (err: any) {
-      const errorMsg = err.response?.data?.detail || err.message || 'Failed to fetch customization settings';
+    } catch (err) {
+      const errorMsg = apiErrorMessage(err, 'Failed to fetch customization settings');
       return rejectWithValue(errorMsg);
     }
   }
@@ -152,8 +153,8 @@ export const configureStep4Customization = createAsyncThunk(
     try {
       const response = await productMultiStepApi.configureStep4Customization(productId, data);
       return response;
-    } catch (err: any) {
-      const errorMsg = err.response?.data?.detail || err.message || 'Failed to configure customization';
+    } catch (err) {
+      const errorMsg = apiErrorMessage(err, 'Failed to configure customization');
       return rejectWithValue(errorMsg);
     }
   }
@@ -165,8 +166,8 @@ export const deleteStep4Customization = createAsyncThunk(
     try {
       const response = await productMultiStepApi.deleteStep4Customization(productId);
       return response;
-    } catch (err: any) {
-      const errorMsg = err.response?.data?.detail || err.message || 'Failed to delete customization';
+    } catch (err) {
+      const errorMsg = apiErrorMessage(err, 'Failed to delete customization');
       return rejectWithValue(errorMsg);
     }
   }
@@ -178,8 +179,8 @@ export const validateStep4Customization = createAsyncThunk(
     try {
       const response = await productMultiStepApi.validateStep4Customization(productId);
       return response;
-    } catch (err: any) {
-      const errorMsg = err.response?.data?.detail || err.message || 'Failed to validate customization settings';
+    } catch (err) {
+      const errorMsg = apiErrorMessage(err, 'Failed to validate customization settings');
       return rejectWithValue(errorMsg);
     }
   }
@@ -191,8 +192,8 @@ export const deleteStep4BrandingArea = createAsyncThunk(
     try {
       const response = await productMultiStepApi.deleteStep4BrandingArea(productId, areaId);
       return response;
-    } catch (err: any) {
-      const errorMsg = err.response?.data?.detail || err.message || 'Failed to delete branding area';
+    } catch (err) {
+      const errorMsg = apiErrorMessage(err, 'Failed to delete branding area');
       return rejectWithValue(errorMsg);
     }
   }
@@ -204,8 +205,8 @@ export const validateProductForPublishing = createAsyncThunk(
     try {
       const response = await productMultiStepApi.validateProduct(productId);
       return response;
-    } catch (err: any) {
-      const errorMsg = err.response?.data?.detail || err.message || 'Failed to validate product';
+    } catch (err) {
+      const errorMsg = apiErrorMessage(err, 'Failed to validate product');
       return rejectWithValue(errorMsg);
     }
   }
@@ -217,8 +218,8 @@ export const publishProductDraft = createAsyncThunk(
     try {
       const response = await productMultiStepApi.publishProduct(productId);
       return response;
-    } catch (err: any) {
-      const errorMsg = err.response?.data?.detail || err.message || 'Failed to publish product';
+    } catch (err) {
+      const errorMsg = apiErrorMessage(err, 'Failed to publish product');
       return rejectWithValue(errorMsg);
     }
   }
@@ -230,8 +231,8 @@ export const fetchCompleteProduct = createAsyncThunk(
     try {
       const response = await productMultiStepApi.getCompleteProduct(productId);
       return response;
-    } catch (err: any) {
-      const errorMsg = err.response?.data?.detail || err.message || 'Failed to fetch complete product details';
+    } catch (err) {
+      const errorMsg = apiErrorMessage(err, 'Failed to fetch complete product details');
       return rejectWithValue(errorMsg);
     }
   }

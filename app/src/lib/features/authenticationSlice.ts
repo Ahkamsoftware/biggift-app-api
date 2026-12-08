@@ -2,6 +2,26 @@ import { createAsyncThunk, createSlice, PayloadAction } from '@reduxjs/toolkit'
 import axios from 'axios'
 import { API_BASE_URL } from '@/config/apiConfig'
 import axiosClient from '@/api/axiosClient';
+import {
+  clearSession,
+  getAccessToken,
+  getSession,
+  migrateLegacySession,
+  setSession,
+  updateTokens,
+} from '@/lib/session';
+
+/** Profile lookup after login. Best-effort: a missing profile must not block sign-in. */
+async function fetchProfile(token: string) {
+  try {
+    const res = await axios.get(`${API_BASE_URL}/api/v1/customer/profile/me`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    return res.data?.data || res.data || null;
+  } catch {
+    return null;
+  }
+}
 
 interface RoleAccess {
   [role: string]: string[]
@@ -60,18 +80,11 @@ export const loginUser = createAsyncThunk(
       const token = data.access_token || data.data?.access_token;
 
       if (token) {
-        localStorage.setItem('biggift-token', token);
-        localStorage.setItem('access_token', token);
         const refreshToken = data.refresh_token || data.data?.refresh_token;
-        if (refreshToken) {
-          localStorage.setItem('biggift-refresh-token', refreshToken);
-        }
+        setSession('admin', token, refreshToken);
 
         // Fetch details of admin profile
-        const profileRes = await axios.get(`${API_BASE_URL}/api/v1/customer/profile/me`, {
-          headers: { Authorization: `Bearer ${token}` }
-        });
-        const user = profileRes.data.data || profileRes.data;
+        const user = await fetchProfile(token);
 
         return {
           user,
@@ -143,18 +156,11 @@ export const loginNormalUser = createAsyncThunk(
       const token = data.access_token || data.data?.access_token;
 
       if (token) {
-        localStorage.setItem('biggift-token', token);
-        localStorage.setItem('access_token', token);
         const refreshToken = data.refresh_token || data.data?.refresh_token;
-        if (refreshToken) {
-          localStorage.setItem('biggift-refresh-token', refreshToken);
-        }
+        setSession('customer', token, refreshToken);
 
         // Fetch details of normal user profile
-        const profileRes = await axios.get(`${API_BASE_URL}/api/v1/customer/profile/me`, {
-          headers: { Authorization: `Bearer ${token}` }
-        });
-        const user = profileRes.data.data || profileRes.data;
+        const user = await fetchProfile(token);
 
         return {
           user,
@@ -195,7 +201,7 @@ export const refreshAdminToken = createAsyncThunk(
   'auth/refreshAdminToken',
   async (_, { rejectWithValue }) => {
     try {
-      const refreshToken = localStorage.getItem('biggift-refresh-token');
+      const refreshToken = getSession()?.refreshToken;
       if (!refreshToken) {
         return rejectWithValue('No refresh token found');
       }
@@ -211,10 +217,7 @@ export const refreshAdminToken = createAsyncThunk(
       const newRefreshToken = payload.refresh_token || data.refresh_token;
 
       if (newToken) {
-        localStorage.setItem('biggift-token', newToken);
-        if (newRefreshToken) {
-          localStorage.setItem('biggift-refresh-token', newRefreshToken);
-        }
+        updateTokens(newToken, newRefreshToken);
         return { token: newToken };
       } else {
         return rejectWithValue(data.message || 'Token refresh failed');
@@ -232,7 +235,7 @@ export const logoutAdmin = createAsyncThunk(
   'auth/logoutAdmin',
   async (_, { rejectWithValue }) => {
     try {
-      const refreshToken = localStorage.getItem('biggift-refresh-token');
+      const refreshToken = getSession()?.refreshToken;
       if (refreshToken) {
         await axios.post(`${API_BASE_URL}/api/v1/auth/admin/logout`, {
           refresh_token: refreshToken
@@ -240,12 +243,10 @@ export const logoutAdmin = createAsyncThunk(
           headers: { 'Content-Type': 'application/json' }
         });
       }
-      localStorage.removeItem('biggift-token');
-      localStorage.removeItem('biggift-refresh-token');
+      clearSession();
       return true;
     } catch (error: any) {
-      localStorage.removeItem('biggift-token');
-      localStorage.removeItem('biggift-refresh-token');
+      clearSession();
       if (error.response?.data?.detail) {
         return rejectWithValue(error.response.data.detail);
       }
@@ -292,7 +293,7 @@ export const changeAdminPassword = createAsyncThunk(
   'auth/changeAdminPassword',
   async (payload: ChangePasswordPayload, { rejectWithValue }) => {
     try {
-      const token = localStorage.getItem('biggift-token');
+      const token = getAccessToken();
       const response = await axios.post(`${API_BASE_URL}/api/v1/auth/admin/change-password`, payload, {
         headers: {
           'Content-Type': 'application/json',
@@ -324,18 +325,11 @@ export const loginVendor = createAsyncThunk(
       const token = data.access_token || data.data?.access_token;
 
       if (token) {
-        localStorage.setItem('biggift-token', token);
-        localStorage.setItem('access_token', token);
         const refreshToken = data.refresh_token || data.data?.refresh_token;
-        if (refreshToken) {
-          localStorage.setItem('biggift-refresh-token', refreshToken);
-        }
+        setSession('vendor', token, refreshToken);
 
         // Fetch details of vendor customer profile
-        const profileRes = await axios.get(`${API_BASE_URL}/api/v1/customer/profile/me`, {
-          headers: { Authorization: `Bearer ${token}` }
-        });
-        const user = profileRes.data.data || profileRes.data;
+        const user = await fetchProfile(token);
 
         return {
           user,
@@ -374,18 +368,11 @@ export const loginEmployee = createAsyncThunk(
       const token = data.access_token || data.data?.access_token;
 
       if (token) {
-        localStorage.setItem('biggift-token', token);
-        localStorage.setItem('access_token', token);
         const refreshToken = data.refresh_token || data.data?.refresh_token;
-        if (refreshToken) {
-          localStorage.setItem('biggift-refresh-token', refreshToken);
-        }
+        setSession('employee', token, refreshToken);
 
         // Fetch details of employee profile
-        const profileRes = await axios.get(`${API_BASE_URL}/api/v1/customer/profile/me`, {
-          headers: { Authorization: `Bearer ${token}` }
-        });
-        const user = profileRes.data.data || profileRes.data;
+        const user = await fetchProfile(token);
 
         return {
           user,
@@ -414,7 +401,7 @@ export const refreshVendorToken = createAsyncThunk(
   'auth/refreshVendorToken',
   async (_, { rejectWithValue }) => {
     try {
-      const refreshToken = localStorage.getItem('biggift-refresh-token');
+      const refreshToken = getSession()?.refreshToken;
       if (!refreshToken) {
         return rejectWithValue('No refresh token found');
       }
@@ -430,10 +417,7 @@ export const refreshVendorToken = createAsyncThunk(
       const newRefreshToken = payload.refresh_token || data.refresh_token;
 
       if (newToken) {
-        localStorage.setItem('biggift-token', newToken);
-        if (newRefreshToken) {
-          localStorage.setItem('biggift-refresh-token', newRefreshToken);
-        }
+        updateTokens(newToken, newRefreshToken);
         return { token: newToken };
       } else {
         return rejectWithValue(data.message || 'Token refresh failed');
@@ -451,7 +435,7 @@ export const logoutVendor = createAsyncThunk(
   'auth/logoutVendor',
   async (_, { rejectWithValue }) => {
     try {
-      const refreshToken = localStorage.getItem('biggift-refresh-token');
+      const refreshToken = getSession()?.refreshToken;
       if (refreshToken) {
         await axios.post(`${API_BASE_URL}/api/v1/auth/vendor/logout`, {
           refresh_token: refreshToken
@@ -459,12 +443,10 @@ export const logoutVendor = createAsyncThunk(
           headers: { 'Content-Type': 'application/json' }
         });
       }
-      localStorage.removeItem('biggift-token');
-      localStorage.removeItem('biggift-refresh-token');
+      clearSession();
       return true;
     } catch (error: any) {
-      localStorage.removeItem('biggift-token');
-      localStorage.removeItem('biggift-refresh-token');
+      clearSession();
       if (error.response?.data?.detail) {
         return rejectWithValue(error.response.data.detail);
       }
@@ -526,7 +508,7 @@ export const refreshCustomerToken = createAsyncThunk(
   'auth/refreshCustomerToken',
   async (_, { rejectWithValue }) => {
     try {
-      const refreshToken = localStorage.getItem('biggift-refresh-token');
+      const refreshToken = getSession()?.refreshToken;
       if (!refreshToken) {
         return rejectWithValue('No refresh token found');
       }
@@ -542,10 +524,7 @@ export const refreshCustomerToken = createAsyncThunk(
       const newRefreshToken = payload.refresh_token || data.refresh_token;
 
       if (newToken) {
-        localStorage.setItem('biggift-token', newToken);
-        if (newRefreshToken) {
-          localStorage.setItem('biggift-refresh-token', newRefreshToken);
-        }
+        updateTokens(newToken, newRefreshToken);
         return { token: newToken };
       } else {
         return rejectWithValue(data.message || 'Token refresh failed');
@@ -563,7 +542,7 @@ export const logoutCustomer = createAsyncThunk(
   'auth/logoutCustomer',
   async (_, { rejectWithValue }) => {
     try {
-      const refreshToken = localStorage.getItem('biggift-refresh-token');
+      const refreshToken = getSession()?.refreshToken;
       if (refreshToken) {
         await axios.post(`${API_BASE_URL}/api/v1/auth/logout`, {
           refresh_token: refreshToken
@@ -571,12 +550,10 @@ export const logoutCustomer = createAsyncThunk(
           headers: { 'Content-Type': 'application/json' }
         });
       }
-      localStorage.removeItem('biggift-token');
-      localStorage.removeItem('biggift-refresh-token');
+      clearSession();
       return true;
     } catch (error: any) {
-      localStorage.removeItem('biggift-token');
-      localStorage.removeItem('biggift-refresh-token');
+      clearSession();
       if (error.response?.data?.detail) {
         return rejectWithValue(error.response.data.detail);
       }
@@ -630,12 +607,22 @@ export const changeCustomerPassword = createAsyncThunk(
   }
 );
 
+// Drop tokens from older builds that have no role before reading state.
+migrateLegacySession();
+
+function readCachedNormalUser(): NormalUser | null {
+  try {
+    const raw = localStorage.getItem('biggift-normal-user');
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null; // corrupt cache: treat as no profile
+  }
+}
+
 const initialState: AuthState = {
   user: null,
-  normalUser: localStorage.getItem('biggift-normal-user')
-    ? JSON.parse(localStorage.getItem('biggift-normal-user')!)
-    : null,
-  token: localStorage.getItem('biggift-token') || null,
+  normalUser: readCachedNormalUser(),
+  token: getAccessToken(),
   loading: false,
   error: null
 }
@@ -648,16 +635,12 @@ const authSlice = createSlice({
       state.error = null
     },
     logout(state) {
-      console.log("Logout reducer triggered - clearing state");
       state.user = null;
       state.normalUser = null;
       state.token = null;
       state.loading = false;
       state.error = null;
-      localStorage.removeItem('biggift-normal-user');
-      localStorage.removeItem('biggift-token');
-      localStorage.removeItem('access_token');
-      localStorage.removeItem('biggift-refresh-token');
+      clearSession();
     }
   },
   extraReducers: (builder) => {
@@ -915,8 +898,7 @@ const authSlice = createSlice({
         state.token = null;
         state.error = null;
         localStorage.removeItem('biggift-normal-user');
-        localStorage.removeItem('biggift-token');
-        localStorage.removeItem('biggift-refresh-token');
+        clearSession();
       })
       .addCase(logoutCustomer.rejected, (state, action) => {
         state.loading = false;
@@ -924,8 +906,7 @@ const authSlice = createSlice({
         state.token = null;
         state.error = action.payload as string || 'Logout failed';
         localStorage.removeItem('biggift-normal-user');
-        localStorage.removeItem('biggift-token');
-        localStorage.removeItem('biggift-refresh-token');
+        clearSession();
       })
 
       // Customer Forgot Password

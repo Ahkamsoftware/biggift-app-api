@@ -45,9 +45,51 @@ export interface AllocateVoucherPayload {
   [key: string]: unknown;
 }
 
+/** Matches the backend's BulkEmployeeAllocationRequest: one amount for every listed employee. */
 export interface BulkAllocatePayload {
-  allocations: { employee_id: number; amount: number }[];
-  description?: string;
+  employee_user_ids: number[];
+  amount_per_employee: number;
+  campaign_id?: string;
+  notes?: string;
+}
+
+export interface VendorBalance {
+  vendor_id: number;
+  balance: number;
+  currency: string;
+  status: string;
+}
+
+export interface TopUpInitiateResponse {
+  razorpay_order_id: string;
+  razorpay_key: string | null;
+  amount: number | string;
+  currency: string;
+  receipt: string;
+}
+
+export interface TopUpSplitResult {
+  employee_id: number | null;
+  user_id?: number | null;
+  amount: number;
+  status: 'success' | 'failed';
+  error?: string;
+}
+
+export interface TopUpConfirmPayload {
+  razorpay_order_id: string;
+  razorpay_payment_id: string;
+  razorpay_signature: string;
+  /** Distribute the purchased points right away; user_id is the employee's user id. */
+  employee_splits?: { user_id: number; amount: number }[];
+}
+
+export interface TopUpConfirmResponse {
+  transaction_id?: string;
+  new_balance?: number | string;
+  splits?: TopUpSplitResult[];
+  vendor_final_balance?: number | string;
+  [key: string]: unknown;
 }
 
 export interface ListTransactionsParams {
@@ -113,6 +155,24 @@ const walletAdminApi = {
    */
   bulkAllocate: async (payload: BulkAllocatePayload): Promise<unknown> => {
     const response = await axiosClient.post('/api/v1/vendor/wallet/vendor/bulk-allocate', payload);
+    return response.data;
+  },
+
+  /** GET /api/v1/vendor/wallet/vendor/balance: the organisation's (client admin's) wallet. */
+  getVendorBalance: async (): Promise<VendorBalance> => {
+    const response = await axiosClient.get('/api/v1/vendor/wallet/vendor/balance');
+    return { ...response.data, balance: Number(response.data?.balance ?? 0) };
+  },
+
+  /** POST /api/v1/vendor/wallet/top-up/initiate: creates a Razorpay order for the amount. */
+  initiateTopUp: async (amount: number, metadata?: Record<string, unknown>): Promise<TopUpInitiateResponse> => {
+    const response = await axiosClient.post('/api/v1/vendor/wallet/top-up/initiate', { amount, metadata });
+    return response.data;
+  },
+
+  /** POST /api/v1/vendor/wallet/top-up/confirm: verifies the payment, credits the wallet, runs splits. */
+  confirmTopUp: async (payload: TopUpConfirmPayload): Promise<TopUpConfirmResponse> => {
+    const response = await axiosClient.post('/api/v1/vendor/wallet/top-up/confirm', payload);
     return response.data;
   },
 };

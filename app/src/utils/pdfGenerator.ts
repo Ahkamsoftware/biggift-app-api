@@ -1,7 +1,14 @@
 
 import jsPDF from 'jspdf';
 import { sanitizeHtml } from "@/utils/sanitize";
-import { CartItem } from "@/contexts/CartContext";
+/** A cart line as printed on the quote PDF. */
+export interface CartItem {
+  id: number;
+  name: string;
+  price: number;
+  image: string;
+  quantity: number;
+}
 
 export const generateCartPDF = (
   cartItems: CartItem[], 

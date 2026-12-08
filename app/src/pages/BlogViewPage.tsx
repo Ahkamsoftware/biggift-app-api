@@ -1,3 +1,4 @@
+import { Seo } from "@/components/Seo";
 import React, { useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
@@ -13,6 +14,7 @@ import {
 } from '../lib/features/blogSlice';
 import { AppDispatch } from '../lib/store';
 import Footer from '@/components/screens/Home/Footer';
+import { safeHtml } from '@/utils/safeHtml';
 
 
 const BlogViewPage: React.FC = () => {
@@ -83,6 +85,7 @@ const BlogViewPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-gray-50">
+      <Seo title={blogDetail.title} description={blogDetail.content?.description} />
       <ChatFloating />
 
       <main className="max-w-7xl container mx-auto px-4 py-6">
@@ -180,25 +183,19 @@ const BlogViewPage: React.FC = () => {
                     {block.type === 'paragraph' && (
                       <div
                         className="text-gray-700 leading-relaxed mb-4"
-                        dangerouslySetInnerHTML={{
-                          __html: typeof block.value === 'string' ? block.value : ''
-                        }}
+                        dangerouslySetInnerHTML={safeHtml(block.value)}
                       />
                     )}
                     {block.type === 'text' && (
                       <div
                         className="text-gray-700 leading-relaxed mb-4"
-                        dangerouslySetInnerHTML={{
-                          __html: typeof block.value === 'string' ? block.value : ''
-                        }}
+                        dangerouslySetInnerHTML={safeHtml(block.value)}
                       />
                     )}
                     {block.type === 'html' && (
                       <div
                         className="text-gray-700 leading-relaxed mb-4"
-                        dangerouslySetInnerHTML={{
-                          __html: typeof block.value === 'string' ? block.value : ''
-                        }}
+                        dangerouslySetInnerHTML={safeHtml(block.value)}
                       />
                     )}
                     {block.type === 'image' && (

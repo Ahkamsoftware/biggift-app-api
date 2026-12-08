@@ -1,3 +1,4 @@
+import { apiErrorMessage } from "@/lib/apiError";
 import { createAsyncThunk, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import enquiryAdminApi, { EnquiryList, EnquiryRead, EnquiryUpdate, ReplyCreate, EnquiryStatus } from '@/api/enquiryAdminApi';
 
@@ -29,8 +30,8 @@ export const fetchEnquiries = createAsyncThunk(
     try {
       const data = await enquiryAdminApi.listEnquiries(params);
       return data;
-    } catch (error: any) {
-      return rejectWithValue(error.response?.data?.detail || error.message || 'Failed to fetch enquiries');
+    } catch (error) {
+      return rejectWithValue(apiErrorMessage(error, 'Failed to fetch enquiries'));
     }
   }
 );
@@ -41,8 +42,8 @@ export const fetchEnquiryDetails = createAsyncThunk(
     try {
       const data = await enquiryAdminApi.getEnquiry(enquiryId);
       return data;
-    } catch (error: any) {
-      return rejectWithValue(error.response?.data?.detail || error.message || 'Failed to fetch enquiry details');
+    } catch (error) {
+      return rejectWithValue(apiErrorMessage(error, 'Failed to fetch enquiry details'));
     }
   }
 );
@@ -53,8 +54,8 @@ export const updateEnquiryMeta = createAsyncThunk(
     try {
       const response = await enquiryAdminApi.updateEnquiryMeta(enquiryId, data);
       return response;
-    } catch (error: any) {
-      return rejectWithValue(error.response?.data?.detail || error.message || 'Failed to update enquiry');
+    } catch (error) {
+      return rejectWithValue(apiErrorMessage(error, 'Failed to update enquiry'));
     }
   }
 );
@@ -65,8 +66,8 @@ export const replyToEnquiry = createAsyncThunk(
     try {
       const response = await enquiryAdminApi.replyToEnquiry(enquiryId, data);
       return { enquiryId, reply: response };
-    } catch (error: any) {
-      return rejectWithValue(error.response?.data?.detail || error.message || 'Failed to send reply');
+    } catch (error) {
+      return rejectWithValue(apiErrorMessage(error, 'Failed to send reply'));
     }
   }
 );

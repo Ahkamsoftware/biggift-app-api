@@ -1,25 +1,47 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { getRole, loginUrl } from "@/lib/session";
+import { CheckoutDialog } from "@/components/checkout/CheckoutDialog";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { ShoppingCart } from "lucide-react";
-import { RootState } from "@/lib/store";
-import { updateLocalQuantity, removeCartItem, clearLocalCart } from "@/lib/features/cartSlice";
-import { generateCartPDF } from "@/utils/pdfGenerator";
-import { CustomizationOptions } from "@/api/api";
+import type { AppDispatch, RootState } from "@/lib/store";
+import { removeCartItem, setCartItemQuantity, clearCart, type CartItem } from "@/lib/features/cartSlice";
 import { useToast } from "../hooks/use-toast";
 import CartItemRow from "./CartItemRow";
 import CartSummary from "./CartSummary";
 
 const CartSidebar = () => {
-  const dispatch = useDispatch();
+  const dispatch = useDispatch<AppDispatch>();
   const navigate = useNavigate();
   const { toast } = useToast();
+  const location = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [isOpen, setIsOpen] = useState(false);
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
 
   const items = useSelector((state: RootState) => state.cart.items);
-  const { normalUser, token } = useSelector((state: RootState) => state.authentication);
-  const isLoggedIn = !!token || !!normalUser;
+  const token = useSelector((state: RootState) => state.authentication.token);
+  const role = token ? getRole() : null;
+  const isLoggedIn = !!role;
+  const canCheckout = role === "customer" || role === "employee";
+
+  // Coming back from login with ?cart=1: reopen the cart where the user left it.
+  useEffect(() => {
+    if (searchParams.get("cart") === "1") {
+      setIsOpen(true);
+      const next = new URLSearchParams(searchParams);
+      next.delete("cart");
+      setSearchParams(next, { replace: true });
+    }
+  }, [searchParams, setSearchParams]);
+
+  const goToLogin = () => {
+    const params = new URLSearchParams(location.search);
+    params.set("cart", "1");
+    setIsOpen(false);
+    navigate(loginUrl("customer", `${location.pathname}?${params.toString()}`));
+  };
 
   const totalItems = items.reduce((sum, item) => sum + item.quantity, 0);
   const totalPrice = items.reduce(
@@ -27,49 +49,61 @@ const CartSidebar = () => {
     0
   );
 
-  const handleUpdateQuantity = (
-    productId: number,
-    customization: CustomizationOptions | undefined,
-    quantity: number
-  ) => {
-    dispatch(updateLocalQuantity({ productId, customization, quantity }));
+  const runCartAction = async (action: Promise<unknown>, failMessage: string) => {
+    try {
+      await action;
+    } catch {
+      toast({ title: failMessage, description: "Please try again.", variant: "destructive" });
+    }
   };
 
-  const handleRemove = (item: any) => {
-    dispatch(removeCartItem({ id: item.id, productId: item.product.id, customization: item.customization }) as any);
+  const handleUpdateQuantity = (item: CartItem, quantity: number) => {
+    void runCartAction(
+      dispatch(setCartItemQuantity({ id: item.id, productId: item.product.id, customization: item.customization, quantity })).unwrap(),
+      "Couldn't update quantity"
+    );
+  };
+
+  const handleRemove = (item: CartItem) => {
+    void runCartAction(
+      dispatch(removeCartItem({ id: item.id, productId: item.product.id, customization: item.customization })).unwrap(),
+      "Couldn't remove item"
+    );
   };
 
   const handleClearCart = () => {
-    dispatch(clearLocalCart());
+    void runCartAction(dispatch(clearCart()).unwrap(), "Couldn't clear the cart");
   };
 
   const handleCheckout = () => {
+    if (items.length === 0) return;
     if (!isLoggedIn) {
       toast({
         title: "Login Required",
-        description: "Please login to proceed to checkout.",
-        variant: "destructive",
+        description: "Please log in to check out. Your cart will be kept.",
       });
-      setIsOpen(false);
-      navigate("/login/normal");
+      goToLogin();
       return;
     }
-
-    toast({
-      title: "Proceeding to Payment",
-      description: "Redirecting you to the secure payment page...",
-    });
+    if (!canCheckout) {
+      toast({
+        title: "Use a shopper account to order",
+        description: "Admin and client-admin accounts can't place orders. Sign in with a customer or employee account.",
+        variant: "destructive",
+      });
+      return;
+    }
+    setCheckoutOpen(true);
   };
 
-  const handleDownloadPDF = () => {
+  const handleDownloadPDF = async () => {
     if (!isLoggedIn) {
       toast({
         title: "Login Required",
         description: "Please login to download your customization PDF.",
         variant: "destructive",
       });
-      setIsOpen(false);
-      navigate("/login/normal");
+      goToLogin();
       return;
     }
 
@@ -80,17 +114,35 @@ const CartSidebar = () => {
       image: item.product.image || "",
       quantity: item.quantity,
     }));
-    generateCartPDF(
-      pdfItems,
-      () => totalItems,
-      () => totalPrice
-    );
+    try {
+      // jsPDF is large; load it only when someone actually asks for a PDF.
+      const { generateCartPDF } = await import("@/utils/pdfGenerator");
+      generateCartPDF(
+        pdfItems,
+        () => totalItems,
+        () => totalPrice
+      );
+    } catch {
+      toast({
+        title: "Couldn't create the PDF",
+        description: "Please check your connection and try again.",
+        variant: "destructive",
+      });
+    }
   };
 
   return (
+    <>
+    <CheckoutDialog
+      open={checkoutOpen}
+      onOpenChange={setCheckoutOpen}
+      onOrderPlaced={() => setIsOpen(false)}
+    />
     <Sheet open={isOpen} onOpenChange={setIsOpen}>
       <SheetTrigger asChild>
         <button
+          type="button"
+          aria-label={totalItems > 0 ? `Cart, ${totalItems} item${totalItems === 1 ? "" : "s"}` : "Cart"}
           className="
             relative
             p-2 
@@ -154,6 +206,7 @@ const CartSidebar = () => {
         )}
       </SheetContent>
     </Sheet>
+    </>
   );
 };
 

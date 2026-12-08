@@ -1,3 +1,4 @@
+import { apiErrorMessage } from "@/lib/apiError";
 import { createAsyncThunk, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import productRequestsAdminApi, {
   ProductRequestRead,
@@ -30,9 +31,9 @@ export const fetchProductRequests = createAsyncThunk(
   async (params: ListProductRequestsParams | undefined, { rejectWithValue }) => {
     try {
       return await productRequestsAdminApi.listProductRequests(params);
-    } catch (error: any) {
+    } catch (error) {
       return rejectWithValue(
-        error.response?.data?.detail || error.message || 'Failed to fetch product requests',
+        apiErrorMessage(error, 'Failed to fetch product requests'),
       );
     }
   },
@@ -46,9 +47,9 @@ export const updateProductRequestStatus = createAsyncThunk(
   ) => {
     try {
       return await productRequestsAdminApi.updateRequestStatus(requestId, data);
-    } catch (error: any) {
+    } catch (error) {
       return rejectWithValue(
-        error.response?.data?.detail || error.message || 'Failed to update request status',
+        apiErrorMessage(error, 'Failed to update request status'),
       );
     }
   },

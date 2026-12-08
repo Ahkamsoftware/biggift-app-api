@@ -1,3 +1,4 @@
+import { apiErrorMessage } from "@/lib/apiError";
 import React, { useState } from "react"
 import { MapPin, Phone, Mail, Clock } from "lucide-react"
 import axiosClient from "../../../api/axiosClient"
@@ -37,10 +38,10 @@ export default function GetInTouch() {
         subject: "",
         message: ""
       })
-    } catch (error: any) {
+    } catch (error) {
       toast({
         title: "Failed to send message",
-        description: error.response?.data?.detail || error.response?.data?.message || "Please try again later.",
+        description: apiErrorMessage(error, "Please try again later."),
         variant: "destructive",
       })
     } finally {
@@ -102,7 +103,7 @@ export default function GetInTouch() {
                   value={formData.phone_number}
                   onChange={handleChange}
                   required
-                  placeholder="+91 9500840572" size="lg" className="mt-1"
+                  placeholder="e.g. 98765 43210" size="lg" className="mt-1"
                 />
               </div>
 

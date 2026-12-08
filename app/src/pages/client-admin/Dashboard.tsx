@@ -162,7 +162,7 @@ export default function ClientAdminDashboard() {
     };
   }) || [];
 
-  const welcomeName = user?.first_name || user?.full_name || 'Vendor Admin';
+  const welcomeName = user?.first_name || 'Vendor Admin';
   const companyName = myVendorStats?.company_name || '...';
 
   return (

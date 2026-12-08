@@ -1,3 +1,4 @@
+import { apiErrorMessage } from "@/lib/apiError";
 import { createAsyncThunk, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import vendorProductRequestsApi, {
   ProductRequestResponse,
@@ -34,9 +35,9 @@ export const fetchMyProductRequests = createAsyncThunk(
   async (params: ListMyRequestsParams | undefined, { rejectWithValue }) => {
     try {
       return await vendorProductRequestsApi.listMyRequests(params);
-    } catch (error: any) {
+    } catch (error) {
       return rejectWithValue(
-        error.response?.data?.detail || error.message || 'Failed to fetch product requests',
+        apiErrorMessage(error, 'Failed to fetch product requests'),
       );
     }
   },
@@ -47,9 +48,9 @@ export const submitProductRequest = createAsyncThunk(
   async (data: ProductRequestCreate, { rejectWithValue }) => {
     try {
       return await vendorProductRequestsApi.createRequest(data);
-    } catch (error: any) {
+    } catch (error) {
       return rejectWithValue(
-        error.response?.data?.detail || error.message || 'Failed to submit product request',
+        apiErrorMessage(error, 'Failed to submit product request'),
       );
     }
   },

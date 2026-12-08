@@ -1,6 +1,7 @@
 import React from 'react';
 import { Heart, ShoppingCart } from 'lucide-react';
 import { useDispatch, useSelector } from 'react-redux';
+import type { AppDispatch } from '@/lib/store';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '../ui/button';
 import { Card, CardContent } from '../ui/card';
@@ -17,7 +18,7 @@ interface ProductCardProps {
 }
 
 export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
-  const dispatch = useDispatch();
+  const dispatch = useDispatch<AppDispatch>();
   const navigate = useNavigate();
   const { toast } = useToast();
 
@@ -28,7 +29,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
   const isInWishlist = wishlistItems.some(item => item.id === product.id);
 
   const handlePrefetch = () => {
-    dispatch(fetchProductDetail(product.id) as any);
+    dispatch(fetchProductDetail(String(product.id)));
   };
 
   const handleAddToCart = () => {

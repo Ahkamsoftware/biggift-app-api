@@ -251,7 +251,7 @@ const RoleManagementPage: React.FC = () => {
         </div>
 
         {/* Stats Cards */}
-        <div className="grid grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           {stats.map((stat, index) => {
             const Icon = stat.icon;
             return (
@@ -281,8 +281,8 @@ const RoleManagementPage: React.FC = () => {
               <Card key={role.id} className="shadow-sm border border-gray-200">
                 <CardContent className="p-6">
                   {/* Header */}
-                  <div className="flex items-start justify-between mb-4">
-                    <div className="flex-1">
+                  <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
+                    <div className="flex-1 min-w-[12rem]">
                       <div className="flex items-center gap-3 mb-1">
                         <h3 className="text-lg font-bold text-gray-900">{role.name}</h3>
                         <Badge variant="outline" className="text-xs">
@@ -291,7 +291,7 @@ const RoleManagementPage: React.FC = () => {
                       </div>
                       <p className="text-sm text-gray-600">{role.description}</p>
                     </div>
-                    <div className="flex gap-2">
+                    <div className="flex flex-wrap gap-2">
                       {role.name !== 'Super Admin' && (
                         <Button
                           variant="outline"
@@ -314,7 +314,7 @@ const RoleManagementPage: React.FC = () => {
                   </div>
 
                   {/* Role Details */}
-                  <div className="grid grid-cols-4 gap-6 text-sm">
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 text-sm">
                     <div>
                       <p className="text-gray-600 mb-1">Role Name</p>
                       <p className="font-medium text-gray-900">{role.name}</p>
@@ -431,7 +431,7 @@ const RoleManagementPage: React.FC = () => {
                       </TableCell>
                       <TableCell>{user.lastLogin}</TableCell>
                       <TableCell>
-                        <Button variant="ghost" size="sm">
+                        <Button aria-label="Edit" variant="ghost" size="sm">
                           <Edit className="h-4 w-4" />
                         </Button>
                       </TableCell>

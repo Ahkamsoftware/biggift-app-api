@@ -91,21 +91,6 @@ export function HeroBadge({
       className: "absolute bottom-20 left-[55%] h-3 w-3 sm:h-2 sm:w-2 md:h-4 md:w-4 lg:h-5 lg:w-5 animate-bounce ",
       style: { animationDelay: "1.3s" }
     },
-    //  { 
-    //   type: 'icon',
-    //   Icon: Gift, 
-    //   className: "absolute bottom-20 left-[55%] h-1.5 w-1.5 sm:h-2 sm:w-2 md:h-4 md:w-4 lg:h-5 lg:w-5 animate-bounce opacity-60",
-    //   fill: "#ef4444",
-    //   style: { animationDelay: "1s" }
-    // },
-    // Bottom right - Small Box
-    // { 
-    //   type: 'icon',
-    //   Icon: Box, 
-    //   className: "absolute bottom-12 -right-12 w-10 h-10 animate-bounce text-brand-600 opacity-60", 
-    //   fill: "#ef4444",
-    //   style: { animationDelay: "1.6s" }
-    // }
   ];
 
   return (

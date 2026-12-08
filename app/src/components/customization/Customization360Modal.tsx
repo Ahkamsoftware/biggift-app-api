@@ -388,7 +388,7 @@ export const Customization360Modal: React.FC = () => {
                 }}
                 className="w-20 md:w-28 h-1 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-corporate-red"
               />
-              <button
+              <button aria-label="Reset View"
                 onClick={() => {
                   setIsAutoRotating(false);
                   setAngle(0);

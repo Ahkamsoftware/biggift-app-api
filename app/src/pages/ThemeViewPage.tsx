@@ -1,3 +1,4 @@
+import { Seo } from "@/components/Seo";
 import React, { useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
@@ -95,6 +96,7 @@ const ThemeViewPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
+      <Seo title={themeDetail.title} description={themeDetail.description} image={themeDetail.banner_image_url || themeDetail.thumbnail_image_url || undefined} />
       <ChatFloating />
       <main className="flex-1">
         <div className="container mx-auto px-4 py-8">

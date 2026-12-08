@@ -78,6 +78,13 @@ def rate_limit(limit: int, window: int):
         # Optional: check request.state for user_id
         if hasattr(request.state, "user") and request.state.user:
             key = f"user:{request.state.user.id}"
+        # Count each endpoint separately. Without this every rate-limited route shared
+        # one counter per client, so browsing a few products (60/min routes) used up
+        # the 5/min login budget, and any 3 requests in an hour blocked forgot-password.
+        # The route template (e.g. /item/{slug}) keeps one bucket per endpoint, not per URL.
+        route = request.scope.get("route")
+        route_path = getattr(route, "path", None) or request.url.path
+        key = f"{key}:{request.method}:{route_path}"
 
         is_limited, current_count, time_until_reset = (
             await rate_limiter.is_rate_limited(key, limit, window)

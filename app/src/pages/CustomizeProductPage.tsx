@@ -17,7 +17,6 @@ import { setProductId, resetCustomization, initBrandingAreas, hydrateFromSavedDe
 import { Customization360Modal } from '../components/customization/Customization360Modal';
 
 import Footer from '@/components/screens/Home/Footer';
-import ContactUsFloating from '@/components/Floating/ContactUsFloating';
 import ChatFloating from '@/components/Floating/ChatFloating';
 
 export const CustomizeProductPage: React.FC = () => {
@@ -65,7 +64,7 @@ export const CustomizeProductPage: React.FC = () => {
         setTimeout(() => {
           let zonesData = sd.zones_data || {};
           if (typeof zonesData === 'string') {
-            try { zonesData = JSON.parse(zonesData); } catch (e) {}
+            try { zonesData = JSON.parse(zonesData); } catch { zonesData = {}; /* malformed saved design: start blank */ }
           }
           dispatch(hydrateFromSavedDesign({
             zones: zonesData,
@@ -107,7 +106,6 @@ export const CustomizeProductPage: React.FC = () => {
   return (
     <>
         <div className="min-h-screen bg-background">
-               {/* <ContactUsFloating /> */}
                 <ChatFloating />
       {/* Header */}
       <div className="bg-background border-b border-border sticky top-0 z-10">
@@ -117,8 +115,8 @@ export const CustomizeProductPage: React.FC = () => {
             
             <div className="h-6 w-px bg-border" />
             
-            <div>
-              <nav className="text-sm text-muted-foreground flex items-center">
+            <div className="min-w-0">
+              <nav className="text-sm text-muted-foreground flex flex-wrap items-center">
                 <Link to="/" className="hover:text-foreground transition-colors">Home</Link>
                 <span className="mx-2">›</span>
                 <Link to="/products" className="hover:text-foreground transition-colors">Products</Link>
@@ -134,10 +132,10 @@ export const CustomizeProductPage: React.FC = () => {
 
       {/* Main Content */}
       <div className="container mx-auto px-4 py-8">
-        <div className="grid lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Left Panel - Customization Controls */}
         
-            <div className="lg:col-span-1 space-y-6">
+            <div className="lg:col-span-1 space-y-6 min-w-0">
   <div>
     <h1 className="text-3xl font-bold text-foreground mb-2">Customize Your Product</h1>
   </div>
@@ -153,7 +151,7 @@ export const CustomizeProductPage: React.FC = () => {
 </div>
 
           {/* Right Panel - Live Preview */}
-          <div className="lg:col-span-2">
+          <div className="lg:col-span-2 min-w-0">
             <LivePreview />
           </div>
         </div>

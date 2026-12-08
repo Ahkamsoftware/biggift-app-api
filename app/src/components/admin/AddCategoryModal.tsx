@@ -1,4 +1,5 @@
 // components/admin/AddCategoryModal.tsx
+import { apiErrorMessage } from "@/lib/apiError";
 import React from 'react';
 import { Edit } from 'lucide-react';
 import {
@@ -97,10 +98,10 @@ export const AddCategoryModal: React.FC<AddCategoryModalProps> = ({
       handleReset();
       onClose();
 
-    } catch (err: any) {
+    } catch (err) {
       toast({
         title: 'Failed to Create Category',
-        description: err?.response?.data?.detail || err.message || 'Something went wrong.',
+        description: apiErrorMessage(err, 'Something went wrong.'),
         variant: 'destructive',
       });
     } finally {

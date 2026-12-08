@@ -1,7 +1,6 @@
 import React, { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { RootState, AppDispatch } from '@/lib/store';
-import ContactUsFloating from '@/components/Floating/ContactUsFloating';
 import ChatFloating from '@/components/Floating/ChatFloating';
 import HeroAbout from '@/components/About/HeroAbout';
 import StorySection from '@/components/About/StorySection';
@@ -99,7 +98,6 @@ const sisterBrands = [
   return (
     <div className="min-h-screen">
      
-        {/* <ContactUsFloating /> */}
       
       <div className="fixed bottom-6 right-6 z-50">
         <ChatFloating />
@@ -146,7 +144,7 @@ const sisterBrands = [
       </div>
     </div>
     
-   <div className="bg-gray-50 w-screen h-screen px-3 py-12 overflow-auto">
+   <div className="bg-gray-50 w-full px-3 py-12">
       <div className="max-w-3xl mx-auto text-center mb-6">
         <h2 className="font-bold text-lg mb-1">Our Sister Brands</h2>
         <p className="text-gray-600 text-sm">

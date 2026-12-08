@@ -43,7 +43,6 @@ import GoogleReviews from "./Home/GoogleReviews";
 import InstagramFeed from "./Home/InstagramComponent";
 import GetInTouch from "./Home/GetInTouch";
 import Footer from "./Home/Footer";
-import ContactUsFloating from "../Floating/ContactUsFloating";
 import ChatFloating from "../Floating/ChatFloating";
 import Navbar from "../Navbar/Navbar";
 import { useSelector, useDispatch } from "react-redux";
@@ -60,7 +59,7 @@ const HomeScreen: React.FC = () => {
       icon: Shirt,
       image:
         "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=400&h=300&fit=crop",
-      link: "/apparels",
+      link: `/products?category=${encodeURIComponent("Apparels")}`,
     },
     {
       title: "Electronics",
@@ -69,7 +68,7 @@ const HomeScreen: React.FC = () => {
       icon: Smartphone,
       image:
         "https://images.unsplash.com/photo-1498049794561-7780e7231661?w=400&h=300&fit=crop",
-      link: "/electronics",
+      link: `/products?category=${encodeURIComponent("Electronics")}`,
     },
     {
       title: "Bags",
@@ -78,7 +77,7 @@ const HomeScreen: React.FC = () => {
       icon: ShoppingBag,
       image:
         "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=400&h=300&fit=crop",
-      link: "/bags",
+      link: `/products?category=${encodeURIComponent("Bags")}`,
     },
     {
       title: "Drinkware",
@@ -87,7 +86,7 @@ const HomeScreen: React.FC = () => {
       icon: Coffee,
       image:
         "https://images.unsplash.com/photo-1544787219-7f47ccb76574?w=400&h=300&fit=crop",
-      link: "/drinkware",
+      link: `/products?category=${encodeURIComponent("Drinkware")}`,
     },
     {
       title: "Welcome Kits",
@@ -96,7 +95,7 @@ const HomeScreen: React.FC = () => {
       icon: Gift,
       image:
         "https://images.unsplash.com/photo-1527576539890-dfa815648363?w=400&h=300&fit=crop",
-      link: "/welcome-kits",
+      link: `/products?category=${encodeURIComponent("Welcome Kits")}`,
     },
   ];
 
@@ -107,7 +106,7 @@ const HomeScreen: React.FC = () => {
   const displayCategories = publicCategories.slice(0, 5).map((cat) => ({
     title: cat.name,
     description: cat.description || `Explore our collection of premium ${cat.name}.`,
-    image: cat.image_url || "https://placehold.co/400x300?text=No+Image",
+    image: cat.image_url || "/placeholder.svg",
     link: `/products?category=${encodeURIComponent(cat.name)}`,
   }));
 
@@ -210,7 +209,7 @@ const HomeScreen: React.FC = () => {
       image:
         "https://images.unsplash.com/photo-1503602642458-232111445657?auto=format&fit=crop&w=800&q=80",
       features: ["Custom branding", "Product categories", "Employee dashboard"],
-      link: "#",
+      link: "/themes",
     },
     {
       title: "Women's Day",
@@ -218,7 +217,7 @@ const HomeScreen: React.FC = () => {
       image:
         "https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=800&q=80",
       features: ["Custom branding", "Product categories", "Employee dashboard"],
-      link: "#",
+      link: "/themes",
     },
     {
       title: "Birthdays",
@@ -226,7 +225,7 @@ const HomeScreen: React.FC = () => {
       image:
         "https://images.unsplash.com/photo-1600891964599-f61ba0e24092?auto=format&fit=crop&w=800&q=80",
       features: ["Custom branding", "Product categories", "Employee dashboard"],
-      link: "#",
+      link: "/themes",
     },
   ];
 
@@ -240,7 +239,7 @@ const HomeScreen: React.FC = () => {
   const displayThemes = rawThemes.slice(0, 3).map((theme) => ({
     title: theme.title,
     description: theme.description,
-    image: theme.thumbnail_image_url || theme.image_url || "https://placehold.co/800x400?text=No+Image",
+    image: theme.thumbnail_image_url || theme.image_url || "/placeholder.svg",
     features: theme.key_features || [],
     link: `/themes/${theme.slug}`,
   }));
@@ -272,7 +271,6 @@ const HomeScreen: React.FC = () => {
       <div className="min-h-screen bg-gray-50">
         
         {/* Floating Components */}
-        {/* <ContactUsFloating /> */}
         <ChatFloating />
         <CorporateGiftingHero {...heroData} />
         <TrustedCompaniesSection />

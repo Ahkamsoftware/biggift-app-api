@@ -14,7 +14,6 @@ import { ProductCard } from "@/components/Product/ProductCard";
 import { RootState, AppDispatch } from '../lib/store';
 import { fetchProducts, setFilters } from '../lib/features/productsSlice';
 import Breadcrumb from '@/components/Blog/Breadcrub';
-import ContactUsFloating from '@/components/Floating/ContactUsFloating';
 import ChatFloating from '@/components/Floating/ChatFloating';
 import ClearFilter from '@/components/molecules/ClearFilter';
 import Navbar from '@/components/Navbar/Navbar';
@@ -61,7 +60,12 @@ export const ProductScreen: React.FC = () => {
         }
       };
       dispatch(setFilters(initialFilters as any));
+    } else {
+      // Back on plain /products: drop the category filter from the previous URL.
+      dispatch(setFilters({ categoryFilters: {} }));
     }
+    // categoryParam/subCategoryParam are derived from location.search.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dispatch, location.search]);
 
   const handleSearchChange = (searchQuery: string) => {

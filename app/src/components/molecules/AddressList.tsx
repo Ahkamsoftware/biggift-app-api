@@ -43,7 +43,7 @@ const AddressList: React.FC<AddressListProps> = ({
                 )}
               </div>
               <div className="flex gap-2">
-                <Button
+                <Button aria-label="Edit"
                   variant="ghost"
                   size="sm"
                   onClick={() => onEdit(address)}
@@ -51,7 +51,7 @@ const AddressList: React.FC<AddressListProps> = ({
                 >
                   <Edit className="h-4 w-4" />
                 </Button>
-                <Button
+                <Button aria-label="Delete"
                   variant="ghost"
                   size="sm"
                   onClick={() => onDelete(address.id)}

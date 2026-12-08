@@ -21,7 +21,7 @@ from app.profiles.schemas import (
     VendorProfileResponse,
     VendorProfileUpdate,
     EmployeeProfileResponse,
-    EmployeeProfileUpdate,
+    EmployeeSelfProfileUpdate,
     UserProfileResponse,
     UserProfileUpdate,
     AddressResponse,
@@ -61,6 +61,14 @@ def _serialize_profile(profile, user: User) -> dict:
     )
 
 
+async def _profile_payload(profile, user: User, db: AsyncSession) -> dict:
+    """Serialized profile; employees also get their company's name for display."""
+    data = _serialize_profile(profile, user)
+    if isinstance(profile, profile_models.EmployeeProfile):
+        data["company_name"] = await profile_service.get_company_name(profile, db)
+    return data
+
+
 @router.get("/me", response_model=None)
 async def get_my_profile(
     request: Request,
@@ -82,7 +90,7 @@ async def get_my_profile(
         profile = await profile_service.get_profile(current_user, db)
 
         # Response schema for the profile type, plus the account email
-        return _serialize_profile(profile, current_user)
+        return await _profile_payload(profile, current_user, db)
 
     except ProfileNotFoundError as e:
         logger.error(f"Profile not found: {str(e)}")
@@ -125,7 +133,8 @@ async def update_my_profile(
                 exclude_unset=True
             )
         elif isinstance(profile, profile_models.EmployeeProfile):
-            validated_data = EmployeeProfileUpdate(**profile_update).model_dump(
+            # Only self-editable fields: company, manager, wallet etc. stay admin-managed
+            validated_data = EmployeeSelfProfileUpdate(**profile_update).model_dump(
                 exclude_unset=True
             )
         elif isinstance(profile, profile_models.UserProfile):
@@ -144,7 +153,7 @@ async def update_my_profile(
         )
 
         # Response schema for the profile type, plus the account email
-        return _serialize_profile(updated_profile, current_user)
+        return await _profile_payload(updated_profile, current_user, db)
 
     except ProfileNotFoundError as e:
         logger.error(f"Profile not found: {str(e)}")

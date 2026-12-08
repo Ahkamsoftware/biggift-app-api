@@ -109,14 +109,14 @@ const ClientEmployeeOrders = () => {
                 </div>
 
                 <div className="flex items-center gap-3 bg-gray-50 rounded-lg p-1 border border-gray-200">
-                  <button
+                  <button aria-label="Decrease quantity"
                     onClick={() => updateQuantity(item.id, -1)}
                     className="w-8 h-8 flex items-center justify-center bg-white rounded-md shadow-sm border border-gray-200 hover:bg-gray-50 text-gray-600"
                   >
                     <Minus size={14} />
                   </button>
                   <span className="w-8 text-center font-bold text-gray-900">{item.quantity}</span>
-                  <button
+                  <button aria-label="Add"
                     onClick={() => updateQuantity(item.id, 1)}
                     className="w-8 h-8 flex items-center justify-center bg-white rounded-md shadow-sm border border-gray-200 hover:bg-gray-50 text-gray-600"
                   >

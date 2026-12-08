@@ -6,11 +6,7 @@ import { CustomizationOptions } from "@/api/api";
 
 interface CartItemRowProps {
   item: CartItem;
-  onUpdateQuantity: (
-    productId: number,
-    customization: CustomizationOptions | undefined,
-    quantity: number
-  ) => void;
+  onUpdateQuantity: (item: CartItem, quantity: number) => void;
   onRemove: (item: CartItem) => void;
 }
 
@@ -137,7 +133,7 @@ const CartItemRow = ({ item, onUpdateQuantity, onRemove }: CartItemRowProps) => 
       </div>
 
       <div className="flex flex-col items-end justify-between h-full min-h-[70px] pl-2">
-        <Button
+        <Button aria-label="Remove item"
           variant="ghost"
           size="icon"
           className="h-8 w-8 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-lg transition-colors"
@@ -151,9 +147,8 @@ const CartItemRow = ({ item, onUpdateQuantity, onRemove }: CartItemRowProps) => 
             variant="ghost"
             size="icon"
             className="h-6 w-6 rounded-md hover:bg-background"
-            onClick={() =>
-              onUpdateQuantity(item.product.id, item.customization, item.quantity - 1)
-            }
+            aria-label={`Decrease quantity of ${item.product.name}`}
+            onClick={() => onUpdateQuantity(item, item.quantity - 1)}
           >
             <Minus className="h-3.5 w-3.5" />
           </Button>
@@ -164,9 +159,8 @@ const CartItemRow = ({ item, onUpdateQuantity, onRemove }: CartItemRowProps) => 
             variant="ghost"
             size="icon"
             className="h-6 w-6 rounded-md hover:bg-background"
-            onClick={() =>
-              onUpdateQuantity(item.product.id, item.customization, item.quantity + 1)
-            }
+            aria-label={`Increase quantity of ${item.product.name}`}
+            onClick={() => onUpdateQuantity(item, item.quantity + 1)}
           >
             <Plus className="h-3.5 w-3.5" />
           </Button>

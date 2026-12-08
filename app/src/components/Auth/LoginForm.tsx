@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { AppDispatch, RootState } from '@/lib/store';
 import { clearError, loginNormalUser } from '@/lib/features/authenticationSlice';
+import { postLoginPath } from '@/lib/session';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -76,7 +77,7 @@ const LoginForm: React.FC = () => {
           description: `Welcome back to BIGGIFT!`,
         });
         setFormData({ email: '', password: '', rememberMe: false });
-        navigate('/dashboard');
+        navigate(postLoginPath('customer'), { replace: true });
       } else {
         throw new Error(resultAction.payload as string || 'Invalid email or password');
       }
@@ -175,6 +176,7 @@ const LoginForm: React.FC = () => {
           </div>
           <button
             type="button"
+            onClick={() => navigate('/forgot-password/normal')}
             className="text-sm text-brand-600 hover:text-brand-700 hover:underline whitespace-nowrap"
           >
             Forgot password?

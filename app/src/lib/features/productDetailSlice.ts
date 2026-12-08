@@ -1,9 +1,11 @@
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
 import { apiService } from '@/api/api';
+import { apiErrorMessage } from '@/lib/apiError';
 
 export interface ProductDetail {
   id: string;
   title: string;
+  category?: string;
   price: number;
   originalPrice: number;
   discount: number;
@@ -30,6 +32,8 @@ interface ProductDetailState {
   product: ProductDetail | null;
   loading: boolean;
   error: string | null;
+  /** HTTP status of the failed load (404 = product doesn't exist), null if none. */
+  errorStatus: number | null;
   selectedColor: string;
   selectedSize: string;
   quantity: number;
@@ -40,6 +44,7 @@ const initialState: ProductDetailState = {
   product: null,
   loading: false,
   error: null,
+  errorStatus: null,
   selectedColor: '',
   selectedSize: '',
   quantity: 1,
@@ -48,9 +53,13 @@ const initialState: ProductDetailState = {
 
 export const fetchProductDetail = createAsyncThunk(
   'productDetail/fetchProductDetail',
-  async (productId: string) => {
-    const response = await apiService.getProductDetail(productId);
-    return response;
+  async (productId: string, { rejectWithValue }) => {
+    try {
+      return await apiService.getProductDetail(productId);
+    } catch (err) {
+      const status = (err as { response?: { status?: number } })?.response?.status ?? null;
+      return rejectWithValue({ status, message: apiErrorMessage(err, "We couldn't load this product.") });
+    }
   }
 );
 
@@ -77,6 +86,7 @@ const productDetailSlice = createSlice({
       state.quantity = 1;
       state.activeImageIndex = 0;
       state.error = null;
+      state.errorStatus = null;
     },
   },
   extraReducers: (builder) => {
@@ -84,6 +94,7 @@ const productDetailSlice = createSlice({
       .addCase(fetchProductDetail.pending, (state) => {
         state.loading = true;
         state.error = null;
+        state.errorStatus = null;
       })
       .addCase(fetchProductDetail.fulfilled, (state, action) => {
         state.loading = false;
@@ -93,7 +104,9 @@ const productDetailSlice = createSlice({
       })
       .addCase(fetchProductDetail.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.error.message || 'Failed to fetch product';
+        const payload = action.payload as { status: number | null; message: string } | undefined;
+        state.error = payload?.message || action.error.message || "We couldn't load this product.";
+        state.errorStatus = payload?.status ?? null;
       });
   },
 });

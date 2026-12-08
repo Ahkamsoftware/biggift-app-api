@@ -7,6 +7,7 @@ const apiEnv = import.meta.env.VITE_API_ENV as keyof typeof API_URLS | undefined
 const rawBaseUrl =
   import.meta.env.VITE_API_BASE_URL ||
   (apiEnv ? API_URLS[apiEnv] : undefined) ||
-  API_URLS.local;
+  // Nothing configured: a production build must not silently call localhost.
+  (import.meta.env.PROD ? API_URLS.production : API_URLS.local);
 
 export const API_BASE_URL = rawBaseUrl.replace(/\/+$/, "");

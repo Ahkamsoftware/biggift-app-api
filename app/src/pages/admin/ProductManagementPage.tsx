@@ -1,281 +1,3 @@
-// import React, { useState } from "react";
-// import AdminLayout from "@/components/admin/AdminLayout";
-// import { Input } from "@/components/ui/input";
-// import { Button } from "@/components/ui/button";
-// import { Card } from "@/components/ui/card";
-// import {
-//   Select,
-//   SelectContent,
-//   SelectItem,
-//   SelectTrigger,
-//   SelectValue,
-// } from "@/components/ui/select";
-// import AddProductDialog from "@/components/admin/AddProductDialog";
-// import { Search, Edit2, Trash2, Eye } from "lucide-react";
-
-// interface Product {
-//   id: string;
-//   name: string;
-//   category: string;
-//   subcategory: string;
-//   price: number;
-//   stock: number;
-//   orders: number;
-//   rating: number;
-//   status: "Active" | "Draft";
-//   image: string;
-// }
-
-// // Custom Badge component
-// interface BadgeProps {
-//   children: React.ReactNode;
-//   variant?: "success" | "secondary";
-// }
-
-// function Badge({ children, variant = "secondary" }: BadgeProps) {
-//   const baseClasses = "px-2 py-1 rounded-full text-xs font-medium";
-//   const variants = {
-//     success: "bg-success-100 text-success-800",
-//     secondary: "bg-gray-100 text-gray-800",
-//   };
-
-//   return (
-//     <span className={`${baseClasses} ${variants[variant]}`}>{children}</span>
-//   );
-// }
-
-// const ProductManagementPage: React.FC = () => {
-//   const [isAddProductOpen, setIsAddProductOpen] = React.useState(false);
-
-//   const products: Product[] = [
-//     {
-//       id: "1",
-//       name: "Corporate T-Shirt",
-//       category: "Apparel",
-//       subcategory: "T-Shirts",
-//       price: 499,
-//       stock: 245,
-//       orders: 1245,
-//       rating: 4.5,
-//       status: "Active",
-//       image: "/public/lovable-uploads/corp.png",
-//     },
-//     {
-//       id: "2",
-//       name: "Custom Notebook",
-//       category: "Stationary",
-//       subcategory: "Notebooks",
-//       price: 299,
-//       stock: 189,
-//       orders: 892,
-//       rating: 4.3,
-//       status: "Active",
-//       image: "/public/lovable-uploads/0cbd2354-fcec-42dd-9018-4a574a4b908b.png",
-//     },
-//     {
-//       id: "3",
-//       name: "Coffee Mug",
-//       category: "Drinkware",
-//       subcategory: "Mugs",
-//       price: 199,
-//       stock: 167,
-//       orders: 834,
-//       rating: 4.3,
-//       status: "Active",
-//       image: "/public/lovable-uploads/f418f720-5bf4-4a9d-8c98-5fec61db60d7.png",
-//     },
-//     {
-//       id: "4",
-//       name: "Power Bank",
-//       category: "Technology",
-//       subcategory: "Power Banks",
-//       price: 1299,
-//       stock: 0,
-//       orders: 0,
-//       rating: 4.5,
-//       status: "Draft",
-//       image: "/public/lovable-uploads/dfd9fa59-a6fd-46e0-aadb-1e945425eb44.png",
-//     },
-//   ];
-//   const [activeTab, setActiveTab] = useState("Normal User");
-//   return (
-//     <AdminLayout>
-//       <div className="p-6 space-y-6">
-//         {/* Header */}
-//         <div className="flex justify-between items-center">
-//           <div>
-//             <h1 className="text-2xl font-bold text-gray-900">
-//               Product Management
-//             </h1>
-//             <p className="text-gray-600">
-//               Manage products, categories, and inventory
-//             </p>
-//           </div>
-//           <Button
-//             className="bg-brand-600 hover:bg-brand-700 px-12 text-white"
-//             onClick={() => setIsAddProductOpen(true)}
-//           >
-//             + Add New Product
-//           </Button>
-//         </div>
-
-//         {/* Add Product Dialog */}
-//         <AddProductDialog
-//           open={isAddProductOpen}
-//           onOpenChange={setIsAddProductOpen}
-//         />
-
-//         <div>
-//           {/* Tab Headers */}
-//           <div className="flex w-fit  border-b bg-brand-100 rounded-sm border-gray-200">
-//             <button
-//               onClick={() => setActiveTab("Normal User")}
-//               className={`px-24 py-2 text-sm font-medium border-b-2 transition ${
-//                 activeTab === "Normal User"
-//                   ? "text-white bg-brand-600 rounded-md"
-//                   : "text-gray-600 border-transparent hover:text-brand-600 hover:border-brand-600"
-//               }`}
-//             >
-//               Normal User
-//             </button>
-
-//             <button
-//               onClick={() => setActiveTab("Brand Store")}
-//               className={`px-24 py-2 text-sm font-medium border-b-2 transition ${
-//                 activeTab === "Brand Store"
-//                   ? "text-white bg-brand-600 rounded-md"
-//                   : "text-gray-600 border-transparent hover:text-brand-600 hover:border-brand-600"
-//               }`}
-//             >
-//               Brand Store
-//             </button>
-
-//             <button
-//               onClick={() => setActiveTab("Themes")}
-//               className={`px-24 py-2 text-sm font-medium border-b-2 transition ${
-//                 activeTab === "Themes"
-//                   ? "text-white bg-brand-600 rounded-md"
-//                   : "text-gray-600 border-transparent hover:text-brand-600 hover:border-brand-600"
-//               }`}
-//             >
-//               Themes
-//             </button>
-//           </div>
-
-//           {/* Tab Content */}
-//           <div className="mt-4 text-gray-700">
-//             {activeTab === "Normal User" && <>
-//               {/* Search and Filters */}
-//         <div className="bg-brand-100 rounded-sm">
-//           <div className="flex gap-4 items-center bg-pink-50/30 p-4 rounded-lg">
-//             <div className="flex-1 relative">
-//               <Search className="absolute left-3 top-2.5 h-4 w-4 text-gray-500" />
-//               <Input placeholder="Search Products" className="pl-9 bg-white" />
-//             </div>
-//             <Select>
-//               <SelectTrigger className="w-[180px] bg-white">
-//                 <SelectValue placeholder="All Categories" />
-//               </SelectTrigger>
-//               <SelectContent>
-//                 <SelectItem value="all">All Categories</SelectItem>
-//                 <SelectItem value="apparel">Apparel</SelectItem>
-//                 <SelectItem value="stationary">Stationary</SelectItem>
-//                 <SelectItem value="drinkware">Drinkware</SelectItem>
-//                 <SelectItem value="technology">Technology</SelectItem>
-//               </SelectContent>
-//             </Select>
-//             <Select>
-//               <SelectTrigger className="w-[180px] bg-white">
-//                 <SelectValue placeholder="All Status" />
-//               </SelectTrigger>
-//               <SelectContent>
-//                 <SelectItem value="all">All Status</SelectItem>
-//                 <SelectItem value="active">Active</SelectItem>
-//                 <SelectItem value="draft">Draft</SelectItem>
-//               </SelectContent>
-//             </Select>
-//           </div>
-//         </div>
-
-//         {/* Product Grid */}
-//         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-//           {products.map((product) => (
-//             <Card key={product.id} className="overflow-hidden">
-//               {/* Product Image */}
-//               <div className="relative h-48 overflow-hidden">
-//                 <img
-//                   src={product.image}
-//                   alt={product.name}
-//                   className="w-full h-full object-cover"
-//                 />
-//                 <div className="absolute top-2 right-2">
-//                   <Badge
-//                     variant={
-//                       product.status === "Active" ? "success" : "secondary"
-//                     }
-//                   >
-//                     {product.status}
-//                   </Badge>
-//                 </div>
-//               </div>
-
-//               {/* Product Details */}
-//               <div className="p-4">
-//                 <div className="mb-3">
-//                   <h3 className="text-lg font-semibold">{product.name}</h3>
-//                   <div className="flex items-center space-x-2 text-sm text-gray-600">
-//                     <span>{product.category}</span>
-//                     <span>•</span>
-//                     <span>{product.subcategory}</span>
-//                   </div>
-//                 </div>
-
-//                 <div className="flex justify-between items-center mb-3">
-//                   <div>
-//                     <div className="text-lg font-bold">₹ {product.price}</div>
-//                     <div className="text-sm text-gray-600">
-//                       {product.stock} in stock
-//                     </div>
-//                   </div>
-//                   <div className="text-right">
-//                     <div className="text-sm text-gray-600">
-//                       {product.orders} orders
-//                     </div>
-//                     <div className="flex items-center">
-//                       <span className="text-yellow-400">★</span>
-//                       <span className="ml-1">{product.rating}</span>
-//                     </div>
-//                   </div>
-//                 </div>
-
-//                 {/* Action Buttons */}
-//                 <div className="flex gap-2 mt-4">
-//                   <Button variant="ghost" size="sm" className="flex-1">
-//                     <Eye className="w-4 h-4 mr-2" />
-//                     View
-//                   </Button>
-//                   <Button variant="ghost" size="sm" className="flex-1">
-//                     <Edit2 className="w-4 h-4 mr-2" />
-//                     Edit
-//                   </Button>
-//                   <Button
-//                     variant="ghost"
-//                     size="sm"
-//                     className="flex-1 text-brand-600 hover:text-brand-700"
-//                   >
-//                     <Trash2 className="w-4 h-4 mr-2" />
-//                     Delete
-//                   </Button>
-//                 </div>
-//               </div>
-//             </Card>
-//           ))}
-//         </div>
-//             </>}
-//             {activeTab === "Brand Store" && <p>👤 Profile tab content here.</p>}
-//             {activeTab === "Themes" && <p>⚙️ Settings tab content here.</p>}
-//           </div>
-//         </div>
 
 
 //       </div>
@@ -286,6 +8,7 @@
 // export default ProductManagementPage;
 // pages/ProductManagementPage.tsx
 
+import { apiErrorMessage } from "@/lib/apiError";
 import React, { useState, useEffect } from "react";
 import AdminLayout from "@/components/admin/AdminLayout";
 import { Input } from "@/components/ui/input";
@@ -307,7 +30,7 @@ import { themeMultiStepApi } from "@/api/themeMultiStepApi";
 import SearchFilterBar from "@/components/admin/SearchFilterBar";
 import TabGroup from "@/components/admin/TabGroup";
 import { ProductDetailsModal } from "@/components/admin/ProductDetailsModal";
-import { toast } from "sonner";
+import { notify, confirmAction } from "@/lib/notify";
 
 interface Product {
   id: string;
@@ -487,7 +210,7 @@ const ProductManagementPage: React.FC = () => {
     <AdminLayout>
       <div className="p-6 space-y-6">
         {/* Header */}
-        <div className="flex justify-between items-start">
+        <div className="flex flex-wrap justify-between items-start gap-3">
           <div>
             <h1 className="text-2xl font-bold text-gray-900">
               Product Management
@@ -538,7 +261,7 @@ const ProductManagementPage: React.FC = () => {
               value: brandStoreFilter,
               onChange: setBrandStoreFilter,
               placeholder: 'All Brand Stores',
-              width: 'w-[200px]',
+              width: 'w-full sm:w-[200px]',
               options: [
                 { value: 'all', label: 'All Brand Stores' },
                 ...activeVendors.map(vendor => ({ value: String(vendor.id), label: vendor.company_name })),
@@ -700,28 +423,28 @@ const ProductManagementPage: React.FC = () => {
                               try {
                                 if (product.status === "Active") {
                                   await productMultiStepApi.unpublishProduct(Number(product.id));
-                                  toast.success("Product unpublished successfully");
+                                  notify.success("Product unpublished successfully");
                                   fetchProductsList();
                                 } else {
                                   const validation = await productMultiStepApi.validateProduct(Number(product.id));
                                   if (validation.is_valid) {
                                     await productMultiStepApi.publishProduct(Number(product.id));
-                                    toast.success("Product published successfully");
+                                    notify.success("Product published successfully");
                                     fetchProductsList();
                                   } else {
                                     const errorMsg = validation.errors?.map((e: any) => e.message).join(", ") || "Validation failed";
-                                    toast.error(`Cannot publish: ${errorMsg}`);
+                                    notify.error(`Cannot publish: ${errorMsg}`);
                                   }
                                 }
                               } catch (error: any) {
-                                const errorMsg = error?.response?.data?.details?.[0]?.message || error?.response?.data?.message || `Failed to ${product.status === "Active" ? "unpublish" : "publish"} product`;
-                                toast.error(errorMsg);
+                                const errorMsg = error?.response?.data?.details?.[0]?.message || apiErrorMessage(error, `Failed to ${product.status === "Active" ? "unpublish" : "publish"} product`);
+                                notify.error(errorMsg);
                               }
                             }}
                           >
                             {product.status === "Active" ? "Unpublish" : "Publish"}
                           </Button>
-                          <Button
+                          <Button aria-label="View Product"
                             variant="outline"
                             size="icon"
                             className="h-9 w-9 text-gray-700 hover:bg-gray-50 border-gray-300"
@@ -730,7 +453,7 @@ const ProductManagementPage: React.FC = () => {
                           >
                             <Eye className="w-4 h-4" />
                           </Button>
-                          <Button
+                          <Button aria-label="Edit Product"
                             variant="outline"
                             size="icon"
                             className="h-9 w-9 text-gray-700 hover:bg-gray-50 border-gray-300"
@@ -742,7 +465,7 @@ const ProductManagementPage: React.FC = () => {
                           >
                             <Edit2 className="w-4 h-4" />
                           </Button>
-                          <Button
+                          <Button aria-label="Delete Product"
                             variant="outline"
                             size="icon"
                             className="h-9 w-9 text-brand-600 hover:bg-brand-50 hover:text-brand-700 border-gray-300 hover:border-brand-100"
@@ -833,21 +556,21 @@ const ProductManagementPage: React.FC = () => {
                           try {
                             if (theme.status === "Active") {
                               await themeMultiStepApi.unpublishTheme(Number(theme.id));
-                              toast.success("Theme unpublished successfully");
+                              notify.success("Theme unpublished successfully");
                             } else {
                               await themeMultiStepApi.publishTheme(Number(theme.id));
-                              toast.success("Theme published successfully");
+                              notify.success("Theme published successfully");
                             }
                             fetchThemesList();
-                          } catch (err: any) {
-                            alert(err?.response?.data?.message || "Action failed");
+                          } catch (err) {
+                            notify.error(apiErrorMessage(err, "Action failed"));
                           }
                         }}
                       >
                         <Eye className="w-4 h-4 mr-1.5" />
                         {theme.status === "Active" ? "Unpublish" : "Publish"}
                       </Button>
-                      <Button
+                      <Button aria-label="Edit"
                         variant="outline"
                         size="icon"
                         className="h-9 w-9 text-gray-700 hover:bg-gray-50 border-gray-300"
@@ -859,17 +582,17 @@ const ProductManagementPage: React.FC = () => {
                       >
                         <Edit2 className="w-4 h-4" />
                       </Button>
-                      <Button
+                      <Button aria-label="Delete"
                         variant="outline"
                         size="icon"
                         className="h-9 w-9 text-brand-600 hover:bg-brand-50 hover:text-brand-700 border-gray-300 hover:border-brand-100"
                         onClick={async () => {
-                          if (confirm("Are you sure you want to delete this theme?")) {
+                          if (await confirmAction({ description: "Are you sure you want to delete this theme?", confirmLabel: "Delete", destructive: true })) {
                             try {
                               await themeMultiStepApi.deleteTheme(Number(theme.id));
                               fetchThemesList();
-                            } catch (err: any) {
-                              alert(err?.response?.data?.message || "Failed to delete theme. Only draft themes can be deleted.");
+                            } catch (err) {
+                              notify.error(apiErrorMessage(err, "Failed to delete theme. Only draft themes can be deleted."));
                             }
                           }
                         }}

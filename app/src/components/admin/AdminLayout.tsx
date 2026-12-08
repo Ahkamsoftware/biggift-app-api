@@ -1,8 +1,7 @@
-import React from "react";
+import React, { useEffect } from "react";
 import AdminSidebar from "./AdminSidebar";
 import { SidebarProvider } from "@/components/ui/sidebar";
-// import Footer from "@/components/ui/footer";
-import { Bell, Menu } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLocation, Link } from "react-router-dom";
 
@@ -16,23 +15,32 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
 
   const pathSegments = location.pathname.split("/").filter(Boolean);
 
-  // Example:
-  // "/admin/products/list" ➜ ["admin", "products", "list"]
+  // Close the mobile menu after navigating, and on Escape.
+  useEffect(() => setIsMobileMenuOpen(false), [location.pathname]);
+  useEffect(() => {
+    if (!isMobileMenuOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setIsMobileMenuOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [isMobileMenuOpen]);
 
   return (
     <SidebarProvider>
       <div className="min-h-screen bg-background w-full">
         {/* Fixed Header */}
         <header className="fixed top-0 left-0 right-0 bg-card shadow-sm border-b z-50">
-          <div className="flex items-center justify-between px-3 sm:px-4 md:px-6 py-3 md:py-4">
+          <div className="flex h-16 md:h-20 items-center justify-between px-3 sm:px-4 md:px-6">
             <div className="flex items-center space-x-2 sm:space-x-4 ">
               <Button
                 variant="ghost"
                 size="icon"
                 className="lg:hidden h-8 w-8 md:h-10 md:w-10"
                 onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+                aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
+                aria-expanded={isMobileMenuOpen}
+                aria-controls="admin-sidebar"
               >
-                <Menu className="h-4 w-4 md:h-5 md:w-5" />
+                {isMobileMenuOpen ? <X className="h-4 w-4 md:h-5 md:w-5" /> : <Menu className="h-4 w-4 md:h-5 md:w-5" />}
               </Button>
               <div className="flex flex-col items-center space-x-2 sm:space-x-3">
                 <div className="text-base sm:text-lg md:text-xl font-bold text-primary">
@@ -47,7 +55,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
               </div>
               {/* Breadcrumbs */}
               {pathSegments.length > 0 && (
-                <nav className="text-sm text-muted-foreground  flex flex-wrap items-center !ml-28">
+                <nav aria-label="Breadcrumb" className="hidden lg:flex text-sm text-muted-foreground flex-wrap items-center !ml-8 xl:!ml-16">
                   <Link to="/admin" className="hover:text-primary font-medium">
                     Home
                   </Link>
@@ -81,14 +89,6 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
             </div>
 
             <div className="flex items-center space-x-1 sm:space-x-2 md:space-x-4">
-              <Button
-                variant="ghost"
-                size="icon"
-                className="relative h-8 w-8 md:h-10 md:w-10"
-              >
-                <Bell className="h-4 w-4 md:h-5 md:w-5 text-muted-foreground" />
-                <span className="absolute top-1 right-1 h-1.5 w-1.5 md:h-2 md:w-2 bg-destructive rounded-full"></span>
-              </Button>
               <div className="flex items-center space-x-2 sm:space-x-3">
                 <div className="hidden sm:block text-xs md:text-sm">
                   <div className="font-medium">Super Admin</div>
@@ -105,36 +105,29 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
         </header>
 
         {/* Main Layout */}
-        <div className="flex pt-[57px] sm:pt-[61px] md:pt-[65px]">
-          {/* Sidebar - Hidden on mobile by default */}
+        <div className="flex pt-16 md:pt-20">
+          {/* Backdrop (mobile/tablet). Kept outside the sliding panel: a
+              transformed parent would clip a fixed child to its own box. */}
+          {isMobileMenuOpen && (
+            <div
+              aria-hidden="true"
+              className="fixed inset-0 z-30 bg-black/50 lg:hidden"
+              onClick={() => setIsMobileMenuOpen(false)}
+            />
+          )}
+
+          {/* Sidebar: off-canvas below lg, sticky column from lg up */}
           <div
+            id="admin-sidebar"
             className={`
-            fixed lg:static inset-0 z-40 
-            transform lg:transform-none transition-transform duration-200 ease-in-out
-            ${
-              isMobileMenuOpen
-                ? "translate-x-0"
-                : "-translate-x-full lg:translate-x-0"
-            }
+            fixed left-0 bottom-0 top-16 md:top-20 z-40
+            lg:sticky lg:top-20 lg:self-start lg:h-[calc(100dvh-5rem)]
+            transition-transform duration-200 ease-in-out lg:translate-x-0
+            ${isMobileMenuOpen ? "translate-x-0" : "-translate-x-full"}
           `}
           >
-            {/* Backdrop for mobile */}
-            <div
-              className={`fixed inset-0 bg-black/50 lg:hidden ${
-                isMobileMenuOpen ? "block" : "hidden"
-              }`}
-              onClick={() => setIsMobileMenuOpen(false)}
-            ></div>
-
-            {/* Sidebar Content */}
-            <div className="relative z-50 h-full w-64 sm:w-72 lg:w-64 xl:w-72 bg-card">
-              <AdminSidebar
-                // activeTab="dashboard"
-                onTabChange={(tab) => {
-                  setIsMobileMenuOpen(false);
-                  // Handle tab changes if needed
-                }}
-              />
+            <div className="h-full w-64 sm:w-72 lg:w-64 xl:w-72 bg-card border-r overflow-y-auto">
+              <AdminSidebar onTabChange={() => setIsMobileMenuOpen(false)} />
             </div>
           </div>
 
@@ -145,7 +138,6 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
             </div>
           </main>
         </div>
-            {/* <Footer /> */}
       </div>
     </SidebarProvider>
   );

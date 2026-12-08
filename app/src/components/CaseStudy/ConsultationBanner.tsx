@@ -13,7 +13,7 @@ const ConsultationBanner: React.FC<ConsultationBannerProps> = ({
   title = "Ready to Create Your Success Story?",
   description = "Join these successful organizations and transform your business relationships through strategic corporate gifting. Let's discuss your unique challenges and goals.",
   primaryButton = "Request Consultation",
-  secondaryButton = "Download All Case Studies",
+  secondaryButton = "Browse Catalogue",
   onPrimaryClick,
   onSecondaryClick,
 }) => {
@@ -26,17 +26,19 @@ const ConsultationBanner: React.FC<ConsultationBannerProps> = ({
       
       <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
         <button
+          type="button"
           onClick={onPrimaryClick}
           className="bg-white text-primary px-8 py-3 rounded-lg font-semibold hover:bg-gray-100 transition-colors"
         >
           {primaryButton}
         </button>
-        <button
+        {onSecondaryClick && <button
+          type="button"
           onClick={onSecondaryClick}
           className="border-2 border-white text-white px-8 py-3 rounded-lg font-semibold hover:bg-white hover:text-brand-600 transition-colors"
         >
           {secondaryButton}
-        </button>
+        </button>}
       </div>
     </div>
   );

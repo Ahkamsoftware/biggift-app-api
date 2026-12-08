@@ -71,7 +71,7 @@ export const createRoleThunk = createAsyncThunk(
     try {
       const response = await rbacApi.createRole(data);
       return response;
-    } catch (err: any) {
+    } catch (err) {
       return rejectWithValue(getErrorMessage(err, 'Failed to create role'));
     }
   }
@@ -86,7 +86,7 @@ export const fetchRolesThunk = createAsyncThunk(
     try {
       const response = await rbacApi.listRoles(params);
       return response;
-    } catch (err: any) {
+    } catch (err) {
       return rejectWithValue(getErrorMessage(err, 'Failed to fetch roles list'));
     }
   }
@@ -98,7 +98,7 @@ export const fetchRoleDetailsThunk = createAsyncThunk(
     try {
       const response = await rbacApi.getRole(roleId);
       return response;
-    } catch (err: any) {
+    } catch (err) {
       return rejectWithValue(getErrorMessage(err, `Failed to fetch role details for ID ${roleId}`));
     }
   }
@@ -110,7 +110,7 @@ export const updateRoleThunk = createAsyncThunk(
     try {
       const response = await rbacApi.updateRole(roleId, data);
       return response;
-    } catch (err: any) {
+    } catch (err) {
       return rejectWithValue(getErrorMessage(err, `Failed to update role ID ${roleId}`));
     }
   }
@@ -122,7 +122,7 @@ export const deleteRoleThunk = createAsyncThunk(
     try {
       await rbacApi.deleteRole(roleId);
       return roleId;
-    } catch (err: any) {
+    } catch (err) {
       return rejectWithValue(getErrorMessage(err, `Failed to delete role ID ${roleId}`));
     }
   }
@@ -134,7 +134,7 @@ export const createPermissionThunk = createAsyncThunk(
     try {
       const response = await rbacApi.createPermission(data);
       return response;
-    } catch (err: any) {
+    } catch (err) {
       return rejectWithValue(getErrorMessage(err, 'Failed to create permission'));
     }
   }
@@ -149,7 +149,7 @@ export const fetchPermissionsThunk = createAsyncThunk(
     try {
       const response = await rbacApi.listPermissions(params);
       return response;
-    } catch (err: any) {
+    } catch (err) {
       return rejectWithValue(getErrorMessage(err, 'Failed to fetch permissions list'));
     }
   }
@@ -161,7 +161,7 @@ export const fetchPermissionMatrixThunk = createAsyncThunk(
     try {
       const response = await rbacApi.getPermissionMatrix();
       return response;
-    } catch (err: any) {
+    } catch (err) {
       return rejectWithValue(getErrorMessage(err, 'Failed to fetch permission matrix'));
     }
   }
@@ -173,7 +173,7 @@ export const fetchPermissionDetailThunk = createAsyncThunk(
     try {
       const response = await rbacApi.getPermission(permissionId);
       return response;
-    } catch (err: any) {
+    } catch (err) {
       return rejectWithValue(getErrorMessage(err, `Failed to fetch permission details for ID ${permissionId}`));
     }
   }
@@ -185,7 +185,7 @@ export const updatePermissionThunk = createAsyncThunk(
     try {
       const response = await rbacApi.updatePermission(permissionId, data);
       return response;
-    } catch (err: any) {
+    } catch (err) {
       return rejectWithValue(getErrorMessage(err, `Failed to update permission ID ${permissionId}`));
     }
   }
@@ -197,7 +197,7 @@ export const assignRoleToUserThunk = createAsyncThunk(
     try {
       const response = await rbacApi.assignRoleToUser(userId, data);
       return { userId, response };
-    } catch (err: any) {
+    } catch (err) {
       return rejectWithValue(getErrorMessage(err, `Failed to assign role to user ${userId}`));
     }
   }
@@ -209,7 +209,7 @@ export const fetchUserRolesThunk = createAsyncThunk(
     try {
       const response = await rbacApi.getUserRoles(userId, includeExpired);
       return { userId, roles: response };
-    } catch (err: any) {
+    } catch (err) {
       return rejectWithValue(getErrorMessage(err, `Failed to fetch roles for user ${userId}`));
     }
   }
@@ -221,7 +221,7 @@ export const bulkAssignRolesThunk = createAsyncThunk(
     try {
       await rbacApi.bulkAssignRoles(data);
       return data;
-    } catch (err: any) {
+    } catch (err) {
       return rejectWithValue(getErrorMessage(err, 'Failed to bulk assign roles'));
     }
   }
@@ -236,7 +236,7 @@ export const updateUserRoleThunk = createAsyncThunk(
     try {
       const response = await rbacApi.updateUserRole(userId, roleId, data);
       return { userId, roleId, response };
-    } catch (err: any) {
+    } catch (err) {
       return rejectWithValue(getErrorMessage(err, `Failed to update user role ${roleId} for user ${userId}`));
     }
   }
@@ -248,7 +248,7 @@ export const removeRoleFromUserThunk = createAsyncThunk(
     try {
       await rbacApi.removeRoleFromUser(userId, roleId);
       return { userId, roleId };
-    } catch (err: any) {
+    } catch (err) {
       return rejectWithValue(getErrorMessage(err, `Failed to remove role ${roleId} from user ${userId}`));
     }
   }
@@ -260,7 +260,7 @@ export const fetchUserPermissionsThunk = createAsyncThunk(
     try {
       const response = await rbacApi.getUserPermissions(userId);
       return { userId, permissions: response };
-    } catch (err: any) {
+    } catch (err) {
       return rejectWithValue(getErrorMessage(err, `Failed to fetch permissions for user ${userId}`));
     }
   }
@@ -272,7 +272,7 @@ export const assignModulesToUserThunk = createAsyncThunk(
     try {
       const response = await rbacApi.assignModulesToUser(userId, data);
       return { userId, response };
-    } catch (err: any) {
+    } catch (err) {
       return rejectWithValue(getErrorMessage(err, `Failed to assign modules to user ${userId}`));
     }
   }
@@ -284,7 +284,7 @@ export const checkMyPermissionThunk = createAsyncThunk(
     try {
       const response = await rbacApi.checkMyPermission(data);
       return response;
-    } catch (err: any) {
+    } catch (err) {
       return rejectWithValue(getErrorMessage(err, 'Failed to verify permission'));
     }
   }
@@ -296,7 +296,7 @@ export const grantPermissionToRoleThunk = createAsyncThunk(
     try {
       await rbacApi.grantPermissionToRole(roleId, data);
       return { roleId, permissionId: data.permission_id };
-    } catch (err: any) {
+    } catch (err) {
       return rejectWithValue(getErrorMessage(err, `Failed to grant permission to role ${roleId}`));
     }
   }
@@ -308,7 +308,7 @@ export const bulkGrantPermissionsToRoleThunk = createAsyncThunk(
     try {
       await rbacApi.bulkGrantPermissionsToRole(roleId, data);
       return { roleId, permissionIds: data.permission_ids };
-    } catch (err: any) {
+    } catch (err) {
       return rejectWithValue(getErrorMessage(err, `Failed to bulk grant permissions to role ${roleId}`));
     }
   }
@@ -320,7 +320,7 @@ export const syncRolePermissionsThunk = createAsyncThunk(
     try {
       await rbacApi.syncRolePermissions(roleId, data);
       return { roleId, permissionIds: data.permission_ids };
-    } catch (err: any) {
+    } catch (err) {
       return rejectWithValue(getErrorMessage(err, `Failed to sync permissions for role ${roleId}`));
     }
   }
@@ -332,7 +332,7 @@ export const revokePermissionFromRoleThunk = createAsyncThunk(
     try {
       await rbacApi.revokePermissionFromRole(roleId, permissionId);
       return { roleId, permissionId };
-    } catch (err: any) {
+    } catch (err) {
       return rejectWithValue(getErrorMessage(err, `Failed to revoke permission ${permissionId} from role ${roleId}`));
     }
   }
@@ -347,7 +347,7 @@ export const fetchAuditLogsThunk = createAsyncThunk(
     try {
       const response = await rbacApi.queryAuditLogs(params);
       return response;
-    } catch (err: any) {
+    } catch (err) {
       return rejectWithValue(getErrorMessage(err, 'Failed to query audit logs'));
     }
   }
@@ -362,7 +362,7 @@ export const fetchMyAuditLogsThunk = createAsyncThunk(
     try {
       const response = await rbacApi.getMyAuditLogs(params);
       return response;
-    } catch (err: any) {
+    } catch (err) {
       return rejectWithValue(getErrorMessage(err, 'Failed to fetch my audit logs'));
     }
   }
@@ -374,7 +374,7 @@ export const fetchRbacHealthThunk = createAsyncThunk(
     try {
       const response = await rbacApi.checkRbacHealth();
       return response;
-    } catch (err: any) {
+    } catch (err) {
       return rejectWithValue(getErrorMessage(err, 'Rbac health check query failed'));
     }
   }

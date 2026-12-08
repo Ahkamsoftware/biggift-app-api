@@ -1,6 +1,8 @@
+import { apiErrorMessage } from "@/lib/apiError";
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
 import { Product, CustomizationOptions, apiService } from '../../api/api';
 import { secureStorage } from '../../utils/secureStorage';
+import { getRole } from '../session';
 
 export interface CartItem {
   id?: number; // Backend CartItem ID
@@ -51,8 +53,8 @@ export const fetchBackendCart = createAsyncThunk(
     try {
       const data = await apiService.getCart();
       return data;
-    } catch (error: any) {
-      return rejectWithValue(error.response?.data?.detail || 'Failed to fetch cart');
+    } catch (error) {
+      return rejectWithValue(apiErrorMessage(error, 'Failed to fetch cart'));
     }
   }
 );
@@ -69,8 +71,8 @@ export const addBackendCartItem = createAsyncThunk(
       );
       dispatch(fetchBackendCart());
       return data;
-    } catch (error: any) {
-      return rejectWithValue(error.response?.data?.detail || 'Failed to add item to cart');
+    } catch (error) {
+      return rejectWithValue(apiErrorMessage(error, 'Failed to add item to cart'));
     }
   }
 );
@@ -82,8 +84,27 @@ export const removeBackendCartItem = createAsyncThunk(
       await apiService.removeFromBackendCart(itemId);
       dispatch(fetchBackendCart());
       return itemId;
-    } catch (error: any) {
-      return rejectWithValue(error.response?.data?.detail || 'Failed to remove item from cart');
+    } catch (error) {
+      return rejectWithValue(apiErrorMessage(error, 'Failed to remove item from cart'));
+    }
+  }
+);
+
+/** Roles whose cart lives on the server (/customer/cart). Others use the local cart. */
+const usesBackendCart = () => {
+  const role = getRole();
+  return role === 'customer' || role === 'employee';
+};
+
+export const updateBackendCartQuantity = createAsyncThunk(
+  'cart/updateBackendCartQuantity',
+  async (payload: { itemId: number; quantity: number }, { dispatch, rejectWithValue }) => {
+    try {
+      await apiService.updateBackendCartItem(payload.itemId, payload.quantity);
+      dispatch(fetchBackendCart());
+      return payload;
+    } catch (error) {
+      return rejectWithValue(apiErrorMessage(error, 'Failed to update quantity'));
     }
   }
 );
@@ -91,9 +112,8 @@ export const removeBackendCartItem = createAsyncThunk(
 export const addToCart = createAsyncThunk(
   'cart/addToCart',
   async (payload: { product: Product; quantity?: number; customization?: CustomizationOptions; variantId?: number; customizationFee?: number }, { dispatch }) => {
-    const token = localStorage.getItem('token');
     const quantity = payload.quantity || 1;
-    if (token) {
+    if (usesBackendCart()) {
       await dispatch(addBackendCartItem({ ...payload, quantity })).unwrap();
     } else {
       dispatch(addToLocalCart({ ...payload, quantity }));
@@ -104,12 +124,61 @@ export const addToCart = createAsyncThunk(
 export const removeCartItem = createAsyncThunk(
   'cart/removeCartItem',
   async (payload: { id?: number; productId: number; customization?: CustomizationOptions }, { dispatch }) => {
-    const token = localStorage.getItem('token');
-    if (token && payload.id) {
+    if (payload.id && usesBackendCart()) {
       await dispatch(removeBackendCartItem(payload.id)).unwrap();
     } else {
       dispatch(removeFromLocalCart(payload));
     }
+  }
+);
+
+/** Change quantity of a cart line. 0 removes it. Works for server and local lines. */
+export const setCartItemQuantity = createAsyncThunk(
+  'cart/setCartItemQuantity',
+  async (
+    payload: { id?: number; productId: number; customization?: CustomizationOptions; quantity: number },
+    { dispatch }
+  ) => {
+    if (payload.id && usesBackendCart()) {
+      if (payload.quantity <= 0) {
+        await dispatch(removeBackendCartItem(payload.id)).unwrap();
+      } else {
+        await dispatch(updateBackendCartQuantity({ itemId: payload.id, quantity: payload.quantity })).unwrap();
+      }
+    } else {
+      dispatch(updateLocalQuantity(payload));
+    }
+  }
+);
+
+/** Empty the whole cart: the server cart for signed-in shoppers, plus local lines. */
+export const clearCart = createAsyncThunk('cart/clearCart', async (_, { dispatch }) => {
+  if (usesBackendCart()) {
+    await apiService.clearBackendCart();
+    dispatch(clearAccountCart());
+  }
+  dispatch(clearLocalCart());
+});
+
+/**
+ * After sign-in: move items added as a guest into the account cart, then load
+ * the account cart. Items that fail to upload stay in the local cart.
+ */
+export const syncCartAfterLogin = createAsyncThunk(
+  'cart/syncCartAfterLogin',
+  async (_, { dispatch, getState }) => {
+    if (!usesBackendCart()) return;
+    const state = getState() as { cart: CartState };
+    const guestItems = state.cart.items.filter((i) => !i.id);
+    for (const item of guestItems) {
+      try {
+        await apiService.addToBackendCart(item.product.id, item.quantity, item.customization);
+        dispatch(removeFromLocalCart({ productId: item.product.id, customization: item.customization }));
+      } catch {
+        // Keep it locally; the user can retry from the cart.
+      }
+    }
+    await dispatch(fetchBackendCart());
   }
 );
 
@@ -124,9 +193,11 @@ const cartSlice = createSlice({
         customization?: CustomizationOptions;
         customizationFee?: number;
         variantId?: number;
+        quantity?: number;
       }>
     ) => {
       const { product, customization, customizationFee = 0 } = action.payload;
+      const quantity = Math.max(1, Math.floor(action.payload.quantity ?? 1));
       
       const existingItem = state.items.find(
         (item) => 
@@ -136,11 +207,11 @@ const cartSlice = createSlice({
       );
 
       if (existingItem) {
-        existingItem.quantity += 1;
+        existingItem.quantity += quantity;
       } else {
         state.items.push({
           product,
-          quantity: 1,
+          quantity,
           customization,
           customizationFee,
         });
@@ -185,6 +256,12 @@ const cartSlice = createSlice({
     clearLocalCart: (state) => {
       state.items = state.items.filter(i => i.id); // keep backend items
       secureStorage.removeItem('redux-cart-items');
+    },
+    /** Remove the signed-in account's server lines (logout / session expiry). */
+    clearAccountCart: (state) => {
+      state.items = state.items.filter((i) => !i.id);
+      state.backendCartId = null;
+      state.backendTotals = null;
     },
     toggleCart: (state) => {
       state.isOpen = !state.isOpen;
@@ -252,6 +329,7 @@ export const {
   removeFromLocalCart,
   updateLocalQuantity,
   clearLocalCart,
+  clearAccountCart,
   toggleCart,
   setCartOpen,
 } = cartSlice.actions;

@@ -21,7 +21,7 @@ const NeedCustomCatalogue: React.FC = () => {
             Request Custom Catalogue
           </Link>
           <Link
-            to="/about-us"
+            to="/contact"
             className="border-2 border-gray-600 px-8 py-3 rounded-lg font-semibold hover:bg-primary hover:text-white transition-all duration-300"
           >
             Contact Sales Team

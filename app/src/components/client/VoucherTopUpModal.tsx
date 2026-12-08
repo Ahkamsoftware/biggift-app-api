@@ -1,6 +1,5 @@
 // components/client/VoucherTopUpModal.tsx
 import React, { useState } from 'react';
-import { X } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -52,12 +51,6 @@ const VoucherTopUpModal: React.FC<VoucherTopUpModalProps> = ({
                 Top-Up Vouchers
               </h2>
             </div>
-            <button
-              onClick={onClose}
-              className="text-gray-400 hover:text-gray-600 transition-colors"
-            >
-              <X className="w-6 h-6" />
-            </button>
           </div>
         </div><div data-dialog-body="" className="flex-1 min-h-0 overflow-y-auto">
 

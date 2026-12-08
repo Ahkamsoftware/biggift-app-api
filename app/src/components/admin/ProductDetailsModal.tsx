@@ -83,7 +83,7 @@ export const ProductDetailsModal: React.FC<ProductDetailsModalProps> = ({
                     Bestseller
                   </Badge>
                 )}
-                <button className="absolute top-4 right-4 w-11 h-11 bg-white rounded-full flex items-center justify-center hover:bg-gray-50 transition-colors shadow-md">
+                <button aria-label="Toggle favourite" className="absolute top-4 right-4 w-11 h-11 bg-white rounded-full flex items-center justify-center hover:bg-gray-50 transition-colors shadow-md">
                   <Heart className="w-5 h-5 text-gray-600" />
                 </button>
                 <img
@@ -128,7 +128,7 @@ export const ProductDetailsModal: React.FC<ProductDetailsModalProps> = ({
                 <Badge className="bg-gray-800 text-white border-0 px-3 py-1 text-sm font-semibold">
                   {discount}% OFF
                 </Badge>
-                <button className="ml-auto p-2 hover:bg-gray-100 rounded-lg transition-colors">
+                <button aria-label="Share" className="ml-auto p-2 hover:bg-gray-100 rounded-lg transition-colors">
                   <Share2 className="w-5 h-5 text-gray-600" />
                 </button>
               </div>

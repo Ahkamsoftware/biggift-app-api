@@ -1,3 +1,4 @@
+import { apiErrorMessage } from "@/lib/apiError";
 import { createAsyncThunk, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import vendorOrdersApi, {
   VendorOrderResponse,
@@ -24,12 +25,12 @@ const initialState: VendorOrdersState = {
 
 export const fetchVendorOrders = createAsyncThunk(
   'vendorOrders/fetchVendorOrders',
-  async (params: ListVendorOrdersParams | undefined, { rejectWithValue }) => {
+  async (params: ListVendorOrdersParams | void, { rejectWithValue }) => {
     try {
-      return await vendorOrdersApi.listOrders(params);
-    } catch (error: any) {
+      return await vendorOrdersApi.listOrders(params || undefined);
+    } catch (error) {
       return rejectWithValue(
-        error.response?.data?.detail || error.message || 'Failed to fetch vendor orders',
+        apiErrorMessage(error, 'Failed to fetch vendor orders'),
       );
     }
   },
@@ -40,9 +41,9 @@ export const fetchVendorOrderDetail = createAsyncThunk(
   async (orderId: number, { rejectWithValue }) => {
     try {
       return await vendorOrdersApi.getOrder(orderId);
-    } catch (error: any) {
+    } catch (error) {
       return rejectWithValue(
-        error.response?.data?.detail || error.message || 'Failed to fetch vendor order detail',
+        apiErrorMessage(error, 'Failed to fetch vendor order detail'),
       );
     }
   },

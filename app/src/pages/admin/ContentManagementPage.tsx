@@ -1,3 +1,5 @@
+import { apiErrorMessage } from "@/lib/apiError";
+import { confirmAction } from "@/lib/notify";
 import React, { useEffect, useState } from 'react';
 import AdminLayout from '@/components/admin/AdminLayout';
 import { Card } from '@/components/ui/card';
@@ -156,7 +158,7 @@ const ContentManagementPage: React.FC = () => {
 
   const handleBulkDeleteBlogs = async () => {
     if (!selectedBlogIds.length) return;
-    if (!confirm(`Are you sure you want to delete ${selectedBlogIds.length} blogs?`)) return;
+    if (!await confirmAction({ description: `Are you sure you want to delete ${selectedBlogIds.length} blogs?`, confirmLabel: "Delete", destructive: true })) return;
     try {
       await cmsAdminApi.bulkDeleteBlogs(selectedBlogIds);
       toast({ title: 'Success', description: `Deleted ${selectedBlogIds.length} blogs.` });
@@ -181,7 +183,7 @@ const ContentManagementPage: React.FC = () => {
 
   const handleBulkDeleteCaseStudies = async () => {
     if (!selectedCaseStudyIds.length) return;
-    if (!confirm(`Are you sure you want to delete ${selectedCaseStudyIds.length} case studies?`)) return;
+    if (!await confirmAction({ description: `Are you sure you want to delete ${selectedCaseStudyIds.length} case studies?`, confirmLabel: "Delete", destructive: true })) return;
     try {
       await cmsAdminApi.bulkDeleteCaseStudies(selectedCaseStudyIds);
       toast({ title: 'Success', description: `Deleted ${selectedCaseStudyIds.length} case studies.` });
@@ -206,7 +208,7 @@ const ContentManagementPage: React.FC = () => {
 
   const handleBulkDeleteCatalogues = async () => {
     if (!selectedCatalogueIds.length) return;
-    if (!confirm(`Are you sure you want to delete ${selectedCatalogueIds.length} catalogues?`)) return;
+    if (!await confirmAction({ description: `Are you sure you want to delete ${selectedCatalogueIds.length} catalogues?`, confirmLabel: "Delete", destructive: true })) return;
     try {
       await cmsAdminApi.bulkDeleteCatalogues(selectedCatalogueIds);
       toast({ title: 'Success', description: `Deleted ${selectedCatalogueIds.length} catalogues.` });
@@ -287,10 +289,10 @@ const ContentManagementPage: React.FC = () => {
         description: data.id ? 'Case Study updated successfully!' : 'Case Study created successfully!',
       });
       loadData();
-    } catch (error: any) {
+    } catch (error) {
       toast({
         title: data.id ? 'Failed to update case study' : 'Failed to create case study',
-        description: error.response?.data?.message || error.message || 'An error occurred during creation',
+        description: apiErrorMessage(error, 'An error occurred during creation'),
         variant: 'destructive',
       });
     }
@@ -348,17 +350,17 @@ const ContentManagementPage: React.FC = () => {
         description: data.id ? 'Catalogue updated successfully!' : 'Catalogue created successfully!',
       });
       loadData();
-    } catch (error: any) {
+    } catch (error) {
       toast({
         title: data.id ? 'Failed to update catalogue' : 'Failed to create catalogue',
-        description: error.response?.data?.message || error.message || 'An error occurred during creation',
+        description: apiErrorMessage(error, 'An error occurred during creation'),
         variant: 'destructive',
       });
     }
   };
 
   const handleDeleteItem = async (id: number) => {
-    if (!confirm(`Are you sure you want to delete this ${activeTab}?`)) return;
+    if (!await confirmAction({ description: `Are you sure you want to delete this ${activeTab}?`, confirmLabel: "Delete", destructive: true })) return;
     try {
       if (activeTab === 'blogs') {
         await cmsAdminApi.deleteBlog(id);
@@ -435,10 +437,10 @@ const ContentManagementPage: React.FC = () => {
       toast({ title: 'Success', description: 'Banner created successfully!' });
       setIsBannerModalOpen(false);
       loadData();
-    } catch (error: any) {
+    } catch (error) {
       toast({
         title: 'Failed to save banner',
-        description: error.response?.data?.message || error.message || 'An error occurred during banner saving',
+        description: apiErrorMessage(error, 'An error occurred during banner saving'),
         variant: 'destructive',
       });
     }
@@ -502,7 +504,7 @@ const ContentManagementPage: React.FC = () => {
     ];
 
     return (
-      <div className="grid grid-cols-3 gap-4 mb-6">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
         {metricsConfig.map((metric, index) => (
           <Card key={index} className="p-6 border-gray-200 shadow-sm">
             <div className="flex items-start justify-between">
@@ -555,7 +557,7 @@ const ContentManagementPage: React.FC = () => {
   return (
     <AdminLayout>
       <div className="p-6">
-        <div className="flex justify-between items-center mb-6">
+        <div className="flex flex-wrap justify-between items-center gap-3 mb-6">
           <div>
             <h1 className="text-2xl font-bold text-gray-900">Content Management</h1>
             <p className="text-sm text-gray-500 mt-1">
@@ -591,7 +593,7 @@ const ContentManagementPage: React.FC = () => {
           </Button>
         </div>
 
-        <div className="flex gap-2 mb-6 bg-brand-100 py-1 px-2 rounded-lg">
+        <div className="flex gap-2 mb-6 bg-brand-100 py-1 px-2 rounded-lg overflow-x-auto">
           {getTabButton('banners', 'Banners')}
           {getTabButton('blogs', 'Blogs')}
           {getTabButton('case-studies', 'Case Studies')}
@@ -615,10 +617,10 @@ const ContentManagementPage: React.FC = () => {
             />
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3 w-full sm:w-auto">
             {activeTab === 'catalogue' && (
               <Select value={categoryFilter} onValueChange={(val) => { setCategoryFilter(val); setPage(1); }}>
-                <SelectTrigger className="w-[180px] bg-white">
+                <SelectTrigger className="w-full sm:w-[180px] bg-white">
                   <SelectValue placeholder="All Categories" />
                 </SelectTrigger>
                 <SelectContent>
@@ -632,7 +634,7 @@ const ContentManagementPage: React.FC = () => {
 
             {activeTab === 'banners' && (
               <Select value={targetPageFilter} onValueChange={(val) => { setTargetPageFilter(val); setPage(1); }}>
-                <SelectTrigger className="w-[180px] bg-white">
+                <SelectTrigger className="w-full sm:w-[180px] bg-white">
                   <SelectValue placeholder="All Target Pages" />
                 </SelectTrigger>
                 <SelectContent>
@@ -646,7 +648,7 @@ const ContentManagementPage: React.FC = () => {
             )}
 
             <Select value={statusFilter} onValueChange={(val) => { setStatusFilter(val); setPage(1); }}>
-              <SelectTrigger className="w-[160px] bg-white">
+              <SelectTrigger className="w-full sm:w-[160px] bg-white">
                 <SelectValue placeholder="Status" />
               </SelectTrigger>
               <SelectContent>
@@ -784,7 +786,7 @@ const ContentManagementPage: React.FC = () => {
                               >
                                 <Pencil className="w-4 h-4" />
                               </Button>
-                              <Button
+                              <Button aria-label="Delete"
                                 variant="ghost"
                                 size="sm"
                                 className="text-brand-600 hover:text-brand-700"
@@ -887,7 +889,7 @@ const ContentManagementPage: React.FC = () => {
                               </Badge>
                             </td>
                             <td className="px-4 py-4 text-right">
-                              <Button
+                              <Button aria-label="Edit"
                                 variant="ghost"
                                 size="sm"
                                 className="text-brand-600 hover:text-brand-700 mr-2"
@@ -922,7 +924,7 @@ const ContentManagementPage: React.FC = () => {
                               >
                                 <Pencil className="w-4 h-4" />
                               </Button>
-                              <Button
+                              <Button aria-label="Delete"
                                 variant="ghost"
                                 size="sm"
                                 className="text-brand-600 hover:text-brand-700"
@@ -1031,7 +1033,7 @@ const ContentManagementPage: React.FC = () => {
                               </Badge>
                             </td>
                             <td className="px-4 py-4 text-right">
-                              <Button
+                              <Button aria-label="Edit"
                                 variant="ghost"
                                 size="sm"
                                 className="text-brand-600 hover:text-brand-700 mr-2"
@@ -1058,7 +1060,7 @@ const ContentManagementPage: React.FC = () => {
                               >
                                 <Pencil className="w-4 h-4" />
                               </Button>
-                              <Button
+                              <Button aria-label="Delete"
                                 variant="ghost"
                                 size="sm"
                                 className="text-brand-600 hover:text-brand-700"
@@ -1137,7 +1139,7 @@ const ContentManagementPage: React.FC = () => {
                                 <Eye className="w-4 h-4" />
                                 <span>Preview</span>
                               </Button>
-                              <Button
+                              <Button aria-label="Edit"
                                 variant="outline"
                                 size="icon"
                                 className="text-gray-600 hover:text-brand-600"
@@ -1163,7 +1165,7 @@ const ContentManagementPage: React.FC = () => {
                               >
                                 <Pencil className="w-4 h-4" />
                               </Button>
-                              <Button
+                              <Button aria-label="Delete"
                                 variant="outline"
                                 size="icon"
                                 className="text-brand-600 hover:bg-brand-50 hover:text-brand-600 border-brand-100"
@@ -1178,7 +1180,7 @@ const ContentManagementPage: React.FC = () => {
                             <p className="text-gray-600 text-sm mt-3">{banner.description}</p>
                           )}
 
-                          <div className="grid grid-cols-4 gap-4 mt-4 pt-4 border-t border-gray-100">
+                          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4 pt-4 border-t border-gray-100">
                             <div>
                               <div className="text-xs text-gray-500 mb-1">Target Link</div>
                               <div className="text-sm font-medium text-gray-800 truncate" title={banner.redirect_url || 'N/A'}>

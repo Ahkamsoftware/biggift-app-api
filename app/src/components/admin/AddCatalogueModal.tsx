@@ -1,6 +1,6 @@
 // components/admin/AddCatalogueModal.tsx
 import React, { useEffect } from 'react';
-import { X, FileText, ChevronDown } from 'lucide-react';
+import { FileText, ChevronDown } from 'lucide-react';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
 import {
@@ -162,8 +162,9 @@ export const AddCatalogueModal: React.FC<AddCatalogueModalProps> = ({ open, onCl
     onClose();
   };
 
+  // Save with status 'draft' instead of discarding what was typed.
   const handleMarkAsDraft = () => {
-    console.log('Marked as draft:', formData);
+    onSave({ ...formData, status: 'draft' });
     onClose();
   };
 
@@ -199,9 +200,6 @@ export const AddCatalogueModal: React.FC<AddCatalogueModalProps> = ({ open, onCl
                 {isEdit ? 'Update catalogue details and save changes' : 'Create a new Catalogue with complete details and it will reflect in Catalogue page.'}
               </p>
             </div>
-            <button onClick={onClose} className="text-gray-500 hover:text-gray-700">
-              <X className="w-5 h-5" />
-            </button>
           </div>
         </DialogHeader><div data-dialog-body="" className="flex-1 min-h-0 overflow-y-auto">
 

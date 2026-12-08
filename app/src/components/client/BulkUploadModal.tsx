@@ -1,3 +1,4 @@
+import { notify } from "@/lib/notify";
 import React, { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { AppDispatch, RootState } from '@/lib/store';
@@ -44,14 +45,14 @@ export default function BulkUploadModal({ isOpen, onClose }: BulkUploadModalProp
       link.click();
       window.URL.revokeObjectURL(url);
     } catch (err) {
-      alert('Failed to download import template');
+      notify.error('Failed to download import template');
     }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!file) {
-      alert('Please select a CSV file first.');
+      notify.error('Please select a CSV file first.');
       return;
     }
 
@@ -62,7 +63,7 @@ export default function BulkUploadModal({ isOpen, onClose }: BulkUploadModalProp
         dispatch(fetchEmployeesList({ vendor_id: vendorId || undefined })); // Refresh lists
       }
     } catch (err) {
-      alert('Error uploading file');
+      notify.error('Error uploading file');
     }
   };
 

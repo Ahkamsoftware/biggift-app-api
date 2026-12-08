@@ -1,3 +1,5 @@
+import { notify } from "@/lib/notify";
+import axiosClient from "@/api/axiosClient";
 import React, { useState } from "react";
 import { Download } from "lucide-react";
 import DownloadCatalogueModal from "./DownloadCatalogueModal";
@@ -10,19 +12,32 @@ export interface CatalogueCardProps {
 const CatalogueCard: React.FC<CatalogueCardProps> = ({ catalogue }) => {
   const [open, setOpen] = useState(false);
 
-  const handleDownload = (formData: any) => {
-    // You can handle the form submission here: API call, analytics, etc.
-    console.log("Form Data:", formData);
-    
-    // If the catalogue has a file_url, open it or download it
+  const handleDownload = (formData: { name: string; email: string; phone: string; company: string }) => {
+    // Open the file first, inside the click: browsers block window.open after an await.
     if (catalogue.file_url) {
-      window.open(catalogue.file_url, '_blank');
-    } else {
-      alert("Download started for " + catalogue.title);
+      window.open(catalogue.file_url, "_blank", "noopener,noreferrer");
+    }
+
+    // Record the lead in the background; the download must not depend on it.
+    axiosClient
+      .post("/api/v1/public/enquiries", {
+        full_name: formData.name.trim(),
+        email: formData.email.trim(),
+        phone_number: formData.phone.trim(),
+        company_name: formData.company.trim() || null,
+        subject: `Catalogue download: ${catalogue.title}`.slice(0, 255),
+        message: `Requested the "${catalogue.title}" catalogue from the website.`,
+      })
+      .catch(() => {
+        /* lead capture is best effort */
+      });
+
+    if (!catalogue.file_url) {
+      notify.info("Thanks! Our team will email you this catalogue shortly.", catalogue.title);
     }
   };
 
-  const imageUrl = catalogue.thumbnail_url || 'https://placehold.co/600x400/f3f4f6/9ca3af?text=Catalogue';
+  const imageUrl = catalogue.thumbnail_url || '/placeholder.svg';
 
   return (
     <div className="bg-white rounded-xl shadow-md overflow-hidden flex flex-col w-full max-w-sm min-h-[450px]">
@@ -32,7 +47,8 @@ const CatalogueCard: React.FC<CatalogueCardProps> = ({ catalogue }) => {
           alt={catalogue.title} 
           className="w-full h-52 object-cover" 
           onError={(e) => {
-            (e.target as HTMLImageElement).src = 'https://placehold.co/600x400/f3f4f6/9ca3af?text=Catalogue';
+            const img = e.currentTarget;
+            if (!img.src.endsWith('/placeholder.svg')) img.src = '/placeholder.svg';
           }}
         />
         <div className="absolute top-3 left-3 right-3 flex justify-between">

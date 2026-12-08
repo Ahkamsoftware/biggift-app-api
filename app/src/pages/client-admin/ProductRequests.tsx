@@ -513,7 +513,7 @@ export default function ProductRequests() {
                     {imagePreviews.map((src, index) => (
                       <div key={index} className="relative aspect-square rounded-lg overflow-hidden border border-gray-100 group shadow-sm bg-gray-50">
                         <img src={src} alt="preview" className="w-full h-full object-cover" />
-                        <button
+                        <button aria-label="Remove image"
                           type="button"
                           onClick={() => removeImage(index)}
                           className="absolute top-1 right-1 bg-destructive text-white rounded-full p-1 shadow hover:bg-destructive/90 transition-colors"
