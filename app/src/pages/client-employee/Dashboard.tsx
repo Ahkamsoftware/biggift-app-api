@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Search, ShoppingBag, User, Wallet, History, CreditCard, ChevronRight } from 'lucide-react';
 import Footer from '@/components/screens/Home/Footer';
+import { Input } from '@/components/ui/input';
 
 const ClientEmployeeDashboard = () => {
   const navigate = useNavigate();
@@ -26,16 +27,15 @@ const ClientEmployeeDashboard = () => {
           {/* Search and Profile */}
           <div className="flex items-center gap-4 flex-1 justify-end">
             <div className="relative max-w-md w-full hidden md:block">
-              <input
+              <Input
                 type="text"
-                placeholder="Search Products"
-                className="w-full pl-10 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                placeholder="Search Products" className="pl-10 pr-4 bg-gray-50 rounded-lg"
               />
               <Search className="w-4 h-4 absolute left-3 top-2.5 text-gray-400" />
             </div>
 
             <div className="flex items-center gap-3 pl-4 border-l border-gray-200">
-              <div className="w-10 h-10 bg-red-600 rounded-full flex items-center justify-center text-white font-semibold shadow-sm">
+              <div className="w-10 h-10 bg-brand-600 rounded-full flex items-center justify-center text-white font-semibold shadow-sm">
                 J
               </div>
               <div className="hidden lg:block text-sm">
@@ -65,7 +65,7 @@ const ClientEmployeeDashboard = () => {
           <div className="lg:col-span-1 space-y-6">
 
             {/* Wallet Card */}
-            <Card className="bg-red-600 text-white p-6 rounded-2xl shadow-lg border-none overflow-hidden relative">
+            <Card className="bg-brand-600 text-white p-6 rounded-2xl shadow-lg border-none overflow-hidden relative">
               <div className="absolute top-0 right-0 p-4 opacity-10">
                 <Wallet size={100} />
               </div>
@@ -88,7 +88,7 @@ const ClientEmployeeDashboard = () => {
 
                 <div className="grid grid-cols-2 gap-3">
                   <Button
-                    className="bg-white text-red-600 hover:bg-gray-100 font-semibold border-none rounded-lg h-9 text-xs"
+                    className="bg-white text-brand-600 hover:bg-gray-100 font-semibold border-none rounded-lg h-9 text-xs"
                     onClick={() => navigate('/client-employee/wallet')}
                   >
                     Top Up
@@ -121,11 +121,11 @@ const ClientEmployeeDashboard = () => {
                     onClick={() => navigate(link.path)}
                     className="flex items-center justify-between p-3 rounded-xl hover:bg-gray-50 group transition-all duration-200 text-left w-full"
                   >
-                    <div className="flex items-center gap-3 text-gray-600 group-hover:text-red-600">
+                    <div className="flex items-center gap-3 text-gray-600 group-hover:text-brand-600">
                       <link.icon size={18} />
                       <span className="text-sm font-medium">{link.label}</span>
                     </div>
-                    <ChevronRight size={16} className="text-gray-300 group-hover:text-red-600 transition-colors" />
+                    <ChevronRight size={16} className="text-gray-300 group-hover:text-brand-600 transition-colors" />
                   </button>
                 ))}
               </nav>
@@ -188,13 +188,13 @@ const ClientEmployeeDashboard = () => {
                       alt={category.title}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
-                    <Badge className="absolute bottom-4 left-4 bg-red-600 hover:bg-red-700 text-white border-none px-3 py-1 shadow-md">
+                    <Badge className="absolute bottom-4 left-4 bg-brand-600 hover:bg-brand-700 text-white border-none px-3 py-1 shadow-md">
                       {category.products} Products
                     </Badge>
                   </div>
 
                   <div className="p-5 flex-1 flex flex-col">
-                    <h3 className="text-lg font-bold text-gray-900 mb-2 group-hover:text-red-600 transition-colors">
+                    <h3 className="text-lg font-bold text-gray-900 mb-2 group-hover:text-brand-600 transition-colors">
                       {category.title}
                     </h3>
                     <p className="text-gray-500 text-sm mb-6 line-clamp-2 flex-1">
@@ -202,7 +202,7 @@ const ClientEmployeeDashboard = () => {
                     </p>
 
                     <Button
-                      className="w-full bg-red-600 hover:bg-red-700 text-white font-medium h-10 rounded-xl shadow-sm transition-all hover:shadow-md"
+                      className="w-full bg-brand-600 hover:bg-brand-700 text-white font-medium h-10 rounded-xl shadow-sm transition-all hover:shadow-md"
                     >
                       Browse Products
                     </Button>
@@ -218,7 +218,7 @@ const ClientEmployeeDashboard = () => {
       <Footer />
 
       {/* Contact Trigger (Visual only based on image) */}
-      <div className="fixed left-0 top-1/2 -translate-y-1/2 bg-red-600 text-white py-3 px-1 rounded-r-md writing-mode-vertical text-xs font-bold cursor-pointer hover:bg-red-700 transition-colors shadow-lg z-40 hidden md:block" style={{ writingMode: 'vertical-rl' }}>
+      <div className="fixed left-0 top-1/2 -translate-y-1/2 bg-brand-600 text-white py-3 px-1 rounded-r-md writing-mode-vertical text-xs font-bold cursor-pointer hover:bg-brand-700 transition-colors shadow-lg z-40 hidden md:block" style={{ writingMode: 'vertical-rl' }}>
         Contact Us
       </div>
     </div>

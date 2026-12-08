@@ -157,8 +157,8 @@ const RegisterForm: React.FC = () => {
     <div className="space-y-6">
       <div className="text-center">
         <div className="flex justify-center mb-4">
-          <div className="w-12 h-12 rounded-full bg-red-50 flex items-center justify-center">
-            <Users className="w-6 h-6 text-red-600" />
+          <div className="w-12 h-12 rounded-full bg-brand-50 flex items-center justify-center">
+            <Users className="w-6 h-6 text-brand-600" />
           </div>
         </div>
         <h2 className="text-xl font-semibold text-foreground">Normal User Register</h2>
@@ -177,10 +177,10 @@ const RegisterForm: React.FC = () => {
             placeholder="Enter your name"
             value={formData.name}
             onChange={handleInputChange}
-            className={errors.name ? 'border-red-500' : ''}
+            className={errors.name ? 'border-destructive' : ''}
           />
           {errors.name && (
-            <p className="text-sm text-red-500">{errors.name}</p>
+            <p className="text-sm text-destructive">{errors.name}</p>
           )}
         </div>
 
@@ -193,10 +193,10 @@ const RegisterForm: React.FC = () => {
             placeholder="Enter your email"
             value={formData.email}
             onChange={handleInputChange}
-            className={errors.email ? 'border-red-500' : ''}
+            className={errors.email ? 'border-destructive' : ''}
           />
           {errors.email && (
-            <p className="text-sm text-red-500">{errors.email}</p>
+            <p className="text-sm text-destructive">{errors.email}</p>
           )}
         </div>
 
@@ -209,10 +209,10 @@ const RegisterForm: React.FC = () => {
             placeholder="Enter your Phone Number"
             value={formData.phone}
             onChange={handleInputChange}
-            className={errors.phone ? 'border-red-500' : ''}
+            className={errors.phone ? 'border-destructive' : ''}
           />
           {errors.phone && (
-            <p className="text-sm text-red-500">{errors.phone}</p>
+            <p className="text-sm text-destructive">{errors.phone}</p>
           )}
         </div>
 
@@ -225,10 +225,10 @@ const RegisterForm: React.FC = () => {
             placeholder="Enter your password"
             value={formData.password}
             onChange={handleInputChange}
-            className={errors.password ? 'border-red-500' : ''}
+            className={errors.password ? 'border-destructive' : ''}
           />
           {errors.password && (
-            <p className="text-sm text-red-500">{errors.password}</p>
+            <p className="text-sm text-destructive">{errors.password}</p>
           )}
         </div>
 
@@ -241,22 +241,22 @@ const RegisterForm: React.FC = () => {
             placeholder="Enter your password"
             value={formData.confirmPassword}
             onChange={handleInputChange}
-            className={errors.confirmPassword ? 'border-red-500' : ''}
+            className={errors.confirmPassword ? 'border-destructive' : ''}
           />
           {errors.confirmPassword && (
-            <p className="text-sm text-red-500">{errors.confirmPassword}</p>
+            <p className="text-sm text-destructive">{errors.confirmPassword}</p>
           )}
         </div>
 
         {error && (
-          <div className="bg-red-50 border border-red-200 rounded-md p-3">
-            <p className="text-sm text-red-600">{error}</p>
+          <div className="bg-destructive/10 border border-destructive/30 rounded-md p-3">
+            <p className="text-sm text-destructive">{error}</p>
           </div>
         )}
 
         <Button
           type="submit"
-          className="w-full bg-red-600 hover:bg-red-700 text-white"
+          className="w-full bg-brand-600 hover:bg-brand-700 text-white"
           disabled={loading}
         >
           {loading ? 'Registering...' : 'Register Now →'}

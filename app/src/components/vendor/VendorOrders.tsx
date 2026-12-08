@@ -173,11 +173,11 @@ export default function VendorOrders() {
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'Delivered':
-        return 'bg-green-100 text-green-700 border-green-200';
+        return 'bg-success-100 text-success-700 border-success-200';
       case 'Shipped':
-        return 'bg-blue-100 text-blue-700 border-blue-200';
+        return 'bg-info-100 text-info-700 border-info-200';
       case 'Processing':
-        return 'bg-yellow-100 text-yellow-700 border-yellow-200';
+        return 'bg-warning-100 text-warning-700 border-warning-200';
       case 'Pending':
       default:
         return 'bg-gray-100 text-gray-700 border-gray-205';
@@ -214,7 +214,7 @@ export default function VendorOrders() {
         <Button
           onClick={handleExport}
           disabled={filteredOrders.length === 0}
-          className="bg-red-600 hover:bg-red-700 h-10 sm:h-11 px-4 sm:px-6 font-semibold w-full sm:w-auto"
+          className="bg-brand-600 hover:bg-brand-700 h-10 sm:h-11 px-4 sm:px-6 font-semibold w-full sm:w-auto"
         >
           <Download className="w-4 h-4 mr-2" />
           Export Orders
@@ -237,26 +237,26 @@ export default function VendorOrders() {
         </Card>
         <Card>
           <CardContent className="p-4 sm:p-6 text-center">
-            <h3 className="text-2xl sm:text-4xl font-bold text-yellow-600 mb-1 sm:mb-2">{stats.processing}</h3>
+            <h3 className="text-2xl sm:text-4xl font-bold text-warning-600 mb-1 sm:mb-2">{stats.processing}</h3>
             <p className="text-xs sm:text-sm text-gray-600">Processing</p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-4 sm:p-6 text-center">
-            <h3 className="text-2xl sm:text-4xl font-bold text-blue-600 mb-1 sm:mb-2">{stats.shipped}</h3>
+            <h3 className="text-2xl sm:text-4xl font-bold text-info-600 mb-1 sm:mb-2">{stats.shipped}</h3>
             <p className="text-xs sm:text-sm text-gray-600">Shipped</p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-4 sm:p-6 text-center">
-            <h3 className="text-2xl sm:text-4xl font-bold text-green-600 mb-1 sm:mb-2">{stats.delivered}</h3>
+            <h3 className="text-2xl sm:text-4xl font-bold text-success-600 mb-1 sm:mb-2">{stats.delivered}</h3>
             <p className="text-xs sm:text-sm text-gray-600">Delivered</p>
           </CardContent>
         </Card>
       </div>
 
       {/* Search and Filters */}
-      <div className="bg-red-50 border border-red-100 rounded-lg p-3 sm:p-4">
+      <div className="bg-brand-50 border border-brand-100 rounded-lg p-3 sm:p-4">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4">
           <div className="flex-1 relative">
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
@@ -274,7 +274,7 @@ export default function VendorOrders() {
                 onClick={() => setStatusFilter(status)}
                 className={
                   statusFilter === status
-                    ? 'bg-red-600 hover:bg-red-700 text-white h-9 sm:h-11 px-3 sm:px-4 text-xs sm:text-sm font-semibold'
+                    ? 'bg-brand-600 hover:bg-brand-700 text-white h-9 sm:h-11 px-3 sm:px-4 text-xs sm:text-sm font-semibold'
                     : 'bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 h-9 sm:h-11 px-3 sm:px-4 text-xs sm:text-sm font-semibold'
                 }
               >
@@ -289,7 +289,7 @@ export default function VendorOrders() {
       {loading && orders.length === 0 ? (
         <Card className="border border-gray-150">
           <CardContent className="flex flex-col items-center justify-center py-20 space-y-3">
-            <RefreshCw className="w-9 h-9 animate-spin text-red-600" />
+            <RefreshCw className="w-9 h-9 animate-spin text-brand-600" />
             <p className="text-sm font-medium text-gray-500">Retrieving order lists...</p>
           </CardContent>
         </Card>
@@ -303,7 +303,7 @@ export default function VendorOrders() {
             </div>
             <Button 
               onClick={loadOrders}
-              className="bg-red-600 hover:bg-red-700 text-white font-medium px-6 h-11"
+              className="bg-brand-600 hover:bg-brand-700 text-white font-medium px-6 h-11"
             >
               <RefreshCw className="w-4 h-4 mr-2" /> Retry
             </Button>
@@ -347,7 +347,7 @@ export default function VendorOrders() {
                           className="hover:bg-gray-50 transition-colors cursor-pointer group"
                         >
                           <td className="px-4 py-4">
-                            <div className="font-semibold text-gray-900 group-hover:text-red-650 transition-colors">{order.orderNumber}</div>
+                            <div className="font-semibold text-gray-900 group-hover:text-brand-700 transition-colors">{order.orderNumber}</div>
                             <div className="text-sm text-gray-600 mt-0.5">{order.itemsCount} items</div>
                           </td>
                           <td className="px-4 py-4">
@@ -423,17 +423,17 @@ export default function VendorOrders() {
 
       {/* Order Details View Modal */}
       <Dialog open={isDetailsOpen} onOpenChange={(open) => !open && handleCloseDetails()}>
-        <DialogContent className="max-w-3xl overflow-y-auto max-h-[92vh]">
-          <DialogHeader className="border-b pb-4">
-            <DialogTitle className="text-2xl font-black text-gray-900 tracking-tight">Order Profile Details</DialogTitle>
+        <DialogContent layout="sections" className="max-w-3xl">
+          <DialogHeader className="border-b pb-4 shrink-0 pr-12 px-6 pt-6">
+            <DialogTitle className="text-2xl font-bold text-gray-900 tracking-tight">Order Profile Details</DialogTitle>
             <DialogDescription>
               Review ordered items, shipping coordinates, and tracking numbers for fulfillment.
             </DialogDescription>
-          </DialogHeader>
+          </DialogHeader><div data-dialog-body="" className="flex-1 min-h-0 overflow-y-auto px-6 py-5">
 
           {detailLoading ? (
             <div className="flex flex-col items-center justify-center py-24 space-y-3">
-              <RefreshCw className="w-8 h-8 animate-spin text-red-600" />
+              <RefreshCw className="w-8 h-8 animate-spin text-brand-600" />
               <p className="text-sm font-semibold text-gray-500">Retrieving full order package...</p>
             </div>
           ) : selectedOrder ? (
@@ -443,18 +443,18 @@ export default function VendorOrders() {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gray-50 p-4 rounded-xl border">
                 <div>
                   <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Order Reference</span>
-                  <span className="text-lg font-black text-gray-900 block mt-0.5">{selectedOrder.order_number}</span>
+                  <span className="text-lg font-bold text-gray-900 block mt-0.5">{selectedOrder.order_number}</span>
                 </div>
                 <div className="flex flex-wrap items-center gap-3">
                   <div className="flex flex-col items-start sm:items-end">
                     <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Fulfillment Status</span>
-                    <Badge className="mt-0.5 bg-red-50 text-red-700 border-red-200">
+                    <Badge className="mt-0.5 bg-brand-50 text-brand-700 border-brand-100">
                       {selectedOrder.status.replace(/_/g, ' ')}
                     </Badge>
                   </div>
                   <div className="flex flex-col items-start sm:items-end">
                     <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Delivery Status</span>
-                    <Badge className="mt-0.5 bg-blue-50 text-blue-700 border-blue-200">
+                    <Badge className="mt-0.5 bg-info-50 text-info-700 border-info-200">
                       {selectedOrder.delivery_status.replace(/_/g, ' ')}
                     </Badge>
                   </div>
@@ -467,7 +467,7 @@ export default function VendorOrders() {
                 {/* Employee / Recipient Profile Card */}
                 <div className="border border-gray-150 rounded-xl p-4.5 space-y-3 bg-white shadow-sm">
                   <div className="flex items-center gap-2 border-b pb-2">
-                    <User className="w-4 h-4 text-red-500" />
+                    <User className="w-4 h-4 text-brand-600" />
                     <h4 className="font-bold text-gray-900 text-sm">Employee Account</h4>
                   </div>
                   <div className="space-y-2">
@@ -491,7 +491,7 @@ export default function VendorOrders() {
                 {/* Shipping Coordinates Card */}
                 <div className="border border-gray-150 rounded-xl p-4.5 space-y-3 bg-white shadow-sm">
                   <div className="flex items-center gap-2 border-b pb-2">
-                    <MapPin className="w-4 h-4 text-red-500" />
+                    <MapPin className="w-4 h-4 text-brand-600" />
                     <h4 className="font-bold text-gray-900 text-sm">Shipping Coordinates</h4>
                   </div>
                   <div className="space-y-2">
@@ -518,7 +518,7 @@ export default function VendorOrders() {
               {/* Order Items Table */}
               <div className="border border-gray-150 rounded-xl overflow-hidden shadow-sm bg-white">
                 <div className="p-4 bg-gray-50 border-b flex items-center gap-1.5">
-                  <Package2 className="w-4 h-4 text-red-500" />
+                  <Package2 className="w-4 h-4 text-brand-600" />
                   <h4 className="font-bold text-gray-900 text-sm">Package Contents</h4>
                 </div>
                 <div className="overflow-x-auto">
@@ -566,7 +566,7 @@ export default function VendorOrders() {
                 {/* Dispatch / Tracking details */}
                 <div className="border border-gray-150 rounded-xl p-4.5 space-y-3 bg-white shadow-sm">
                   <div className="flex items-center gap-2 border-b pb-2">
-                    <Truck className="w-4 h-4 text-red-500" />
+                    <Truck className="w-4 h-4 text-brand-600" />
                     <h4 className="font-bold text-gray-900 text-sm">Fulfillment & Courier</h4>
                   </div>
                   <div className="space-y-2.5">
@@ -586,7 +586,7 @@ export default function VendorOrders() {
                           href={selectedOrder.tracking_url} 
                           target="_blank" 
                           rel="noreferrer"
-                          className="inline-flex items-center text-xs font-bold text-red-500 hover:text-red-600 underline"
+                          className="inline-flex items-center text-xs font-bold text-brand-600 hover:text-brand-600 underline"
                         >
                           Track shipment online →
                         </a>
@@ -616,7 +616,7 @@ export default function VendorOrders() {
                 {/* Pricing / Voucher Billing summary */}
                 <div className="border border-gray-150 rounded-xl p-4.5 space-y-3.5 bg-white shadow-sm">
                   <div className="flex items-center gap-2 border-b pb-2">
-                    <CreditCard className="w-4 h-4 text-red-500" />
+                    <CreditCard className="w-4 h-4 text-brand-600" />
                     <h4 className="font-bold text-gray-900 text-sm">Voucher Billing Details</h4>
                   </div>
                   <div className="space-y-1.5 text-xs">
@@ -633,16 +633,16 @@ export default function VendorOrders() {
                       <span className="font-bold text-gray-800">{selectedOrder.formatted_shipping}</span>
                     </div>
                     {parseFloat(selectedOrder.discount_amount) > 0 && (
-                      <div className="flex justify-between text-emerald-600">
+                      <div className="flex justify-between text-success-600">
                         <span className="font-semibold">Discount</span>
                         <span className="font-bold">-{selectedOrder.formatted_discount}</span>
                       </div>
                     )}
                     <div className="flex justify-between border-t pt-2.5 text-sm font-bold text-gray-900">
                       <span>Total Invoice</span>
-                      <span className="text-red-500 font-black">{selectedOrder.formatted_total}</span>
+                      <span className="text-brand-600 font-bold">{selectedOrder.formatted_total}</span>
                     </div>
-                    <div className="flex justify-between text-[11px] text-gray-400 pt-1 font-medium">
+                    <div className="flex justify-between text-xs text-gray-400 pt-1 font-medium">
                       <span>Payment Method</span>
                       <span>{selectedOrder.payment_method} ({selectedOrder.payment_status})</span>
                     </div>
@@ -668,7 +668,7 @@ export default function VendorOrders() {
               <span>Could not display details. Please try again.</span>
             </div>
           )}
-        </DialogContent>
+        </div></DialogContent>
       </Dialog>
     </div>
   );

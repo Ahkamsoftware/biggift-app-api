@@ -18,7 +18,7 @@ interface StatsGridProps {
 export function StatsGrid({ stats, className }: StatsGridProps) {
   const getBgColor = (color: string) => {
     const map = {
-      red: 'bg-red-50',
+      red: 'bg-brand-50',
       yellow: 'bg-yellow-50',
       green: 'bg-green-50',
     }
@@ -27,7 +27,7 @@ export function StatsGrid({ stats, className }: StatsGridProps) {
 
   const getIconColor = (color: string) => {
     const map = {
-      red: 'text-red-500',
+      red: 'text-brand-600',
       yellow: 'text-yellow-500',
       green: 'text-green-500',
     }
@@ -35,7 +35,7 @@ export function StatsGrid({ stats, className }: StatsGridProps) {
   }
 
   return (
-    <div className={cn('grid grid-cols-1 gap-4 sm:gap-6 sm:grid-cols-2 lg:grid-cols-3', className)}>
+    <div className={cn('grid grid-cols-1 gap-4 sm:gap-6 lg:gap-4 xl:gap-6 sm:grid-cols-2 lg:grid-cols-3', className)}>
       {stats.map(({ icon: Icon, value, label, color, badge }, i) => (
         <div key={i} className="flex items-center gap-2 sm:gap-3">
           {/* Icon with background + optional badge */}
@@ -50,9 +50,9 @@ export function StatsGrid({ stats, className }: StatsGridProps) {
           </div>
 
           {/* Value + Label */}
-          <div className="text-left min-w-0">
+          <div className="text-left">
             <h3 className="text-lg sm:text-xl font-bold text-foreground">{value}</h3>
-            <p className="text-xs sm:text-sm font-medium text-muted-foreground truncate">{label}</p>
+            <p className="text-xs sm:text-sm font-medium text-muted-foreground leading-tight">{label}</p>
           </div>
         </div>
       ))}

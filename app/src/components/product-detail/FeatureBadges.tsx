@@ -3,7 +3,7 @@ export const FeatureBadges = () => {
   const features = [
     { icon: Truck, title: 'Pan India Delivery', color: 'text-purple-500' },
     { icon: Shield, title: 'Quality guarantee & secure payments', color: 'text-blue-500' },
-    { icon: Leaf, title: 'Eco Friendly Packaging', color: 'text-green-500' },
+    { icon: Leaf, title: 'Eco Friendly Packaging', color: 'text-success-600' },
   ];
 
   return (

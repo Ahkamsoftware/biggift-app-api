@@ -2,6 +2,9 @@ import React, { useState } from "react"
 import { MapPin, Phone, Mail, Clock } from "lucide-react"
 import axiosClient from "../../../api/axiosClient"
 import { useToast } from "../../../hooks/use-toast"
+import Dropdown from "@/components/atoms/Dropdown"
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 
 export default function GetInTouch() {
   const { toast } = useToast()
@@ -68,26 +71,24 @@ export default function GetInTouch() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label className="text-sm font-medium">Full Name *</label>
-                  <input
+                  <Input
                     type="text"
                     name="full_name"
                     value={formData.full_name}
                     onChange={handleChange}
                     required
-                    placeholder="Your full name"
-                    className="w-full border rounded-lg px-3 py-2 mt-1"
+                    placeholder="Your full name" size="lg" className="mt-1"
                   />
                 </div>
                 <div>
                   <label className="text-sm font-medium">Email Address *</label>
-                  <input
+                  <Input
                     type="email"
                     name="email"
                     value={formData.email}
                     onChange={handleChange}
                     required
-                    placeholder="your.email@company.com"
-                    className="w-full border rounded-lg px-3 py-2 mt-1"
+                    placeholder="your.email@company.com" size="lg" className="mt-1"
                   />
                 </div>
               </div>
@@ -95,44 +96,40 @@ export default function GetInTouch() {
               {/* Phone */}
               <div>
                 <label className="text-sm font-medium">Phone Number *</label>
-                <input
+                <Input
                   type="tel"
                   name="phone_number"
                   value={formData.phone_number}
                   onChange={handleChange}
                   required
-                  placeholder="+91 9500840572"
-                  className="w-full border rounded-lg px-3 py-2 mt-1"
+                  placeholder="+91 9500840572" size="lg" className="mt-1"
                 />
               </div>
 
               {/* Subject */}
               <div>
                 <label className="text-sm font-medium">Subject *</label>
-                <select 
+                <Dropdown
                   name="subject"
                   value={formData.subject}
-                  onChange={handleChange}
+                  onChange={(value) => setFormData(prev => ({ ...prev, subject: value }))}
+                  options={["Corporate Gifting", "Bulk Orders", "Other"]}
+                  placeholder="Select one.."
                   required
-                  className="w-full border rounded-lg px-3 py-2 mt-1"
-                >
-                  <option value="">Select one..</option>
-                  <option value="Corporate Gifting">Corporate Gifting</option>
-                  <option value="Bulk Orders">Bulk Orders</option>
-                  <option value="Other">Other</option>
-                </select>
+                  className="mt-1"
+                  triggerClassName="rounded-lg"
+                />
               </div>
 
               {/* Message */}
               <div>
                 <label className="text-sm font-medium">Message *</label>
-                <textarea
+                <Textarea
                   name="message"
                   value={formData.message}
                   onChange={handleChange}
                   required
-                  placeholder="Please provide details about your corporate gifting needs, including quantity, budget, and timeline..."
-                  className="w-full border rounded-lg px-3 py-2 mt-1 resize-none"
+                  placeholder="Please provide details about your corporate gifting needs, including quantity, budget, and timeline..." size="lg" className="mt-1 resize-none"
                   rows={5}
                   maxLength={1000}
                 />
@@ -143,7 +140,7 @@ export default function GetInTouch() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white py-3 rounded-lg font-semibold"
+                className="w-full bg-brand-600 hover:bg-brand-700 disabled:opacity-50 text-white py-3 rounded-lg font-semibold"
               >
                 {loading ? "Sending..." : "Send Message"}
               </button>
@@ -161,7 +158,7 @@ export default function GetInTouch() {
             {/* Cards */}
             <div className="bg-white p-6 rounded-xl shadow">
               <div className="flex items-start gap-3">
-                <MapPin className="text-red-600 w-6 h-6 mt-1" />
+                <MapPin className="text-brand-600 w-6 h-6 mt-1" />
                 <div>
                   <h4 className="font-semibold">Our Office</h4>
                   <p className="text-sm text-gray-600">
@@ -175,7 +172,7 @@ export default function GetInTouch() {
 
             <div className="bg-white p-6 rounded-xl shadow">
               <div className="flex items-start gap-3">
-                <Phone className="text-red-600 w-6 h-6 mt-1" />
+                <Phone className="text-brand-600 w-6 h-6 mt-1" />
                 <div>
                   <h4 className="font-semibold">Phone Numbers</h4>
                   <p className="text-sm text-gray-600">+91 7848992992</p>
@@ -189,7 +186,7 @@ export default function GetInTouch() {
 
             <div className="bg-white p-6 rounded-xl shadow">
               <div className="flex items-start gap-3">
-                <Mail className="text-red-600 w-6 h-6 mt-1" />
+                <Mail className="text-brand-600 w-6 h-6 mt-1" />
                 <div>
                   <h4 className="font-semibold">Email Us</h4>
                   <p className="text-sm text-gray-600">admin@multimarketing.in</p>
@@ -201,7 +198,7 @@ export default function GetInTouch() {
 
             <div className="bg-white p-6 rounded-xl shadow">
               <div className="flex items-start gap-3">
-                <Clock className="text-red-600 w-6 h-6 mt-1" />
+                <Clock className="text-brand-600 w-6 h-6 mt-1" />
                 <div>
                   <h4 className="font-semibold">Business Hours</h4>
                   <p className="text-sm text-gray-600">
@@ -216,13 +213,13 @@ export default function GetInTouch() {
             </div>
 
             {/* Urgent Orders */}
-            <div className="bg-red-50 border border-red-300 p-5 rounded-xl">
-              <h4 className="font-semibold text-red-600">Urgent Orders?</h4>
-              <p className="text-sm text-red-700">
+            <div className="bg-brand-50 border border-brand-600 p-5 rounded-xl">
+              <h4 className="font-semibold text-brand-600">Urgent Orders?</h4>
+              <p className="text-sm text-brand-700">
                 For urgent or same-day orders, please call our priority line at{" "}
-                <span className="font-bold text-red-600">+91 93413 62214</span>{" "}
+                <span className="font-bold text-brand-600">+91 93413 62214</span>{" "}
                 or email{" "}
-                <span className="font-bold text-red-600">
+                <span className="font-bold text-brand-600">
                   raj@multimarketing.in
                 </span>
               </p>

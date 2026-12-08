@@ -11,10 +11,10 @@ const scrollToGetInTouch = () => {
 
 export default function CallToAction() {
   return (
-    <div className="w-full flex justify-center py-8">
-      <div className="relative flex w-full max-w-4xl items-center justify-between rounded-xl border bg-white px-6 py-6 shadow-md">
+    <div className="w-full flex justify-center py-8 px-4">
+      <div className="relative flex w-full max-w-4xl flex-col items-center gap-4 sm:flex-row sm:justify-between rounded-xl border bg-white px-4 sm:px-6 py-6 shadow-md">
         {/* Left Content */}
-        <div className="text-center">
+        <div className="text-center sm:text-left">
   <h3 className="text-lg font-bold text-gray-900">
     Ready to get started?
   </h3>
@@ -27,9 +27,9 @@ export default function CallToAction() {
         <div className="hidden h-12 w-px bg-gray-200 sm:block"></div>
 
         {/* Buttons */}
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center justify-center gap-3">
           <Button
-            className="bg-red-600 hover:bg-red-700 text-white"
+            className="bg-brand-600 hover:bg-brand-700 text-white"
             onClick={scrollToGetInTouch}
           >
             Get Quote

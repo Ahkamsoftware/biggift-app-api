@@ -37,7 +37,7 @@ const SearchFilterBar: React.FC<SearchFilterBarProps> = ({
   className = '',
 }) => {
   return (
-    <div className={`bg-[#FFE9E9] p-3 rounded-lg ${className}`}>
+    <div className={`bg-brand-100 p-3 rounded-lg ${className}`}>
       <div className="flex gap-3">
         <div className="flex-1 relative">
           <Search className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />

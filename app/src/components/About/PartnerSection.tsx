@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 
 const PartnerSection: React.FC = () => {
   return (
-    <section className="py-16 px-4 " style={{ backgroundColor: "#FFE6E6" }}>
+    <section className="py-16 px-4  bg-brand-100">
       <div className="max-w-4xl mx-auto text-center">
         {/* Heading */}
         <h2 className="text-3xl md:text-4xl font-bold mb-6">

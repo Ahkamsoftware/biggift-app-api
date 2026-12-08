@@ -146,7 +146,7 @@ export const RequestDetailsModal: React.FC<RequestDetailsModalProps> = ({
                   <Upload className="w-7 h-7 text-gray-400" />
                 </div>
                 <p className="text-base text-gray-600 mb-1">
-                  <label className="text-red-600 font-medium cursor-pointer hover:text-red-700">
+                  <label className="text-brand-600 font-medium cursor-pointer hover:text-brand-700">
                     Click to upload
                     <input
                       type="file"
@@ -181,14 +181,14 @@ export const RequestDetailsModal: React.FC<RequestDetailsModalProps> = ({
           <div className="grid grid-cols-2 gap-4">
             <Button
               onClick={handleApprove}
-              className="w-full bg-red-600 hover:bg-red-700 text-white h-12 text-base font-semibold"
+              className="w-full bg-brand-600 hover:bg-brand-700 text-white h-12 text-base font-semibold"
             >
               Approve Request
             </Button>
             <Button
               onClick={handleReject}
               variant="outline"
-              className="w-full h-12 text-base font-semibold text-red-600 border-2 border-red-600 hover:bg-red-50"
+              className="w-full h-12 text-base font-semibold text-brand-600 border-2 border-brand-600 hover:bg-brand-50"
             >
               Reject Request
             </Button>

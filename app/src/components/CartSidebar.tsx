@@ -94,11 +94,11 @@ const CartSidebar = () => {
           className="
             relative
             p-2 
-            text-gray-900 hover:text-red-500 
+            text-gray-900 hover:text-brand-600 
             transition-all duration-300 
             border border-gray-400/30 rounded-sm 
             backdrop-blur-sm bg-white/20 
-            hover:bg-white/40 hover:border-red-500/30
+            hover:bg-white/40 hover:border-brand-600/30
             hover:scale-110 hover:shadow-lg 
             transform
             flex items-center justify-center
@@ -107,7 +107,7 @@ const CartSidebar = () => {
           <ShoppingCart className="h-6 w-6" />
           {totalItems > 0 && (
             <span
-              className="absolute -top-2 -right-2 bg-red-600 text-white rounded-full h-5 w-5 flex items-center justify-center p-0 text-xs font-semibold shadow-md"
+              className="absolute -top-2 -right-2 bg-brand-600 text-white rounded-full h-5 w-5 flex items-center justify-center p-0 text-xs font-semibold shadow-md"
             >
               {totalItems}
             </span>

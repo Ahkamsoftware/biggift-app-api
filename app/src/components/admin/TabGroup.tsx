@@ -21,14 +21,14 @@ const TabGroup: React.FC<TabGroupProps> = ({
   className = '',
 }) => {
   return (
-    <div className={`inline-flex bg-[#FFE9E9] rounded-lg p-1 ${className}`}>
+    <div className={`inline-flex bg-brand-100 rounded-lg p-1 ${className}`}>
       {tabs.map((tab) => (
         <button
           key={tab.id}
           onClick={() => onTabChange(tab.id)}
           className={`px-8 py-2 text-sm font-semibold transition-all rounded-md ${
             activeTab === tab.id
-              ? "bg-[#DA251C] text-white"
+              ? "bg-brand-600 text-white"
               : "bg-transparent text-gray-700 hover:text-gray-900"
           }`}
         >

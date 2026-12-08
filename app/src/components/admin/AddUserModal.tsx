@@ -49,8 +49,8 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-lg">
-        <DialogHeader className="flex flex-row items-center justify-between border-b pb-4">
+      <DialogContent layout="sections" className="max-w-lg">
+        <DialogHeader className="flex flex-row items-center justify-between border-b pb-4 shrink-0 pr-12 px-6 pt-6">
           <div>
             <DialogTitle className="text-lg font-semibold">
               Add User
@@ -60,7 +60,7 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
             </p>
           </div>
           
-        </DialogHeader>
+        </DialogHeader><div data-dialog-body="" className="flex-1 min-h-0 overflow-y-auto px-6 py-5">
 
         <div className="mt-4 space-y-4">
           <div className="grid grid-cols-2 gap-4">
@@ -164,14 +164,15 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
             </p>
           </div>
 
-          <button
+          
+        </div>
+      </div>
+<div className="shrink-0 flex flex-wrap items-center justify-end gap-3 px-6 py-4 border-t bg-gray-50/70"><button
             onClick={handleSubmit}
-            className="w-full bg-red-600 hover:bg-red-700 text-white py-2.5 rounded-md font-medium mt-4"
+            className="w-full bg-brand-600 hover:bg-brand-700 text-white py-2.5 rounded-md font-medium mt-4"
           >
             Add User
-          </button>
-        </div>
-      </DialogContent>
+          </button></div></DialogContent>
     </Dialog>
   );
 };

@@ -20,7 +20,7 @@ const ProductGrid: React.FC = () => {
     return (
       <div className="flex items-center justify-center h-64">
         <div className="text-center">
-          <p className="text-red-500 font-medium mb-2">Error loading products</p>
+          <p className="text-destructive font-medium mb-2">Error loading products</p>
           <p className="text-muted-foreground text-sm">{error}</p>
         </div>
       </div>

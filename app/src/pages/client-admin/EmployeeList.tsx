@@ -264,7 +264,7 @@ export default function EmployeeList() {
       </div>
 
       {/* Filters */}
-      <div className="bg-red-50 border border-red-100 rounded-lg p-4">
+      <div className="bg-brand-50 border border-brand-100 rounded-lg p-4">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
           {/* Search */}
           <div className="flex-1 relative">
@@ -317,7 +317,7 @@ export default function EmployeeList() {
           variant="ghost"
           size="sm"
           onClick={() => dispatch(fetchEmployeesList({ vendor_id: myVendorInfo?.id }))}
-          className="text-gray-500 hover:text-red-600 h-8"
+          className="text-gray-500 hover:text-brand-600 h-8"
           disabled={loading}
         >
           <RefreshCw className={`w-3.5 h-3.5 mr-1.5 ${loading ? 'animate-spin' : ''}`} />
@@ -356,9 +356,9 @@ export default function EmployeeList() {
                     <Badge
                       className={
                         employee.status === 'ACTIVE'
-                          ? 'bg-green-100 text-green-700 border-green-200 border'
+                          ? 'bg-success-100 text-success-700 border-success-200 border'
                           : employee.status === 'INVITE_SENT'
-                            ? 'bg-blue-100 text-blue-700 border-blue-200 border'
+                            ? 'bg-info-100 text-info-700 border-info-200 border'
                             : 'bg-gray-100 text-gray-700 border-gray-200 border'
                       }
                     >
@@ -392,11 +392,11 @@ export default function EmployeeList() {
                         <Edit className="w-4 h-4 text-gray-600" />
                       </button>
                       {employee.status !== 'ACTIVE' && (
-                        <button className="p-2 hover:bg-gray-100 rounded-lg transition-colors text-blue-600" onClick={() => handleResendInvite(employee.id)} title="Resend Invite Email">
+                        <button className="p-2 hover:bg-gray-100 rounded-lg transition-colors text-brand-600" onClick={() => handleResendInvite(employee.id)} title="Resend Invite Email">
                           <Mail className="w-4 h-4" />
                         </button>
                       )}
-                      <button className="p-2 hover:bg-red-50 rounded-lg transition-colors text-red-600" onClick={() => handleDeleteEmployeeClick(employee.id, employee.name)} title="Delete Employee">
+                      <button className="p-2 hover:bg-destructive/10 rounded-lg transition-colors text-destructive" onClick={() => handleDeleteEmployeeClick(employee.id, employee.name)} title="Delete Employee">
                         <Trash2 className="w-4 h-4" />
                       </button>
                     </div>
@@ -420,9 +420,9 @@ export default function EmployeeList() {
               <Badge
                 className={
                   employee.status === 'ACTIVE'
-                    ? 'bg-green-100 text-green-700 border-green-200 border'
+                    ? 'bg-success-100 text-success-700 border-success-200 border'
                     : employee.status === 'INVITE_SENT'
-                      ? 'bg-blue-100 text-blue-700 border-blue-200 border'
+                      ? 'bg-info-100 text-info-700 border-info-200 border'
                       : 'bg-gray-100 text-gray-700 border-gray-200 border'
                 }
               >
@@ -454,11 +454,11 @@ export default function EmployeeList() {
                 <Edit className="w-3.5 h-3.5" /> Edit
               </button>
               {employee.status !== 'ACTIVE' && (
-                <button className="flex-1 min-w-[70px] flex items-center justify-center gap-1 py-2 hover:bg-gray-100 rounded-lg text-xs text-blue-600" onClick={() => handleResendInvite(employee.id)}>
+                <button className="flex-1 min-w-[70px] flex items-center justify-center gap-1 py-2 hover:bg-gray-100 rounded-lg text-xs text-brand-600" onClick={() => handleResendInvite(employee.id)}>
                   <Mail className="w-3.5 h-3.5" /> Invite
                 </button>
               )}
-              <button className="flex-1 min-w-[70px] flex items-center justify-center gap-1 py-2 hover:bg-red-50 rounded-lg text-xs text-red-600" onClick={() => handleDeleteEmployeeClick(employee.id, employee.name)}>
+              <button className="flex-1 min-w-[70px] flex items-center justify-center gap-1 py-2 hover:bg-destructive/10 rounded-lg text-xs text-destructive" onClick={() => handleDeleteEmployeeClick(employee.id, employee.name)}>
                 <Trash2 className="w-3.5 h-3.5" /> Delete
               </button>
             </div>

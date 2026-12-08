@@ -15,9 +15,9 @@ export const PendingTaskItem: React.FC<PendingTaskItemProps> = ({
   onClick
 }) => {
   const priorityColors = {
-    high: 'bg-red-100 text-red-700',
-    medium: 'bg-yellow-100 text-yellow-700',
-    low: 'bg-green-100 text-green-700'
+    high: 'bg-brand-100 text-brand-700',
+    medium: 'bg-warning-100 text-warning-700',
+    low: 'bg-success-100 text-success-700'
   };
 
   return (

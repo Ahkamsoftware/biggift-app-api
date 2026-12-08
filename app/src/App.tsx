@@ -22,7 +22,7 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 function LoadingScreen() {
   return (
     <div className="flex flex-col items-center justify-center min-h-[60vh] w-full bg-gray-50/50">
-      <Loader2 className="w-10 h-10 animate-spin text-red-600 mb-2" />
+      <Loader2 className="w-10 h-10 animate-spin text-brand-600 mb-2" />
       <span className="text-sm font-medium text-gray-500">Loading page...</span>
     </div>
   );
@@ -132,11 +132,15 @@ function AppLayout() {
   // Hide navbar on admin views
   const isAdminScreen = adminPrefixes.some(prefix => location.pathname.startsWith(prefix));
   return (
-    <div className="min-h-screen bg-gray-50">
+    // Grey page background only on the content area: the navbar strip is transparent
+    // (floating Liquid Glass capsule), so it sits on the white body, not a grey band.
+    <div className="min-h-screen flex flex-col">
       {!isAdminScreen && <Navbar />}
-      <Suspense fallback={<LoadingScreen />}>
-        <Outlet />
-      </Suspense>
+      <div className="flex-1 bg-gray-50">
+        <Suspense fallback={<LoadingScreen />}>
+          <Outlet />
+        </Suspense>
+      </div>
     </div>
   );
 }

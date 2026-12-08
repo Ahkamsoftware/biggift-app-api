@@ -29,7 +29,7 @@ const ConsultationBanner: React.FC<ConsultationBannerProps> = ({
         {/* Button */}
         <button
           onClick={onButtonClick}
-          className="bg-red-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-red-700 transition-colors"
+          className="bg-brand-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-brand-700 transition-colors"
         >
           {buttonText}
         </button>

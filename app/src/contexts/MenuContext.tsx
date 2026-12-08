@@ -216,6 +216,8 @@ interface MenuContextType {
   toggleCategoryDropdown: () => void
   toggleLoginDropdown: () => void
   toggleSourcesDropdown: () => void
+  /** Open exactly one desktop dropdown (or none). Used for hover-to-open. */
+  openMenu: (menu: 'category' | 'sources' | 'login' | null) => void
   toggleDrawer: () => void
   setDrawerSection: (section: 'products' | 'sources' | 'login' | null) => void
   closeAll: () => void
@@ -298,6 +300,12 @@ export const MenuProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     setShowSourcesDropdown(!showSourcesDropdown)
     setShowCategoryDropdown(false)
     setShowLoginDropdown(false)
+  }
+
+  const openMenu = (menu: 'category' | 'sources' | 'login' | null) => {
+    setShowCategoryDropdown(menu === 'category')
+    setShowSourcesDropdown(menu === 'sources')
+    setShowLoginDropdown(menu === 'login')
   }
 
   const toggleDrawer = () => {
@@ -475,6 +483,7 @@ export const MenuProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       toggleCategoryDropdown,
       toggleLoginDropdown,
       toggleSourcesDropdown,
+      openMenu,
       toggleDrawer,
       setDrawerSection,
       closeAll,

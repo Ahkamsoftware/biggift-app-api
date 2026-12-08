@@ -325,7 +325,7 @@ const BrandStoresPage: React.FC = () => {
             <p className="text-sm text-gray-500 mt-1">Manage products, categories, and inventory</p>
           </div>
           <Button
-            className="bg-red-600 hover:bg-red-700 text-white"
+            className="bg-brand-600 hover:bg-brand-700 text-white"
             onClick={handleAddNewClient}
           >
             + Add New Client
@@ -389,7 +389,7 @@ const BrandStoresPage: React.FC = () => {
                       <Users className="w-4 h-4 text-gray-400" />
                       <span className="font-medium">{client.employeeCount}</span>
                       <ExternalLink
-                        className="w-3.5 h-3.5 text-red-600 cursor-pointer hover:text-red-700"
+                        className="w-3.5 h-3.5 text-brand-600 cursor-pointer hover:text-brand-700"
                         onClick={() => handleViewEmployees(client.id)}
                       />
                     </div>
@@ -407,7 +407,7 @@ const BrandStoresPage: React.FC = () => {
                     </div>
                     <div className="font-medium text-gray-900">{client.orders}</div>
                     <div>
-                      <Badge className="bg-green-100 text-green-700 hover:bg-green-100 border-0">
+                      <Badge className="bg-success-100 text-success-700 hover:bg-success-100 border-0">
                         {client.status}
                       </Badge>
                     </div>
@@ -425,7 +425,7 @@ const BrandStoresPage: React.FC = () => {
                       <button 
                         onClick={() => handleDeleteClient(client.id)}
                         className="p-1.5 hover:bg-gray-100 rounded">
-                        <Trash2 className="w-4 h-4 text-red-600" />
+                        <Trash2 className="w-4 h-4 text-destructive" />
                       </button>
                     </div>
                   </div>
@@ -447,12 +447,12 @@ const BrandStoresPage: React.FC = () => {
                       <h3 className="text-base font-semibold text-gray-900">{request.company}</h3>
                       <Badge
                         className={`${request.status === 'PENDING'
-                            ? 'bg-yellow-100 text-yellow-800 border-yellow-200'
+                            ? 'bg-warning-100 text-warning-800 border-warning-200'
                             : request.status === 'ACTIVE'
-                              ? 'bg-green-100 text-green-800 border-green-200'
+                              ? 'bg-success-100 text-success-800 border-success-200'
                               : request.status === 'SUSPENDED'
-                                ? 'bg-red-100 text-red-800 border-red-200'
-                                : 'bg-blue-100 text-blue-800 border-blue-200'
+                                ? 'bg-brand-100 text-brand-700 border-brand-100'
+                                : 'bg-info-100 text-info-800 border-info-200'
                           } hover:bg-opacity-100 border`}
                       >
                         {request.status}
@@ -477,14 +477,14 @@ const BrandStoresPage: React.FC = () => {
                           <Button
                             variant="outline"
                             size="sm"
-                            className="text-red-600 border-red-600 hover:bg-red-50"
+                            className="text-brand-600 border-brand-600 hover:bg-brand-50"
                             onClick={() => handleRejectRequest(request.id)}
                           >
                             Reject
                           </Button>
                           <Button
                             size="sm"
-                            className="bg-red-600 hover:bg-red-700 text-white"
+                            className="bg-brand-600 hover:bg-brand-700 text-white"
                             onClick={() => handleOpenApprovalDialog(request)}
                           >
                             Approve
@@ -497,7 +497,7 @@ const BrandStoresPage: React.FC = () => {
                           <Button
                             variant="outline"
                             size="sm"
-                            className="text-red-600 border-red-600 hover:bg-red-50"
+                            className="text-brand-600 border-brand-600 hover:bg-brand-50"
                             onClick={() => handleRejectRequest(request.id)}
                           >
                             Reject
@@ -524,7 +524,7 @@ const BrandStoresPage: React.FC = () => {
                           </Button>
                           <Button
                             size="sm"
-                            className="bg-red-600 hover:bg-red-700 text-white"
+                            className="bg-brand-600 hover:bg-brand-700 text-white"
                           >
                             Approve
                           </Button>
@@ -567,8 +567,8 @@ const BrandStoresPage: React.FC = () => {
 
       {/* Add/Edit Client Dialog */}
       <Dialog open={isAddClientDialogOpen} onOpenChange={handleCloseDialog}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
+        <DialogContent layout="sections" className="max-w-2xl">
+          <DialogHeader className="shrink-0 border-b pr-12 px-6 pt-6 pb-4">
             <DialogTitle className="text-lg font-semibold">
               {isEditMode ? 'Edit Client Details' : 'Add New Client For Brand Store'}
             </DialogTitle>
@@ -577,7 +577,7 @@ const BrandStoresPage: React.FC = () => {
                 ? 'Update client information and brand store details.'
                 : 'add new Client for brand Store with complete details and it will reflect in landing page.'}
             </DialogDescription>
-          </DialogHeader>
+          </DialogHeader><div data-dialog-body="" className="flex-1 min-h-0 overflow-y-auto px-6 py-5">
 
           <div className="space-y-4 mt-4">
             <div className="grid grid-cols-2 gap-4">
@@ -585,7 +585,7 @@ const BrandStoresPage: React.FC = () => {
                 <label className="text-sm font-medium text-gray-700">Company Name*</label>
                 <Input
                   placeholder="Enter Company Name"
-                  className="bg-[#F4F8FB]"
+                  className="bg-surface-light"
                   value={newClient.companyName}
                   onChange={(e) => setNewClient({ ...newClient, companyName: e.target.value })}
                 />
@@ -595,7 +595,7 @@ const BrandStoresPage: React.FC = () => {
                 <Input
                   placeholder="Enter email id"
                   type="email"
-                  className="bg-[#F4F8FB]"
+                  className="bg-surface-light"
                   value={newClient.adminEmail}
                   onChange={(e) => setNewClient({ ...newClient, adminEmail: e.target.value })}
                 />
@@ -607,7 +607,7 @@ const BrandStoresPage: React.FC = () => {
                 <label className="text-sm font-medium text-gray-700">Industry*</label>
                 <Input
                   placeholder="Enter Industry Name"
-                  className="bg-[#F4F8FB]"
+                  className="bg-surface-light"
                   value={newClient.industry}
                   onChange={(e) => setNewClient({ ...newClient, industry: e.target.value })}
                 />
@@ -617,7 +617,7 @@ const BrandStoresPage: React.FC = () => {
                 <Input
                   placeholder="100"
                   type="number"
-                  className="bg-[#F4F8FB]"
+                  className="bg-surface-light"
                   value={newClient.employeeCount}
                   onChange={(e) => setNewClient({ ...newClient, employeeCount: e.target.value })}
                 />
@@ -629,7 +629,7 @@ const BrandStoresPage: React.FC = () => {
                 <label className="text-sm font-medium text-gray-700">Contact Person *</label>
                 <Input
                   placeholder="Enter Contact Person Name"
-                  className="bg-[#F4F8FB]"
+                  className="bg-surface-light"
                   value={newClient.contactPerson}
                   onChange={(e) => setNewClient({ ...newClient, contactPerson: e.target.value })}
                 />
@@ -638,7 +638,7 @@ const BrandStoresPage: React.FC = () => {
                 <label className="text-sm font-medium text-gray-700">Mobile Number *</label>
                 <Input
                   placeholder="Enter Mobile Number"
-                  className="bg-[#F4F8FB]"
+                  className="bg-surface-light"
                   value={newClient.mobileNumber}
                   onChange={(e) => setNewClient({ ...newClient, mobileNumber: e.target.value })}
                 />
@@ -649,7 +649,7 @@ const BrandStoresPage: React.FC = () => {
               <label className="text-sm font-medium text-gray-700">Address</label>
               <Textarea
                 placeholder="Type your Address here..."
-                className="bg-[#F4F8FB] min-h-[100px] resize-none"
+                className="bg-surface-light min-h-[100px] resize-none"
                 value={newClient.address}
                 onChange={(e) => setNewClient({ ...newClient, address: e.target.value })}
               />
@@ -659,7 +659,7 @@ const BrandStoresPage: React.FC = () => {
               <label className="text-sm font-medium text-gray-700">Message</label>
               <Textarea
                 placeholder="Type your Message here..."
-                className="bg-[#F4F8FB] min-h-[100px] resize-none"
+                className="bg-surface-light min-h-[100px] resize-none"
                 value={newClient.message}
                 onChange={(e) => setNewClient({ ...newClient, message: e.target.value })}
               />
@@ -673,7 +673,7 @@ const BrandStoresPage: React.FC = () => {
                 <div className="flex flex-col items-center justify-center text-center">
                   <Upload className="w-8 h-8 text-gray-400 mb-2" />
                   <p className="text-sm text-gray-600">
-                    <label className="text-red-600 underline cursor-pointer">
+                    <label className="text-brand-600 underline cursor-pointer">
                       Click to upload
                       <input
                         type="file"
@@ -703,16 +703,17 @@ const BrandStoresPage: React.FC = () => {
             </div>
 
             {!isEditMode && (
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 flex gap-2">
-                <div className="text-blue-600 mt-0.5">ⓘ</div>
-                <p className="text-sm text-blue-900">
+              <div className="bg-info-50 border border-info-200 rounded-lg p-3 flex gap-2">
+                <div className="text-info-600 mt-0.5">ⓘ</div>
+                <p className="text-sm text-info-800">
                   The admin will receive an email with login credentials and instructions to access the brand store.
                 </p>
               </div>
             )}
           </div>
 
-          <div className="flex justify-between gap-3 mt-6 pt-4 border-t">
+          </div>
+<div className="flex justify-between gap-3 shrink-0 flex-wrap items-center justify-end px-6 py-4 border-t bg-gray-50/70">
             <Button
               variant="outline"
               onClick={handleCloseDialog}
@@ -722,7 +723,7 @@ const BrandStoresPage: React.FC = () => {
             </Button>
             <Button
               onClick={handleSaveClient}
-              className="flex-1 bg-red-600 hover:bg-red-700 text-white"
+              className="flex-1 bg-brand-600 hover:bg-brand-700 text-white"
             >
               {isEditMode ? 'Update Client' : 'Save'}
             </Button>
@@ -752,13 +753,13 @@ const BrandStoresPage: React.FC = () => {
       />
 
       <Dialog open={isApprovalDialogOpen} onOpenChange={setIsApprovalDialogOpen}>
-        <DialogContent className="sm:max-w-[500px]">
-          <DialogHeader>
+        <DialogContent layout="sections" className="sm:max-w-[500px]">
+          <DialogHeader className="shrink-0 border-b pr-12 px-6 pt-6 pb-4">
             <DialogTitle>Approve Brand Store Request</DialogTitle>
             <DialogDescription>
               Are you sure you want to approve this request? You can optionally upload a brand logo before approving.
             </DialogDescription>
-          </DialogHeader>
+          </DialogHeader><div data-dialog-body="" className="flex-1 min-h-0 overflow-y-auto px-6 py-5">
           <div className="py-4">
             <h3 className="text-sm font-bold text-gray-900 mb-3">Add Logo (Optional)</h3>
             <div className="border-2 border-dashed border-gray-300 rounded-lg p-6">
@@ -767,7 +768,7 @@ const BrandStoresPage: React.FC = () => {
                   <Upload className="w-6 h-6 text-gray-400" />
                 </div>
                 <p className="text-sm text-gray-600 mb-1">
-                  <label className="text-red-600 font-medium cursor-pointer hover:text-red-700">
+                  <label className="text-brand-600 font-medium cursor-pointer hover:text-brand-700">
                     Click to upload
                     <input
                       type="file"
@@ -794,11 +795,12 @@ const BrandStoresPage: React.FC = () => {
               </div>
             )}
           </div>
-          <div className="flex justify-end gap-3 mt-2">
+          </div>
+<div className="flex justify-end gap-3 shrink-0 flex-wrap items-center px-6 py-4 border-t bg-gray-50/70">
             <Button variant="outline" onClick={() => setIsApprovalDialogOpen(false)}>
               Cancel
             </Button>
-            <Button onClick={confirmApproval} className="bg-red-600 hover:bg-red-700 text-white">
+            <Button onClick={confirmApproval} className="bg-brand-600 hover:bg-brand-700 text-white">
               Confirm Approval
             </Button>
           </div>

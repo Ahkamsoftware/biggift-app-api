@@ -97,10 +97,10 @@ export const ProductInfo = ({
             size="icon"
             onClick={handleToggleFavorite}
             className={`rounded-md transition-colors ${
-              isFavorited ? 'bg-red-50 hover:bg-red-100 border-red-200' : ''
+              isFavorited ? 'bg-brand-50 hover:bg-brand-100 border-brand-100' : ''
             }`}
           >
-            <Heart className={`h-4 w-4 ${isFavorited ? 'fill-red-500 text-red-500' : ''}`} />
+            <Heart className={`h-4 w-4 ${isFavorited ? 'fill-brand-600 text-brand-600' : ''}`} />
           </Button>
           <Button
             variant="outline"
@@ -114,8 +114,8 @@ export const ProductInfo = ({
 
       {/* Stock Status */}
       <div className="flex items-center gap-2">
-        <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-        <span className="text-sm font-medium text-green-600">
+        <div className="w-2 h-2 bg-success-600 rounded-full"></div>
+        <span className="text-sm font-medium text-success-600">
           In Stock ({stock} available)
         </span>
       </div>
@@ -130,7 +130,7 @@ export const ProductInfo = ({
               onClick={() => onColorChange(color)}
               className={`w-10 h-10 rounded-full border-2 flex items-center justify-center ${
                 selectedColor === color
-                  ? "border-red-500"
+                  ? "border-brand-600"
                   : "border-gray-300"
               }`}
               style={{
@@ -157,7 +157,7 @@ export const ProductInfo = ({
               onClick={() => onSizeChange(size)}
               className={`px-4 py-2 text-sm font-medium rounded-md border transition-colors ${
                 selectedSize === size
-                  ? "bg-red-500 text-white border-red-500"
+                  ? "bg-brand-600 text-white border-brand-600"
                   : "bg-white text-gray-700 border-gray-300"
               }`}
             >
@@ -201,7 +201,7 @@ export const ProductInfo = ({
       <div className="flex gap-3">
         <Button
           onClick={onAddToCart}
-          className="flex-1 bg-red-500 hover:bg-red-600 text-white"
+          className="flex-1 bg-brand-600 hover:bg-brand-600 text-white"
           size="lg"
         >
           <ShoppingCart className="mr-2 h-4 w-4" />

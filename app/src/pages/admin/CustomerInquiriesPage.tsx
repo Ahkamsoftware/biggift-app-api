@@ -16,6 +16,7 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
+import Dropdown from '@/components/atoms/Dropdown';
 import {
   Search,
   MessageSquare,
@@ -31,6 +32,18 @@ import {
   Calendar,
   Briefcase
 } from 'lucide-react';
+
+const STATUS_OPTIONS: { value: EnquiryStatus; label: string }[] = [
+  { value: 'NEW', label: 'New' },
+  { value: 'IN_PROGRESS', label: 'In Progress' },
+  { value: 'CLOSED', label: 'Closed' },
+];
+
+const PRIORITY_OPTIONS: { value: EnquiryPriority; label: string }[] = [
+  { value: 'LOW', label: 'Low Priority' },
+  { value: 'MEDIUM', label: 'Medium Priority' },
+  { value: 'HIGH', label: 'High Priority' },
+];
 
 const CustomerInquiriesPage: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -128,11 +141,11 @@ const CustomerInquiriesPage: React.FC = () => {
   const getStatusBadge = (status: EnquiryStatus) => {
     switch (status) {
       case 'NEW':
-        return <Badge className="bg-blue-100 text-blue-800 hover:bg-blue-200 border-none px-2.5 py-0.5 rounded-full font-medium">New</Badge>;
+        return <Badge className="bg-info-100 text-info-800 hover:bg-info-200 border-none px-2.5 py-0.5 rounded-full font-medium">New</Badge>;
       case 'IN_PROGRESS':
-        return <Badge className="bg-yellow-100 text-yellow-800 hover:bg-yellow-200 border-none px-2.5 py-0.5 rounded-full font-medium">In Progress</Badge>;
+        return <Badge className="bg-warning-100 text-warning-800 hover:bg-warning-200 border-none px-2.5 py-0.5 rounded-full font-medium">In Progress</Badge>;
       case 'CLOSED':
-        return <Badge className="bg-green-100 text-green-800 hover:bg-green-200 border-none px-2.5 py-0.5 rounded-full font-medium">Closed</Badge>;
+        return <Badge className="bg-success-100 text-success-800 hover:bg-success-200 border-none px-2.5 py-0.5 rounded-full font-medium">Closed</Badge>;
       default:
         return <Badge>{status}</Badge>;
     }
@@ -141,7 +154,7 @@ const CustomerInquiriesPage: React.FC = () => {
   const getPriorityBadge = (priority: EnquiryPriority) => {
     switch (priority) {
       case 'HIGH':
-        return <Badge className="bg-red-100 text-red-800 hover:bg-red-200 border-none px-2.5 py-0.5 rounded-full font-medium">High</Badge>;
+        return <Badge className="bg-brand-100 text-brand-700 hover:bg-brand-100 border-none px-2.5 py-0.5 rounded-full font-medium">High</Badge>;
       case 'MEDIUM':
         return <Badge className="bg-orange-100 text-orange-800 hover:bg-orange-200 border-none px-2.5 py-0.5 rounded-full font-medium">Medium</Badge>;
       case 'LOW':
@@ -196,16 +209,13 @@ const CustomerInquiriesPage: React.FC = () => {
                       className="pl-9 h-9"
                     />
                   </div>
-                  <select
+                  <Dropdown
                     value={statusFilter}
-                    onChange={e => setStatusFilter(e.target.value as EnquiryStatus | 'ALL')}
-                    className="h-9 px-3 py-1 text-sm border rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  >
-                    <option value="ALL">All Statuses</option>
-                    <option value="NEW">New</option>
-                    <option value="IN_PROGRESS">In Progress</option>
-                    <option value="CLOSED">Closed</option>
-                  </select>
+                    onChange={value => setStatusFilter(value as EnquiryStatus | 'ALL')}
+                    options={[{ value: 'ALL', label: 'All Statuses' }, ...STATUS_OPTIONS]}
+                    size="sm"
+                    className="w-40"
+                  />
                 </div>
               </CardHeader>
               <CardContent className="p-0">
@@ -223,7 +233,7 @@ const CustomerInquiriesPage: React.FC = () => {
                         key={enq.id}
                         onClick={() => handleSelectEnquiry(enq.id)}
                         className={`w-full text-left p-4 hover:bg-gray-50 transition-colors flex justify-between items-start gap-3 ${
-                          selectedEnquiry?.id === enq.id ? 'bg-blue-50/50 hover:bg-blue-50' : ''
+                          selectedEnquiry?.id === enq.id ? 'bg-brand-50/50 hover:bg-brand-50' : ''
                         }`}
                       >
                         <div className="space-y-1.5 flex-1 min-w-0">
@@ -265,27 +275,25 @@ const CustomerInquiriesPage: React.FC = () => {
 
                     {/* Metadata quick-controls */}
                     <div className="flex items-center gap-2 self-start sm:self-center flex-wrap">
-                      <select
+                      <Dropdown
                         value={selectedEnquiry.status}
-                        onChange={e => handleUpdateStatus(e.target.value as EnquiryStatus)}
+                        onChange={value => handleUpdateStatus(value as EnquiryStatus)}
+                        options={STATUS_OPTIONS}
                         disabled={actionLoading}
-                        className="h-8 text-xs font-semibold px-2 py-0.5 border rounded-md bg-white focus:outline-none focus:ring-1 focus:ring-blue-500"
-                      >
-                        <option value="NEW">New</option>
-                        <option value="IN_PROGRESS">In Progress</option>
-                        <option value="CLOSED">Closed</option>
-                      </select>
-                      
-                      <select
+                        size="sm"
+                        className="w-36"
+                        triggerClassName="font-semibold"
+                      />
+
+                      <Dropdown
                         value={selectedEnquiry.priority}
-                        onChange={e => handleUpdatePriority(e.target.value as EnquiryPriority)}
+                        onChange={value => handleUpdatePriority(value as EnquiryPriority)}
+                        options={PRIORITY_OPTIONS}
                         disabled={actionLoading}
-                        className="h-8 text-xs font-semibold px-2 py-0.5 border rounded-md bg-white focus:outline-none focus:ring-1 focus:ring-blue-500"
-                      >
-                        <option value="LOW">Low Priority</option>
-                        <option value="MEDIUM">Medium Priority</option>
-                        <option value="HIGH">High Priority</option>
-                      </select>
+                        size="sm"
+                        className="w-40"
+                        triggerClassName="font-semibold"
+                      />
                     </div>
                   </div>
                 </CardHeader>
@@ -298,7 +306,7 @@ const CustomerInquiriesPage: React.FC = () => {
                     </div>
                     <div className="flex items-center gap-2 text-gray-700">
                       <Mail className="w-4 h-4 text-gray-400" />
-                      <a href={`mailto:${selectedEnquiry.email}`} className="text-blue-600 hover:underline truncate">{selectedEnquiry.email}</a>
+                      <a href={`mailto:${selectedEnquiry.email}`} className="text-brand-600 hover:underline truncate">{selectedEnquiry.email}</a>
                     </div>
                     <div className="flex items-center gap-2 text-gray-700">
                       <Phone className="w-4 h-4 text-gray-400" />
@@ -365,7 +373,7 @@ const CustomerInquiriesPage: React.FC = () => {
                         <Button
                           type="submit"
                           disabled={actionLoading || !replyMessage.trim()}
-                          className="bg-blue-600 hover:bg-blue-700 text-white flex items-center gap-2 h-9"
+                          className="bg-brand-600 hover:bg-brand-700 text-white flex items-center gap-2 h-9"
                         >
                           <Send className="w-4 h-4" />
                           <span>{actionLoading ? 'Sending...' : 'Send Reply'}</span>
@@ -373,7 +381,7 @@ const CustomerInquiriesPage: React.FC = () => {
                       </div>
                     </form>
                   ) : (
-                    <div className="p-4 bg-green-50/50 border border-green-200 rounded-xl text-center text-sm text-green-800 font-medium">
+                    <div className="p-4 bg-success-50/50 border border-success-200 rounded-xl text-center text-sm text-success-800 font-medium">
                       This inquiry ticket has been marked CLOSED. Reopen status above if you need to post further replies.
                     </div>
                   )}

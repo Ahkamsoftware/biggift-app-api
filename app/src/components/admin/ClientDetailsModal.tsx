@@ -48,9 +48,9 @@ export const ClientDetailsModal: React.FC<ClientDetailsModalProps> = ({
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-[950px] p-0">
+      <DialogContent layout="sections" className="max-w-[950px] p-0">
         {/* Header */}
-        <div className="px-8 py-6 border-b">
+        <div className="px-8 py-6 border-b shrink-0 pr-12">
           <div className="flex items-start justify-between">
             <div>
               <h2 className="text-2xl font-bold text-gray-900">Client Details</h2>
@@ -60,7 +60,7 @@ export const ClientDetailsModal: React.FC<ClientDetailsModalProps> = ({
             </div>
            
           </div>
-        </div>
+        </div><div data-dialog-body="" className="flex-1 min-h-0 overflow-y-auto">
 
         {/* Content */}
         <div className="px-8 py-6">
@@ -122,7 +122,7 @@ export const ClientDetailsModal: React.FC<ClientDetailsModalProps> = ({
                   <Badge
                     className={`${
                       client.status === 'Active'
-                        ? 'bg-green-100 text-green-700'
+                        ? 'bg-success-100 text-success-700'
                         : 'bg-gray-100 text-gray-700'
                     } border-0 font-medium px-3 py-1 ml-2`}
                   >
@@ -158,11 +158,11 @@ export const ClientDetailsModal: React.FC<ClientDetailsModalProps> = ({
               </div>
 
               {/* Used Vouchers Card */}
-              <div className="bg-green-50 rounded-2xl p-6 text-center">
+              <div className="bg-success-50 rounded-2xl p-6 text-center">
                 <p className="text-base text-gray-600 font-medium mb-3">
                   Used Vouchers
                 </p>
-                <p className="text-4xl font-bold text-green-600">
+                <p className="text-4xl font-bold text-success-600">
                   {formatCurrency(client.voucherUsage)}
                 </p>
               </div>
@@ -179,7 +179,7 @@ export const ClientDetailsModal: React.FC<ClientDetailsModalProps> = ({
             </div>
           </div>
         </div>
-      </DialogContent>
+      </div></DialogContent>
     </Dialog>
   );
 };

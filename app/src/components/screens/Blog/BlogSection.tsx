@@ -40,7 +40,7 @@ export default function BlogSection({ activeCategory }: BlogSectionProps) {
                     className="w-full h-full object-cover"
                   />
                   <div className="absolute top-3 left-3">
-                    <span className="bg-red-600 text-white text-xs font-semibold px-3 py-1 rounded">
+                    <span className="bg-brand-600 text-white text-xs font-semibold px-3 py-1 rounded">
                       {article.category}
                     </span>
                   </div>
@@ -48,7 +48,7 @@ export default function BlogSection({ activeCategory }: BlogSectionProps) {
                 
                 {/* Content */}
                 <div className="p-5 relative pb-16">
-                  <h3 className="text-red-600 font-semibold text-base mb-3 leading-tight">
+                  <h3 className="text-brand-600 font-semibold text-base mb-3 leading-tight">
                     {article.title}
                   </h3>
                   
@@ -72,7 +72,7 @@ export default function BlogSection({ activeCategory }: BlogSectionProps) {
                   <div className="absolute bottom-4 right-5">
                     <a 
                       href="#" 
-                      className="text-red-600 text-sm font-semibold hover:text-red-700 flex items-center gap-1 transition-colors"
+                      className="text-brand-600 text-sm font-semibold hover:text-brand-700 flex items-center gap-1 transition-colors"
                     >
                       Read More <ArrowRight className="w-4 h-4" />
                     </a>

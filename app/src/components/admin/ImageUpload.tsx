@@ -46,7 +46,7 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
       <div
         onDrop={handleDrop}
         onDragOver={(e) => e.preventDefault()}
-        className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center hover:border-red-400 transition-colors cursor-pointer"
+        className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center hover:border-brand-600 transition-colors cursor-pointer"
       >
         <input
           type="file"
@@ -62,7 +62,7 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
             <Upload className="w-10 h-10 text-gray-400 mx-auto mb-3" />
           )}
           <p className="text-sm">
-            <span className="text-red-600 font-medium">Click to upload</span>
+            <span className="text-brand-600 font-medium">Click to upload</span>
             <span className="text-gray-500"> or drag and drop</span>
           </p>
           <p className="text-xs text-gray-500 mt-1">

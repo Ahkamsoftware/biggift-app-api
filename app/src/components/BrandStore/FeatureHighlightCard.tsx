@@ -9,7 +9,7 @@ const FeatureHighlightCard: React.FC<FeatureHighlightCardProps> = ({ feature }) 
   return (
     <div className="bg-white border border-gray-100 rounded-xl p-6 hover:shadow-lg transition-all duration-200 flex items-start">
       {/* Left side - Icon wrapper */}
-      <div className="flex items-center justify-center w-12 h-12 rounded-full bg-red-50 mr-4 shrink-0">
+      <div className="flex items-center justify-center w-12 h-12 rounded-full bg-brand-50 mr-4 shrink-0">
         <svg
           viewBox="0 0 24 24"
           fill="none"
@@ -17,7 +17,7 @@ const FeatureHighlightCard: React.FC<FeatureHighlightCardProps> = ({ feature }) 
           strokeWidth="2"
           strokeLinecap="round"
           strokeLinejoin="round"
-          className="w-6 h-6 text-red-500"
+          className="w-6 h-6 text-brand-600"
         >
           <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
         </svg>

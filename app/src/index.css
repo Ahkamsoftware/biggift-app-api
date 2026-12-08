@@ -16,14 +16,14 @@
     --card-hover: 0 0% 98%;
 
     /* BigGift Brand Red */
-    --brand-red: 0 88% 56%;
-    --brand-red-hover: 0 88% 50%;
-    --brand-red-light: 0 88% 96%;
+    --brand-red: 3 77% 48%; /* #DA251C logo red */
+    --brand-red-hover: 3 77% 40%; /* #B51E17 */
+    --brand-red-light: 5 87% 97%; /* #FEF3F2 */
 
     /* Navigation & Interactive */
-    --primary: 0 88% 56%;
+    --primary: 3 77% 48%;
     --primary-foreground: 0 0% 100%;
-    --primary-hover: 0 88% 50%;
+    --primary-hover: 3 77% 40%;
 
     /* Neutral System */
     --neutral-50: 0 0% 98%;
@@ -37,8 +37,8 @@
     --neutral-800: 220 25% 18%;
     --neutral-900: 220 39% 11%;
 
-    --corporate-red: 0 84% 60%;
-    --corporate-red-dark: 0 84% 50%;
+    --corporate-red: 3 77% 48%;
+    --corporate-red-dark: 3 77% 40%;
     --corporate-gray: 220 13% 91%;
     --corporate-dark: 222.2 84% 4.9%;
 
@@ -61,15 +61,17 @@
     /* Status Colors */
     --success: 142 76% 36%;
     --success-foreground: 0 0% 100%;
-    --warning: 38 92% 50%;
+    --warning: 41 96% 40%; /* #CA8A04 */
     --warning-foreground: 0 0% 100%;
+    --info: 221 83% 53%;
+    --info-foreground: 0 0% 100%;
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
 
     /* Borders & Inputs */
     --border: 220 13% 91%;
     --input: 220 13% 91%;
-    --ring: 0 88% 56%;
+    --ring: 3 77% 48%;
 
     /* Layout */
     --radius: 0.75rem;
@@ -129,8 +131,8 @@
     --sidebar-border: 240 3.7% 15.9%;
     --sidebar-ring: 217.2 91.2% 59.8%;
 
-    --corporate-red: 0 84% 60%;
-    --corporate-red-dark: 0 84% 50%;
+    --corporate-red: 3 77% 48%;
+    --corporate-red-dark: 3 77% 40%;
     --corporate-gray: 217.2 32.6% 17.5%;
     --corporate-dark: 210 40% 98%;
   }
@@ -171,7 +173,7 @@
 }
 
   .btn-outline {
-    @apply border border-border text-foreground hover:bg-neutral-50 font-medium px-6 py-2 rounded-lg transition-colors duration-200;
+    @apply border border-border text-foreground hover:bg-gray-50 font-medium px-6 py-2 rounded-lg transition-colors duration-200;
   }
 
   /* Floating Components */
@@ -240,7 +242,7 @@
   left: 0;
   right: 0;
   height: 2px;
-  background-color: #ef4444; /* red-500 */
+  background-color: hsl(var(--primary));
   border-radius: 1px;
 }
 
@@ -281,4 +283,269 @@
 }
 .custom-css li button{
   border-radius: 0px;
+}
+/* ==========================================================================
+   Liquid Glass (iOS 26 / macOS 26 material) — used by <LiquidGlass />
+   (src/components/ui/LiquidGlass.tsx). Variants tune a few custom properties;
+   every layer below reads them.
+     regular   balanced frost (16px) — default
+     clear     minimal blur (6px), very transparent — media/video overlays
+     prominent more opaque + stronger rim — active controls, menus, modals
+   ========================================================================== */
+@layer components {
+  .lg-glass {
+    --lg-bg: rgba(255, 255, 255, 0.12);
+    --lg-blur: 16px;
+    --lg-sat: 180%;
+    --lg-rim: 0.45;      /* sharp top-left highlight */
+    --lg-glow: 0.15;     /* soft inner glow */
+    --lg-rim-br: 0.2;    /* bottom-right rim reflection */
+    --lg-depth: 0.18;    /* outer elevation shadow */
+
+    position: relative;
+    isolation: isolate;
+    background-color: var(--lg-bg);
+    -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-sat));
+    backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-sat));
+    box-shadow:
+      inset 1px 1px 0 rgba(255, 255, 255, var(--lg-rim)),
+      inset 0 0 12px rgba(255, 255, 255, var(--lg-glow)),
+      inset -1px -1px 1px rgba(255, 255, 255, var(--lg-rim-br)),
+      0 8px 32px rgba(0, 0, 0, var(--lg-depth));
+    /* backdrop-filter is not transitioned: lists containing url() can't interpolate */
+    transition:
+      background-color 0.4s ease,
+      box-shadow 0.4s ease;
+  }
+
+  .lg-glass--regular { /* defaults above */ }
+
+  .lg-glass--clear {
+    --lg-bg: rgba(255, 255, 255, 0.06);
+    --lg-blur: 6px;
+    --lg-sat: 160%;
+    --lg-rim: 0.35;
+    --lg-glow: 0.1;
+    --lg-rim-br: 0.15;
+    --lg-depth: 0.12;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25); /* legible over moving imagery */
+  }
+
+  .lg-glass--prominent {
+    --lg-bg: rgba(255, 255, 255, 0.62);
+    --lg-blur: 24px;
+    --lg-sat: 200%;
+    --lg-rim: 0.75;
+    --lg-glow: 0.3;
+    --lg-rim-br: 0.35;
+    --lg-depth: 0.16;
+  }
+
+  /* liquid: Apple-style clear glass for bars over content (e.g. the header).
+     Small blur so the refraction filter can bend what's behind; bright rims
+     carry the "glass edge"; a soft light halo keeps dark text legible. */
+  .lg-glass--liquid {
+    --lg-bg: rgba(255, 255, 255, 0.22);
+    --lg-blur: 5px;
+    --lg-sat: 190%;
+    --lg-rim: 0.95;
+    --lg-glow: 0.4;
+    --lg-rim-br: 0.55;
+    --lg-depth: 0.14;
+    text-shadow: 0 0 10px rgba(255, 255, 255, 0.7);
+  }
+  /* curved-surface highlight: light catching the top of the glass */
+  .lg-glass--liquid::before {
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0) 38%),
+      linear-gradient(0deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0) 22%),
+      var(--lg-tint, transparent);
+  }
+
+  /* Dark mode (Tailwind `dark` class) */
+  .dark .lg-glass { --lg-bg: rgba(28, 28, 30, 0.35); --lg-rim: 0.22; --lg-glow: 0.08; --lg-rim-br: 0.1; --lg-depth: 0.4; }
+  .dark .lg-glass--clear { --lg-bg: rgba(28, 28, 30, 0.18); }
+  .dark .lg-glass--prominent { --lg-bg: rgba(28, 28, 30, 0.7); --lg-rim: 0.3; }
+  .dark .lg-glass--liquid { --lg-bg: rgba(28, 28, 30, 0.25); text-shadow: 0 0 10px rgba(0, 0, 0, 0.6); }
+
+  /* Tint overlay + pointer sheen sit between the glass and its content */
+  .lg-glass::before,
+  .lg-glass::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+  .lg-glass::before { background: var(--lg-tint, transparent); }
+  .lg-glass::after { opacity: 0; transition: opacity 0.3s ease; }
+  .lg-on-dark { text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); }
+
+  /* Chromium desktop: liquid refraction via the shared SVG filter (#liquid-glass-refraction).
+     Other browsers never get data-refract, so they keep the plain blur above. */
+  .lg-glass[data-refract] {
+    backdrop-filter: url(#liquid-glass-refraction) blur(var(--lg-blur)) saturate(var(--lg-sat));
+  }
+
+  /* interactive: sheen follows the pointer, spring scale on press */
+  .lg-interactive {
+    cursor: pointer;
+    transition:
+      color 0.2s ease,
+      background-color 0.4s ease,
+      box-shadow 0.4s ease,
+      transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .lg-interactive::after {
+    background: radial-gradient(
+      circle 140px at var(--lg-x, 50%) var(--lg-y, 50%),
+      rgba(255, 255, 255, 0.4),
+      rgba(255, 255, 255, 0) 70%
+    );
+  }
+  .lg-interactive:hover::after { opacity: 1; }
+  .lg-interactive.lg-pressed { transform: scale(0.97); transition-duration: 0.12s; }
+  .lg-interactive.lg-release { animation: lg-spring 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+  @keyframes lg-spring {
+    0% { transform: scale(0.97); }
+    55% { transform: scale(1.02); }
+    100% { transform: scale(1); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lg-interactive.lg-pressed { transform: none; }
+    .lg-interactive.lg-release { animation: none; }
+  }
+
+  /* Accessibility + old browsers: solid surface so text stays readable */
+  @media (prefers-reduced-transparency: reduce) {
+    .lg-glass { --lg-bg: rgba(255, 255, 255, 0.94); -webkit-backdrop-filter: none; backdrop-filter: none; }
+    .dark .lg-glass { --lg-bg: rgba(28, 28, 30, 0.94); }
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .lg-glass { --lg-bg: rgba(255, 255, 255, 0.92); }
+    .dark .lg-glass { --lg-bg: rgba(28, 28, 30, 0.92); }
+  }
+}
+
+/* ==========================================================================
+   Form fields: one brand focus style everywhere
+   Applies to plain <input>/<textarea>/<select> that don't set their own focus
+   classes, replacing the browser's default blue outline with the brand red.
+   Lives in the base layer, so Tailwind focus:* classes on an element still win.
+   Borderless inputs (e.g. inside a search pill) only lose the blue outline.
+   ========================================================================== */
+@layer base {
+  :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"]), textarea, select) {
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"]), textarea, select):focus {
+    outline: none;
+  }
+
+  :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"]), textarea, select):not([class*="border-0"], [class*="border-none"], [class*="border-transparent"]):focus {
+    border-color: hsl(var(--primary));
+    box-shadow: 0 0 0 3px hsl(var(--primary) / 0.15);
+  }
+
+  /* Checkboxes, radios and sliders: brand colour instead of browser blue */
+  input[type="checkbox"],
+  input[type="radio"],
+  input[type="range"] {
+    accent-color: hsl(var(--primary));
+  }
+
+  /* Buttons & links: no browser-blue box on mouse click; brand-red ring for keyboard users */
+  :is(button, a, [role="button"], [tabindex]:not([tabindex="-1"])):focus:not(:focus-visible) {
+    outline: none;
+  }
+  :is(button, a, [role="button"], [tabindex]:not([tabindex="-1"])):focus-visible {
+    outline: 2px solid hsl(var(--primary));
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  /* Keyboard focus on those small controls still needs to be visible */
+  :is(input[type="checkbox"], input[type="radio"], input[type="range"]):focus-visible {
+    outline: 2px solid hsl(var(--primary));
+    outline-offset: 2px;
+  }
+}
+
+/* ==========================================================================
+   BIGGY mascot + chat widget animations  (components/Floating/*)
+   ========================================================================== */
+.biggy { overflow: visible; }
+.biggy .biggy-body { transform-box: fill-box; transform-origin: 50% 100%; animation: biggy-bob 3.2s ease-in-out infinite; }
+.biggy--still .biggy-body { animation: none; }
+.biggy .biggy-bow { transform-box: fill-box; transform-origin: 50% 90%; animation: biggy-bow 2.6s ease-in-out infinite; }
+.biggy .biggy-eyes { transform-box: fill-box; transform-origin: 50% 50%; animation: biggy-blink 4.5s infinite; }
+.biggy--thinking .biggy-pupils { animation: biggy-glance 1.2s ease-in-out infinite alternate; }
+.biggy--happy .biggy-body { animation: biggy-hop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) 2; }
+
+@keyframes biggy-bob   { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.5px); } }
+@keyframes biggy-bow   { 0%, 100% { transform: rotate(0deg); } 25% { transform: rotate(-7deg); } 75% { transform: rotate(7deg); } }
+@keyframes biggy-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+@keyframes biggy-glance { from { transform: translate(-0.8px, -1.2px); } to { transform: translate(0.8px, -1.2px); } }
+@keyframes biggy-hop   { 0%, 100% { transform: translateY(0) scale(1); } 40% { transform: translateY(-4px) scale(1.04, 0.97); } 70% { transform: translateY(0) scale(0.98, 1.03); } }
+
+/* Launcher: soft red glow pulse + a periodic "hello" wiggle */
+.biggy-launcher:not([aria-expanded="true"]) { animation: biggy-glow 2.8s ease-in-out infinite, biggy-wave 6s ease-in-out 3s infinite; }
+.biggy-launcher:hover { transform: translateY(-2px) scale(1.06); }
+.biggy-launcher:active { transform: scale(0.94); }
+@keyframes biggy-glow { 0%, 100% { box-shadow: 0 6px 18px rgba(218, 37, 28, 0.18), 0 0 0 0 rgba(218, 37, 28, 0.25); } 50% { box-shadow: 0 6px 18px rgba(218, 37, 28, 0.18), 0 0 0 10px rgba(218, 37, 28, 0); } }
+@keyframes biggy-wave { 0%, 88%, 100% { rotate: 0deg; } 91% { rotate: -12deg; } 94% { rotate: 10deg; } 97% { rotate: -6deg; } }
+.biggy-pop { animation: biggy-pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
+@keyframes biggy-pop { from { transform: scale(0.4) rotate(-20deg); opacity: 0; } to { transform: scale(1) rotate(0); opacity: 1; } }
+
+/* Teaser bubble + chat window open from the bottom-right corner */
+.biggy-teaser { transform-origin: 100% 100%; animation: biggy-in 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.biggy-window { transform-origin: 100% 100%; animation: biggy-in 0.4s cubic-bezier(0.34, 1.3, 0.64, 1) both; }
+@keyframes biggy-in { from { opacity: 0; transform: translateY(16px) scale(0.85); } to { opacity: 1; transform: none; } }
+
+/* Messages slide in from their side; quick replies fade up one by one */
+.biggy-msg { animation: biggy-msg-in 0.35s ease-out both; }
+.biggy-msg--user { animation-name: biggy-msg-in-user; }
+@keyframes biggy-msg-in      { from { opacity: 0; transform: translate(-10px, 6px); } to { opacity: 1; transform: none; } }
+@keyframes biggy-msg-in-user { from { opacity: 0; transform: translate(10px, 6px); } to { opacity: 1; transform: none; } }
+.biggy-chip { animation: biggy-chip-in 0.3s ease-out both; }
+@keyframes biggy-chip-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* Typing dots */
+.biggy-dot { width: 7px; height: 7px; border-radius: 9999px; background: #DA251C; opacity: 0.35; animation: biggy-dot 1s ease-in-out infinite; }
+@keyframes biggy-dot { 0%, 60%, 100% { transform: translateY(0); opacity: 0.35; } 30% { transform: translateY(-4px); opacity: 1; } }
+
+/* Online dot */
+.biggy-online { animation: biggy-online 2s ease-in-out infinite; }
+@keyframes biggy-online { 0%, 100% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.6); } 50% { box-shadow: 0 0 0 5px rgba(37, 211, 102, 0); } }
+
+/* WhatsApp button: expanding ring pulse + gentle wobble every few seconds */
+.wa-float { transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease; animation: wa-wobble 5s ease-in-out 1.5s infinite; }
+.wa-float::before,
+.wa-float::after { content: ""; position: absolute; inset: 0; border-radius: 9999px; background: #25D366; z-index: 0; animation: wa-ring 2.4s ease-out infinite; }
+.wa-float::after { animation-delay: 1.2s; }
+.wa-float:hover { transform: translateY(-2px) scale(1.08); }
+.wa-float:active { transform: scale(0.94); }
+@keyframes wa-ring   { from { transform: scale(1); opacity: 0.45; } to { transform: scale(1.7); opacity: 0; } }
+@keyframes wa-wobble { 0%, 86%, 100% { rotate: 0deg; } 89% { rotate: -14deg; } 92% { rotate: 12deg; } 95% { rotate: -8deg; } 98% { rotate: 4deg; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .biggy *, .biggy-launcher, .biggy-pop, .biggy-teaser, .biggy-window, .biggy-msg, .biggy-chip,
+  .biggy-dot, .biggy-online, .wa-float, .wa-float::before, .wa-float::after { animation: none !important; }
+}
+
+/* ==========================================================================
+   Checkbox (components/ui/checkbox.tsx): box pops, tick draws itself
+   ========================================================================== */
+.ui-checkbox[data-state="checked"],
+.ui-checkbox[data-state="indeterminate"] { animation: ui-checkbox-pop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.ui-checkbox-mark { stroke-dasharray: 16; stroke-dashoffset: 16; animation: ui-checkbox-draw 0.25s ease-out 0.06s forwards; }
+@keyframes ui-checkbox-pop  { 0% { transform: scale(0.8); } 100% { transform: scale(1); } }
+@keyframes ui-checkbox-draw { to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .ui-checkbox[data-state] { animation: none; }
+  .ui-checkbox-mark { animation: none; stroke-dashoffset: 0; }
 }

@@ -57,11 +57,11 @@ export const ProductRequestDetailsModal: React.FC<ProductRequestDetailsModalProp
   const getUrgencyStyles = (urgency: string) => {
     switch (urgency) {
       case 'High':
-        return 'bg-red-100 text-red-700';
+        return 'bg-brand-100 text-brand-700';
       case 'Normal':
-        return 'bg-blue-100 text-blue-700';
+        return 'bg-info-100 text-info-700';
       case 'Low':
-        return 'bg-green-100 text-green-700';
+        return 'bg-success-100 text-success-700';
       default:
         return 'bg-gray-100 text-gray-700';
     }
@@ -84,8 +84,8 @@ export const ProductRequestDetailsModal: React.FC<ProductRequestDetailsModalProp
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto p-0">
-        <DialogHeader className="px-6 pt-6 pb-4 border-b sticky top-0 bg-white z-10">
+      <DialogContent layout="sections" className="max-w-3xl p-0">
+        <DialogHeader className="px-6 pt-6 pb-4 border-b sticky top-0 bg-white z-10 shrink-0 pr-12">
           <div className="flex items-center justify-between">
             <div>
               <DialogTitle className="text-xl font-bold text-gray-900">
@@ -99,7 +99,7 @@ export const ProductRequestDetailsModal: React.FC<ProductRequestDetailsModalProp
               <X className="w-5 h-5" />
             </button>
           </div>
-        </DialogHeader>
+        </DialogHeader><div data-dialog-body="" className="flex-1 min-h-0 overflow-y-auto">
 
         <div className="px-6 py-6 space-y-6">
           {/* Request Information & Client Information */}
@@ -222,9 +222,10 @@ export const ProductRequestDetailsModal: React.FC<ProductRequestDetailsModalProp
         </div>
 
         {/* Footer Actions */}
-        <div className="px-6 py-4 border-t bg-gray-50 flex gap-3 sticky bottom-0">
+        </div>
+<div className="flex gap-3 shrink-0 flex-wrap items-center justify-end px-6 py-4 border-t bg-gray-50/70">
           <Button
-            className="flex-1 bg-red-600 hover:bg-red-700 text-white"
+            className="flex-1 bg-brand-600 hover:bg-brand-700 text-white"
             onClick={handleApprove}
           >
             Approve

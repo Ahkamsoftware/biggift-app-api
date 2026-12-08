@@ -38,7 +38,7 @@ export const MetricCard: React.FC<MetricCardProps> = ({ metric }) => {
       </div>
 
       {metric.trend !== undefined && (
-        <div className={`flex items-center space-x-1 ${hasPositiveTrend ? 'text-green-600' : 'text-red-600'}`}>
+        <div className={`flex items-center space-x-1 ${hasPositiveTrend ? 'text-success-600' : 'text-brand-600'}`}>
           {hasPositiveTrend ? (
             <TrendingUp className="w-4 h-4" />
           ) : (

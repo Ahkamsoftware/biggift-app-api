@@ -102,7 +102,7 @@ export default function BulkUploadModal({ isOpen, onClose }: BulkUploadModalProp
                 <Button
                   onClick={handleDownloadTemplate}
                   variant="outline"
-                  className="w-full mt-4 border-red-200 text-red-700 hover:bg-red-50"
+                  className="w-full mt-4 border-brand-100 text-brand-700 hover:bg-brand-50"
                 >
                   <Download className="w-4 h-4 mr-2" />
                   Download Template
@@ -135,7 +135,7 @@ export default function BulkUploadModal({ isOpen, onClose }: BulkUploadModalProp
                   <Button
                     type="submit"
                     disabled={!file || loading}
-                    className="w-full mt-4 bg-red-600 hover:bg-red-700 text-white font-semibold"
+                    className="w-full mt-4 bg-brand-600 hover:bg-brand-700 text-white font-semibold"
                   >
                     {loading ? (
                       <>
@@ -153,28 +153,28 @@ export default function BulkUploadModal({ isOpen, onClose }: BulkUploadModalProp
 
           {/* Results Summary Box */}
           {bulkUploadResult && (
-            <Card className="border-green-100 bg-green-50/20">
+            <Card className="border-success-100 bg-success-50/20">
               <CardContent className="p-6 space-y-4">
-                <div className="flex items-center gap-2 text-green-800 font-bold">
-                  <CheckCircle2 className="h-5 w-5 text-green-600" />
+                <div className="flex items-center gap-2 text-success-800 font-bold">
+                  <CheckCircle2 className="h-5 w-5 text-success-600" />
                   <span>Bulk Upload Completed</span>
                 </div>
 
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-center">
                   <div className="bg-white border rounded-lg p-3">
-                    <p className="text-[10px] text-gray-500 uppercase font-semibold">Total Rows</p>
+                    <p className="text-xs text-gray-500 uppercase font-semibold">Total Rows</p>
                     <p className="text-lg font-bold text-gray-900">{bulkUploadResult.total_rows}</p>
                   </div>
                   <div className="bg-white border rounded-lg p-3">
-                    <p className="text-[10px] text-green-600 uppercase font-semibold">Successful</p>
-                    <p className="text-lg font-bold text-green-700">{bulkUploadResult.successful}</p>
+                    <p className="text-xs text-success-600 uppercase font-semibold">Successful</p>
+                    <p className="text-lg font-bold text-success-700">{bulkUploadResult.successful}</p>
                   </div>
                   <div className="bg-white border rounded-lg p-3">
-                    <p className="text-[10px] text-red-500 uppercase font-semibold">Failed</p>
-                    <p className="text-lg font-bold text-red-600">{bulkUploadResult.failed}</p>
+                    <p className="text-xs text-destructive uppercase font-semibold">Failed</p>
+                    <p className="text-lg font-bold text-destructive">{bulkUploadResult.failed}</p>
                   </div>
                   <div className="bg-white border rounded-lg p-3">
-                    <p className="text-[10px] text-gray-500 uppercase font-semibold">Skipped</p>
+                    <p className="text-xs text-gray-500 uppercase font-semibold">Skipped</p>
                     <p className="text-lg font-bold text-gray-700">{bulkUploadResult.skipped}</p>
                   </div>
                 </div>
@@ -182,13 +182,13 @@ export default function BulkUploadModal({ isOpen, onClose }: BulkUploadModalProp
                 {/* Display detailed errors if any failed */}
                 {bulkUploadResult.failed_employees && bulkUploadResult.failed_employees.length > 0 && (
                   <div className="space-y-2 pt-2">
-                    <div className="flex items-center gap-1.5 text-xs text-red-700 font-bold uppercase">
-                      <AlertCircle className="h-4 w-4 text-red-600" />
+                    <div className="flex items-center gap-1.5 text-xs text-brand-700 font-bold uppercase">
+                      <AlertCircle className="h-4 w-4 text-brand-600" />
                       <span>Validation Errors Log ({bulkUploadResult.failed_employees.length})</span>
                     </div>
-                    <div className="border border-red-100 rounded-lg bg-white overflow-hidden max-h-[200px] overflow-y-auto">
+                    <div className="border border-brand-100 rounded-lg bg-white overflow-hidden max-h-[200px] overflow-y-auto">
                       <table className="w-full text-xs text-left">
-                        <thead className="bg-red-50 text-red-800 border-b">
+                        <thead className="bg-brand-50 text-brand-700 border-b">
                           <tr>
                             <th className="px-3 py-2 font-semibold">Row</th>
                             <th className="px-3 py-2 font-semibold">Email</th>
@@ -198,10 +198,10 @@ export default function BulkUploadModal({ isOpen, onClose }: BulkUploadModalProp
                         </thead>
                         <tbody className="divide-y divide-gray-100 text-gray-700">
                           {bulkUploadResult.failed_employees.map((err, idx) => (
-                            <tr key={idx} className="hover:bg-red-50/20">
+                            <tr key={idx} className="hover:bg-destructive/5">
                               <td className="px-3 py-2 font-semibold">{err.row_number}</td>
                               <td className="px-3 py-2">{err.email || 'N/A'}</td>
-                              <td className="px-3 py-2 font-mono text-[10px] text-red-600 font-semibold">{err.field || 'General'}</td>
+                              <td className="px-3 py-2 font-mono text-xs text-brand-600 font-semibold">{err.field || 'General'}</td>
                               <td className="px-3 py-2 text-xs">{err.message}</td>
                             </tr>
                           ))}
@@ -215,9 +215,9 @@ export default function BulkUploadModal({ isOpen, onClose }: BulkUploadModalProp
           )}
 
           {uploadError && (
-            <Card className="border-red-100 bg-red-50/30 p-4 text-center">
-              <CardContent className="p-0 flex items-center justify-center gap-2 text-red-800 text-xs font-semibold">
-                <AlertCircle className="h-4 w-4 text-red-600" />
+            <Card className="border-destructive/30 bg-destructive/5 p-4 text-center">
+              <CardContent className="p-0 flex items-center justify-center gap-2 text-destructive text-xs font-semibold">
+                <AlertCircle className="h-4 w-4 text-destructive" />
                 <span>{uploadError}</span>
               </CardContent>
             </Card>

@@ -15,7 +15,7 @@ const ClearFilter: React.FC = () => {
       variant="outline"
       size="lg"
       onClick={() => dispatch(clearFilters())}
-      className="w-full justify-center gap-2 rounded-2xl border-gray-200 shadow-sm"
+      className="w-full justify-center gap-2 rounded-2xl border-gray-200 shadow-sm whitespace-nowrap"
     >
       <Filter className="h-4 w-4" />
       Clear Filter

@@ -10,7 +10,7 @@ const FeatureCard: React.FC<FeatureCardProps> = ({ title, description }) => {
   return (
     <div className="bg-card border border-border rounded-xl p-8 text-center hover:shadow-lg transition-all duration-300 hover:scale-105 relative">
       {/* Icon wrapper */}
-      <div className="flex items-center justify-center w-16 h-16 mx-auto rounded-full bg-red-100 text-red-500 shadow-lg mb-6">
+      <div className="flex items-center justify-center w-16 h-16 mx-auto rounded-full bg-brand-100 text-brand-600 shadow-lg mb-6">
         <Heart className="w-8 h-8" />
       </div>
 

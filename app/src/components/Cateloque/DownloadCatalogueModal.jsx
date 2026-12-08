@@ -82,10 +82,10 @@ export default function DownloadCatalogueModal({ open, onClose, onSubmit }) {
                 onChange={handleChange}
                 onBlur={handleBlur}
                 placeholder="Enter your name"
-                className={`w-full px-4 py-2 rounded-lg border ${errors.name && touched.name ? "border-red-500" : "border-gray-200"}`}
+                className={`w-full px-4 py-2 rounded-lg border ${errors.name && touched.name ? "border-destructive" : "border-gray-200"}`}
                 required
               />
-              {errors.name && touched.name && <div className="text-xs text-red-500">{errors.name}</div>}
+              {errors.name && touched.name && <div className="text-xs text-destructive">{errors.name}</div>}
             </div>
             <div>
               <label className="block font-semibold mb-1">Email Address *</label>
@@ -96,10 +96,10 @@ export default function DownloadCatalogueModal({ open, onClose, onSubmit }) {
                 onChange={handleChange}
                 onBlur={handleBlur}
                 placeholder="Enter your email"
-                className={`w-full px-4 py-2 rounded-lg border ${errors.email && touched.email ? "border-red-500" : "border-gray-200"}`}
+                className={`w-full px-4 py-2 rounded-lg border ${errors.email && touched.email ? "border-destructive" : "border-gray-200"}`}
                 required
               />
-              {errors.email && touched.email && <div className="text-xs text-red-500">{errors.email}</div>}
+              {errors.email && touched.email && <div className="text-xs text-destructive">{errors.email}</div>}
             </div>
             <div>
               <label className="block font-semibold mb-1">Phone Number *</label>
@@ -109,10 +109,10 @@ export default function DownloadCatalogueModal({ open, onClose, onSubmit }) {
                 onChange={handleChange}
                 onBlur={handleBlur}
                 placeholder="Enter phone number"
-                className={`w-full px-4 py-2 rounded-lg border ${errors.phone && touched.phone ? "border-red-500" : "border-gray-200"}`}
+                className={`w-full px-4 py-2 rounded-lg border ${errors.phone && touched.phone ? "border-destructive" : "border-gray-200"}`}
                 required
               />
-              {errors.phone && touched.phone && <div className="text-xs text-red-500">{errors.phone}</div>}
+              {errors.phone && touched.phone && <div className="text-xs text-destructive">{errors.phone}</div>}
             </div>
             <div>
               <label className="block font-semibold mb-1">Company Name *</label>
@@ -122,10 +122,10 @@ export default function DownloadCatalogueModal({ open, onClose, onSubmit }) {
                 onChange={handleChange}
                 onBlur={handleBlur}
                 placeholder="Enter company name"
-                className={`w-full px-4 py-2 rounded-lg border ${errors.company && touched.company ? "border-red-500" : "border-gray-200"}`}
+                className={`w-full px-4 py-2 rounded-lg border ${errors.company && touched.company ? "border-destructive" : "border-gray-200"}`}
                 required
               />
-              {errors.company && touched.company && <div className="text-xs text-red-500">{errors.company}</div>}
+              {errors.company && touched.company && <div className="text-xs text-destructive">{errors.company}</div>}
             </div>
           </div>
           <div>
@@ -143,7 +143,7 @@ export default function DownloadCatalogueModal({ open, onClose, onSubmit }) {
           <button
             type="submit"
             disabled={submitting}
-            className="mt-3 w-full bg-red-500 text-white py-3 rounded-lg font-semibold text-base flex items-center justify-center gap-2 shadow-md hover:bg-[#e13b53] transition"
+            className="mt-3 w-full bg-brand-600 text-white py-3 rounded-lg font-semibold text-base flex items-center justify-center gap-2 shadow-md hover:bg-brand-600 transition"
           >
             <Download size={20} /> Download PDF Catalogue
           </button>

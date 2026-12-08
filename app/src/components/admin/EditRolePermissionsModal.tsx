@@ -68,8 +68,8 @@ const EditRolePermissionsModal: React.FC<EditRolePermissionsModalProps> = ({
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-md">
-        <DialogHeader className="flex flex-row items-center justify-between border-b pb-4">
+      <DialogContent layout="sections" className="max-w-md">
+        <DialogHeader className="flex flex-row items-center justify-between border-b pb-4 shrink-0 pr-12 px-6 pt-6">
           <div>
             <DialogTitle className="text-lg font-semibold">
               Edit Role Permissions: {role.name}
@@ -79,7 +79,7 @@ const EditRolePermissionsModal: React.FC<EditRolePermissionsModalProps> = ({
             </p>
           </div>
          
-        </DialogHeader>
+        </DialogHeader><div data-dialog-body="" className="flex-1 min-h-0 overflow-y-auto px-6 py-5">
 
         <div className="mt-4">
           <div className="flex justify-between items-center mb-4 pb-2 border-b">
@@ -104,7 +104,7 @@ const EditRolePermissionsModal: React.FC<EditRolePermissionsModalProps> = ({
                       id={permission.name}
                       checked={permissions[permission.id] || false}
                       onCheckedChange={() => handleTogglePermission(permission.id)}
-                      className="data-[state=checked]:bg-blue-600"
+                      className="data-[state=checked]:bg-brand-600"
                     />
                     <label
                       htmlFor={permission.name}
@@ -118,14 +118,15 @@ const EditRolePermissionsModal: React.FC<EditRolePermissionsModalProps> = ({
             </div>
           ))}
 
-          <button
+          
+        </div>
+      </div>
+<div className="shrink-0 flex flex-wrap items-center justify-end gap-3 px-6 py-4 border-t bg-gray-50/70"><button
             onClick={handleSave}
-            className="w-full bg-red-600 hover:bg-red-700 text-white py-2.5 rounded-md font-medium mt-4"
+            className="w-full bg-brand-600 hover:bg-brand-700 text-white py-2.5 rounded-md font-medium mt-4"
           >
             Save Changes
-          </button>
-        </div>
-      </DialogContent>
+          </button></div></DialogContent>
     </Dialog>
   );
 };

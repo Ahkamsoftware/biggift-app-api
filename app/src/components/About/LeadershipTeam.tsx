@@ -50,7 +50,7 @@ const LeadershipTeam: React.FC<LeadershipTeamProps> = ({ leadership }) => {
               </h3>
 
               {/* Role */}
-              <p className="text-red-500 font-semibold mb-3">{leader.role}</p>
+              <p className="text-brand-600 font-semibold mb-3">{leader.role}</p>
 
               {/* Bio */}
               <p className="text-gray-600 text-sm leading-relaxed">

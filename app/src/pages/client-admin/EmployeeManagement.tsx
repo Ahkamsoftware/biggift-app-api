@@ -112,13 +112,13 @@ export default function EmployeeManagement() {
       </div>
 
       {/* Tabs */}
-      <div className="bg-[#FFE9E9] rounded-[16px] p-1">
+      <div className="bg-brand-100 rounded-[16px] p-1">
         <div className="grid grid-cols-2 gap-1">
           <button
             onClick={() => setActiveTab('single')}
             className={`py-3 px-6 rounded-[12px] font-semibold text-base transition-all ${
               activeTab === 'single'
-                ? 'bg-[#DA251C] text-white'
+                ? 'bg-brand-600 text-white'
                 : 'bg-transparent text-gray-700 hover:text-gray-900'
             }`}
           >
@@ -128,7 +128,7 @@ export default function EmployeeManagement() {
             onClick={() => setActiveTab('bulk')}
             className={`py-3 px-6 rounded-[12px] font-semibold text-base transition-all ${
               activeTab === 'bulk'
-                ? 'bg-[#DA251C] text-white'
+                ? 'bg-brand-600 text-white'
                 : 'bg-transparent text-gray-700 hover:text-gray-900'
             }`}
           >
@@ -157,7 +157,7 @@ export default function EmployeeManagement() {
                     value={formData.fullName}
                     onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
                     placeholder="Enter full name"
-                    className="bg-[#ECF2F9] border-gray-200 h-12"
+                    className="bg-surface border-gray-200 h-12"
                   />
                 </div>
 
@@ -171,7 +171,7 @@ export default function EmployeeManagement() {
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                     placeholder="Enter email address"
-                    className="bg-[#ECF2F9] border-gray-200 h-12"
+                    className="bg-surface border-gray-200 h-12"
                   />
                 </div>
 
@@ -184,7 +184,7 @@ export default function EmployeeManagement() {
                     value={formData.phone}
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                     placeholder="Enter phone number"
-                    className="bg-[#ECF2F9] border-gray-200 h-12"
+                    className="bg-surface border-gray-200 h-12"
                   />
                 </div>
 
@@ -197,7 +197,7 @@ export default function EmployeeManagement() {
                     value={formData.department}
                     onChange={(e) => setFormData({ ...formData, department: e.target.value })}
                     placeholder="e.g., Engineering, Marketing"
-                    className="bg-[#ECF2F9] border-gray-200 h-12"
+                    className="bg-surface border-gray-200 h-12"
                   />
                 </div>
               </div>
@@ -207,7 +207,7 @@ export default function EmployeeManagement() {
                 <Button 
                   onClick={handleAddEmployee}
                   disabled={loading}
-                  className="bg-red-600 hover:bg-red-700 h-12 px-8 font-semibold"
+                  className="bg-brand-600 hover:bg-brand-700 h-12 px-8 font-semibold"
                 >
                   {loading ? 'Adding...' : 'Add Employee'}
                 </Button>
@@ -281,7 +281,7 @@ export default function EmployeeManagement() {
                   <Button
                     onClick={handleBulkUpload}
                     disabled={loading}
-                    className="bg-red-600 hover:bg-red-700 h-12 px-8 font-semibold"
+                    className="bg-brand-600 hover:bg-brand-700 h-12 px-8 font-semibold"
                   >
                     {loading ? 'Uploading & Processing...' : 'Upload and Import'}
                   </Button>

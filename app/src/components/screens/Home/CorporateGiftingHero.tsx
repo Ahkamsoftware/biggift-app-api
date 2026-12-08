@@ -67,7 +67,7 @@ export function CorporateGiftingHero({
 
   
   return (
-    <section className={cn("bg-white py-16 px-4 sm:px-6 lg:px-8", className)}>
+    <section className={cn("bg-white py-16 px-4 sm:px-6 lg:px-8 overflow-hidden", className)}>
       <div className="mx-auto max-w-7xl mt-16">
          <HeroBadge {...badge} />
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-2">
@@ -76,7 +76,7 @@ export function CorporateGiftingHero({
            
             <HeroHeading {...heading} />
             {/* Divider */}
-            <div className="h-[3px] w-full bg-gradient-to-r from-red-600 via-red-300 to-pink-50" />
+            <div className="h-[3px] w-full bg-gradient-to-r from-brand-600 via-brand-600 to-pink-50" />
 
             <HeroDescription {...description} />
             <HeroActions {...actions} />
@@ -87,7 +87,7 @@ export function CorporateGiftingHero({
                   value: "500+",
                   label: "Happy Clients",
                   color: "red",
-                  badge: <div className="h-3 w-3 rounded-full bg-green-500" />, // green dot
+                  badge: <div className="h-3 w-3 rounded-full bg-success-600" />, // green dot
                 },
                 {
                   icon: Gift,

@@ -42,19 +42,19 @@ export const ProductTabs = ({
         <TabsList className="inline-flex w-auto bg-transparent border-b border-gray-200 rounded-none h-auto p-0 gap-0">
           <TabsTrigger 
             value="description" 
-            className="data-[state=active]:bg-transparent data-[state=active]:border-b-2 data-[state=active]:border-red-500 data-[state=active]:text-red-500 border-b-2 border-transparent pb-3 pt-3 px-6 rounded-none font-medium text-gray-600 hover:text-gray-900 transition-colors"
+            className="data-[state=active]:bg-transparent data-[state=active]:border-b-2 data-[state=active]:border-brand-600 data-[state=active]:text-brand-600 border-b-2 border-transparent pb-3 pt-3 px-6 rounded-none font-medium text-gray-600 hover:text-gray-900 transition-colors"
           >
             Description
           </TabsTrigger>
           <TabsTrigger 
             value="specifications"
-            className="data-[state=active]:bg-transparent data-[state=active]:border-b-2 data-[state=active]:border-red-500 data-[state=active]:text-red-500 border-b-2 border-transparent pb-3 pt-3 px-6 rounded-none font-medium text-gray-600 hover:text-gray-900 transition-colors"
+            className="data-[state=active]:bg-transparent data-[state=active]:border-b-2 data-[state=active]:border-brand-600 data-[state=active]:text-brand-600 border-b-2 border-transparent pb-3 pt-3 px-6 rounded-none font-medium text-gray-600 hover:text-gray-900 transition-colors"
           >
             Specifications
           </TabsTrigger>
           <TabsTrigger 
             value="branding"
-            className="data-[state=active]:bg-transparent data-[state=active]:border-b-2 data-[state=active]:border-red-500 data-[state=active]:text-red-500 border-b-2 border-transparent pb-3 pt-3 px-6 rounded-none font-medium text-gray-600 hover:text-gray-900 transition-colors"
+            className="data-[state=active]:bg-transparent data-[state=active]:border-b-2 data-[state=active]:border-brand-600 data-[state=active]:text-brand-600 border-b-2 border-transparent pb-3 pt-3 px-6 rounded-none font-medium text-gray-600 hover:text-gray-900 transition-colors"
           >
             Branding Areas
           </TabsTrigger>

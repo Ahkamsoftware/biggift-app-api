@@ -18,7 +18,7 @@ const TabNavigation: React.FC<TabNavigationProps> = ({ activeTab, onTabChange })
 
   return (
     <Tabs value={activeTab} onValueChange={onTabChange}>
-      <TabsList className="grid w-full grid-cols-5 bg-[#FFE8E8]">
+      <TabsList className="grid w-full grid-cols-5 bg-brand-100">
         {tabs.map((tab) => {
           // const Icon = tab.icon;
           return (

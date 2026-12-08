@@ -154,7 +154,7 @@ const Register = () => {
         <CardFooter className="text-center">
           <div className="text-sm text-gray-600">
             Already have an account?{" "}
-            <Link to="/user-login" className="text-blue-600 hover:text-blue-700 font-medium">
+            <Link to="/user-login" className="text-brand-600 hover:text-brand-700 font-medium">
               Login here
             </Link>
           </div>

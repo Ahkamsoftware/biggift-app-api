@@ -80,9 +80,9 @@ export const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="max-w-[1100px] p-0">
+      <DialogContent layout="sections" className="max-w-[1100px] p-0">
         {/* Header */}
-        <div className="px-8 py-6 border-b">
+        <div className="px-8 py-6 border-b shrink-0 pr-12">
           <div className="flex items-start justify-between">
             <div>
               <h2 className="text-2xl font-bold text-gray-900">
@@ -94,18 +94,18 @@ export const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({
             </div>
           
           </div>
-        </div>
+        </div><div data-dialog-body="" className="flex-1 min-h-0 overflow-y-auto">
 
         {/* Content */}
         <div className="px-8 py-6">
           {/* Updated Tabs - Fixed Border Radius */}
-          <div className="bg-[#FFE9E9] rounded-[16px] p-1 mb-6">
+          <div className="bg-brand-100 rounded-[16px] p-1 mb-6">
             <div className="grid grid-cols-2 gap-1">
               <button
                 onClick={() => setActiveTab('single')}
                 className={`py-3 px-6 rounded-[12px] font-semibold text-base transition-all ${
                   activeTab === 'single'
-                    ? 'bg-[#DA251C] text-white'
+                    ? 'bg-brand-600 text-white'
                     : 'bg-transparent text-gray-700 hover:text-gray-900'
                 }`}
               >
@@ -115,7 +115,7 @@ export const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({
                 onClick={() => setActiveTab('bulk')}
                 className={`py-3 px-6 rounded-[12px] font-semibold text-base transition-all ${
                   activeTab === 'bulk'
-                    ? 'bg-[#DA251C] text-white'
+                    ? 'bg-brand-600 text-white'
                     : 'bg-transparent text-gray-700 hover:text-gray-900'
                 }`}
               >
@@ -135,7 +135,7 @@ export const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({
                   </label>
                   <Input
                     placeholder="Enter Full Name"
-                    className="bg-[#ECF2F9] border-gray-200 h-12"
+                    className="bg-surface border-gray-200 h-12"
                     value={formData.fullName}
                     onChange={(e) =>
                       setFormData({ ...formData, fullName: e.target.value })
@@ -151,7 +151,7 @@ export const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({
                   <Input
                     type="email"
                     placeholder="Enter email id"
-                    className="bg-[#ECF2F9] border-gray-200 h-12"
+                    className="bg-surface border-gray-200 h-12"
                     value={formData.email}
                     onChange={(e) =>
                       setFormData({ ...formData, email: e.target.value })
@@ -168,7 +168,7 @@ export const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({
                   </label>
                   <Input
                     placeholder="Enter Mobile Number"
-                    className="bg-[#ECF2F9] border-gray-200 h-12"
+                    className="bg-surface border-gray-200 h-12"
                     value={formData.mobileNumber}
                     onChange={(e) =>
                       setFormData({ ...formData, mobileNumber: e.target.value })
@@ -183,7 +183,7 @@ export const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({
                   </label>
                   <Input
                     placeholder="Enter Department"
-                    className="bg-[#ECF2F9] border-gray-200 h-12"
+                    className="bg-surface border-gray-200 h-12"
                     value={formData.department}
                     onChange={(e) =>
                       setFormData({ ...formData, department: e.target.value })
@@ -276,24 +276,25 @@ export const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({
           )}
 
           {/* Action Buttons */}
-          <div className="grid grid-cols-2 gap-4 pt-6 border-t mt-6">
+          
+        </div>
+      </div>
+<div className="grid grid-cols-2 gap-4 shrink-0 gap-3 px-8 py-4 border-t bg-gray-50/70">
             <Button
               onClick={handleClose}
               variant="outline"
-              className="w-full h-14 text-base font-semibold text-red-600 border-2 border-red-600 hover:bg-red-50"
+              className="w-full h-14 text-base font-semibold text-brand-600 border-2 border-brand-600 hover:bg-brand-50"
             >
               Cancel
             </Button>
             <Button
               onClick={handleSave}
               disabled={activeTab === 'bulk' && !csvFile}
-              className="w-full bg-red-600 hover:bg-red-700 text-white h-14 text-base font-semibold disabled:bg-gray-300 disabled:cursor-not-allowed"
+              className="w-full bg-brand-600 hover:bg-brand-700 text-white h-14 text-base font-semibold disabled:bg-gray-300 disabled:cursor-not-allowed"
             >
               {activeTab === 'single' ? 'Add Employee' : 'Add Employees'}
             </Button>
-          </div>
-        </div>
-      </DialogContent>
+          </div></DialogContent>
     </Dialog>
   );
 };

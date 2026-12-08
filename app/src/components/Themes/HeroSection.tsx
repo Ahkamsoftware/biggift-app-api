@@ -5,23 +5,23 @@ const HeroSection: React.FC = () => {
 
 
   return (
-    <section className="bg-[#FFF6F6] relative overflow-hidden py-16 px-2">
+    <section className="bg-brand-50 relative overflow-hidden py-16 px-2">
       {/* Decorative floating icons */}
       <div className="absolute inset-0 pointer-events-none">
         <Gift
-          className="absolute top-10 left-5 w-12 h-12 opacity-60 text-red-500"
+          className="absolute top-10 left-5 w-12 h-12 opacity-60 text-brand-600"
           
         />
         <Sparkles
-          className="absolute top-20 right-8 w-10 h-10 opacity-50 text-red-500"
+          className="absolute top-20 right-8 w-10 h-10 opacity-50 text-brand-600"
           
         />
         <Heart
-          className="absolute bottom-12 left-12 w-8 h-8 opacity-40 text-red-500"
+          className="absolute bottom-12 left-12 w-8 h-8 opacity-40 text-brand-600"
         
         />
         <Gift
-          className="absolute bottom-20 right-16 w-14 h-14 opacity-30  text-red-500"
+          className="absolute bottom-20 right-16 w-14 h-14 opacity-30  text-brand-600"
         
         />
       </div>

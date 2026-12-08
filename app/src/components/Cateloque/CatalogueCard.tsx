@@ -45,7 +45,7 @@ const CatalogueCard: React.FC<CatalogueCardProps> = ({ catalogue }) => {
           </div>
           <div className="flex gap-2">
             {catalogue.is_featured && (
-              <span className="bg-red-500 text-white text-xs px-3 py-1 rounded-lg font-bold shadow">
+              <span className="bg-brand-600 text-white text-xs px-3 py-1 rounded-lg font-bold shadow">
                 Featured
               </span>
             )}
@@ -53,7 +53,7 @@ const CatalogueCard: React.FC<CatalogueCardProps> = ({ catalogue }) => {
         </div>
       </div>
       <div className="p-5 flex flex-col gap-2 flex-grow">
-        <h3 className="text-[1.15rem] font-semibold">{catalogue.title}</h3>
+        <h3 className="text-lg font-semibold">{catalogue.title}</h3>
         {catalogue.description && (
           <p className="text-sm text-gray-600 line-clamp-2">{catalogue.description}</p>
         )}
@@ -92,14 +92,14 @@ const CatalogueCard: React.FC<CatalogueCardProps> = ({ catalogue }) => {
 
         {/* Price range */}
         {catalogue.price_range && (
-          <div className="text-base font-bold text-red-600 mt-3">{catalogue.price_range}</div>
+          <div className="text-base font-bold text-brand-600 mt-3">{catalogue.price_range}</div>
         )}
 
         {/* Button */}
         <div className="mt-auto">
           <button
             onClick={() => setOpen(true)}
-            className="mt-4 w-full flex items-center justify-center gap-2 bg-red-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-red-700 transition-all active:scale-[0.98]"
+            className="mt-4 w-full flex items-center justify-center gap-2 bg-brand-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-brand-700 transition-all active:scale-[0.98]"
           >
             <Download size={20} /> Download Catalogue
           </button>

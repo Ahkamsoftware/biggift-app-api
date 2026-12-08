@@ -26,7 +26,7 @@ const CartItemRow = ({ item, onUpdateQuantity, onRemove }: CartItemRowProps) => 
           className="w-16 h-16 object-cover rounded-lg border bg-muted"
         />
         {item.customizationFee > 0 && (
-          <span className="absolute -top-2 -left-2 bg-corporate-red text-white text-[10px] px-1.5 py-0.5 rounded-full font-bold shadow-sm">
+          <span className="absolute -top-2 -left-2 bg-corporate-red text-white text-xs px-1.5 py-0.5 rounded-full font-bold shadow-sm">
             Custom
           </span>
         )}
@@ -49,7 +49,7 @@ const CartItemRow = ({ item, onUpdateQuantity, onRemove }: CartItemRowProps) => 
 
         {/* Customization Details Summary */}
         {item.customization && (
-          <div className="text-[11px] text-muted-foreground mt-2 space-y-1.5 border-t pt-2 border-border/50">
+          <div className="text-xs text-muted-foreground mt-2 space-y-1.5 border-t pt-2 border-border/50">
             {item.customization.size && (
               <div className="flex justify-between">
                 <span>Size:</span>
@@ -64,8 +64,8 @@ const CartItemRow = ({ item, onUpdateQuantity, onRemove }: CartItemRowProps) => 
             )}
             {item.customization.description && (
               <div className="bg-muted/40 p-2 rounded mt-1.5 border border-border/20 text-left">
-                <span className="font-semibold text-[10px] text-muted-foreground block mb-0.5">Instructions:</span>
-                <span className="font-medium text-foreground text-[10px] whitespace-pre-wrap leading-tight block">{item.customization.description}</span>
+                <span className="font-semibold text-xs text-muted-foreground block mb-0.5">Instructions:</span>
+                <span className="font-medium text-foreground text-xs whitespace-pre-wrap leading-tight block">{item.customization.description}</span>
               </div>
             )}
 
@@ -106,12 +106,12 @@ const CartItemRow = ({ item, onUpdateQuantity, onRemove }: CartItemRowProps) => 
 
                 return (
                   <div key={zoneName} className="bg-muted/50 p-1.5 rounded space-y-1 mt-1">
-                    <span className="font-bold text-[10px] uppercase text-corporate-red tracking-wider">
+                    <span className="font-bold text-xs uppercase text-corporate-red tracking-wider">
                       {zoneName} Area
                     </span>
                     <div className="space-y-1 pl-1">
                       {hasLogo && (
-                        <div className="flex justify-between items-center text-[10px]">
+                        <div className="flex justify-between items-center text-xs">
                           <span>Logo:</span>
                           <img
                             src={typeof zone.logo === "string" ? zone.logo : undefined}
@@ -121,7 +121,7 @@ const CartItemRow = ({ item, onUpdateQuantity, onRemove }: CartItemRowProps) => 
                         </div>
                       )}
                       {hasText && (
-                        <div className="flex justify-between text-[10px]">
+                        <div className="flex justify-between text-xs">
                           <span>Text:</span>
                           <span className="font-medium text-foreground truncate max-w-[110px]">
                             "{zone.customText}"

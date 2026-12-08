@@ -4,6 +4,7 @@ import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Search, Plus, Minus, ArrowLeft } from 'lucide-react';
 import Footer from '@/components/screens/Home/Footer';
+import { Input } from '@/components/ui/input';
 
 const ClientEmployeeOrders = () => {
   const navigate = useNavigate();
@@ -59,15 +60,14 @@ const ClientEmployeeOrders = () => {
           </div>
           <div className="flex items-center gap-4 flex-1 justify-end">
             <div className="relative max-w-md w-full hidden md:block">
-              <input
+              <Input
                 type="text"
-                placeholder="Search Products"
-                className="w-full pl-10 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                placeholder="Search Products" className="pl-10 pr-4 bg-gray-50 rounded-lg"
               />
               <Search className="w-4 h-4 absolute left-3 top-2.5 text-gray-400" />
             </div>
             <div className="flex items-center gap-3 pl-4 border-l border-gray-200">
-              <div className="w-10 h-10 bg-red-600 rounded-full flex items-center justify-center text-white font-semibold shadow-sm">
+              <div className="w-10 h-10 bg-brand-600 rounded-full flex items-center justify-center text-white font-semibold shadow-sm">
                 J
               </div>
               <div className="hidden lg:block text-sm">
@@ -105,7 +105,7 @@ const ClientEmployeeOrders = () => {
                 <div className="flex-1 min-w-0">
                   <h3 className="text-lg font-bold text-gray-900">{item.name}</h3>
                   <p className="text-gray-500 text-sm mt-1">{item.desc}</p>
-                  <p className="text-red-600 text-xl font-bold mt-3">₹{item.price}</p>
+                  <p className="text-brand-600 text-xl font-bold mt-3">₹{item.price}</p>
                 </div>
 
                 <div className="flex items-center gap-3 bg-gray-50 rounded-lg p-1 border border-gray-200">
@@ -129,10 +129,10 @@ const ClientEmployeeOrders = () => {
 
           {/* Order Summary */}
           <div className="lg:col-span-4">
-            <Card className="bg-[#FFF5F5] border-none shadow-sm p-6 sticky top-24">
+            <Card className="bg-brand-50 border-none shadow-sm p-6 sticky top-24">
               <h2 className="text-xl font-bold text-gray-900 mb-6">Order Summary</h2>
 
-              <div className="space-y-4 mb-6 border-b border-red-100 pb-6">
+              <div className="space-y-4 mb-6 border-b border-brand-100 pb-6">
                 <div className="flex justify-between text-gray-600">
                   <span>Subtotal</span>
                   <span className="font-medium text-gray-900">₹{subtotal}</span>
@@ -154,12 +154,12 @@ const ClientEmployeeOrders = () => {
                 </div>
               </div>
 
-              <div className="flex justify-between items-center mb-8 pt-4 border-t border-red-100">
+              <div className="flex justify-between items-center mb-8 pt-4 border-t border-brand-100">
                 <span className="text-lg font-bold text-gray-900">Balance Points</span>
                 <span className="text-lg font-bold text-gray-900">{balancePoints.toFixed(2)}</span>
               </div>
 
-              <Button className="w-full bg-red-600 hover:bg-red-700 text-white font-bold h-12 text-base rounded-lg shadow-md">
+              <Button className="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold h-12 text-base rounded-lg shadow-md">
                 Place Order
               </Button>
             </Card>
@@ -173,7 +173,7 @@ const ClientEmployeeOrders = () => {
       <Footer />
 
       {/* Contact Trigger (Visual only based on image) */}
-      <div className="fixed left-0 top-1/2 -translate-y-1/2 bg-red-600 text-white py-3 px-1 rounded-r-md writing-mode-vertical text-xs font-bold cursor-pointer hover:bg-red-700 transition-colors shadow-lg z-40 hidden md:block" style={{ writingMode: 'vertical-rl' }}>
+      <div className="fixed left-0 top-1/2 -translate-y-1/2 bg-brand-600 text-white py-3 px-1 rounded-r-md writing-mode-vertical text-xs font-bold cursor-pointer hover:bg-brand-700 transition-colors shadow-lg z-40 hidden md:block" style={{ writingMode: 'vertical-rl' }}>
         Contact Us
       </div>
     </div>

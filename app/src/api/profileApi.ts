@@ -1,8 +1,6 @@
 import axiosClient from './axiosClient';
 import { UserProfile } from '../types/Profile';
 
-const FALLBACK_AVATAR_URL = 'https://images.unsplash.com/photo-1502685104226-ee32379fefbe';
-
 const mapProfile = (data: any): UserProfile => {
   return {
     id: data.id || 1,
@@ -11,7 +9,8 @@ const mapProfile = (data: any): UserProfile => {
     phone: data.phone_number || data.phone || '',
     company: data.company_name || data.company || '',
     designation: data.designation || '',
-    avatar: data.profile_image_url || data.avatar || FALLBACK_AVATAR_URL,
+    // No uploaded photo → empty, so the UI shows the user's initials instead of a stock photo
+    avatar: data.profile_image_url || data.avatar || '',
     orders: data.orders_count || data.orders || 0,
     favorites: data.wishlist_count || data.favorites || 0,
   };

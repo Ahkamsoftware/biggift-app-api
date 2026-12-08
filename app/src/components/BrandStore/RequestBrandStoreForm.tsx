@@ -3,6 +3,9 @@ import { useDispatch, useSelector } from 'react-redux';
 import { RootState, AppDispatch } from '../../lib/store';
 import { submitBrandStoreRequest, resetFormSubmission, BrandStoreFormData } from '../../lib/features/brandStorreSlice';
 import { useToast } from '../../hooks/use-toast';
+import Dropdown from '@/components/atoms/Dropdown';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 
 // Comprehensive list of free / consumer email providers
 const FREE_EMAIL_DOMAINS = new Set([
@@ -124,20 +127,19 @@ const RequestBrandStoreForm: React.FC = () => {
             </p>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-6 bg-red-200 py-5 px-5 rounded-2xl">
+          <form onSubmit={handleSubmit} className="space-y-6 bg-brand-100 py-5 px-5 rounded-2xl">
             <div className="grid md:grid-cols-2 gap-6">
               <div>
                 <label htmlFor="companyName" className="block text-sm font-medium text-foreground mb-2">
                   Company Name *
                 </label>
-                <input
+                <Input
                   type="text"
                   id="companyName"
                   name="companyName"
                   value={formData.companyName}
                   onChange={handleInputChange}
-                  required
-                  className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition"
+                  required size="lg"
                   placeholder="Enter your company name"
                 />
               </div>
@@ -146,14 +148,13 @@ const RequestBrandStoreForm: React.FC = () => {
                 <label htmlFor="contactName" className="block text-sm font-medium text-foreground mb-2">
                   Contact Name *
                 </label>
-                <input
+                <Input
                   type="text"
                   id="contactName"
                   name="contactName"
                   value={formData.contactName}
                   onChange={handleInputChange}
-                  required
-                  className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition"
+                  required size="lg"
                   placeholder="Enter contact person name"
                 />
               </div>
@@ -162,7 +163,7 @@ const RequestBrandStoreForm: React.FC = () => {
                 <label htmlFor="businessEmail" className="block text-sm font-medium text-foreground mb-2">
                   Business Email *
                 </label>
-                <input
+                <Input
                   type="email"
                   id="businessEmail"
                   name="businessEmail"
@@ -173,16 +174,11 @@ const RequestBrandStoreForm: React.FC = () => {
                       setEmailError('Please enter a valid business email. Personal email addresses (Gmail, Yahoo, Hotmail, etc.) are not accepted.');
                     }
                   }}
-                  required
-                  className={`w-full px-4 py-3 border rounded-xl focus:outline-none focus:ring-2 transition ${
-                    emailError
-                      ? 'border-red-500 focus:ring-red-400 bg-red-50'
-                      : 'border-gray-300 focus:ring-primary focus:border-primary'
-                  }`}
+                  required size="lg" error={!!emailError}
                   placeholder="e.g. john@yourcompany.com"
                 />
                 {emailError && (
-                  <p className="mt-1.5 text-xs text-red-600 flex items-start gap-1">
+                  <p className="mt-1.5 text-xs text-destructive flex items-start gap-1">
                     <svg className="w-3.5 h-3.5 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
                       <path fillRule="evenodd" d="M18 10A8 8 0 11 2 10a8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
                     </svg>
@@ -195,14 +191,13 @@ const RequestBrandStoreForm: React.FC = () => {
                 <label htmlFor="phoneNumber" className="block text-sm font-medium text-foreground mb-2">
                   Phone Number *
                 </label>
-                <input
+                <Input
                   type="tel"
                   id="phoneNumber"
                   name="phoneNumber"
                   value={formData.phoneNumber}
                   onChange={handleInputChange}
-                  required
-                  className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition"
+                  required size="lg"
                   placeholder="Enter your phone number"
                 />
               </div>
@@ -211,13 +206,12 @@ const RequestBrandStoreForm: React.FC = () => {
                 <label htmlFor="gstNumber" className="block text-sm font-medium text-foreground mb-2">
                   GST Number
                 </label>
-                <input
+                <Input
                   type="text"
                   id="gstNumber"
                   name="gstNumber"
                   value={formData.gstNumber}
-                  onChange={handleInputChange}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition"
+                  onChange={handleInputChange} size="lg"
                   placeholder="Enter your GST number"
                 />
               </div>
@@ -226,38 +220,32 @@ const RequestBrandStoreForm: React.FC = () => {
                 <label htmlFor="industry" className="block text-sm font-medium text-foreground mb-2">
                   Industry *
                 </label>
-                <select
+                <Dropdown
                   id="industry"
                   name="industry"
+                  size="lg"
                   value={formData.industry}
-                  onChange={handleInputChange}
+                  onChange={(value) => setFormData(prev => ({ ...prev, industry: value }))}
+                  options={industries}
+                  placeholder="Select your industry"
                   required
-                  className="w-full px-4 py-3 border border-border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
-                >
-                  <option value="">Select your industry</option>
-                  {industries.map((industry) => (
-                    <option key={industry} value={industry}>{industry}</option>
-                  ))}
-                </select>
+                />
               </div>
 
               <div>
                 <label htmlFor="numberOfEmployees" className="block text-sm font-medium text-foreground mb-2">
                   Number of Employees *
                 </label>
-                <select
+                <Dropdown
                   id="numberOfEmployees"
                   name="numberOfEmployees"
+                  size="lg"
                   value={formData.numberOfEmployees}
-                  onChange={handleInputChange}
+                  onChange={(value) => setFormData(prev => ({ ...prev, numberOfEmployees: value }))}
+                  options={employeeRanges}
+                  placeholder="Select employee range"
                   required
-                  className="w-full px-4 py-3 border border-border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
-                >
-                  <option value="">Select employee range</option>
-                  {employeeRanges.map((range) => (
-                    <option key={range} value={range}>{range}</option>
-                  ))}
-                </select>
+                />
               </div>
             </div>
 
@@ -265,14 +253,13 @@ const RequestBrandStoreForm: React.FC = () => {
               <label htmlFor="companyAddress" className="block text-sm font-medium text-foreground mb-2">
                 Company Address *
               </label>
-              <textarea
+              <Textarea
                 id="companyAddress"
                 name="companyAddress"
                 value={formData.companyAddress}
                 onChange={handleInputChange}
                 required
-                rows={4}
-               className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition"
+                rows={4} size="lg"
   placeholder="Enter your complete company address"
               />
             </div>

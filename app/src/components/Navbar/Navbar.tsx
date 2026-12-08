@@ -5,10 +5,12 @@ import CategoriesDropdown from "./CategoriesDropdown";
 import MobileDrawer from "./MobileDrawer";
 import MenuList from "./MenuList";
 import DropdownMenu from "./DropdownMenu";
-import { FaShoppingCart, FaBars, FaChevronDown, FaUser, FaUserShield, FaUserTie, FaUserCircle } from "react-icons/fa";
+import { FaShoppingCart, FaBars, FaChevronDown, FaUser, FaUserShield, FaUserTie, FaUserCircle, FaSignOutAlt } from "react-icons/fa";
+import Avatar from "@/components/atoms/Avatar";
 import { useNavigate, useLocation } from "react-router-dom";
 import cartIcon from "../../assets/images/cart-icon.svg"
 import { brandConfig } from "@/config/brandConfig";
+import LiquidGlass from "@/components/ui/LiquidGlass";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "../../lib/store";
 import { logout } from "../../lib/features/authenticationSlice";
@@ -20,12 +22,9 @@ const Navbar: React.FC = () => {
     showCategoryDropdown,
     showLoginDropdown,
     showSourcesDropdown,
-    toggleCategoryDropdown,
-    toggleLoginDropdown,
-    toggleSourcesDropdown,
+    openMenu,
     toggleDrawer,
     closeAll,
-    selectedSource,
   } = useMenu();
 
   const dispatch = useDispatch();
@@ -40,6 +39,59 @@ const Navbar: React.FC = () => {
 
   const [userType, setUserType] = useState<'normal' | 'client-admin' | 'employee' | null>(null);
   const isActive = (path: string) => location.pathname.startsWith(path);
+
+  const handleLogout = () => {
+    dispatch(logout());
+    localStorage.clear();
+    setUserType(null);
+    navigate("/");
+  };
+
+  // ---- Desktop dropdowns: open on hover, close when the pointer leaves ----
+  type MenuName = 'category' | 'sources' | 'login';
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lastPointer = useRef<string>('keyboard');
+  const cancelClose = () => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    closeTimer.current = null;
+  };
+  // Small delay so the pointer can cross the gap between the trigger and its panel
+  const hoverProps = (menu: MenuName) => ({
+    onPointerEnter: (e: React.PointerEvent) => {
+      if (e.pointerType !== 'mouse') return;
+      cancelClose();
+      openMenu(menu);
+    },
+    onPointerLeave: (e: React.PointerEvent) => {
+      if (e.pointerType !== 'mouse') return;
+      cancelClose();
+      closeTimer.current = setTimeout(() => openMenu(null), 150);
+    },
+  });
+  // Mouse: hover already opened it, so a click keeps it open.
+  // Touch / keyboard: click toggles.
+  const triggerProps = (menu: MenuName, isOpen: boolean) => ({
+    onPointerDown: (e: React.PointerEvent) => { lastPointer.current = e.pointerType; },
+    onClick: () => {
+      openMenu(lastPointer.current === 'mouse' ? menu : isOpen ? null : menu);
+      lastPointer.current = 'keyboard';
+    },
+    'aria-haspopup': 'menu' as const,
+    'aria-expanded': isOpen,
+  });
+  useEffect(() => () => cancelClose(), []);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') openMenu(null); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [openMenu]);
+
+  // Highlight a menu while it's open OR while you're on one of its pages,
+  // so the choice you made in the dropdown stays visible after it closes.
+  const sourcePaths = ['/blog', '/case-studies', '/catalogue'];
+  const productsActive = showCategoryDropdown || isActive('/products');
+  const sourcesActive = showSourcesDropdown || sourcePaths.some(isActive);
+  const loginActive = showLoginDropdown || isActive('/login') || isActive('/profile') || isActive('/orders');
 
   // Glass effect activates when content scrolls behind
   useEffect(() => {
@@ -73,21 +125,21 @@ const Navbar: React.FC = () => {
     {
       label: "Normal user Login",
       icon: FaUser,
-      active: false,
+      active: location.pathname === "/login/normal",
       onClick: () => { navigate("/login/normal"); closeAll(); },
-      bgColor: "bg-red-500",
+      bgColor: "bg-brand-600",
       textColor: "text-white"
     },
     {
       label: "Admin Login",
       icon: FaUser,
-      active: false,
+      active: location.pathname === "/login/admin",
       onClick: () => { navigate("/login/admin"); closeAll(); },
     },
      {
       label: "Client Admin Login",
       icon: FaUserShield,
-      active: false,
+      active: location.pathname === "/login/client-admin",
       onClick: () => { navigate("/login/client-admin"); closeAll(); },
       bgColor: "bg-white",
       textColor: "text-gray-900"
@@ -95,7 +147,7 @@ const Navbar: React.FC = () => {
     {
       label: "Employee Login",
       icon: FaUserTie,
-      active: false,
+      active: location.pathname === "/login/employee",
       onClick: () => { navigate("/login/employee"); closeAll(); },
       bgColor: "bg-white",
       textColor: "text-gray-900"
@@ -107,15 +159,15 @@ const Navbar: React.FC = () => {
     {
       label: "My Profile",
       icon: FaUserCircle,
-      active: false,
+      active: location.pathname === "/profile",
       onClick: () => { navigate("/profile"); closeAll(); },
-      bgColor: "bg-red-500",
+      bgColor: "bg-brand-600",
       textColor: "text-white"
     },
     {
       label: "My Orders",
       icon: FaUser,
-      active: false,
+      active: location.pathname === "/orders",
       onClick: () => { navigate("/orders"); closeAll(); },
       bgColor: "bg-white",
       textColor: "text-gray-900"
@@ -139,17 +191,17 @@ const Navbar: React.FC = () => {
   const sourceItems = [
     {
       label: "Blog",
-      active: selectedSource === "Blog",
+      active: isActive("/blog"),
       onClick: () => { navigate("/blog"); closeAll(); },
     },
     {
       label: "Case Studies",
-      active: selectedSource === "Case Studies",
+      active: isActive("/case-studies"),
       onClick: () => { navigate("/case-studies"); closeAll(); },
     },
     {
       label: "Catalogue",
-      active: selectedSource === "Catalogue",
+      active: isActive("/catalogue"),
       onClick: () => { navigate("/catalogue"); closeAll(); },
     },
   ];
@@ -157,54 +209,18 @@ const menuItems = isAuthenticated ? profileItems : loginItems;
   const buttonLabel = isAuthenticated ? "Profile" : "Login";
   return (
     <>
-       <nav
+      <nav
         ref={navRef}
-        className={`
-         
-          sticky top-0 left-0 right-0 z-50 h-20
-          transition-all duration-700 ease-out
-          ${scrolled
-            ? `
-            bg-transparent
-              backdrop-blur-[1px]
-              backdrop-saturate-[70%]
-              shadow-[0_8px_30px_rgba(0,0,0,0.08)]
-            `
-            : `
-              bg-transparent
-              backdrop-blur-0
-              shadow-none
-            `
-          }
-        `}
-        style={{
-          backgroundColor: "transparent",
-          WebkitBackdropFilter: scrolled
-            ? "blur(14px) saturate(180%)"
-            : "none",
-        }}
+        className="sticky top-0 left-0 right-0 z-50 px-3 sm:px-6 pt-3 pb-2"
       >
-        {/* Glass gradient overlay - only visible when scrolled */}
-        <div 
-          className={`
-            absolute inset-0 pointer-events-none
-            bg-gradient-to-b from-white/[0.12] via-transparent to-transparent
-            transition-opacity duration-700
-            ${scrolled ? 'opacity-100' : 'opacity-0'}
-          `}
-        />
-
-        {/* Subtle top edge highlight for glass effect */}
-        <div 
-          className={`
-            absolute top-0 left-0 right-0 h-px
-            bg-gradient-to-r from-transparent via-white/40 to-transparent
-            transition-opacity duration-700
-            ${scrolled ? 'opacity-100' : 'opacity-0'}
-          `}
-        />
-
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 h-full">
+        {/* Floating Apple-style Liquid Glass capsule: clear glass that bends the content
+            behind it (refraction on Chromium desktop; plain light blur elsewhere) */}
+        <LiquidGlass
+          variant="liquid"
+          refraction
+          borderRadius={9999}
+          className="max-w-7xl mx-auto h-16 px-4 sm:px-6 lg:px-8"
+        >
           <div className="flex items-center justify-between h-full">
             {/* Logo */}
             <div 
@@ -228,14 +244,14 @@ const menuItems = isAuthenticated ? profileItems : loginItems;
                     transition-all duration-300 
                     relative overflow-hidden group
                     ${isActive("/") && location.pathname === "/" 
-                      ? "text-red-500" 
-                      : "text-gray-900 hover:text-red-500"
+                      ? "text-brand-600" 
+                      : "text-gray-900 hover:text-brand-600"
                     }
                   `}
                 >
                   Home
                   <span className={`
-                    absolute bottom-0 left-0 w-full h-0.5 bg-red-500
+                    absolute bottom-0 left-0 w-full h-0.5 bg-brand-600
                     transform origin-left transition-transform duration-300
                     ${isActive("/") && location.pathname === "/" 
                       ? 'scale-x-100' 
@@ -245,16 +261,16 @@ const menuItems = isAuthenticated ? profileItems : loginItems;
                 </button>
 
                 {/* Products Dropdown */}
-                <div className="relative">
+                <div className="relative" {...hoverProps('category')}>
                   <button
-                    onClick={toggleCategoryDropdown}
+                    {...triggerProps('category', showCategoryDropdown)}
                     className={`
                       flex items-center gap-2 font-semibold text-lg 
                       transition-all duration-300 
                       relative overflow-hidden group
-                      ${showCategoryDropdown
-                        ? "text-red-500"
-                        : "text-gray-900 hover:text-red-500"
+                      ${productsActive
+                        ? "text-brand-600"
+                        : "text-gray-900 hover:text-brand-600"
                       }
                     `}
                   >
@@ -264,24 +280,24 @@ const menuItems = isAuthenticated ? profileItems : loginItems;
                       ${showCategoryDropdown ? "rotate-180" : ""}
                     `} />
                     <span className={`
-                      absolute bottom-0 left-0 w-full h-0.5 bg-red-500
+                      absolute bottom-0 left-0 w-full h-0.5 bg-brand-600
                       transform origin-left transition-transform duration-300
-                      ${showCategoryDropdown ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'}
+                      ${productsActive ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'}
                     `}></span>
                   </button>
                   <CategoriesDropdown />
                 </div>
                 {/* Sources Dropdown */}
-                <div className="relative">
+                <div className="relative" {...hoverProps('sources')}>
                   <button
-                    onClick={toggleSourcesDropdown}
+                    {...triggerProps('sources', showSourcesDropdown)}
                     className={`
                       flex items-center gap-2 font-semibold text-lg 
                       transition-all duration-300 
                       relative overflow-hidden group
-                      ${showSourcesDropdown
-                        ? "text-red-500"
-                        : "text-gray-900 hover:text-red-500"
+                      ${sourcesActive
+                        ? "text-brand-600"
+                        : "text-gray-900 hover:text-brand-600"
                       }
                     `}
                   >
@@ -291,9 +307,9 @@ const menuItems = isAuthenticated ? profileItems : loginItems;
                       ${showSourcesDropdown ? "rotate-180" : ""}
                     `} />
                     <span className={`
-                      absolute bottom-0 left-0 w-full h-0.5 bg-red-500
+                      absolute bottom-0 left-0 w-full h-0.5 bg-brand-600
                       transform origin-left transition-transform duration-300
-                      ${showSourcesDropdown ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'}
+                      ${sourcesActive ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'}
                     `}></span>
                   </button>
                   {showSourcesDropdown && (
@@ -310,14 +326,14 @@ const menuItems = isAuthenticated ? profileItems : loginItems;
                     transition-all duration-300 
                     relative overflow-hidden group
                     ${isActive("/brand-store") 
-                      ? "text-red-500" 
-                      : "text-gray-900 hover:text-red-500"
+                      ? "text-brand-600" 
+                      : "text-gray-900 hover:text-brand-600"
                     }
                   `}
                 >
                   Brand Store
                   <span className={`
-                    absolute bottom-0 left-0 w-full h-0.5 bg-red-500
+                    absolute bottom-0 left-0 w-full h-0.5 bg-brand-600
                     transform origin-left transition-transform duration-300
                     ${isActive("/brand-store") ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'}
                   `}></span>
@@ -330,14 +346,14 @@ const menuItems = isAuthenticated ? profileItems : loginItems;
                     transition-all duration-300 
                     relative overflow-hidden group
                     ${isActive("/themes") 
-                      ? "text-red-500" 
-                      : "text-gray-900 hover:text-red-500"
+                      ? "text-brand-600" 
+                      : "text-gray-900 hover:text-brand-600"
                     }
                   `}
                 >
                   Themes
                   <span className={`
-                    absolute bottom-0 left-0 w-full h-0.5 bg-red-500
+                    absolute bottom-0 left-0 w-full h-0.5 bg-brand-600
                     transform origin-left transition-transform duration-300
                     ${isActive("/themes") ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'}
                   `}></span>
@@ -350,14 +366,14 @@ const menuItems = isAuthenticated ? profileItems : loginItems;
                     transition-all duration-300 
                     relative overflow-hidden group
                     ${isActive("/about-us") 
-                      ? "text-red-500" 
-                      : "text-gray-900 hover:text-red-500"
+                      ? "text-brand-600" 
+                      : "text-gray-900 hover:text-brand-600"
                     }
                   `}
                 >
                   About Us
                   <span className={`
-                    absolute bottom-0 left-0 w-full h-0.5 bg-red-500
+                    absolute bottom-0 left-0 w-full h-0.5 bg-brand-600
                     transform origin-left transition-transform duration-300
                     ${isActive("/about-us") ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'}
                   `}></span>
@@ -366,42 +382,69 @@ const menuItems = isAuthenticated ? profileItems : loginItems;
               {/* Login & Cart Actions */}
               <div className="flex items-center space-x-6">
                 {normalUser ? (
-                  <div className="hidden lg:flex items-center space-x-6">
+                  /* Signed-in customer: avatar opens a menu with Profile & Logout (hover or click) */
+                  <div className="hidden lg:block relative" {...hoverProps('login')}>
                     <button
-                      onClick={() => navigate("/dashboard")}
-                      className={`
-                        font-semibold text-lg transition-all duration-300 relative overflow-hidden group
-                        ${isActive("/dashboard") ? "text-red-500" : "text-gray-900 hover:text-red-500"}
-                      `}
+                      {...triggerProps('login', showLoginDropdown)}
+                      aria-label="Account menu"
+                      className={`flex items-center gap-1.5 rounded-full p-0.5 transition-all duration-300 ${
+                        showLoginDropdown || isActive("/dashboard") || isActive("/profile")
+                          ? "ring-2 ring-brand-600 ring-offset-2"
+                          : "hover:ring-2 hover:ring-brand-600/40 hover:ring-offset-2"
+                      }`}
                     >
-                      Profile
-                      <span className={`
-                        absolute bottom-0 left-0 w-full h-0.5 bg-red-500
-                        transform origin-left transition-transform duration-300
-                        ${isActive("/dashboard") ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'}
-                      `}></span>
+                      <Avatar
+                        src={normalUser.profile_image_url || undefined}
+                        alt={normalUser.full_name || normalUser.email_address || "Account"}
+                        size="sm"
+                        className="w-10 h-10 text-sm"
+                      />
+                      <FaChevronDown className={`w-3 h-3 mr-1 text-gray-700 transition-transform duration-300 ${showLoginDropdown ? "rotate-180" : ""}`} />
                     </button>
-                    <button
-                      onClick={() => {
-                        dispatch(logout());
-                        localStorage.clear();
-                        setUserType(null);
-                        navigate("/");
-                      }}
-                      className="font-semibold text-lg text-gray-900 hover:text-red-500 transition-all duration-300"
-                    >
-                      Logout
-                    </button>
+                    {showLoginDropdown && (
+                      <DropdownMenu className="w-64">
+                        <div className="flex items-center gap-3 px-3 py-3 mb-1 border-b border-white/60">
+                          <Avatar
+                            src={normalUser.profile_image_url || undefined}
+                            alt={normalUser.full_name || normalUser.email_address || "Account"}
+                            size="md"
+                            className="w-11 h-11 text-sm"
+                          />
+                          <div className="min-w-0">
+                            <p className="truncate font-semibold text-gray-900">{normalUser.full_name || "My account"}</p>
+                            {normalUser.email_address && (
+                              <p className="truncate text-xs text-gray-500">{normalUser.email_address}</p>
+                            )}
+                          </div>
+                        </div>
+                        <MenuList
+                          variant="login"
+                          items={[
+                            {
+                              label: "My Profile",
+                              icon: FaUserCircle,
+                              active: isActive("/dashboard") || isActive("/profile"),
+                              onClick: () => { navigate("/dashboard"); closeAll(); },
+                            },
+                            {
+                              label: "Logout",
+                              icon: FaSignOutAlt,
+                              onClick: () => { handleLogout(); closeAll(); },
+                            },
+                          ]}
+                        />
+                      </DropdownMenu>
+                    )}
                   </div>
                 ) : (
-                  <div className="hidden lg:block relative">
+                  <div className="hidden lg:block relative" {...hoverProps('login')}>
                     <button
-                      onClick={toggleLoginDropdown}
+                      {...triggerProps('login', showLoginDropdown)}
                       className={`
                         flex items-center gap-2 font-semibold text-lg 
                         transition-all duration-300 
                         relative overflow-hidden group
-                        ${showLoginDropdown ? "text-red-500" : "text-gray-900 hover:text-red-500"}
+                        ${loginActive ? "text-brand-600" : "text-gray-900 hover:text-brand-600"}
                       `}
                     >
                       {buttonLabel}
@@ -410,9 +453,9 @@ const menuItems = isAuthenticated ? profileItems : loginItems;
                         ${showLoginDropdown ? "rotate-180" : ""}
                       `} />
                       <span className={`
-                        absolute bottom-0 left-0 w-full h-0.5 bg-red-500
+                        absolute bottom-0 left-0 w-full h-0.5 bg-brand-600
                         transform origin-left transition-transform duration-300
-                        ${showLoginDropdown ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'}
+                        ${loginActive ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'}
                       `}></span>
                     </button>
                     {showLoginDropdown && (
@@ -425,25 +468,22 @@ const menuItems = isAuthenticated ? profileItems : loginItems;
 
                 <CartSidebar />
 
-                <button 
-                  onClick={toggleDrawer} 
-                  className="
-                    lg:hidden p-2 
-                    text-gray-900 hover:text-red-500 
-                    transition-all duration-300 
-                    backdrop-blur-sm bg-white/20 
-                    hover:bg-white/40 
-                    rounded-sm 
-                    hover:scale-110 
-                    transform
-                  "
+                <LiquidGlass
+                  as="button"
+                  type="button"
+                  aria-label="Open menu"
+                  onClick={toggleDrawer}
+                  variant="prominent"
+                  interactive
+                  borderRadius={12}
+                  className="lg:hidden p-2 text-gray-900 hover:text-brand-600"
                 >
                   <FaBars className="w-6 h-6" />
-                </button>
+                </LiquidGlass>
                 </div>
             </div>
           </div>
-        </div>
+        </LiquidGlass>
       </nav>
       <MobileDrawer />
     </>

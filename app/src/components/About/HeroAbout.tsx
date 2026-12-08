@@ -5,14 +5,14 @@ import { TbConfetti } from "react-icons/tb"; // ✅ Confetti icon
 
 const HeroAbout: React.FC = () => {
     const bgIcons = [
-    { Icon: Gift, className: "top-10 left-8 w-10 h-10 animate-bounce text-red-400 opacity-60" },
-    { Icon: Gift, className: "top-32 right-16 w-8 h-8 animate-pulse text-red-300 opacity-40" },
-    { Icon: Heart, className: "bottom-16 right-24 w-12 h-12 animate-bounce text-red-400 opacity-50" },
-    { Icon: Sparkles, className: "bottom-20 left-16 w-10 h-10 animate-spin-slow text-red-300 opacity-40" },
-    { Icon: Heart, className: "top-1/3 left-1/2 w-8 h-8 animate-pulse text-red-300 opacity-40" },
+    { Icon: Gift, className: "top-10 left-8 w-10 h-10 animate-bounce text-brand-600 opacity-60" },
+    { Icon: Gift, className: "top-32 right-16 w-8 h-8 animate-pulse text-brand-600 opacity-40" },
+    { Icon: Heart, className: "bottom-16 right-24 w-12 h-12 animate-bounce text-brand-600 opacity-50" },
+    { Icon: Sparkles, className: "bottom-20 left-16 w-10 h-10 animate-spin-slow text-brand-600 opacity-40" },
+    { Icon: Heart, className: "top-1/3 left-1/2 w-8 h-8 animate-pulse text-brand-600 opacity-40" },
   ];
   return (
-     <section className="relative bg-red-100 py-20 overflow-hidden">
+     <section className="relative bg-brand-100 py-20 overflow-hidden">
       {/* Floating background icons */}
       {bgIcons.map(({ Icon, className }, idx) => (
         <Icon key={idx} className={`absolute ${className}`} />

@@ -49,7 +49,7 @@ React.useEffect(() => {
       <div className="space-y-1">
         <label className="text-sm text-gray-700 font-medium">Category</label>
         <Select value={value} onValueChange={onChange} open={isDropdownOpen} onOpenChange={setIsDropdownOpen}>
-          <SelectTrigger className="bg-[#ECF2F9] border-gray-200">
+          <SelectTrigger className="bg-surface border-gray-200">
             <SelectValue placeholder="Select Category" />
           </SelectTrigger>
           <SelectContent className="p-0">
@@ -69,7 +69,7 @@ React.useEffect(() => {
             {/* Create New Button */}
             <button
               onClick={handleCreateCategory}
-              className="w-full flex items-center gap-3 px-4 py-3 bg-red-600 text-white hover:bg-red-700 transition-colors"
+              className="w-full flex items-center gap-3 px-4 py-3 bg-brand-600 text-white hover:bg-brand-700 transition-colors"
             >
               <div className="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center">
                 <Plus className="w-4 h-4" />

@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { RootState, AppDispatch } from '../lib/store';
 import { fetchProfile } from '../lib/features/profileSlice';
+import { logout } from '../lib/features/authenticationSlice';
+import { useNavigate } from 'react-router-dom';
 import TabNavigation from '../components/layout/TabNavigation';
 import ProfileCard from '../components/molecules/ProfileCard';
 import FavoritesSection from '../components/organisms/FavoritesSection';
@@ -19,6 +21,14 @@ const ProfilePage: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
   const { profile, loading, error } = useSelector((state: RootState) => state.profile);
   const [activeTab, setActiveTab] = useState('profile');
+  const navigate = useNavigate();
+
+  // Same logout as the header menu
+  const handleLogout = () => {
+    dispatch(logout());
+    localStorage.clear();
+    navigate('/');
+  };
 
   useEffect(() => {
     dispatch(fetchProfile());
@@ -69,7 +79,7 @@ const ProfilePage: React.FC = () => {
           <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
             {/* Profile Card - Always visible */}
             <div className="lg:col-span-1">
-              <ProfileCard profile={profile} />
+              <ProfileCard profile={profile} onLogout={handleLogout} />
             </div>
             
             {/* Main Content Area */}

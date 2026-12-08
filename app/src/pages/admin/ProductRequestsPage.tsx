@@ -54,9 +54,9 @@ const ProductRequestsPage: React.FC = () => {
 
   const stats = useMemo(() => [
     { title: 'Total Requests', count: safeRequests.length, icon: 'message' as const, iconBgColor: 'bg-blue-50', iconColor: 'text-blue-600' },
-    { title: 'Pending Review', count: safeRequests.filter((r) => r.status === 'PENDING').length, icon: 'clock' as const, iconBgColor: 'bg-yellow-50', iconColor: 'text-yellow-600' },
-    { title: 'Under Review', count: safeRequests.filter((r) => r.status === 'UNDER_REVIEW').length, icon: 'eye' as const, iconBgColor: 'bg-blue-50', iconColor: 'text-blue-600' },
-    { title: 'Approved', count: safeRequests.filter((r) => r.status === 'APPROVED').length, icon: 'check' as const, iconBgColor: 'bg-green-50', iconColor: 'text-green-600' },
+    { title: 'Pending Review', count: safeRequests.filter((r) => r.status === 'PENDING').length, icon: 'clock' as const, iconBgColor: 'bg-warning-50', iconColor: 'text-warning-600' },
+    { title: 'Under Review', count: safeRequests.filter((r) => r.status === 'UNDER_REVIEW').length, icon: 'eye' as const, iconBgColor: 'bg-info-50', iconColor: 'text-info-600' },
+    { title: 'Approved', count: safeRequests.filter((r) => r.status === 'APPROVED').length, icon: 'check' as const, iconBgColor: 'bg-success-50', iconColor: 'text-success-600' },
   ], [safeRequests]);
 
   const statusOptions = [
@@ -121,13 +121,13 @@ const ProductRequestsPage: React.FC = () => {
     <AdminLayout>
       <div className="p-6 space-y-6">
         {successMessage && (
-          <div className="flex items-center justify-between bg-green-50 border border-green-200 text-green-800 px-4 py-3 rounded-lg text-sm font-medium">
+          <div className="flex items-center justify-between bg-success-50 border border-success-200 text-success-800 px-4 py-3 rounded-lg text-sm font-medium">
             <span>✅ {successMessage}</span>
             <button onClick={() => dispatch(clearRequestsSuccess())} className="ml-4 opacity-60 hover:opacity-100">✕</button>
           </div>
         )}
         {error && (
-          <div className="flex items-center justify-between bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg text-sm font-medium">
+          <div className="flex items-center justify-between bg-destructive/10 border border-destructive/30 text-destructive px-4 py-3 rounded-lg text-sm font-medium">
             <span>❌ {error}</span>
             <button onClick={() => dispatch(clearRequestsError())} className="ml-4 opacity-60 hover:opacity-100">✕</button>
           </div>
@@ -157,7 +157,7 @@ const ProductRequestsPage: React.FC = () => {
         <div>
           {loading && safeRequests.length === 0 ? (
             <div className="text-center py-16 bg-white rounded-lg border border-gray-200">
-              <div className="w-8 h-8 border-2 border-gray-200 border-t-red-600 rounded-full animate-spin mx-auto mb-3" />
+              <div className="w-8 h-8 border-2 border-gray-200 border-t-brand-600 rounded-full animate-spin mx-auto mb-3" />
               <p className="text-gray-500 text-sm">Loading requests…</p>
             </div>
           ) : filteredRequests.length > 0 ? (

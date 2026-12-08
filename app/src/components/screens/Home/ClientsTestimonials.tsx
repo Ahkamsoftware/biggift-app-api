@@ -295,18 +295,25 @@ export default function TestimonialsCarousel() {
       </div>
 
       {/* Carousel (2 rows, auto-scroll) - Full Width */}
-      <div className="space-y-8">
+      <div className="space-y-4">
         {[0, 1].map((row) => (
-          <div key={row} className="overflow-hidden w-full">
+          // py-4 gives the card shadow + rounded corners room so overflow-hidden doesn't clip them;
+          // the mask fades cards out at the screen edges instead of slicing them.
+          <div
+            key={row}
+            className="overflow-hidden w-full py-4 [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]"
+          >
             <div
-              className={`flex space-x-6 ${
+              // w-max: -50% must be half the track (one full set), not half the viewport
+              className={`flex w-max hover:[animation-play-state:paused] ${
                 row % 2 === 0 ? "animate-marquee" : "animate-marquee-reverse"
               }`}
             >
               {[...testimonials, ...testimonials].map((t, idx) => (
                 <div
                   key={idx}
-                  className="flex-shrink-0 w-96 bg-white rounded-xl shadow-md p-6"
+                  // mr-6 (not space-x/gap) so both halves are identical and the loop doesn't jump
+                  className="flex-shrink-0 w-80 sm:w-96 mr-6 flex flex-col bg-white rounded-xl shadow-md p-6"
                 >
                   {/* Logo + Company */}
                   <div className="flex items-center mb-4">
@@ -327,7 +334,7 @@ export default function TestimonialsCarousel() {
                   <p className="text-gray-600 text-sm mb-4">{t.feedback}</p>
 
                   {/* Rating */}
-                  <div className="flex">
+                  <div className="flex mt-auto">
                     {[...Array(t.rating)].map((_, i) => (
                       <Star
                         key={i}

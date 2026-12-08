@@ -19,6 +19,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import Dropdown from '@/components/atoms/Dropdown';
 import {
   Dialog,
   DialogContent,
@@ -110,8 +111,7 @@ export default function VendorCatalog() {
     }
   };
 
-  const handleSortChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const value = e.target.value;
+  const handleSortChange = (value: string) => {
     if (value === 'name-asc') {
       setSortBy('name');
       setSortDesc(false);
@@ -124,7 +124,7 @@ export default function VendorCatalog() {
     } else if (value === 'price-desc') {
       setSortBy('price');
       setSortDesc(true);
-    } else if (value === 'newest') {
+    } else if (value === 'created_at-desc' || value === 'newest') {
       setSortBy('created_at');
       setSortDesc(true);
     }
@@ -149,7 +149,7 @@ export default function VendorCatalog() {
         <Button 
           variant="outline" 
           onClick={() => dispatch(fetchVendorCatalog({ page, size: pageSize, search: debouncedSearch, sort_by: sortBy, sort_desc: sortDesc, category_id: categoryId !== 'all' ? parseInt(categoryId) : undefined }))}
-          className="border-red-200 text-red-700 hover:bg-red-50"
+          className="border-brand-100 text-brand-700 hover:bg-brand-50"
           disabled={loading}
         >
           <RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
@@ -158,7 +158,7 @@ export default function VendorCatalog() {
       </div>
 
       {/* Filters and Search Bar */}
-      <Card className="border-red-100 shadow-sm">
+      <Card className="border-brand-100 shadow-sm">
         <CardContent className="p-4 md:p-6 space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             {/* Search Input */}
@@ -169,43 +169,37 @@ export default function VendorCatalog() {
                 placeholder="Search catalog by name, sku, or keywords..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="pl-9 border-gray-200 focus-visible:ring-red-500 focus-visible:border-red-500"
+                className="pl-9 border-gray-200 focus-visible:ring-brand-600 focus-visible:border-brand-600"
               />
             </div>
 
             {/* Category Select */}
-            <div className="relative">
-              <select
-                value={categoryId}
-                onChange={(e) => {
-                  setCategoryId(e.target.value);
-                  setPage(1);
-                }}
-                className="w-full h-10 px-3 py-2 bg-white border border-gray-200 rounded-md text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500"
-              >
-                <option value="all">All Categories</option>
-                {categories.map((cat) => (
-                  <option key={cat.id} value={cat.id}>
-                    {cat.name}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <Dropdown
+              value={categoryId}
+              onChange={(value) => {
+                setCategoryId(value);
+                setPage(1);
+              }}
+              options={[
+                { value: 'all', label: 'All Categories' },
+                ...categories.map((cat) => ({ value: String(cat.id), label: cat.name })),
+              ]}
+              placeholder="All Categories"
+            />
 
             {/* Sorting Select */}
-            <div className="relative">
-              <select
-                onChange={handleSortChange}
-                value={`${sortBy}-${sortDesc ? 'desc' : 'asc'}`}
-                className="w-full h-10 px-3 py-2 bg-white border border-gray-200 rounded-md text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500"
-              >
-                <option value="name-asc">Name (A - Z)</option>
-                <option value="name-desc">Name (Z - A)</option>
-                <option value="price-asc">Price (Low to High)</option>
-                <option value="price-desc">Price (High to Low)</option>
-                <option value="created_at-desc">Newest Added</option>
-              </select>
-            </div>
+            <Dropdown
+              value={`${sortBy}-${sortDesc ? 'desc' : 'asc'}`}
+              onChange={handleSortChange}
+              options={[
+                { value: 'name-asc', label: 'Name (A - Z)' },
+                { value: 'name-desc', label: 'Name (Z - A)' },
+                { value: 'price-asc', label: 'Price (Low to High)' },
+                { value: 'price-desc', label: 'Price (High to Low)' },
+                { value: 'created_at-desc', label: 'Newest Added' },
+              ]}
+              placeholder="Sort by"
+            />
           </div>
 
           {/* Active Filters Clear Options */}
@@ -216,7 +210,7 @@ export default function VendorCatalog() {
               </span>
               <button
                 onClick={handleClearFilters}
-                className="text-red-600 hover:text-red-700 font-medium transition-colors"
+                className="text-brand-600 hover:text-brand-700 font-medium transition-colors"
               >
                 Clear All Filters
               </button>
@@ -241,16 +235,16 @@ export default function VendorCatalog() {
           ))}
         </div>
       ) : error ? (
-        <Card className="border-red-100 bg-red-50/50 p-8 text-center">
+        <Card className="border-destructive/30 bg-destructive/5 p-8 text-center">
           <CardContent className="flex flex-col items-center justify-center space-y-4">
-            <AlertTriangle className="h-12 w-12 text-red-600" />
-            <h3 className="text-lg font-semibold text-red-800">Failed to load catalog products</h3>
-            <p className="text-sm text-red-700 max-w-md">
+            <AlertTriangle className="h-12 w-12 text-brand-600" />
+            <h3 className="text-lg font-semibold text-destructive">Failed to load catalog products</h3>
+            <p className="text-sm text-destructive max-w-md">
               {error}
             </p>
             <Button
               onClick={() => dispatch(fetchVendorCatalog({ page, size: pageSize, search: debouncedSearch, sort_by: sortBy, sort_desc: sortDesc, category_id: categoryId !== 'all' ? parseInt(categoryId) : undefined }))}
-              className="bg-red-600 hover:bg-red-700 text-white"
+              className="bg-brand-600 hover:bg-brand-700 text-white"
             >
               Retry Connection
             </Button>
@@ -268,7 +262,7 @@ export default function VendorCatalog() {
               <Button
                 variant="outline"
                 onClick={handleClearFilters}
-                className="border-red-200 text-red-700 hover:bg-red-50"
+                className="border-brand-100 text-brand-700 hover:bg-brand-50"
               >
                 Reset Filters
               </Button>
@@ -295,7 +289,7 @@ export default function VendorCatalog() {
                     }}
                   />
                   {product.is_customizable && (
-                    <Badge className="absolute top-3 left-3 bg-red-600 hover:bg-red-700 text-white font-medium">
+                    <Badge className="absolute top-3 left-3 bg-brand-600 hover:bg-brand-700 text-white font-medium">
                       Customizable
                     </Badge>
                   )}
@@ -314,10 +308,10 @@ export default function VendorCatalog() {
                 {/* Product Details */}
                 <CardContent className="p-4 flex-1 flex flex-col justify-between">
                   <div>
-                    <span className="text-[10px] uppercase font-semibold text-red-600 tracking-wider">
+                    <span className="text-xs uppercase font-semibold text-brand-600 tracking-wider">
                       {product.subcategory?.name || 'Catalog Product'}
                     </span>
-                    <h3 className="font-semibold text-gray-900 mt-1 line-clamp-1 group-hover:text-red-600 transition-colors">
+                    <h3 className="font-semibold text-gray-900 mt-1 line-clamp-1 group-hover:text-brand-600 transition-colors">
                       {product.name}
                     </h3>
                     <p className="text-xs text-gray-500 mt-1">
@@ -341,10 +335,10 @@ export default function VendorCatalog() {
                           ₹{Number(product.base_price).toLocaleString()}
                         </span>
                       )}
-                      <p className="text-[10px] text-gray-400">Excl. Tax ({product.tax_rate}%)</p>
+                      <p className="text-xs text-gray-400">Excl. Tax ({product.tax_rate}%)</p>
                     </div>
                     
-                    <Badge variant="outline" className="border-gray-200 text-gray-500 text-[10px]">
+                    <Badge variant="outline" className="border-gray-200 text-gray-500 text-xs">
                       ID: {product.id}
                     </Badge>
                   </div>
@@ -392,15 +386,15 @@ export default function VendorCatalog() {
       {/* Quick View Dialog Modal */}
       {selectedProduct && (
         <Dialog open={isQuickViewOpen} onOpenChange={setIsQuickViewOpen}>
-          <DialogContent className="max-w-2xl border-red-100">
-            <DialogHeader>
+          <DialogContent layout="sections" className="max-w-2xl border-brand-100">
+            <DialogHeader className="shrink-0 border-b pr-12 px-6 pt-6 pb-4">
               <DialogTitle className="text-xl font-bold text-gray-900">
                 {selectedProduct.name}
               </DialogTitle>
-              <DialogDescription className="text-xs font-semibold text-red-600 uppercase tracking-wider">
+              <DialogDescription className="text-xs font-semibold text-brand-600 uppercase tracking-wider">
                 Category: {selectedProduct.subcategory?.name || 'N/A'}
               </DialogDescription>
-            </DialogHeader>
+            </DialogHeader><div data-dialog-body="" className="flex-1 min-h-0 overflow-y-auto px-6 py-5">
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4">
               {/* Left Column: Image */}
@@ -429,7 +423,7 @@ export default function VendorCatalog() {
                     </div>
                     <div>
                       <h4 className="text-xs font-semibold text-gray-400 uppercase">Status</h4>
-                      <Badge className="bg-green-100 text-green-800 hover:bg-green-200 border-none text-[10px] mt-0.5">
+                      <Badge className="bg-success-100 text-success-800 hover:bg-success-200 border-none text-xs mt-0.5">
                         {selectedProduct.status || 'Active'}
                       </Badge>
                     </div>
@@ -466,7 +460,7 @@ export default function VendorCatalog() {
                   </div>
                   
                   <Button 
-                    className="bg-red-600 hover:bg-red-700 text-white"
+                    className="bg-brand-600 hover:bg-brand-700 text-white"
                     onClick={() => setIsQuickViewOpen(false)}
                   >
                     <Check className="h-4 w-4 mr-2" />
@@ -475,7 +469,7 @@ export default function VendorCatalog() {
                 </div>
               </div>
             </div>
-          </DialogContent>
+          </div></DialogContent>
         </Dialog>
       )}
     </div>

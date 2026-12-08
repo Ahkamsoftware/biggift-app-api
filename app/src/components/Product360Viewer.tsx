@@ -161,7 +161,7 @@ const Product360Viewer = ({ isOpen, onClose, productName, productImage }: Produc
               variant="outline"
               size="sm"
               onClick={toggleAutoRotate}
-              className={`flex items-center gap-1 ${isAutoRotating ? 'bg-blue-50 border-blue-200' : ''}`}
+              className={`flex items-center gap-1 ${isAutoRotating ? 'bg-brand-50 border-brand-100' : ''}`}
             >
               {isAutoRotating ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
               {isAutoRotating ? 'Pause' : 'Auto'}

@@ -116,7 +116,7 @@ const CaseStudyViewPage: React.FC = () => {
         <div className="mb-6">
           <Link 
             to="/case-studies"
-            className="inline-flex items-center space-x-2 text-brand-red hover:text-brand-red-hover transition-colors"
+            className="inline-flex items-center space-x-2 text-brand-600 hover:text-brand-700 transition-colors"
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
@@ -134,7 +134,7 @@ const CaseStudyViewPage: React.FC = () => {
               </span>
             )}
             {caseStudyDetail.industry && (
-              <span className="px-3 py-1 rounded text-sm font-medium bg-red-500 text-white">
+              <span className="px-3 py-1 rounded text-sm font-medium bg-brand-600 text-white">
                 {caseStudyDetail.industry}
               </span>
             )}
@@ -151,7 +151,7 @@ const CaseStudyViewPage: React.FC = () => {
             <span className="text-gray-700 font-medium">{caseStudyDetail.client_name}</span>
           </div>
 
-          <div className="bg-red-50 rounded-lg p-4 mb-6">
+          <div className="bg-brand-50 rounded-lg p-4 mb-6">
             <div className="flex items-start gap-4">
               <div className="flex-1">
                 {/* Meta Information Row */}
@@ -173,7 +173,7 @@ const CaseStudyViewPage: React.FC = () => {
                 </div>
 
                 {/* Authors Row */}
-                <div className="flex flex-wrap items-center gap-4 text-sm pt-4 border-t border-red-100">
+                <div className="flex flex-wrap items-center gap-4 text-sm pt-4 border-t border-brand-100">
                   {caseStudyDetail.author_name && (
                     <div className="flex items-center gap-2">
                       <User className="w-4 h-4 text-gray-600" />
@@ -207,7 +207,7 @@ const CaseStudyViewPage: React.FC = () => {
           <ContentSection title="Results" htmlContent={caseStudyDetail.result} isEmpty={!caseStudyDetail.result} />
           
           {caseStudyDetail.highlights && caseStudyDetail.highlights.length > 0 && (
-            <div className="bg-red-50 rounded-xl p-6 sm:p-8 mb-12">
+            <div className="bg-brand-50 rounded-xl p-6 sm:p-8 mb-12">
               <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-6 sm:mb-8">
                 Outstanding Results
               </h2>
@@ -215,7 +215,7 @@ const CaseStudyViewPage: React.FC = () => {
               <div className="max-w-7xl mx-auto space-y-4">
                 {caseStudyDetail.highlights.map((highlight, index) => (
                   <div key={index} className="flex items-start space-x-3">
-                    <CheckCircle className="w-6 h-6 text-green-600 flex-shrink-0 mt-0.5" />
+                    <CheckCircle className="w-6 h-6 text-success-600 flex-shrink-0 mt-0.5" />
                     <div 
                       className="text-gray-700 text-lg leading-relaxed font-semibold prose max-w-none"
                       dangerouslySetInnerHTML={{ __html: highlight }}

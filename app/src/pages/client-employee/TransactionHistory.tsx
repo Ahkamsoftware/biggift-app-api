@@ -33,8 +33,8 @@ const ClientEmployeeTransactionHistory = () => {
       label: 'Total Spent',
       value: '880',
       icon: TrendingDown,
-      iconColor: 'text-red-600',
-      bgColor: 'bg-red-100'
+      iconColor: 'text-brand-600',
+      bgColor: 'bg-brand-100'
     },
     {
       label: 'Net Balance',
@@ -54,7 +54,7 @@ const ClientEmployeeTransactionHistory = () => {
       amount: '-180',
       type: 'spent',
       status: 'Completed',
-      statusColor: 'bg-green-100 text-green-700'
+      statusColor: 'bg-success-100 text-success-700'
     },
     {
       id: 2,
@@ -64,7 +64,7 @@ const ClientEmployeeTransactionHistory = () => {
       amount: '+2500',
       type: 'received',
       status: 'Completed',
-      statusColor: 'bg-green-100 text-green-700'
+      statusColor: 'bg-success-100 text-success-700'
     },
     {
       id: 3,
@@ -74,7 +74,7 @@ const ClientEmployeeTransactionHistory = () => {
       amount: '-180',
       type: 'spent',
       status: 'Completed',
-      statusColor: 'bg-green-100 text-green-700'
+      statusColor: 'bg-success-100 text-success-700'
     },
     {
       id: 4,
@@ -84,7 +84,7 @@ const ClientEmployeeTransactionHistory = () => {
       amount: '-180',
       type: 'spent',
       status: 'Completed',
-      statusColor: 'bg-red-100 text-red-700' // Visual match for red completed badge
+      statusColor: 'bg-brand-100 text-brand-700' // Visual match for red completed badge
     },
     {
       id: 5,
@@ -112,15 +112,14 @@ const ClientEmployeeTransactionHistory = () => {
           </div>
           <div className="flex items-center gap-4 flex-1 justify-end">
             <div className="relative max-w-md w-full hidden md:block">
-              <input
+              <Input
                 type="text"
-                placeholder="Search Products"
-                className="w-full pl-10 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                placeholder="Search Products" className="pl-10 pr-4 bg-gray-50 rounded-lg"
               />
               <Search className="w-4 h-4 absolute left-3 top-2.5 text-gray-400" />
             </div>
             <div className="flex items-center gap-3 pl-4 border-l border-gray-200">
-              <div className="w-10 h-10 bg-red-600 rounded-full flex items-center justify-center text-white font-semibold shadow-sm">
+              <div className="w-10 h-10 bg-brand-600 rounded-full flex items-center justify-center text-white font-semibold shadow-sm">
                 J
               </div>
               <div className="hidden lg:block text-sm">
@@ -155,7 +154,7 @@ const ClientEmployeeTransactionHistory = () => {
               </div>
               <div>
                 <p className="text-gray-500 text-sm font-medium">{stat.label}</p>
-                <h2 className={`text-2xl font-bold ${stat.label === 'Net Balance' ? 'text-blue-600' : stat.label === 'Total Spent' ? 'text-red-600' : 'text-green-600'}`}>
+                <h2 className={`text-2xl font-bold ${stat.label === 'Net Balance' ? 'text-blue-600' : stat.label === 'Total Spent' ? 'text-brand-600' : 'text-success-600'}`}>
                   {stat.value}
                 </h2>
               </div>
@@ -164,14 +163,13 @@ const ClientEmployeeTransactionHistory = () => {
         </div>
 
         {/* Filter Bar */}
-        <div className="bg-red-50 p-4 rounded-xl flex flex-col md:flex-row justify-between items-center gap-4 mb-8">
+        <div className="bg-brand-50 p-4 rounded-xl flex flex-col md:flex-row justify-between items-center gap-4 mb-8">
           <div className="flex items-center gap-4 w-full md:w-auto overflow-x-auto pb-2 md:pb-0">
             <div className="relative min-w-[200px]">
               <Search className="w-4 h-4 absolute left-3 top-3 text-gray-400" />
-              <input
+              <Input
                 type="text"
-                placeholder="Search transactions"
-                className="w-full pl-9 pr-4 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-1 focus:ring-red-500"
+                placeholder="Search transactions" className="pl-9 pr-4 rounded-lg"
               />
             </div>
 
@@ -181,7 +179,7 @@ const ClientEmployeeTransactionHistory = () => {
                   key={tab}
                   onClick={() => setActiveTab(tab)}
                   className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${activeTab === tab
-                      ? 'bg-red-600 text-white shadow-sm'
+                      ? 'bg-brand-600 text-white shadow-sm'
                       : 'bg-white text-gray-600 hover:bg-gray-50'
                     }`}
                 >
@@ -211,12 +209,12 @@ const ClientEmployeeTransactionHistory = () => {
               <Card key={tx.id} className="p-6 border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                   <div className="flex items-start gap-4">
-                    <div className={`w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 ${tx.type === 'received' ? 'bg-green-100' : 'bg-red-100'
+                    <div className={`w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 ${tx.type === 'received' ? 'bg-success-100' : 'bg-brand-100'
                       }`}>
                       {tx.type === 'received' ? (
-                        <TrendingUp className="w-5 h-5 text-green-600" />
+                        <TrendingUp className="w-5 h-5 text-success-600" />
                       ) : (
-                        <TrendingDown className="w-5 h-5 text-red-600" />
+                        <TrendingDown className="w-5 h-5 text-brand-600" />
                       )}
                     </div>
                     <div>
@@ -228,7 +226,7 @@ const ClientEmployeeTransactionHistory = () => {
                   </div>
 
                   <div className="flex items-center justify-between md:justify-end gap-6 w-full md:w-auto pl-14 md:pl-0">
-                    <span className={`font-bold text-lg ${tx.type === 'received' ? 'text-green-600' : 'text-red-600'
+                    <span className={`font-bold text-lg ${tx.type === 'received' ? 'text-success-600' : 'text-brand-600'
                       }`}>
                       {tx.amount} Points
                     </span>
@@ -248,7 +246,7 @@ const ClientEmployeeTransactionHistory = () => {
       <Footer />
 
       {/* Contact Trigger (Visual only based on image) */}
-      <div className="fixed left-0 top-1/2 -translate-y-1/2 bg-red-600 text-white py-3 px-1 rounded-r-md writing-mode-vertical text-xs font-bold cursor-pointer hover:bg-red-700 transition-colors shadow-lg z-40 hidden md:block" style={{ writingMode: 'vertical-rl' }}>
+      <div className="fixed left-0 top-1/2 -translate-y-1/2 bg-brand-600 text-white py-3 px-1 rounded-r-md writing-mode-vertical text-xs font-bold cursor-pointer hover:bg-brand-700 transition-colors shadow-lg z-40 hidden md:block" style={{ writingMode: 'vertical-rl' }}>
         Contact Us
       </div>
     </div>

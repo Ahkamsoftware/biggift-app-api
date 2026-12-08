@@ -38,11 +38,11 @@ export const ProductRequestCard: React.FC<ProductRequestCardProps> = ({
   const getStatusStyles = (status: string) => {
     switch (status) {
       case 'Pending':
-        return 'bg-[#FEF9C2] text-[#884B00]';
+        return 'bg-warning-light text-warning-dark';
       case 'Under Review':
-        return 'bg-[#DBE3FF] text-[#0B54B4]';
+        return 'bg-info-light text-info';
       case 'Approved':
-        return 'bg-[#DBFCE5] text-[#15803D]';
+        return 'bg-success-light text-success-dark';
       default:
         return 'bg-gray-100 text-gray-800';
     }
@@ -87,7 +87,7 @@ export const ProductRequestCard: React.FC<ProductRequestCardProps> = ({
               className={`${
                 isApproved 
                   ? 'bg-gray-300 text-gray-500 cursor-not-allowed hover:bg-gray-300' 
-                  : 'bg-red-600 hover:bg-red-700 text-white'
+                  : 'bg-brand-600 hover:bg-brand-700 text-white'
               }`}
             >
               Approve
@@ -98,7 +98,7 @@ export const ProductRequestCard: React.FC<ProductRequestCardProps> = ({
               onClick={() => onReject?.(request.id)}
             //   disabled={isApproved}
               className={`${
-                'text-red-600 border-red-600 hover:bg-red-50'
+                'text-brand-600 border-brand-600 hover:bg-brand-50'
               }`}
             >
               Reject

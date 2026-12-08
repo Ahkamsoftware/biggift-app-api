@@ -103,7 +103,7 @@ export const CategorySection: React.FC<CategorySectionProps> = ({
       />
       <Label
         htmlFor={`${category.id}-select-all`}
-        className="text-[15px] md:text-base font-medium cursor-pointer"
+        className="text-sm md:text-base font-medium cursor-pointer"
         onClick={(e) => e.stopPropagation()}
       >
         {category.name}
@@ -160,7 +160,7 @@ export const CategorySection: React.FC<CategorySectionProps> = ({
                 />
                 <Label
                   htmlFor={`${category.id}-subcategory-${subcategory}`}
-                  className="text-[13px] md:text-sm "
+                  className="text-sm md:text-sm "
                   onClick={(e) => e.stopPropagation()}
                 >
                   {subcategory}

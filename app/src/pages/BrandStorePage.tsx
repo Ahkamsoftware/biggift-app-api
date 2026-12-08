@@ -188,7 +188,7 @@ const BrandStorePage: React.FC = () => {
 
 
         {/* Why Choose Us */}
-        <section className="py-16 bg-[#E60022] text-primary-foreground">
+        <section className="py-16 bg-brand-600 text-primary-foreground">
           <div className="container mx-auto px-4">
             <div className="text-center mb-12">
               <h2 className="text-4xl font-bold mb-4">Why Choose BIGGIFT Brand Store?</h2>

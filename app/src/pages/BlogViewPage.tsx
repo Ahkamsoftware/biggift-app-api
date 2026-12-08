@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { ChevronLeft, Share2, Calendar } from 'lucide-react';
 import ChatFloating from '../components/Floating/ChatFloating';
+import { sharePage } from '@/utils/shareFeedback';
 import {
   fetchBlogDetail,
   selectBlogDetail,
@@ -32,22 +33,14 @@ const BlogViewPage: React.FC = () => {
   }, [slug, dispatch]);
 
   const handleShare = () => {
-    if (navigator.share) {
-      navigator.share({
-        title: blogDetail?.title,
-        text: blogDetail?.content?.description || '',
-        url: window.location.href,
-      });
-    } else {
-      navigator.clipboard.writeText(window.location.href);
-    }
+    void sharePage({ title: blogDetail?.title, text: blogDetail?.content?.description });
   };
 
   if (loading && !blogDetail) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-red-500 mx-auto mb-4"></div>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-600 mx-auto mb-4"></div>
           <p className="text-gray-600">Loading article...</p>
         </div>
       </div>
@@ -58,8 +51,8 @@ const BlogViewPage: React.FC = () => {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
-          <p className="text-red-600 mb-4">Error loading article: {error}</p>
-          <Link to="/blog" className="bg-red-500 text-white px-6 py-2 rounded-lg hover:bg-red-600">
+          <p className="text-destructive mb-4">Error loading article: {error}</p>
+          <Link to="/blog" className="bg-brand-600 text-white px-6 py-2 rounded-lg hover:bg-brand-700">
             Back to Blog
           </Link>
         </div>
@@ -75,7 +68,7 @@ const BlogViewPage: React.FC = () => {
           <p className="text-gray-600 mb-6">
             The article you're looking for doesn't exist or has been moved.
           </p>
-          <Link to="/blog" className="bg-red-500 text-white px-6 py-2 rounded-lg hover:bg-red-600">
+          <Link to="/blog" className="bg-brand-600 text-white px-6 py-2 rounded-lg hover:bg-brand-600">
             Back to Blog
           </Link>
         </div>
@@ -125,7 +118,7 @@ const BlogViewPage: React.FC = () => {
             {/* Target Page Badge */}
             {targetPage && (
               <div className="mb-4">
-                <span className="bg-red-500 text-white px-3 py-1 rounded text-sm font-medium capitalize">
+                <span className="bg-brand-600 text-white px-3 py-1 rounded text-sm font-medium capitalize">
                   {targetPage.replace(/_/g, ' ')}
                 </span>
               </div>
@@ -234,7 +227,7 @@ const BlogViewPage: React.FC = () => {
             <div className="flex items-center justify-end border-t border-gray-200 pt-6 mb-8">
               <button
                 onClick={handleShare}
-                className="flex items-center space-x-2 text-gray-600 hover:text-blue-500 transition-colors"
+                className="flex items-center space-x-2 text-gray-600 hover:text-brand-600 transition-colors"
               >
                 <Share2 className="w-5 h-5" />
                 <span>Share</span>

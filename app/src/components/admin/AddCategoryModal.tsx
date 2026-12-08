@@ -111,9 +111,9 @@ export const AddCategoryModal: React.FC<AddCategoryModalProps> = ({
   return (
     <>
       <Dialog open={open} onOpenChange={() => { onClose(); handleReset(); }}>
-        <DialogContent className="max-w-2xl p-0 max-h-[80vh] overflow-y-auto">
+        <DialogContent layout="sections" className="max-w-2xl p-0">
           {/* Header */}
-          <div className="px-8 py-6 border-b">
+          <div className="px-8 py-6 border-b shrink-0 pr-12">
             <div className="flex items-start justify-between">
               <div>
                 <h2 className="text-2xl font-bold text-gray-900">Add New Category</h2>
@@ -122,14 +122,14 @@ export const AddCategoryModal: React.FC<AddCategoryModalProps> = ({
               <div className="flex items-center gap-3">
                 <button
                   onClick={() => { onClose(); setIsEditModalOpen(true); }}
-                  className="flex items-center gap-2 text-red-600 hover:text-red-700 font-medium"
+                  className="flex items-center gap-2 text-brand-600 hover:text-brand-700 font-medium"
                 >
                   <Edit className="w-4 h-4" />
                   <span>Edit Exist Category</span>
                 </button>
               </div>
             </div>
-          </div>
+          </div><div data-dialog-body="" className="flex-1 min-h-0 overflow-y-auto">
 
           {/* Content */}
           <div className="px-8 py-6 space-y-6">
@@ -137,13 +137,13 @@ export const AddCategoryModal: React.FC<AddCategoryModalProps> = ({
             {/* Category Name */}
             <div className="space-y-2">
               <label className="text-base font-semibold text-gray-900">
-                Category Name<span className="text-red-600">*</span>
+                Category Name<span className="text-brand-600">*</span>
               </label>
               <Input
                 placeholder="Enter Category Name"
                 value={categoryName}
                 onChange={(e) => setCategoryName(e.target.value)}
-                className="bg-[#ECF2F9] border-gray-200 h-12 text-base"
+                className="bg-surface border-gray-200 h-12 text-base"
               />
             </div>
 
@@ -156,7 +156,7 @@ export const AddCategoryModal: React.FC<AddCategoryModalProps> = ({
                 placeholder="Enter Description"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                className="bg-[#ECF2F9] border-gray-200 min-h-[100px] text-base"
+                className="bg-surface border-gray-200 min-h-[100px] text-base"
               />
             </div>
 
@@ -178,16 +178,17 @@ export const AddCategoryModal: React.FC<AddCategoryModalProps> = ({
             />
 
             {/* Save Button */}
-            <Button
-              onClick={handleCreateCategory}
-              disabled={!categoryName.trim() || isLoading}
-              className="w-full bg-red-600 hover:bg-red-700 text-white h-14 text-base font-semibold"
-            >
-              {isLoading ? 'Saving...' : 'Save'}
-            </Button>
+            
 
           </div>
-        </DialogContent>
+        </div>
+<div className="shrink-0 flex flex-wrap items-center justify-end gap-3 px-8 py-4 border-t bg-gray-50/70"><Button
+              onClick={handleCreateCategory}
+              disabled={!categoryName.trim() || isLoading}
+              className="w-full bg-brand-600 hover:bg-brand-700 text-white h-14 text-base font-semibold"
+            >
+              {isLoading ? 'Saving...' : 'Save'}
+            </Button></div></DialogContent>
       </Dialog>
 
       <EditCategoryModal

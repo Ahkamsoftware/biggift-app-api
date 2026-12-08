@@ -5,6 +5,18 @@ import { useToast } from "@/hooks/use-toast";
 import { contactFormSchema } from "@/schemas/contactFormSchema";
 import { sanitizeInput, createRateLimiter } from "@/utils/sanitize";
 import { enquiryApi } from "@/api/enquiryApi";
+import Dropdown from "@/components/atoms/Dropdown";
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+
+const SUBJECT_OPTIONS = [
+  { value: "quote", label: "Request a Quote" },
+  { value: "product-inquiry", label: "Product Inquiry" },
+  { value: "custom-order", label: "Custom Order" },
+  { value: "partnership", label: "Partnership Opportunity" },
+  { value: "support", label: "Customer Support" },
+  { value: "other", label: "Other" },
+];
 
 // Create rate limiter: max 3 attempts per 5 minutes
 const rateLimiter = createRateLimiter(3, 5 * 60 * 1000);
@@ -146,41 +158,35 @@ const ContactForm = () => {
             <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-2">
               Full Name *
             </label>
-            <input
+            <Input
               type="text"
               id="name"
               name="name"
               required
               maxLength={100}
               value={formData.name}
-              onChange={handleInputChange}
-              className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${
-                errors.name ? 'border-red-500' : 'border-gray-300'
-              }`}
+              onChange={handleInputChange} size="lg" error={!!errors.name}
               placeholder="Your full name"
               disabled={isSubmitting}
             />
-            {errors.name && <p className="text-red-500 text-sm mt-1">{errors.name}</p>}
+            {errors.name && <p className="text-destructive text-sm mt-1">{errors.name}</p>}
           </div>
           <div>
             <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
               Email Address *
             </label>
-            <input
+            <Input
               type="email"
               id="email"
               name="email"
               required
               maxLength={254}
               value={formData.email}
-              onChange={handleInputChange}
-              className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${
-                errors.email ? 'border-red-500' : 'border-gray-300'
-              }`}
+              onChange={handleInputChange} size="lg" error={!!errors.email}
               placeholder="your.email@company.com"
               disabled={isSubmitting}
             />
-            {errors.email && <p className="text-red-500 text-sm mt-1">{errors.email}</p>}
+            {errors.email && <p className="text-destructive text-sm mt-1">{errors.email}</p>}
           </div>
         </div>
 
@@ -189,39 +195,33 @@ const ContactForm = () => {
             <label htmlFor="company" className="block text-sm font-medium text-gray-700 mb-2">
               Company Name
             </label>
-            <input
+            <Input
               type="text"
               id="company"
               name="company"
               maxLength={100}
               value={formData.company}
-              onChange={handleInputChange}
-              className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${
-                errors.company ? 'border-red-500' : 'border-gray-300'
-              }`}
+              onChange={handleInputChange} size="lg" error={!!errors.company}
               placeholder="Your company name"
               disabled={isSubmitting}
             />
-            {errors.company && <p className="text-red-500 text-sm mt-1">{errors.company}</p>}
+            {errors.company && <p className="text-destructive text-sm mt-1">{errors.company}</p>}
           </div>
           <div>
             <label htmlFor="phone" className="block text-sm font-medium text-gray-700 mb-2">
               Phone Number
             </label>
-            <input
+            <Input
               type="tel"
               id="phone"
               name="phone"
               maxLength={20}
               value={formData.phone}
-              onChange={handleInputChange}
-              className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${
-                errors.phone ? 'border-red-500' : 'border-gray-300'
-              }`}
+              onChange={handleInputChange} size="lg" error={!!errors.phone}
               placeholder="+1 (555) 123-4567"
               disabled={isSubmitting}
             />
-            {errors.phone && <p className="text-red-500 text-sm mt-1">{errors.phone}</p>}
+            {errors.phone && <p className="text-destructive text-sm mt-1">{errors.phone}</p>}
           </div>
         </div>
 
@@ -229,47 +229,39 @@ const ContactForm = () => {
           <label htmlFor="subject" className="block text-sm font-medium text-gray-700 mb-2">
             Subject *
           </label>
-          <select
+          <Dropdown
             id="subject"
             name="subject"
+            size="lg"
             required
             value={formData.subject}
-            onChange={handleInputChange}
-            className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${
-              errors.subject ? 'border-red-500' : 'border-gray-300'
-            }`}
+            onChange={(value) => {
+              setFormData({ ...formData, subject: value });
+              if (errors.subject) setErrors(prev => ({ ...prev, subject: "" }));
+            }}
+            options={SUBJECT_OPTIONS}
+            placeholder="Select a subject"
+            error={errors.subject}
             disabled={isSubmitting}
-          >
-            <option value="">Select a subject</option>
-            <option value="quote">Request a Quote</option>
-            <option value="product-inquiry">Product Inquiry</option>
-            <option value="custom-order">Custom Order</option>
-            <option value="partnership">Partnership Opportunity</option>
-            <option value="support">Customer Support</option>
-            <option value="other">Other</option>
-          </select>
-          {errors.subject && <p className="text-red-500 text-sm mt-1">{errors.subject}</p>}
+          />
         </div>
 
         <div>
           <label htmlFor="message" className="block text-sm font-medium text-gray-700 mb-2">
             Message *
           </label>
-          <textarea
+          <Textarea
             id="message"
             name="message"
             required
             rows={6}
             maxLength={1000}
             value={formData.message}
-            onChange={handleInputChange}
-            className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors resize-vertical ${
-              errors.message ? 'border-red-500' : 'border-gray-300'
-            }`}
+            onChange={handleInputChange} size="lg" error={!!errors.message} className="resize-y"
             placeholder="Please provide details about your corporate gifting needs, including quantity, budget, and timeline..."
             disabled={isSubmitting}
-          ></textarea>
-          {errors.message && <p className="text-red-500 text-sm mt-1">{errors.message}</p>}
+          />
+          {errors.message && <p className="text-destructive text-sm mt-1">{errors.message}</p>}
           <p className="text-sm text-gray-500 mt-1">
             {formData.message.length}/1000 characters
           </p>
@@ -278,7 +270,7 @@ const ContactForm = () => {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full bg-blue-600 text-white py-3 px-6 rounded-lg font-semibold hover:bg-blue-700 transition-colors flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="w-full bg-primary text-primary-foreground py-3 px-6 rounded-lg font-semibold hover:bg-primary/90 transition-colors flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           <Send className="h-5 w-5" />
           <span>{isSubmitting ? "Sending..." : "Send Message"}</span>

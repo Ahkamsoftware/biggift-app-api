@@ -307,7 +307,7 @@ export const Customization360Modal: React.FC = () => {
                   >
                     <div className="absolute inset-0 border border-dashed border-corporate-red/35 rounded-md flex items-center justify-center bg-corporate-red/[0.01]">
                       {(!activeZoneData.logo && !activeZoneData.customText) && (
-                        <span className="text-[10px] text-corporate-red/50 uppercase font-semibold tracking-wider text-center px-1">
+                        <span className="text-xs text-corporate-red/50 uppercase font-semibold tracking-wider text-center px-1">
                           {activeZone.replace(/_/g, ' ')} Area
                         </span>
                       )}
@@ -363,7 +363,7 @@ export const Customization360Modal: React.FC = () => {
             {/* Drag helper indicator */}
             <div className="absolute bottom-3 right-3 bg-black/60 backdrop-blur-sm px-2 py-1 rounded flex items-center gap-1.5 pointer-events-none">
               <Move className="h-3 w-3 text-white animate-bounce" />
-              <span className="text-[10px] text-white font-medium">Drag to Rotate</span>
+              <span className="text-xs text-white font-medium">Drag to Rotate</span>
             </div>
 
             {/* Rotation slider overlay */}

@@ -4,7 +4,7 @@ import { Link } from "react-router-dom"
 export function CallToActionCatelogue() {
   return (
     <section className="w-full my-10 px-6 lg:px-12">
-      <div className="bg-red-600 py-6 px-6 lg:px-8 rounded-lg text-center text-white shadow-md">
+      <div className="bg-brand-600 py-6 px-6 lg:px-8 rounded-lg text-center text-white shadow-md">
         {/* Heading */}
         <h2 className="text-2xl font-bold mb-3">
           Can’t Find What You’re Looking For?
@@ -20,13 +20,13 @@ export function CallToActionCatelogue() {
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
           <Link
             to="/brand-store#brand-store-form"
-            className="rounded-md bg-white px-6 py-2 font-semibold text-red-600 shadow hover:bg-gray-100 transition"
+            className="rounded-md bg-white px-6 py-2 font-semibold text-brand-600 shadow hover:bg-gray-100 transition"
           >
             Get Custom Quote
           </Link>
           <Link
             to="/catalogue"
-            className="rounded-md border border-white px-6 py-2 font-semibold text-white hover:bg-red-700 transition"
+            className="rounded-md border border-white px-6 py-2 font-semibold text-white hover:bg-brand-700 transition"
           >
             Browse Full Catalogue
           </Link>

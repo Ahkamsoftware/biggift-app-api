@@ -18,10 +18,10 @@ const TrendIndicator = ({ metric }: { metric?: MetricItem | null }) => {
   if (!metric || !metric.trend) return null;
 
   if (metric.trend === 'INCREASE') {
-    return <span className="text-xs font-medium text-green-600 flex items-center mt-2"><TrendingUp className="w-3 h-3 mr-1" /> +{metric.percentage_change}% vs last month</span>;
+    return <span className="text-xs font-medium text-success-600 flex items-center mt-2"><TrendingUp className="w-3 h-3 mr-1" /> +{metric.percentage_change}% vs last month</span>;
   }
   if (metric.trend === 'DECREASE') {
-    return <span className="text-xs font-medium text-red-600 flex items-center mt-2"><TrendingDown className="w-3 h-3 mr-1" /> -{metric.percentage_change}% vs last month</span>;
+    return <span className="text-xs font-medium text-brand-600 flex items-center mt-2"><TrendingDown className="w-3 h-3 mr-1" /> -{metric.percentage_change}% vs last month</span>;
   }
   return <span className="text-xs font-medium text-gray-500 flex items-center mt-2"><Minus className="w-3 h-3 mr-1" /> Stable vs last month</span>;
 };
@@ -94,7 +94,7 @@ const VendorDashboard = ({ onLogout }: VendorDashboardProps) => {
                         {isLoading ? "..." : dashboardData?.metrics?.vouchers_distributed?.display_value || "₹0"}
                       </h3>
                     </div>
-                    <div className="w-12 h-12 rounded-xl bg-green-500 flex items-center justify-center text-white">
+                    <div className="w-12 h-12 rounded-xl bg-success-600 flex items-center justify-center text-white">
                       <Wallet className="h-6 w-6" />
                     </div>
                   </div>
@@ -155,12 +155,12 @@ const VendorDashboard = ({ onLogout }: VendorDashboardProps) => {
                   </div>
 
                   {/* Action 2 */}
-                  <div className="border-2 border-dashed border-green-200 bg-green-50/50 rounded-xl p-6 cursor-pointer hover:bg-green-50 transition-colors" onClick={() => setActiveTab('wallet')}>
+                  <div className="border-2 border-dashed border-success-200 bg-success-50/50 rounded-xl p-6 cursor-pointer hover:bg-success-50 transition-colors" onClick={() => setActiveTab('wallet')}>
                     <div className="flex items-center space-x-3 mb-2">
-                      <Wallet className="h-5 w-5 text-green-500" />
-                      <h4 className="font-semibold text-green-600 text-lg">Buy Vouchers</h4>
+                      <Wallet className="h-5 w-5 text-success-600" />
+                      <h4 className="font-semibold text-success-600 text-lg">Buy Vouchers</h4>
                     </div>
-                    <p className="text-sm text-green-400">Purchase vouchers for your employees</p>
+                    <p className="text-sm text-success-600">Purchase vouchers for your employees</p>
                   </div>
 
                   {/* Action 3 */}
@@ -198,7 +198,7 @@ const VendorDashboard = ({ onLogout }: VendorDashboardProps) => {
                           <div key={activity.id || index} className="flex items-start space-x-4">
                             <div className={`p-2 rounded-xl flex-shrink-0 ${activity.type === 'ORDER' ? 'bg-purple-100 text-purple-600' :
                                 activity.type === 'PRODUCT' ? 'bg-orange-100 text-orange-600' :
-                                  activity.type === 'USER' ? 'bg-blue-100 text-blue-600' : 'bg-green-100 text-green-600'
+                                  activity.type === 'USER' ? 'bg-blue-100 text-blue-600' : 'bg-success-100 text-success-600'
                               }`}>
                               {activity.type === 'ORDER' ? <ShoppingCart className="h-4 w-4" /> :
                                 activity.type === 'USER' ? <UserPlus className="h-4 w-4" /> :
@@ -239,15 +239,15 @@ const VendorDashboard = ({ onLogout }: VendorDashboardProps) => {
                   <div className="mt-4 space-y-2">
                     <div className="flex justify-between items-center p-2 bg-gray-50 rounded">
                       <span>Premium Corporate T-Shirt</span>
-                      <span className="text-green-600">In Stock (50)</span>
+                      <span className="text-success-600">In Stock (50)</span>
                     </div>
                     <div className="flex justify-between items-center p-2 bg-gray-50 rounded">
                       <span>Branded Coffee Mug</span>
-                      <span className="text-yellow-600">Low Stock (8)</span>
+                      <span className="text-warning-600">Low Stock (8)</span>
                     </div>
                     <div className="flex justify-between items-center p-2 bg-gray-50 rounded">
                       <span>Corporate Welcome Kit</span>
-                      <span className="text-green-600">In Stock (25)</span>
+                      <span className="text-success-600">In Stock (25)</span>
                     </div>
                   </div>
                 </div>
@@ -280,7 +280,7 @@ const VendorDashboard = ({ onLogout }: VendorDashboardProps) => {
                         <span className="font-medium">Mike Chen</span>
                         <p className="text-sm text-gray-600">mike@vendor.com</p>
                       </div>
-                      <span className="text-green-600">Manager</span>
+                      <span className="text-success-600">Manager</span>
                     </div>
                     <div className="flex justify-between items-center p-2 bg-gray-50 rounded">
                       <div>
@@ -324,7 +324,7 @@ const VendorDashboard = ({ onLogout }: VendorDashboardProps) => {
                   <p className="font-medium text-gray-900">Admin</p>
                   <p className="text-gray-500">{vendorName}</p>
                 </div>
-                <div className="h-10 w-10 bg-red-600 rounded-full flex items-center justify-center text-white cursor-pointer">
+                <div className="h-10 w-10 bg-brand-600 rounded-full flex items-center justify-center text-white cursor-pointer">
                   <Users className="h-5 w-5" />
                 </div>
                 <Button variant="ghost" size="icon" onClick={onLogout} className="text-gray-500 hover:text-gray-900 ml-2">

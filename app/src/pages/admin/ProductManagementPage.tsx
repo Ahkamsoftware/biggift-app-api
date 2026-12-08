@@ -35,7 +35,7 @@
 // function Badge({ children, variant = "secondary" }: BadgeProps) {
 //   const baseClasses = "px-2 py-1 rounded-full text-xs font-medium";
 //   const variants = {
-//     success: "bg-green-100 text-green-800",
+//     success: "bg-success-100 text-success-800",
 //     secondary: "bg-gray-100 text-gray-800",
 //   };
 
@@ -112,7 +112,7 @@
 //             </p>
 //           </div>
 //           <Button
-//             className="bg-red-600 hover:bg-red-700 px-12 text-white"
+//             className="bg-brand-600 hover:bg-brand-700 px-12 text-white"
 //             onClick={() => setIsAddProductOpen(true)}
 //           >
 //             + Add New Product
@@ -127,13 +127,13 @@
 
 //         <div>
 //           {/* Tab Headers */}
-//           <div className="flex w-fit  border-b bg-[#FFE9E9] rounded-sm border-gray-200">
+//           <div className="flex w-fit  border-b bg-brand-100 rounded-sm border-gray-200">
 //             <button
 //               onClick={() => setActiveTab("Normal User")}
 //               className={`px-24 py-2 text-sm font-medium border-b-2 transition ${
 //                 activeTab === "Normal User"
-//                   ? "text-white bg-[#DA251C] rounded-md"
-//                   : "text-gray-600 border-transparent hover:text-[#DC2E2D] hover:border-[#DC2E2D]"
+//                   ? "text-white bg-brand-600 rounded-md"
+//                   : "text-gray-600 border-transparent hover:text-brand-600 hover:border-brand-600"
 //               }`}
 //             >
 //               Normal User
@@ -143,8 +143,8 @@
 //               onClick={() => setActiveTab("Brand Store")}
 //               className={`px-24 py-2 text-sm font-medium border-b-2 transition ${
 //                 activeTab === "Brand Store"
-//                   ? "text-white bg-[#DA251C] rounded-md"
-//                   : "text-gray-600 border-transparent hover:text-[#DC2E2D] hover:border-[#DC2E2D]"
+//                   ? "text-white bg-brand-600 rounded-md"
+//                   : "text-gray-600 border-transparent hover:text-brand-600 hover:border-brand-600"
 //               }`}
 //             >
 //               Brand Store
@@ -154,8 +154,8 @@
 //               onClick={() => setActiveTab("Themes")}
 //               className={`px-24 py-2 text-sm font-medium border-b-2 transition ${
 //                 activeTab === "Themes"
-//                   ? "text-white bg-[#DA251C] rounded-md"
-//                   : "text-gray-600 border-transparent hover:text-[#DC2E2D] hover:border-[#DC2E2D]"
+//                   ? "text-white bg-brand-600 rounded-md"
+//                   : "text-gray-600 border-transparent hover:text-brand-600 hover:border-brand-600"
 //               }`}
 //             >
 //               Themes
@@ -166,7 +166,7 @@
 //           <div className="mt-4 text-gray-700">
 //             {activeTab === "Normal User" && <>
 //               {/* Search and Filters */}
-//         <div className="bg-[#FFE9E9] rounded-sm">
+//         <div className="bg-brand-100 rounded-sm">
 //           <div className="flex gap-4 items-center bg-pink-50/30 p-4 rounded-lg">
 //             <div className="flex-1 relative">
 //               <Search className="absolute left-3 top-2.5 h-4 w-4 text-gray-500" />
@@ -261,7 +261,7 @@
 //                   <Button
 //                     variant="ghost"
 //                     size="sm"
-//                     className="flex-1 text-red-600 hover:text-red-700"
+//                     className="flex-1 text-brand-600 hover:text-brand-700"
 //                   >
 //                     <Trash2 className="w-4 h-4 mr-2" />
 //                     Delete
@@ -497,7 +497,7 @@ const ProductManagementPage: React.FC = () => {
             </p>
           </div>
           <Button
-            className="bg-[#DC2626] hover:bg-[#B91C1C] text-white"
+            className="bg-brand-600 hover:bg-brand-700 text-white"
             onClick={() => {
               if (activeTab === "themes") {
                 setEditThemeId(null);
@@ -589,7 +589,7 @@ const ProductManagementPage: React.FC = () => {
           <>
             {loading ? (
               <div className="flex justify-center items-center py-12">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-red-600"></div>
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-brand-600"></div>
               </div>
             ) : (
               <>
@@ -635,7 +635,7 @@ const ProductManagementPage: React.FC = () => {
                             <Badge
                               className={
                                 product.status === "Active"
-                                  ? "bg-green-100 text-green-700 hover:bg-green-100 font-medium border-0 shrink-0"
+                                  ? "bg-success-100 text-success-700 hover:bg-success-100 font-medium border-0 shrink-0"
                                   : "bg-gray-100 text-gray-700 hover:bg-gray-100 font-medium border-0 shrink-0"
                               }
                             >
@@ -745,7 +745,7 @@ const ProductManagementPage: React.FC = () => {
                           <Button
                             variant="outline"
                             size="icon"
-                            className="h-9 w-9 text-red-600 hover:bg-red-50 hover:text-red-700 border-gray-300 hover:border-red-200"
+                            className="h-9 w-9 text-brand-600 hover:bg-brand-50 hover:text-brand-700 border-gray-300 hover:border-brand-100"
                             title="Delete Product"
                           >
                             <Trash2 className="w-4 h-4" />
@@ -792,7 +792,7 @@ const ProductManagementPage: React.FC = () => {
                         <Badge
                           className={
                             theme.status === "Active"
-                              ? "bg-green-100 text-green-700 hover:bg-green-100 font-medium border-0 shrink-0"
+                              ? "bg-success-100 text-success-700 hover:bg-success-100 font-medium border-0 shrink-0"
                               : "bg-gray-100 text-gray-700 hover:bg-gray-100 font-medium border-0 shrink-0"
                           }
                         >
@@ -862,7 +862,7 @@ const ProductManagementPage: React.FC = () => {
                       <Button
                         variant="outline"
                         size="icon"
-                        className="h-9 w-9 text-red-600 hover:bg-red-50 hover:text-red-700 border-gray-300 hover:border-red-200"
+                        className="h-9 w-9 text-brand-600 hover:bg-brand-50 hover:text-brand-700 border-gray-300 hover:border-brand-100"
                         onClick={async () => {
                           if (confirm("Are you sure you want to delete this theme?")) {
                             try {

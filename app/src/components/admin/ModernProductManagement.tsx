@@ -137,7 +137,7 @@ const ModernProductManagement = () => {
                 <div className="absolute top-3 left-3">
                   <Badge
                     variant={product.stock ? 'default' : 'secondary'}
-                    className={product.stock ? 'bg-green-500 hover:bg-green-600' : ''}
+                    className={product.stock ? 'bg-success-600 hover:bg-success-600' : ''}
                   >
                     {product.stock ? 'Active' : 'Draft'}
                   </Badge>

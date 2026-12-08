@@ -91,9 +91,9 @@ const VoucherHistoryModal: React.FC<VoucherHistoryModalProps> = ({
             </div>
 
             {/* Total Received */}
-            <div className="bg-green-50 rounded-xl p-6 text-center border border-green-100">
+            <div className="bg-success-50 rounded-xl p-6 text-center border border-success-100">
               <p className="text-sm text-gray-600 mb-2">Total Received</p>
-              <p className="text-4xl font-bold text-green-600 mb-1">
+              <p className="text-4xl font-bold text-success-600 mb-1">
                 {employee.totalReceived}
               </p>
               <p className="text-sm text-gray-600">points</p>
@@ -128,8 +128,8 @@ const VoucherHistoryModal: React.FC<VoucherHistoryModalProps> = ({
                     <p
                       className={`font-bold text-xl ${
                         transaction.type === 'credit'
-                          ? 'text-green-600'
-                          : 'text-red-600'
+                          ? 'text-success-600'
+                          : 'text-brand-600'
                       }`}
                     >
                       {transaction.type === 'credit' ? '+' : ''}

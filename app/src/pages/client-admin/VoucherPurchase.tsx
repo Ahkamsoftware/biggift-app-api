@@ -210,7 +210,7 @@ export default function VoucherPurchase() {
                     onClick={handleSelectAll}
                     className={
                       isAllSelected
-                        ? 'bg-red-600 hover:bg-red-700 text-white h-11 px-6 rounded-lg'
+                        ? 'bg-brand-600 hover:bg-brand-700 text-white h-11 px-6 rounded-lg'
                         : 'bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 h-11 px-6 rounded-lg'
                     }
                   >
@@ -221,7 +221,7 @@ export default function VoucherPurchase() {
                     onClick={() => handleDepartmentSelect('Engineering')}
                     className={
                       selectedDepartments.includes('Engineering')
-                        ? 'bg-red-600 hover:bg-red-700 text-white h-11 px-6 rounded-lg'
+                        ? 'bg-brand-600 hover:bg-brand-700 text-white h-11 px-6 rounded-lg'
                         : 'bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 h-11 px-6 rounded-lg'
                     }
                   >
@@ -232,7 +232,7 @@ export default function VoucherPurchase() {
                     onClick={() => handleDepartmentSelect('Marketing')}
                     className={
                       selectedDepartments.includes('Marketing')
-                        ? 'bg-red-600 hover:bg-red-700 text-white h-11 px-6 rounded-lg'
+                        ? 'bg-brand-600 hover:bg-brand-700 text-white h-11 px-6 rounded-lg'
                         : 'bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 h-11 px-6 rounded-lg'
                     }
                   >
@@ -243,7 +243,7 @@ export default function VoucherPurchase() {
                     onClick={() => handleDepartmentSelect('Sales')}
                     className={
                       selectedDepartments.includes('Sales')
-                        ? 'bg-red-600 hover:bg-red-700 text-white h-11 px-6 rounded-lg'
+                        ? 'bg-brand-600 hover:bg-brand-700 text-white h-11 px-6 rounded-lg'
                         : 'bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 h-11 px-6 rounded-lg'
                     }
                   >
@@ -254,7 +254,7 @@ export default function VoucherPurchase() {
                     onClick={() => handleDepartmentSelect('HR')}
                     className={
                       selectedDepartments.includes('HR')
-                        ? 'bg-red-600 hover:bg-red-700 text-white h-11 px-6 rounded-lg'
+                        ? 'bg-brand-600 hover:bg-brand-700 text-white h-11 px-6 rounded-lg'
                         : 'bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 h-11 px-6 rounded-lg'
                     }
                   >
@@ -321,9 +321,9 @@ export default function VoucherPurchase() {
 
                         <button
                           onClick={() => handleRemoveEmployee(employee.id)}
-                          className="p-2 hover:bg-red-50 rounded-lg transition-colors"
+                          className="p-2 hover:bg-brand-50 rounded-lg transition-colors"
                         >
-                          <Trash2 className="w-5 h-5 text-red-600" />
+                          <Trash2 className="w-5 h-5 text-destructive" />
                         </button>
                       </div>
                     ))}
@@ -364,7 +364,7 @@ export default function VoucherPurchase() {
               <Button
                 onClick={handleProceedToPayment}
                 disabled={selectedEmployees.length === 0 || actionLoading}
-                className="w-full bg-red-600 hover:bg-red-700 h-12 font-semibold text-base mb-6 disabled:bg-gray-300 disabled:cursor-not-allowed"
+                className="w-full bg-brand-600 hover:bg-brand-700 h-12 font-semibold text-base mb-6 disabled:bg-gray-300 disabled:cursor-not-allowed"
               >
                 {actionLoading ? 'Distributing...' : 'Proceed to Payment'}
               </Button>
@@ -373,7 +373,7 @@ export default function VoucherPurchase() {
 <div className="space-y-3">
   <div className="flex gap-3 items-start">
     <div className="flex-shrink-0 mt-0.5">
-        <Info className="w-5 h-5 text-blue-600" strokeWidth={2.5} />
+        <Info className="w-5 h-5 text-info-600" strokeWidth={2.5} />
      </div>
     <p className="text-sm text-gray-700 leading-relaxed">
       Vouchers will be automatically distributed to employee accounts after payment.
@@ -381,7 +381,7 @@ export default function VoucherPurchase() {
   </div>
 
   <div className="flex gap-3 items-start">
-    <CheckCircle2 className="w-5 h-5 text-green-600 mt-0.5 flex-shrink-0" strokeWidth={2} />
+    <CheckCircle2 className="w-5 h-5 text-success-600 mt-0.5 flex-shrink-0" strokeWidth={2} />
     <p className="text-sm text-gray-700 leading-relaxed">
       Employees will receive email notifications with login instructions.
     </p>

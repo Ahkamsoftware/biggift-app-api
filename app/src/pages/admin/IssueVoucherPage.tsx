@@ -181,13 +181,13 @@ const IssueVoucherPage: React.FC = () => {
     <AdminLayout>
       <div className="p-6 space-y-6">
         {successMessage && (
-          <div className="flex items-center justify-between bg-green-50 border border-green-200 text-green-800 px-4 py-3 rounded-lg text-sm font-medium">
+          <div className="flex items-center justify-between bg-success-50 border border-success-200 text-success-800 px-4 py-3 rounded-lg text-sm font-medium">
             <span>✅ {successMessage}</span>
             <button onClick={() => dispatch(clearWalletSuccess())} className="ml-4 opacity-60 hover:opacity-100">✕</button>
           </div>
         )}
         {error && (
-          <div className="flex items-center justify-between bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg text-sm font-medium">
+          <div className="flex items-center justify-between bg-destructive/10 border border-destructive/30 text-destructive px-4 py-3 rounded-lg text-sm font-medium">
             <span>❌ {error}</span>
             <button onClick={() => dispatch(clearWalletError())} className="ml-4 opacity-60 hover:opacity-100">✕</button>
           </div>
@@ -256,7 +256,7 @@ const IssueVoucherPage: React.FC = () => {
                     size="sm"
                     variant={selectedDepartment.includes('all') ? 'default' : 'outline'}
                     onClick={() => handleSelectDepartment('all')}
-                    className={selectedDepartment.includes('all') ? 'bg-red-600 hover:bg-red-700 text-white' : ''}
+                    className={selectedDepartment.includes('all') ? 'bg-brand-600 hover:bg-brand-700 text-white' : ''}
                   >
                     Select All Employees ({allEmployees.length})
                   </Button>
@@ -268,7 +268,7 @@ const IssueVoucherPage: React.FC = () => {
                         size="sm"
                         variant={isSelected ? 'default' : 'outline'}
                         onClick={() => handleSelectDepartment(dept)}
-                        className={isSelected ? 'bg-red-600 hover:bg-red-700 text-white' : ''}
+                        className={isSelected ? 'bg-brand-600 hover:bg-brand-700 text-white' : ''}
                       >
                         Select {dept} ({departmentCounts[dept]})
                       </Button>
@@ -328,7 +328,7 @@ const IssueVoucherPage: React.FC = () => {
                         <span className="text-sm text-gray-600 min-w-[50px]">Points</span>
                         <button
                           onClick={() => handleRemoveEmployee(employee.id)}
-                          className="p-1.5 hover:bg-red-50 rounded text-red-600 transition-colors"
+                          className="p-1.5 hover:bg-brand-50 rounded text-brand-600 transition-colors"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -371,7 +371,7 @@ const IssueVoucherPage: React.FC = () => {
               </div>
 
               <Button 
-                className="w-full bg-red-600 hover:bg-red-700 text-white mt-6"
+                className="w-full bg-brand-600 hover:bg-brand-700 text-white mt-6"
                 onClick={handleTransferVoucher}
                 disabled={selectedEmployees.length === 0 || actionLoading}
               >
@@ -380,14 +380,14 @@ const IssueVoucherPage: React.FC = () => {
 
               <div className="space-y-3 mt-6 pt-6 border-t">
                 <div className="flex gap-2 items-start">
-                  <Info className="w-4 h-4 text-blue-500 mt-0.5 flex-shrink-0" />
+                  <Info className="w-4 h-4 text-info-600 mt-0.5 flex-shrink-0" />
                   <p className="text-xs text-gray-600">
                     Vouchers will be automatically distributed to employee accounts after Transfer.
                   </p>
                 </div>
                 
                 <div className="flex gap-2 items-start">
-                  <CheckCircle2 className="w-4 h-4 text-green-500 mt-0.5 flex-shrink-0" />
+                  <CheckCircle2 className="w-4 h-4 text-success-600 mt-0.5 flex-shrink-0" />
                   <p className="text-xs text-gray-600">
                     Employees will receive email notifications with login instructions.
                   </p>

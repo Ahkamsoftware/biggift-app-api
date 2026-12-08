@@ -129,7 +129,7 @@
 // //           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-16">
 // //             {stats.map((stat, index) => (
 // //               <div key={index} className="text-center">
-// //                 <div className="text-3xl md:text-4xl font-bold text-red-600 mb-2">
+// //                 <div className="text-3xl md:text-4xl font-bold text-brand-600 mb-2">
 // //                   {stat.value}
 // //                 </div>
 // //                 <div className="text-gray-600 font-medium">
@@ -216,7 +216,7 @@
 //           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-16">
 //             {stats.map((stat, index) => (
 //               <div key={index} className="text-center">
-//                 <div className="text-3xl md:text-4xl font-bold text-red-600 mb-2">
+//                 <div className="text-3xl md:text-4xl font-bold text-brand-600 mb-2">
 //                   {stat.value}
 //                 </div>
 //                 <div className="text-gray-600 font-medium">
@@ -387,7 +387,7 @@ export function TrustedCompaniesSection({ stats = defaultStats, className }: Tru
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-16">
             {stats.map((stat, index) => (
               <div key={index} className="text-center">
-                <div className="text-3xl md:text-4xl font-bold text-red-600 mb-2">
+                <div className="text-3xl md:text-4xl font-bold text-brand-600 mb-2">
                   {stat.value}
                 </div>
                 <div className="text-gray-600 font-medium">

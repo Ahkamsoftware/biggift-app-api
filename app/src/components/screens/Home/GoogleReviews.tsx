@@ -152,7 +152,7 @@ export default function GoogleReviews() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-center">
             {/* Average Rating Block */}
             <div className="text-center md:border-r md:border-gray-100 md:pr-8">
-              <h3 className="text-5xl font-extrabold text-gray-900 mb-2">{averageRating}</h3>
+              <h3 className="text-5xl font-bold text-gray-900 mb-2">{averageRating}</h3>
               <div className="flex justify-center text-yellow-400 mb-2">
                 {Array.from({ length: 5 }).map((_, i) => {
                   const ratingVal = parseFloat(averageRating)
@@ -174,7 +174,7 @@ export default function GoogleReviews() {
                   href="https://www.google.com/search?sca_esv=77c54c512549c0a1&sxsrf=ANbL-n5iB-ZkEF49CflQYh-vmiLswq4iWg:1780157227520&si=AL3DRZEsmMGCryMMFSHJ3StBhOdZ2-6yYkXd_doETEE1OR-qOWKZGAe03mbXxHy-C1_kJdWjzvMjKT7lDElWZphL5OeAiyGNNh58qGy5bXe0DOhCdW_yRhIGkMelhpGwTI-k_oLxl_va&q=BIGGIFT+Reviews&sa=X&ved=2ahUKEwiogMO5suGUAxX7R2wGHRtRJKwQ0bkNegQIJhAH&biw=1440&bih=812&dpr=2"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-2 px-4 py-2 border border-blue-500 text-blue-500 rounded-lg hover:bg-blue-50 transition text-sm font-semibold"
+                  className="flex items-center gap-2 px-4 py-2 border border-brand-600 text-brand-600 rounded-lg hover:bg-brand-50 transition text-sm font-semibold"
                 >
                   <img
                     src="/lovable-uploads/google.svg"
@@ -231,7 +231,7 @@ export default function GoogleReviews() {
                 onClick={() => handleFilterChange(tab.id as any)}
                 className={`px-4 py-2 rounded-full text-sm font-semibold transition-all duration-200 border ${
                   isActive
-                    ? "bg-blue-600 border-blue-600 text-white shadow-sm"
+                    ? "bg-brand-600 border-brand-600 text-white shadow-sm"
                     : "bg-white border-gray-200 text-gray-600 hover:bg-gray-50"
                 }`}
               >

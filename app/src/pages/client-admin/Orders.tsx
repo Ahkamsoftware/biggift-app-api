@@ -120,11 +120,11 @@ export default function Orders() {
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'Delivered':
-        return 'bg-green-100 text-green-700 border-green-200';
+        return 'bg-success-100 text-success-700 border-success-200';
       case 'Shipped':
-        return 'bg-blue-100 text-blue-700 border-blue-200';
+        return 'bg-info-100 text-info-700 border-info-200';
       case 'Processing':
-        return 'bg-yellow-100 text-yellow-700 border-yellow-200';
+        return 'bg-warning-100 text-warning-700 border-warning-200';
       case 'Pending':
         return 'bg-gray-100 text-gray-700 border-gray-200';
       default:
@@ -142,7 +142,7 @@ export default function Orders() {
         </div>
         <Button
           onClick={handleExport}
-          className="bg-red-600 hover:bg-red-700 h-10 sm:h-11 px-4 sm:px-6 font-semibold w-full sm:w-auto"
+          className="bg-brand-600 hover:bg-brand-700 h-10 sm:h-11 px-4 sm:px-6 font-semibold w-full sm:w-auto"
         >
           <Download className="w-4 h-4 mr-2" />
           Export Orders
@@ -165,26 +165,26 @@ export default function Orders() {
         </Card>
         <Card>
           <CardContent className="p-4 sm:p-6 text-center">
-            <h3 className="text-2xl sm:text-4xl font-bold text-yellow-600 mb-1 sm:mb-2">{processingOrders}</h3>
+            <h3 className="text-2xl sm:text-4xl font-bold text-warning-600 mb-1 sm:mb-2">{processingOrders}</h3>
             <p className="text-xs sm:text-sm text-gray-600">Processing</p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-4 sm:p-6 text-center">
-            <h3 className="text-2xl sm:text-4xl font-bold text-blue-600 mb-1 sm:mb-2">{shippedOrders}</h3>
+            <h3 className="text-2xl sm:text-4xl font-bold text-info-600 mb-1 sm:mb-2">{shippedOrders}</h3>
             <p className="text-xs sm:text-sm text-gray-600">Shipped</p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-4 sm:p-6 text-center">
-            <h3 className="text-2xl sm:text-4xl font-bold text-green-600 mb-1 sm:mb-2">{deliveredOrders}</h3>
+            <h3 className="text-2xl sm:text-4xl font-bold text-success-600 mb-1 sm:mb-2">{deliveredOrders}</h3>
             <p className="text-xs sm:text-sm text-gray-600">Delivered</p>
           </CardContent>
         </Card>
       </div>
 
       {/* Search and Filters */}
-      <div className="bg-red-50 border border-red-100 rounded-lg p-3 sm:p-4">
+      <div className="bg-brand-50 border border-brand-100 rounded-lg p-3 sm:p-4">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4">
           <div className="flex-1 relative">
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
@@ -202,7 +202,7 @@ export default function Orders() {
                 onClick={() => setStatusFilter(status)}
                 className={
                   statusFilter === status
-                    ? 'bg-red-600 hover:bg-red-700 text-white h-9 sm:h-11 px-3 sm:px-4 text-xs sm:text-sm'
+                    ? 'bg-brand-600 hover:bg-brand-700 text-white h-9 sm:h-11 px-3 sm:px-4 text-xs sm:text-sm'
                     : 'bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 h-9 sm:h-11 px-3 sm:px-4 text-xs sm:text-sm'
                 }
               >

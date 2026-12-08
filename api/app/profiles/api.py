@@ -37,6 +37,30 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/profile", tags=["CUSTOMER - PROFILE"])
 
 
+_PROFILE_SCHEMAS = (
+    (profile_models.AdminProfile, AdminProfileResponse),
+    (profile_models.VendorProfile, VendorProfileResponse),
+    (profile_models.EmployeeProfile, EmployeeProfileResponse),
+    (profile_models.UserProfile, UserProfileResponse),
+)
+
+
+def _serialize_profile(profile, user: User) -> dict:
+    """
+    Profile response for the right profile type, plus the account email.
+
+    Email lives on the User (users.email), not on the profile tables, so it is
+    added here; otherwise the profile page has no email to show.
+    """
+    for model, schema in _PROFILE_SCHEMAS:
+        if isinstance(profile, model):
+            return {**schema.model_validate(profile).model_dump(), "email": user.email}
+    raise HTTPException(
+        status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        detail="Unknown profile type",
+    )
+
+
 @router.get("/me", response_model=None)
 async def get_my_profile(
     request: Request,
@@ -57,20 +81,8 @@ async def get_my_profile(
     try:
         profile = await profile_service.get_profile(current_user, db)
 
-        # Return appropriate response schema based on profile type
-        if isinstance(profile, profile_models.AdminProfile):
-            return AdminProfileResponse.model_validate(profile)
-        elif isinstance(profile, profile_models.VendorProfile):
-            return VendorProfileResponse.model_validate(profile)
-        elif isinstance(profile, profile_models.EmployeeProfile):
-            return EmployeeProfileResponse.model_validate(profile)
-        elif isinstance(profile, profile_models.UserProfile):
-            return UserProfileResponse.model_validate(profile)
-        else:
-            raise HTTPException(
-                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                detail="Unknown profile type",
-            )
+        # Response schema for the profile type, plus the account email
+        return _serialize_profile(profile, current_user)
 
     except ProfileNotFoundError as e:
         logger.error(f"Profile not found: {str(e)}")
@@ -131,15 +143,8 @@ async def update_my_profile(
             current_user, validated_data, db
         )
 
-        # Return appropriate response schema
-        if isinstance(updated_profile, profile_models.AdminProfile):
-            return AdminProfileResponse.model_validate(updated_profile)
-        elif isinstance(updated_profile, profile_models.VendorProfile):
-            return VendorProfileResponse.model_validate(updated_profile)
-        elif isinstance(updated_profile, profile_models.EmployeeProfile):
-            return EmployeeProfileResponse.model_validate(updated_profile)
-        elif isinstance(updated_profile, profile_models.UserProfile):
-            return UserProfileResponse.model_validate(updated_profile)
+        # Response schema for the profile type, plus the account email
+        return _serialize_profile(updated_profile, current_user)
 
     except ProfileNotFoundError as e:
         logger.error(f"Profile not found: {str(e)}")

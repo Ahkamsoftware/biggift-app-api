@@ -170,12 +170,12 @@ export function AdminLogin() {
         <section className="py-8">
           <div className="container mx-auto px-4">
             <div className="flex justify-center">
-              <div className="w-full max-w-md bg-white rounded-2xl shadow-lg border border-border p-8">
+              <div className="w-full max-w-md bg-white rounded-2xl shadow-lg border border-border p-5 sm:p-8">
                 <div className="space-y-6">
                   <div className="text-center">
                     <div className="flex justify-center mb-4">
-                      <div className="w-12 h-12 rounded-full bg-red-50 flex items-center justify-center">
-                        <Users className="w-6 h-6 text-red-600" />
+                      <div className="w-12 h-12 rounded-full bg-brand-50 flex items-center justify-center">
+                        <Users className="w-6 h-6 text-brand-600" />
                       </div>
                     </div>
                     <h2 className="text-xl font-semibold text-foreground">
@@ -196,10 +196,10 @@ export function AdminLogin() {
                         placeholder="Enter your email"
                         value={formData.email}
                         onChange={handleInputChange}
-                        className={errors.email ? 'border-red-500' : ''}
+                        className={errors.email ? 'border-destructive' : ''}
                       />
                       {errors.email && (
-                        <p className="text-sm text-red-500">{errors.email}</p>
+                        <p className="text-sm text-destructive">{errors.email}</p>
                       )}
                     </div>
 
@@ -213,7 +213,7 @@ export function AdminLogin() {
       placeholder="Enter your password"
       value={formData.password}
       onChange={handleInputChange}
-      className={`pr-10 ${errors.password ? 'border-red-500' : ''}`}
+      className={`pr-10 ${errors.password ? 'border-destructive' : ''}`}
     />
     <button
       type="button"
@@ -224,11 +224,11 @@ export function AdminLogin() {
     </button>
   </div>
   {errors.password && (
-    <p className="text-sm text-red-500">{errors.password}</p>
+    <p className="text-sm text-destructive">{errors.password}</p>
   )}
 </div>
 
-                    <div className="flex items-center justify-between">
+                    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
                       <div className="flex items-center space-x-2">
                         <Checkbox
                           id="rememberMe"
@@ -237,13 +237,13 @@ export function AdminLogin() {
                             setFormData(prev => ({ ...prev, rememberMe: checked as boolean }))
                           }
                         />
-                        <Label htmlFor="rememberMe" className="text-sm">
+                        <Label htmlFor="rememberMe" className="text-sm whitespace-nowrap cursor-pointer select-none">
                           Remember me
                         </Label>
                       </div>
                       <button
                         type="button"
-                        className="text-sm text-red-600 hover:text-red-700 hover:underline"
+                        className="text-sm text-brand-600 hover:text-brand-700 hover:underline whitespace-nowrap"
                       >
                         Forgot password?
                       </button>
@@ -251,7 +251,7 @@ export function AdminLogin() {
 
                     <Button
                       type="submit"
-                      className="w-full bg-red-600 hover:bg-red-700 text-white"
+                      className="w-full bg-brand-600 hover:bg-brand-700 text-white"
                       disabled={isLoading}
                     >
                       {isLoading ? 'Logging In...' : 'Log In →'}

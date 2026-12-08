@@ -447,8 +447,8 @@ const ContentManagementPage: React.FC = () => {
   const getTabButton = (tab: ContentType, label: string) => (
     <button
       className={`flex-1 px-6 py-2.5 text-sm font-medium rounded-md transition-colors ${activeTab === tab
-        ? 'bg-red-600 text-white'
-        : 'text-gray-600 hover:bg-red-50'
+        ? 'bg-brand-600 text-white'
+        : 'text-gray-600 hover:bg-brand-50'
         }`}
       onClick={() => setActiveTab(tab)}
     >
@@ -484,8 +484,8 @@ const ContentManagementPage: React.FC = () => {
       {
         label: activeTab === 'catalogue' ? 'Total Catalogues' : activeTab === 'banners' ? 'Total Banners' : 'Total Posts',
         value: total,
-        bgColor: 'bg-red-50',
-        iconColor: 'text-red-600'
+        bgColor: 'bg-brand-50',
+        iconColor: 'text-brand-600'
       },
       {
         label: activeTab === 'banners' ? 'Active' : 'Published',
@@ -563,7 +563,7 @@ const ContentManagementPage: React.FC = () => {
             </p>
           </div>
           <Button
-            className="bg-red-600 hover:bg-red-700 text-white"
+            className="bg-brand-600 hover:bg-brand-700 text-white"
             onClick={() => {
               if (activeTab === 'blogs') {
                 setIsBlogEditMode(false);
@@ -591,7 +591,7 @@ const ContentManagementPage: React.FC = () => {
           </Button>
         </div>
 
-        <div className="flex gap-2 mb-6 bg-[#FFE8E8] py-1 px-2 rounded-lg">
+        <div className="flex gap-2 mb-6 bg-brand-100 py-1 px-2 rounded-lg">
           {getTabButton('banners', 'Banners')}
           {getTabButton('blogs', 'Blogs')}
           {getTabButton('case-studies', 'Case Studies')}
@@ -660,7 +660,7 @@ const ContentManagementPage: React.FC = () => {
 
         {loading ? (
           <div className="flex justify-center items-center py-12">
-            <Loader2 className="w-8 h-8 animate-spin text-red-600" />
+            <Loader2 className="w-8 h-8 animate-spin text-brand-600" />
           </div>
         ) : (
           <>
@@ -672,10 +672,10 @@ const ContentManagementPage: React.FC = () => {
                   {selectedBlogIds.length > 0 && (
                     <div className="flex items-center gap-2">
                       <span className="text-sm font-medium text-gray-700 mr-2">{selectedBlogIds.length} selected</span>
-                      <Button size="sm" variant="outline" className="text-red-600 hover:bg-red-50 border-red-200" onClick={handleBulkDeleteBlogs}>
+                      <Button size="sm" variant="outline" className="text-destructive hover:bg-destructive/10 border-destructive/30" onClick={handleBulkDeleteBlogs}>
                         <Trash2 className="w-4 h-4 mr-1" /> Delete
                       </Button>
-                      <Button size="sm" variant="outline" className="text-green-600 hover:bg-green-50 border-green-200" onClick={() => handleBulkStatusBlogs(true)}>
+                      <Button size="sm" variant="outline" className="text-success-600 hover:bg-success-50 border-success-200" onClick={() => handleBulkStatusBlogs(true)}>
                         Publish
                       </Button>
                       <Button size="sm" variant="outline" className="text-gray-600 hover:bg-gray-50 border-gray-200" onClick={() => handleBulkStatusBlogs(false)}>
@@ -746,7 +746,7 @@ const ContentManagementPage: React.FC = () => {
                               </Badge>
                             </td>
                             <td className="px-4 py-4">
-                              <Badge className={`${post.status === 'PUBLISHED' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'} capitalize`}>
+                              <Badge className={`${post.status === 'PUBLISHED' ? 'bg-success-100 text-success-800' : 'bg-gray-100 text-gray-800'} capitalize`}>
                                 {post.status.toLowerCase()}
                               </Badge>
                             </td>
@@ -757,7 +757,7 @@ const ContentManagementPage: React.FC = () => {
                               <Button
                                 variant="ghost"
                                 size="sm"
-                                className="text-blue-600 hover:text-blue-700 mr-2"
+                                className="text-brand-600 hover:text-brand-700 mr-2"
                                 onClick={() => {
                                   // Find the full content block logic if exists, or fetch it
                                   // For now, we will construct initialData
@@ -787,7 +787,7 @@ const ContentManagementPage: React.FC = () => {
                               <Button
                                 variant="ghost"
                                 size="sm"
-                                className="text-red-600 hover:text-red-700"
+                                className="text-brand-600 hover:text-brand-700"
                                 onClick={() => handleDeleteItem(post.id)}
                               >
                                 <Trash2 className="w-4 h-4" />
@@ -812,10 +812,10 @@ const ContentManagementPage: React.FC = () => {
                   {selectedCaseStudyIds.length > 0 && (
                     <div className="flex items-center gap-2">
                       <span className="text-sm font-medium text-gray-700 mr-2">{selectedCaseStudyIds.length} selected</span>
-                      <Button size="sm" variant="outline" className="text-red-600 hover:bg-red-50 border-red-200" onClick={handleBulkDeleteCaseStudies}>
+                      <Button size="sm" variant="outline" className="text-destructive hover:bg-destructive/10 border-destructive/30" onClick={handleBulkDeleteCaseStudies}>
                         <Trash2 className="w-4 h-4 mr-1" /> Delete
                       </Button>
-                      <Button size="sm" variant="outline" className="text-green-600 hover:bg-green-50 border-green-200" onClick={() => handleBulkStatusCaseStudies('published')}>
+                      <Button size="sm" variant="outline" className="text-success-600 hover:bg-success-50 border-success-200" onClick={() => handleBulkStatusCaseStudies('published')}>
                         Publish
                       </Button>
                       <Button size="sm" variant="outline" className="text-gray-600 hover:bg-gray-50 border-gray-200" onClick={() => handleBulkStatusCaseStudies('draft')}>
@@ -882,7 +882,7 @@ const ContentManagementPage: React.FC = () => {
                               <div>Duration: {cs.duration || 'N/A'}</div>
                             </td>
                             <td className="px-4 py-4">
-                              <Badge className={`${cs.status === 'PUBLISHED' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'} capitalize`}>
+                              <Badge className={`${cs.status === 'PUBLISHED' ? 'bg-success-100 text-success-800' : 'bg-gray-100 text-gray-800'} capitalize`}>
                                 {cs.status.toLowerCase()}
                               </Badge>
                             </td>
@@ -890,7 +890,7 @@ const ContentManagementPage: React.FC = () => {
                               <Button
                                 variant="ghost"
                                 size="sm"
-                                className="text-blue-600 hover:text-blue-700 mr-2"
+                                className="text-brand-600 hover:text-brand-700 mr-2"
                                 onClick={() => {
                                   setIsCaseStudyEditMode(true);
                                   setSelectedCaseStudyData({
@@ -925,7 +925,7 @@ const ContentManagementPage: React.FC = () => {
                               <Button
                                 variant="ghost"
                                 size="sm"
-                                className="text-red-600 hover:text-red-700"
+                                className="text-brand-600 hover:text-brand-700"
                                 onClick={() => handleDeleteItem(cs.id)}
                               >
                                 <Trash2 className="w-4 h-4" />
@@ -950,10 +950,10 @@ const ContentManagementPage: React.FC = () => {
                   {selectedCatalogueIds.length > 0 && (
                     <div className="flex items-center gap-2">
                       <span className="text-sm font-medium text-gray-700 mr-2">{selectedCatalogueIds.length} selected</span>
-                      <Button size="sm" variant="outline" className="text-red-600 hover:bg-red-50 border-red-200" onClick={handleBulkDeleteCatalogues}>
+                      <Button size="sm" variant="outline" className="text-destructive hover:bg-destructive/10 border-destructive/30" onClick={handleBulkDeleteCatalogues}>
                         <Trash2 className="w-4 h-4 mr-1" /> Delete
                       </Button>
-                      <Button size="sm" variant="outline" className="text-green-600 hover:bg-green-50 border-green-200" onClick={() => handleBulkStatusCatalogues('published')}>
+                      <Button size="sm" variant="outline" className="text-success-600 hover:bg-success-50 border-success-200" onClick={() => handleBulkStatusCatalogues('published')}>
                         Publish
                       </Button>
                       <Button size="sm" variant="outline" className="text-gray-600 hover:bg-gray-50 border-gray-200" onClick={() => handleBulkStatusCatalogues('draft')}>
@@ -1016,7 +1016,7 @@ const ContentManagementPage: React.FC = () => {
                               <div>Price: {cat.price_range || 'N/A'}</div>
                               <div>Pages: {cat.pages}</div>
                             </td>
-                            <td className="px-4 py-4 text-xs text-blue-600 truncate max-w-[200px]">
+                            <td className="px-4 py-4 text-xs text-brand-600 truncate max-w-[200px]">
                               {cat.file_url ? (
                                 <a href={cat.file_url} target="_blank" rel="noreferrer" className="hover:underline flex items-center gap-1">
                                   <Download className="w-3.5 h-3.5" /> PDF Document
@@ -1026,7 +1026,7 @@ const ContentManagementPage: React.FC = () => {
                               )}
                             </td>
                             <td className="px-4 py-4">
-                              <Badge className={`${cat.status === 'PUBLISHED' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'} capitalize`}>
+                              <Badge className={`${cat.status === 'PUBLISHED' ? 'bg-success-100 text-success-800' : 'bg-gray-100 text-gray-800'} capitalize`}>
                                 {cat.status.toLowerCase()}
                               </Badge>
                             </td>
@@ -1034,7 +1034,7 @@ const ContentManagementPage: React.FC = () => {
                               <Button
                                 variant="ghost"
                                 size="sm"
-                                className="text-blue-600 hover:text-blue-700 mr-2"
+                                className="text-brand-600 hover:text-brand-700 mr-2"
                                 onClick={() => {
                                   setIsCatalogueEditMode(true);
                                   setSelectedCatalogueData({
@@ -1061,7 +1061,7 @@ const ContentManagementPage: React.FC = () => {
                               <Button
                                 variant="ghost"
                                 size="sm"
-                                className="text-red-600 hover:text-red-700"
+                                className="text-brand-600 hover:text-brand-700"
                                 onClick={() => handleDeleteItem(cat.id)}
                               >
                                 <Trash2 className="w-4 h-4" />
@@ -1113,7 +1113,7 @@ const ContentManagementPage: React.FC = () => {
                               <div className="flex items-center gap-3 mt-2">
                                 <span className={`px-2.5 py-1 rounded-md text-xs font-semibold ${
                                   banner.is_active 
-                                    ? 'bg-green-100 text-green-800' 
+                                    ? 'bg-success-100 text-success-800' 
                                     : 'bg-gray-100 text-gray-800'
                                 }`}>
                                   {banner.is_active ? 'Active' : 'Inactive'}
@@ -1140,7 +1140,7 @@ const ContentManagementPage: React.FC = () => {
                               <Button
                                 variant="outline"
                                 size="icon"
-                                className="text-gray-600 hover:text-blue-600"
+                                className="text-gray-600 hover:text-brand-600"
                                 onClick={() => {
                                   setIsBannerEditMode(true);
                                   setSelectedBannerData({
@@ -1166,7 +1166,7 @@ const ContentManagementPage: React.FC = () => {
                               <Button
                                 variant="outline"
                                 size="icon"
-                                className="text-red-500 hover:bg-red-50 hover:text-red-600 border-red-200"
+                                className="text-brand-600 hover:bg-brand-50 hover:text-brand-600 border-brand-100"
                                 onClick={() => handleDeleteItem(banner.id)}
                               >
                                 <Trash2 className="w-4 h-4" />

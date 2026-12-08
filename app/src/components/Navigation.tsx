@@ -64,7 +64,7 @@ const Navigation = () => {
                   e.currentTarget.style.display = 'none';
                   const fallback = document.createElement('span');
                   fallback.textContent = 'BigGift';
-                  fallback.className = 'text-xl font-bold text-red-600';
+                  fallback.className = 'text-xl font-bold text-brand-600';
                   e.currentTarget.parentNode?.appendChild(fallback);
                 }}
               />
@@ -76,8 +76,8 @@ const Navigation = () => {
             <Link
               to="/"
               className={`px-3 py-2 text-sm font-medium transition-colors ${isActive("/")
-                  ? "text-red-600"
-                  : "text-gray-700 hover:text-red-600"
+                  ? "text-brand-600"
+                  : "text-gray-700 hover:text-brand-600"
                 }`}
             >
               Home
@@ -85,7 +85,7 @@ const Navigation = () => {
 
             {/* Products Dropdown - Mega Menu */}
             <div className="relative group">
-              <button className="flex items-center px-3 py-2 text-sm font-medium text-gray-700 hover:text-red-600 transition-colors">
+              <button className="flex items-center px-3 py-2 text-sm font-medium text-gray-700 hover:text-brand-600 transition-colors">
                 Products
                 <ChevronDown className="ml-1 h-4 w-4" />
               </button>
@@ -96,7 +96,7 @@ const Navigation = () => {
                   {/* Left Pane - Categories */}
                   <div className="w-1/2 bg-gray-50 border-r py-4 flex flex-col">
                     <div className="px-6 pb-4 border-b flex items-center font-bold text-gray-900">
-                      <Shirt className="w-5 h-5 mr-2 text-red-600" /> All Categories
+                      <Shirt className="w-5 h-5 mr-2 text-brand-600" /> All Categories
                     </div>
                     <div className="overflow-y-auto flex-1 py-2 px-3">
                       {detailedCategories.map((category) => (
@@ -105,7 +105,7 @@ const Navigation = () => {
                           onMouseEnter={() => setActiveCategory(category)}
                           className={`flex items-center justify-between px-4 py-3 mb-1 rounded-md cursor-pointer transition-colors ${
                             activeCategory?.id === category.id
-                              ? "bg-red-600 text-white"
+                              ? "bg-brand-600 text-white"
                               : "text-gray-700 hover:bg-gray-200"
                           }`}
                         >
@@ -128,7 +128,7 @@ const Navigation = () => {
                             <Link
                               key={sub.id}
                               to={`/products?category=${activeCategory.slug}&subcategory=${sub.slug}`}
-                              className="block text-sm font-semibold text-gray-700 hover:text-red-600 transition-colors"
+                              className="block text-sm font-semibold text-gray-700 hover:text-brand-600 transition-colors"
                             >
                               {sub.name}
                             </Link>
@@ -146,7 +146,7 @@ const Navigation = () => {
 
             {/* Sources Dropdown */}
             <div className="relative group">
-              <button className="flex items-center px-3 py-2 text-sm font-medium text-gray-700 hover:text-red-600 transition-colors">
+              <button className="flex items-center px-3 py-2 text-sm font-medium text-gray-700 hover:text-brand-600 transition-colors">
                 Sources
                 <ChevronDown className="ml-1 h-4 w-4" />
               </button>
@@ -156,7 +156,7 @@ const Navigation = () => {
                     <Link
                       key={category.path}
                       to={category.path}
-                      className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-red-600 transition-colors"
+                      className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-brand-600 transition-colors"
                     >
                       {category.name}
                     </Link>
@@ -168,8 +168,8 @@ const Navigation = () => {
             <Link
               to="/brand-store"
               className={`px-3 py-2 text-sm font-medium transition-colors ${isActive("/brand-store")
-                  ? "text-red-600"
-                  : "text-gray-700 hover:text-red-600"
+                  ? "text-brand-600"
+                  : "text-gray-700 hover:text-brand-600"
                 }`}
             >
               Brand Store
@@ -178,8 +178,8 @@ const Navigation = () => {
             <Link
               to="/themes"
               className={`px-3 py-2 text-sm font-medium transition-colors ${isActive("/themes")
-                  ? "text-red-600"
-                  : "text-gray-700 hover:text-red-600"
+                  ? "text-brand-600"
+                  : "text-gray-700 hover:text-brand-600"
                 }`}
             >
               Themes
@@ -188,8 +188,8 @@ const Navigation = () => {
             <Link
               to="/about-us"
               className={`px-3 py-2 text-sm font-medium transition-colors ${isActive("/about-us")
-                  ? "text-red-600"
-                  : "text-gray-700 hover:text-red-600"
+                  ? "text-brand-600"
+                  : "text-gray-700 hover:text-brand-600"
                 }`}
             >
               About Us
@@ -197,7 +197,7 @@ const Navigation = () => {
 
             {/* Login Dropdown */}
             <div className="relative group">
-              <button className="flex items-center px-3 py-2 text-sm font-medium text-gray-700 hover:text-red-600 transition-colors">
+              <button className="flex items-center px-3 py-2 text-sm font-medium text-gray-700 hover:text-brand-600 transition-colors">
                 Login
                 <ChevronDown className="ml-1 h-4 w-4" />
               </button>
@@ -207,7 +207,7 @@ const Navigation = () => {
                     <Link
                       key={option.path}
                       to={option.path}
-                      className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-red-600 transition-colors"
+                      className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-brand-600 transition-colors"
                     >
                       {option.name}
                     </Link>
@@ -225,7 +225,7 @@ const Navigation = () => {
             <CartSidebar />
             <button
               onClick={toggleMenu}
-              className="p-2 rounded-md text-gray-700 hover:text-red-600 hover:bg-gray-50"
+              className="p-2 rounded-md text-gray-700 hover:text-brand-600 hover:bg-gray-50"
             >
               <div className="w-6 h-6 flex flex-col justify-center items-center">
                 <span className={`block h-0.5 w-6 bg-current transform transition duration-300 ease-in-out ${isMenuOpen ? 'rotate-45 translate-y-1.5' : ''}`} />
@@ -244,8 +244,8 @@ const Navigation = () => {
                 to="/"
                 onClick={toggleMenu}
                 className={`block px-3 py-2 rounded-md text-sm font-medium transition-colors ${isActive("/")
-                    ? "text-red-600 bg-red-50"
-                    : "text-gray-700 hover:text-red-600 hover:bg-white"
+                    ? "text-brand-600 bg-brand-50"
+                    : "text-gray-700 hover:text-brand-600 hover:bg-white"
                   }`}
               >
                 Home
@@ -264,7 +264,7 @@ const Navigation = () => {
                             key={sub.id}
                             to={`/products?category=${category.slug}&subcategory=${sub.slug}`}
                             onClick={toggleMenu}
-                            className="block py-1 text-xs text-gray-600 hover:text-red-600 transition-colors"
+                            className="block py-1 text-xs text-gray-600 hover:text-brand-600 transition-colors"
                           >
                             {sub.name}
                           </Link>
@@ -284,7 +284,7 @@ const Navigation = () => {
                       key={category.path}
                       to={category.path}
                       onClick={toggleMenu}
-                      className="block px-3 py-2 rounded-md text-xs text-gray-700 hover:text-red-600 hover:bg-white transition-colors"
+                      className="block px-3 py-2 rounded-md text-xs text-gray-700 hover:text-brand-600 hover:bg-white transition-colors"
                     >
                       {category.name}
                     </Link>
@@ -296,8 +296,8 @@ const Navigation = () => {
                 to="/brand-store"
                 onClick={toggleMenu}
                 className={`block px-3 py-2 rounded-md text-sm font-medium transition-colors ${isActive("/brand-store")
-                    ? "text-red-600 bg-red-50"
-                    : "text-gray-700 hover:text-red-600 hover:bg-white"
+                    ? "text-brand-600 bg-brand-50"
+                    : "text-gray-700 hover:text-brand-600 hover:bg-white"
                   }`}
               >
                 Brand Store
@@ -307,8 +307,8 @@ const Navigation = () => {
                 to="/themes"
                 onClick={toggleMenu}
                 className={`block px-3 py-2 rounded-md text-sm font-medium transition-colors ${isActive("/themes")
-                    ? "text-red-600 bg-red-50"
-                    : "text-gray-700 hover:text-red-600 hover:bg-white"
+                    ? "text-brand-600 bg-brand-50"
+                    : "text-gray-700 hover:text-brand-600 hover:bg-white"
                   }`}
               >
                 Themes
@@ -318,8 +318,8 @@ const Navigation = () => {
                 to="/about-us"
                 onClick={toggleMenu}
                 className={`block px-3 py-2 rounded-md text-sm font-medium transition-colors ${isActive("/about-us")
-                    ? "text-red-600 bg-red-50"
-                    : "text-gray-700 hover:text-red-600 hover:bg-white"
+                    ? "text-brand-600 bg-brand-50"
+                    : "text-gray-700 hover:text-brand-600 hover:bg-white"
                   }`}
               >
                 About Us
@@ -334,7 +334,7 @@ const Navigation = () => {
                       key={option.path}
                       to={option.path}
                       onClick={toggleMenu}
-                      className="block px-3 py-2 rounded-md text-xs text-gray-700 hover:text-red-600 hover:bg-white transition-colors"
+                      className="block px-3 py-2 rounded-md text-xs text-gray-700 hover:text-brand-600 hover:bg-white transition-colors"
                     >
                       {option.name}
                     </Link>

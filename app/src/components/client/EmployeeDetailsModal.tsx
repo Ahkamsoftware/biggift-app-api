@@ -26,7 +26,7 @@ const EmployeeDetailsModal: React.FC<EmployeeDetailsModalProps> = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-4xl max-h-[85vh] p-0 flex flex-col border-red-100">
+      <DialogContent className="max-w-4xl max-h-[85vh] p-0 flex flex-col border-brand-100">
         {/* Header - Fixed */}
         <div className="px-8 py-6 border-b flex-shrink-0 bg-gray-50/50">
           <div className="flex items-start justify-between">
@@ -48,7 +48,7 @@ const EmployeeDetailsModal: React.FC<EmployeeDetailsModalProps> = ({
               Loading employee details...
             </div>
           ) : !employee ? (
-            <div className="py-12 text-center text-red-500 font-semibold">
+            <div className="py-12 text-center text-brand-600 font-semibold">
               No employee details found.
             </div>
           ) : (
@@ -116,7 +116,7 @@ const EmployeeDetailsModal: React.FC<EmployeeDetailsModalProps> = ({
                     <Badge
                       className={
                         employee.status === 'ACTIVE'
-                          ? 'bg-green-100 text-green-700 border-green-200 px-4 py-1.5 text-xs font-medium border'
+                          ? 'bg-success-100 text-success-700 border-success-200 px-4 py-1.5 text-xs font-medium border'
                           : 'bg-gray-100 text-gray-700 border-gray-200 px-4 py-1.5 text-xs font-medium border'
                       }
                     >
@@ -133,15 +133,15 @@ const EmployeeDetailsModal: React.FC<EmployeeDetailsModalProps> = ({
                   {/* Current Balance */}
                   <div className="bg-blue-50/50 rounded-xl p-6 text-center border border-blue-100">
                     <p className="text-xs text-gray-600 mb-2">Current Balance</p>
-                    <p className="text-3xl font-extrabold text-blue-600">
+                    <p className="text-3xl font-bold text-blue-600">
                       ₹ {Number(employee.current_balance || 0).toLocaleString()}
                     </p>
                   </div>
 
                   {/* Total Received */}
-                  <div className="bg-green-50/50 rounded-xl p-6 text-center border border-green-100">
+                  <div className="bg-success-50/50 rounded-xl p-6 text-center border border-success-100">
                     <p className="text-xs text-gray-600 mb-2">Total Allocated</p>
-                    <p className="text-3xl font-extrabold text-green-600">
+                    <p className="text-3xl font-bold text-success-600">
                       ₹ {Number(employee.total_points_allocated || 0).toLocaleString()}
                     </p>
                   </div>
@@ -149,7 +149,7 @@ const EmployeeDetailsModal: React.FC<EmployeeDetailsModalProps> = ({
                   {/* Total Used */}
                   <div className="bg-orange-50/50 rounded-xl p-6 text-center border border-orange-100">
                     <p className="text-xs text-gray-600 mb-2">Total Spent</p>
-                    <p className="text-3xl font-extrabold text-orange-600">
+                    <p className="text-3xl font-bold text-orange-600">
                       ₹ {Number(employee.total_spent || 0).toLocaleString()}
                     </p>
                   </div>
@@ -188,10 +188,10 @@ const EmployeeDetailsModal: React.FC<EmployeeDetailsModalProps> = ({
                             <Badge
                               className={
                                 oStatus.toUpperCase() === 'DELIVERED' || oStatus.toUpperCase() === 'COMPLETED'
-                                  ? 'bg-green-100 text-green-700 border-green-200 border'
+                                  ? 'bg-success-100 text-success-700 border-success-200 border'
                                   : oStatus.toUpperCase() === 'SHIPPED'
-                                  ? 'bg-blue-100 text-blue-700 border-blue-200 border'
-                                  : 'bg-yellow-100 text-yellow-700 border-yellow-200 border'
+                                  ? 'bg-info-100 text-info-700 border-info-200 border'
+                                  : 'bg-warning-100 text-warning-700 border-warning-200 border'
                               }
                             >
                               {oStatus}

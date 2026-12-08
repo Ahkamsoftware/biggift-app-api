@@ -250,7 +250,7 @@ const tabs = [
                 <div className="pt-2">
                   <Button
                     onClick={handleSaveCompanySettings}
-                    className="bg-red-600 hover:bg-red-700 h-12 px-8 font-semibold"
+                    className="bg-brand-600 hover:bg-brand-700 h-12 px-8 font-semibold"
                   >
                     Save Company Settings
                   </Button>
@@ -274,7 +274,7 @@ const tabs = [
                     value={currentPassword}
                     onChange={(e) => setCurrentPassword(e.target.value)}
                     placeholder="Enter current password"
-                    className="bg-[#ECF2F9] border-gray-200 h-12 w-full"
+                    className="bg-surface border-gray-200 h-12 w-full"
                   />
                 </div>
 
@@ -289,7 +289,7 @@ const tabs = [
                       value={newPassword}
                       onChange={(e) => setNewPassword(e.target.value)}
                       placeholder="Enter new password"
-                      className="bg-[#ECF2F9] border-gray-200 h-12 w-full"
+                      className="bg-surface border-gray-200 h-12 w-full"
                     />
                   </div>
                   <div className="w-full">
@@ -301,7 +301,7 @@ const tabs = [
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
                       placeholder="Confirm new password"
-                      className="bg-[#ECF2F9] border-gray-200 h-12 w-full"
+                      className="bg-surface border-gray-200 h-12 w-full"
                     />
                   </div>
                 </div>
@@ -334,7 +334,7 @@ const tabs = [
                   <Button
                     onClick={handleUpdatePassword}
                     disabled={!currentPassword || !newPassword || !confirmPassword}
-                    className="bg-red-600 hover:bg-red-700 h-12 px-8 font-semibold disabled:bg-gray-300 disabled:cursor-not-allowed"
+                    className="bg-brand-600 hover:bg-brand-700 h-12 px-8 font-semibold disabled:bg-gray-300 disabled:cursor-not-allowed"
                   >
                     Update Password
                   </Button>

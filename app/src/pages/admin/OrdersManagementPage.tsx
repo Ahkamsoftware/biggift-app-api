@@ -53,14 +53,14 @@ function statusLabel(status: OrderStatus): string {
 
 function statusColor(status: OrderStatus): string {
   if (['DELIVERED', 'COMPLETED'].includes(status))
-    return 'bg-[#DBFCE5] text-[#15803D] border-0';
+    return 'bg-success-light text-success-dark border-0';
   if (['SHIPPED', 'IN_PRODUCTION'].includes(status))
-    return 'bg-[#DBE3FF] text-[#0B54B4] border-0';
+    return 'bg-info-light text-info border-0';
   if (['PROCESSING', 'PAYMENT_CONFIRMED'].includes(status))
-    return 'bg-[#FEF9C2] text-[#884B00] border-0';
+    return 'bg-warning-light text-warning-dark border-0';
   if (['CANCELLED', 'REFUNDED', 'PAYMENT_FAILED'].includes(status))
-    return 'bg-red-100 text-red-700 border-0';
-  return 'bg-[#F3F4F6] text-[#6B7280] border-0';
+    return 'bg-brand-100 text-brand-700 border-0';
+  return 'bg-gray-100 text-gray-500 border-0';
 }
 
 const STATUS_FILTER_OPTIONS = [
@@ -174,13 +174,13 @@ const OrdersManagementPage: React.FC = () => {
       <div className="p-6 space-y-6">
         {/* Toasts */}
         {successMessage && (
-          <div className="flex items-center justify-between bg-green-50 border border-green-200 text-green-800 px-4 py-3 rounded-lg text-sm font-medium">
+          <div className="flex items-center justify-between bg-success-50 border border-success-200 text-success-800 px-4 py-3 rounded-lg text-sm font-medium">
             <span>✅ {successMessage}</span>
             <button onClick={() => dispatch(clearOrdersSuccess())} className="ml-4 opacity-60 hover:opacity-100">✕</button>
           </div>
         )}
         {error && (
-          <div className="flex items-center justify-between bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg text-sm font-medium">
+          <div className="flex items-center justify-between bg-destructive/10 border border-destructive/30 text-destructive px-4 py-3 rounded-lg text-sm font-medium">
             <span>❌ {error}</span>
             <button onClick={() => dispatch(clearOrdersError())} className="ml-4 opacity-60 hover:opacity-100">✕</button>
           </div>
@@ -204,7 +204,7 @@ const OrdersManagementPage: React.FC = () => {
               <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
               Refresh
             </Button>
-            <Button className="bg-red-600 hover:bg-red-700 text-white gap-2">
+            <Button className="bg-brand-600 hover:bg-brand-700 text-white gap-2">
               <Download className="w-4 h-4" />
               Export Orders
             </Button>
@@ -235,9 +235,9 @@ const OrdersManagementPage: React.FC = () => {
           {[
             { label: 'Total Orders', value: stats.total, color: 'text-gray-900' },
             { label: 'Pending', value: stats.pending, color: 'text-gray-900' },
-            { label: 'Processing', value: stats.processing, color: 'text-yellow-600' },
-            { label: 'Shipped', value: stats.shipped, color: 'text-blue-600' },
-            { label: 'Delivered', value: stats.delivered, color: 'text-green-600' },
+            { label: 'Processing', value: stats.processing, color: 'text-warning-600' },
+            { label: 'Shipped', value: stats.shipped, color: 'text-info-600' },
+            { label: 'Delivered', value: stats.delivered, color: 'text-success-600' },
           ].map((s) => (
             <Card key={s.label} className="shadow-sm border border-gray-200">
               <CardContent className="p-6">
@@ -249,7 +249,7 @@ const OrdersManagementPage: React.FC = () => {
         </div>
 
         {/* Search & Filters */}
-        <div className="flex gap-4 bg-red-50 p-4 rounded-lg items-center flex-wrap">
+        <div className="flex gap-4 bg-brand-50 p-4 rounded-lg items-center flex-wrap">
           <div className="flex-1 relative min-w-[200px]">
             <Search className="absolute left-3 top-2.5 h-4 w-4 text-gray-500" />
             <Input
@@ -267,7 +267,7 @@ const OrdersManagementPage: React.FC = () => {
               onClick={() => { setStatusFilter(opt.value); setPage(1); }}
               className={
                 statusFilter === opt.value
-                  ? 'bg-red-600 hover:bg-red-700 text-white'
+                  ? 'bg-brand-600 hover:bg-brand-700 text-white'
                   : 'bg-white hover:bg-gray-50 border-gray-300'
               }
             >
@@ -363,7 +363,7 @@ const OrdersManagementPage: React.FC = () => {
                                 order.status,
                               ) && (
                                 <DropdownMenuItem
-                                  className="text-red-600 focus:text-red-600"
+                                  className="text-brand-600 focus:text-brand-600"
                                   onClick={() => handleCancelOrder(order.id)}
                                 >
                                   Cancel Order

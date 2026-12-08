@@ -67,7 +67,7 @@ const handleSubCategoryCreated = async (categoryId: string, subCategoryName: str
           open={isDropdownOpen}
           onOpenChange={setIsDropdownOpen}
         >
-          <SelectTrigger className="bg-[#ECF2F9] border-gray-200">
+          <SelectTrigger className="bg-surface border-gray-200">
             <SelectValue placeholder="Select Sub-Category" />
           </SelectTrigger>
           <SelectContent className="p-0">
@@ -87,7 +87,7 @@ const handleSubCategoryCreated = async (categoryId: string, subCategoryName: str
             {/* Create New Button */}
             <button
               onClick={handleCreateSubCategory}
-              className="w-full flex items-center gap-3 px-4 py-3 bg-red-600 text-white hover:bg-red-700 transition-colors"
+              className="w-full flex items-center gap-3 px-4 py-3 bg-brand-600 text-white hover:bg-brand-700 transition-colors"
             >
               <div className="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center">
                 <Plus className="w-4 h-4" />

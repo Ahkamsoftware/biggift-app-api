@@ -231,8 +231,8 @@ export const AddBannerModal: React.FC<AddBannerModalProps> = ({
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto p-0">
-        <DialogHeader className="px-6 pt-6 pb-4 border-b">
+      <DialogContent layout="sections" className="max-w-2xl p-0">
+        <DialogHeader className="px-6 pt-6 pb-4 border-b shrink-0 pr-12">
           <div className="flex items-center justify-between">
             <div>
               <DialogTitle className="text-xl font-bold">
@@ -243,7 +243,7 @@ export const AddBannerModal: React.FC<AddBannerModalProps> = ({
               </p>
             </div>
           </div>
-        </DialogHeader>
+        </DialogHeader><div data-dialog-body="" className="flex-1 min-h-0 overflow-y-auto">
 
         <div className="px-6 py-4">
           <ContentTabs tabs={tabs} activeTab={activeTab} onTabChange={(t) => {
@@ -350,7 +350,7 @@ export const AddBannerModal: React.FC<AddBannerModalProps> = ({
                 }}
               />
 
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+              <div className="bg-info-50 border border-info-200 rounded-lg p-4">
                 <h4 className="text-sm font-semibold text-gray-900 mb-2">Preview Tips</h4>
                 <ul className="text-xs text-gray-600 space-y-1 list-disc list-inside">
                   <li>Use high-quality images with clear text and branding</li>
@@ -372,7 +372,7 @@ export const AddBannerModal: React.FC<AddBannerModalProps> = ({
                   <button
                     onClick={() => setFormData({ ...formData, isActive: !formData.isActive })}
                     className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                      formData.isActive ? 'bg-red-600' : 'bg-gray-300'
+                      formData.isActive ? 'bg-brand-600' : 'bg-gray-300'
                     }`}
                   >
                     <span
@@ -396,7 +396,7 @@ export const AddBannerModal: React.FC<AddBannerModalProps> = ({
                       setFormData({ ...formData, alwaysActive: !formData.alwaysActive })
                     }
                     className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                      formData.alwaysActive ? 'bg-red-600' : 'bg-gray-300'
+                      formData.alwaysActive ? 'bg-brand-600' : 'bg-gray-300'
                     }`}
                   >
                     <span
@@ -436,7 +436,8 @@ export const AddBannerModal: React.FC<AddBannerModalProps> = ({
           )}
         </div>
 
-        <div className="px-6 py-4 border-t flex gap-3">
+        </div>
+<div className="flex gap-3 shrink-0 flex-wrap items-center justify-end px-6 py-4 border-t bg-gray-50/70">
           <Button
             variant="outline"
             className="flex-1"
@@ -448,7 +449,7 @@ export const AddBannerModal: React.FC<AddBannerModalProps> = ({
 
           {activeTab === 'content' && (
             <Button
-              className="flex-1 bg-red-600 hover:bg-red-700 text-white"
+              className="flex-1 bg-brand-600 hover:bg-brand-700 text-white"
               onClick={() => handleNextStep1(true)}
               disabled={isSaving || !formData.title || !formData.targetPage}
             >
@@ -459,7 +460,7 @@ export const AddBannerModal: React.FC<AddBannerModalProps> = ({
 
           {activeTab === 'media' && (
             <Button
-              className="flex-1 bg-red-600 hover:bg-red-700 text-white"
+              className="flex-1 bg-brand-600 hover:bg-brand-700 text-white"
               onClick={handleNextStep2}
               disabled={isSaving}
             >
@@ -470,7 +471,7 @@ export const AddBannerModal: React.FC<AddBannerModalProps> = ({
 
           {activeTab === 'schedule' && (
             <Button
-              className="flex-1 bg-green-600 hover:bg-green-700 text-white"
+              className="flex-1 bg-success-600 hover:bg-success-700 text-white"
               onClick={handleFinishStep3}
               disabled={isSaving}
             >

@@ -154,7 +154,7 @@ const AdminSidebar: React.FC<AdminSidebarProps> = ({ onTabChange }) => {
                       {badgeText && (
                         <Badge
                           variant={getActiveState(item.path) ? "secondary" : "default"}
-                          className="ml-auto text-[10px] sm:text-xs px-1 sm:px-2 py-0.5"
+                          className="ml-auto text-xs sm:text-xs px-1 sm:px-2 py-0.5"
                         >
                           {badgeText}
                         </Badge>
@@ -197,7 +197,7 @@ const AdminSidebar: React.FC<AdminSidebarProps> = ({ onTabChange }) => {
           <SidebarMenuItem>
             <SidebarMenuButton
               onClick={handleLogout}
-              className="w-full justify-start h-9 sm:h-10 md:h-11 px-2 sm:px-3 rounded-md transition-colors hover:bg-red-50 hover:text-red-600 text-gray-700 mt-1"
+              className="w-full justify-start h-9 sm:h-10 md:h-11 px-2 sm:px-3 rounded-md transition-colors hover:bg-brand-50 hover:text-brand-600 text-gray-700 mt-1"
             >
               <LogOut className="h-3 w-3 sm:h-4 sm:w-4 mr-2 sm:mr-3" />
               <span className="flex-1 text-sm sm:text-base truncate">

@@ -17,7 +17,7 @@ const CategoriesSidebar = () => {
 
   return (
     <div className="bg-white rounded-lg shadow-md overflow-hidden w-full">
-      <div className="bg-red-600 text-white px-3 sm:px-4 py-2 sm:py-3">
+      <div className="bg-brand-600 text-white px-3 sm:px-4 py-2 sm:py-3">
         <h3 className="font-semibold text-base sm:text-lg flex items-center">
           <span className="mr-2">≡</span>
           CATEGORIES
@@ -29,7 +29,7 @@ const CategoriesSidebar = () => {
             key={category.path}
             to={category.path}
             className={`flex items-center justify-between px-3 sm:px-4 py-2 sm:py-3 hover:bg-gray-50 transition-colors ${
-              isActive(category.path) ? "bg-blue-50 text-blue-600 border-r-4 border-blue-600" : "text-gray-700"
+              isActive(category.path) ? "bg-brand-50 text-brand-600 border-r-4 border-brand-600" : "text-gray-700"
             }`}
           >
             <span className="font-medium text-sm sm:text-base">{category.name}</span>

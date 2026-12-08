@@ -40,8 +40,8 @@ export function HeroImageCard({
       {badges.includes('Order Confirmed') && (
         <div className="absolute -top-2 sm:-top-4 right-3 sm:right-4 md:right-6 flex items-center gap-2 sm:gap-3 rounded-lg sm:rounded-xl bg-card px-2 sm:px-3 md:px-4 py-2 sm:py-3 shadow-lg">
           <div className="relative">
-            <div className="h-2 w-2 sm:h-3 sm:w-3 rounded-full bg-green-500" />
-            <div className="absolute inset-0 h-2 w-2 sm:h-3 sm:w-3 animate-ping rounded-full bg-green-400" />
+            <div className="h-2 w-2 sm:h-3 sm:w-3 rounded-full bg-success-600" />
+            <div className="absolute inset-0 h-2 w-2 sm:h-3 sm:w-3 animate-ping rounded-full bg-success-600" />
           </div>
           <div>
             <div className="flex items-center gap-1 sm:gap-2">
@@ -62,8 +62,8 @@ export function HeroImageCard({
       {/* Rating Badge (floats bottom-left) */}
       {badges.includes('Rating') && (
         <div className="absolute -bottom-0.5 sm:-bottom-1 left-3 sm:left-4 md:left-6 flex items-center gap-2 sm:gap-3 rounded-lg sm:rounded-xl bg-card px-2 sm:px-3 md:px-4 py-2 sm:py-3 shadow-lg">
-          <div className="rounded-md sm:rounded-lg bg-red-50 p-1.5 sm:p-2">
-            <Gift className="h-3 w-3 sm:h-4 sm:w-4 md:h-5 md:w-5 text-red-500" />
+          <div className="rounded-md sm:rounded-lg bg-brand-50 p-1.5 sm:p-2">
+            <Gift className="h-3 w-3 sm:h-4 sm:w-4 md:h-5 md:w-5 text-brand-600" />
           </div>
           <div>
             <div className="flex items-center gap-1">

@@ -81,7 +81,7 @@ const FileUpload: React.FC<FileUploadProps> = ({ title, accept, value, onChange 
       <div
         onDrop={handleDrop}
         onDragOver={(e) => e.preventDefault()}
-        className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center hover:border-red-400 transition-colors cursor-pointer"
+        className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center hover:border-brand-600 transition-colors cursor-pointer"
       >
         <input
           type="file"
@@ -93,14 +93,14 @@ const FileUpload: React.FC<FileUploadProps> = ({ title, accept, value, onChange 
         <label htmlFor={`upload-${title}`} className="cursor-pointer">
           {value ? (
             <div className="flex items-center justify-center gap-2">
-              <FileText className="w-10 h-10 text-red-600" />
+              <FileText className="w-10 h-10 text-brand-600" />
               <span className="text-sm text-gray-700">{value.name}</span>
             </div>
           ) : (
             <>
               <FileText className="w-10 h-10 text-gray-400 mx-auto mb-3" />
               <p className="text-sm">
-                <span className="text-red-600 font-medium">Click to upload</span>
+                <span className="text-brand-600 font-medium">Click to upload</span>
                 <span className="text-gray-500"> or drag and drop</span>
               </p>
               <p className="text-xs text-gray-500 mt-1">Recommended: PDF</p>
@@ -190,8 +190,8 @@ export const AddCatalogueModal: React.FC<AddCatalogueModalProps> = ({ open, onCl
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto p-0">
-        <DialogHeader className="px-6 pt-6 pb-4 border-b sticky top-0 bg-white z-10">
+      <DialogContent layout="sections" className="max-w-3xl p-0">
+        <DialogHeader className="px-6 pt-6 pb-4 border-b sticky top-0 bg-white z-10 shrink-0 pr-12">
           <div className="flex items-center justify-between">
             <div>
               <DialogTitle className="text-xl font-bold text-gray-900">{isEdit ? 'Edit Catalogue' : 'Add New Catalogue'}</DialogTitle>
@@ -203,7 +203,7 @@ export const AddCatalogueModal: React.FC<AddCatalogueModalProps> = ({ open, onCl
               <X className="w-5 h-5" />
             </button>
           </div>
-        </DialogHeader>
+        </DialogHeader><div data-dialog-body="" className="flex-1 min-h-0 overflow-y-auto">
 
         <div className="px-6 py-6 space-y-5">
           {/* Row 1: Catalogue Title & Select Category */}
@@ -241,7 +241,7 @@ export const AddCatalogueModal: React.FC<AddCatalogueModalProps> = ({ open, onCl
                     <SelectItem key={cat.id} value={cat.id.toString()}>{cat.name}</SelectItem>
                   ))}
                   {categories.length === 0 && <SelectItem value="none" disabled>No categories available</SelectItem>}
-                  <SelectItem value="ADD_NEW" className="text-red-600 font-medium bg-red-50 mt-2 cursor-pointer border-t hover:bg-red-100">
+                  <SelectItem value="ADD_NEW" className="text-brand-600 font-medium bg-brand-50 mt-2 cursor-pointer border-t hover:bg-brand-100">
                     + Add New Category
                   </SelectItem>
                 </SelectContent>
@@ -383,7 +383,7 @@ export const AddCatalogueModal: React.FC<AddCatalogueModalProps> = ({ open, onCl
               <button
                 onClick={() => setFormData({ ...formData, featuredCatalogue: !formData.featuredCatalogue })}
                 className={`relative inline-flex h-7 w-12 items-center rounded-full transition-colors ${
-                  formData.featuredCatalogue ? 'bg-red-600' : 'bg-gray-300'
+                  formData.featuredCatalogue ? 'bg-brand-600' : 'bg-gray-300'
                 }`}
               >
                 <span
@@ -427,16 +427,17 @@ export const AddCatalogueModal: React.FC<AddCatalogueModalProps> = ({ open, onCl
           />
         </div>
 
-        <div className="px-6 py-4 border-t bg-gray-50 flex gap-3 sticky bottom-0">
+        </div>
+<div className="flex gap-3 shrink-0 flex-wrap items-center justify-end px-6 py-4 border-t bg-gray-50/70">
           <Button
             variant="outline"
-            className="flex-1 border-red-600 text-red-600 hover:bg-red-50"
+            className="flex-1 border-brand-600 text-brand-600 hover:bg-brand-50"
             onClick={handleMarkAsDraft}
           >
             Mark As Draft
           </Button>
           <Button
-            className="flex-1 bg-red-600 hover:bg-red-700 text-white"
+            className="flex-1 bg-brand-600 hover:bg-brand-700 text-white"
             onClick={handleSave}
           >
             Save
@@ -446,10 +447,10 @@ export const AddCatalogueModal: React.FC<AddCatalogueModalProps> = ({ open, onCl
 
       {/* Add New Category Modal */}
       <Dialog open={isAddCategoryModalOpen} onOpenChange={setIsAddCategoryModalOpen}>
-        <DialogContent className="sm:max-w-[400px]">
-          <DialogHeader>
+        <DialogContent layout="sections" className="sm:max-w-[400px]">
+          <DialogHeader className="shrink-0 border-b pr-12 px-6 pt-6 pb-4">
             <DialogTitle>Add New Category</DialogTitle>
-          </DialogHeader>
+          </DialogHeader><div data-dialog-body="" className="flex-1 min-h-0 overflow-y-auto px-6 py-5">
           <div className="py-4">
             <label className="text-sm font-medium text-gray-900 mb-2 block">Category Name*</label>
             <Input 
@@ -459,10 +460,11 @@ export const AddCatalogueModal: React.FC<AddCatalogueModalProps> = ({ open, onCl
               autoFocus
             />
           </div>
-          <div className="flex justify-end gap-3 mt-4">
+          </div>
+<div className="flex justify-end gap-3 shrink-0 flex-wrap items-center px-6 py-4 border-t bg-gray-50/70">
             <Button variant="outline" onClick={() => setIsAddCategoryModalOpen(false)}>Cancel</Button>
             <Button 
-              className="bg-red-600 hover:bg-red-700 text-white" 
+              className="bg-brand-600 hover:bg-brand-700 text-white" 
               onClick={handleAddNewCategory}
               disabled={isAddingCategory || !newCategoryName.trim()}
             >

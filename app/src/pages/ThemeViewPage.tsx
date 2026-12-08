@@ -52,7 +52,7 @@ const ThemeViewPage: React.FC = () => {
             <p className="text-muted-foreground mb-6">{error}</p>
             <button 
               onClick={() => slug && dispatch(fetchThemeDetail(slug))}
-              className="bg-primary text-white px-6 py-2 rounded-lg hover:bg-brand-red-hover transition-colors"
+              className="bg-primary text-white px-6 py-2 rounded-lg hover:bg-brand-700 transition-colors"
             >
               Try Again
             </button>
@@ -81,7 +81,7 @@ const ThemeViewPage: React.FC = () => {
             </p>
             <Link 
               to="/themes"
-              className="inline-flex items-center justify-center bg-primary text-white px-8 py-3 rounded-full font-semibold hover:bg-brand-red-hover transition-colors"
+              className="inline-flex items-center justify-center bg-primary text-white px-8 py-3 rounded-full font-semibold hover:bg-brand-700 transition-colors"
             >
               <ArrowLeft className="w-5 h-5 mr-2" />
               Back to Themes
@@ -132,12 +132,12 @@ const ThemeViewPage: React.FC = () => {
               <div className="md:w-1/2 p-8 md:p-12 flex flex-col justify-center">
                 <div className="flex flex-wrap gap-2 mb-4">
                   {themeDetail.theme_type && (
-                    <span className="bg-red-50 text-primary text-xs px-3 py-1 rounded-full font-medium border border-red-100">
+                    <span className="bg-brand-50 text-primary text-xs px-3 py-1 rounded-full font-medium border border-brand-100">
                       {themeDetail.theme_type}
                     </span>
                   )}
                   {themeDetail.selection_mode && (
-                    <span className="bg-red-50 text-primary text-xs px-3 py-1 rounded-full font-medium border border-red-100">
+                    <span className="bg-brand-50 text-primary text-xs px-3 py-1 rounded-full font-medium border border-brand-100">
                       Mode: {themeDetail.selection_mode}
                     </span>
                   )}
@@ -160,7 +160,7 @@ const ThemeViewPage: React.FC = () => {
                     <ul className="space-y-3">
                       {themeDetail.key_features.map((feature, index) => (
                         <li key={index} className="flex items-start">
-                          <Check className="w-5 h-5 text-green-500 mr-3 shrink-0 mt-0.5" />
+                          <Check className="w-5 h-5 text-success-600 mr-3 shrink-0 mt-0.5" />
                           <span className="text-muted-foreground">{feature}</span>
                         </li>
                       ))}

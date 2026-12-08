@@ -165,7 +165,7 @@ export default function ProductDetailPage() {
       onClick={() => dispatch(setActiveImageIndex(index))}
       className={`relative aspect-square rounded-md overflow-hidden border-2 transition-colors ${
         activeImageIndex === index
-          ? "border-red-500"
+          ? "border-brand-600"
           : "border-transparent hover:border-gray-300"
       }`}
     >

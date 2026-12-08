@@ -62,24 +62,24 @@ export const ProductDetailsModal: React.FC<ProductDetailsModalProps> = ({
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-[1100px] max-h-[85vh] overflow-hidden p-0">
+      <DialogContent layout="sections" className="max-w-[1100px] p-0">
         {/* Header */}
-        <div className="px-8 py-5 border-b bg-white">
+        <div className="px-8 py-5 border-b bg-white shrink-0 pr-12">
           <div className="flex items-center justify-between">
             <h2 className="text-xl font-bold text-gray-900">Product Details</h2>
            
           </div>
-        </div>
+        </div><div data-dialog-body="" className="flex-1 min-h-0 overflow-y-auto">
 
         {/* Content */}
-        <div className="overflow-y-auto max-h-[calc(85vh-80px)] bg-white">
+        <div className="  bg-white">
           <div className="grid grid-cols-[1fr,1.2fr] gap-10 px-8 pt-8 pb-6">
             {/* Left Column - Images */}
             <div className="space-y-4">
               {/* Main Image */}
               <div className="relative bg-gray-50 rounded-xl overflow-hidden" style={{ aspectRatio: '4/3' }}>
                 {product.orders > 1000 && (
-                  <Badge className="absolute top-4 left-4 bg-red-600 text-white border-0 px-4 py-1.5 text-sm font-medium">
+                  <Badge className="absolute top-4 left-4 bg-brand-600 text-white border-0 px-4 py-1.5 text-sm font-medium">
                     Bestseller
                   </Badge>
                 )}
@@ -101,7 +101,7 @@ export const ProductDetailsModal: React.FC<ProductDetailsModalProps> = ({
                     onClick={() => setSelectedImageIndex(index)}
                     className={`relative bg-gray-50 rounded-lg overflow-hidden aspect-square border-2 transition-all ${
                       selectedImageIndex === index
-                        ? 'border-red-600 ring-2 ring-red-100'
+                        ? 'border-brand-600 ring-2 ring-brand-100'
                         : 'border-gray-200 hover:border-gray-300'
                     }`}
                   >
@@ -135,8 +135,8 @@ export const ProductDetailsModal: React.FC<ProductDetailsModalProps> = ({
 
               {/* Stock Status */}
               <div className="flex items-center gap-2 py-2">
-                <div className="w-2.5 h-2.5 rounded-full bg-green-500"></div>
-                <p className="text-sm text-green-600 font-semibold">
+                <div className="w-2.5 h-2.5 rounded-full bg-success-600"></div>
+                <p className="text-sm text-success-600 font-semibold">
                   In Stock ({product.stock} available)
                 </p>
               </div>
@@ -186,7 +186,7 @@ export const ProductDetailsModal: React.FC<ProductDetailsModalProps> = ({
                       onClick={() => setSelectedSize(size)}
                       className={`min-w-[56px] h-12 px-4 rounded-lg border-2 font-semibold text-base transition-all ${
                         selectedSize === size
-                          ? 'bg-red-600 text-white border-red-600'
+                          ? 'bg-brand-600 text-white border-brand-600'
                           : 'bg-white text-gray-700 border-gray-300 hover:border-gray-400 hover:bg-gray-50'
                       }`}
                     >
@@ -197,14 +197,17 @@ export const ProductDetailsModal: React.FC<ProductDetailsModalProps> = ({
               </div>
 
               {/* Action Button */}
-              <Button className="w-full bg-red-600 hover:bg-red-700 text-white h-14 text-base font-semibold rounded-lg">
+              <Button className="w-full bg-brand-600 hover:bg-brand-700 text-white h-14 text-base font-semibold rounded-lg">
                 Mark As Out Of Stock
               </Button>
             </div>
           </div>
 
           {/* Full Width Tabs Section */}
-          <div className="border-t bg-white">
+          
+        </div>
+      </div>
+<div className="shrink-0 flex flex-wrap items-center justify-end gap-3 px-8 py-4 border-t bg-gray-50/70">
             <div className="px-8">
               {/* Tab Headers */}
               <div className="flex gap-0 border-b">
@@ -212,39 +215,39 @@ export const ProductDetailsModal: React.FC<ProductDetailsModalProps> = ({
                   onClick={() => setActiveTab('description')}
                   className={`pb-4 pt-6 px-1 text-base font-medium transition-colors relative ${
                     activeTab === 'description'
-                      ? 'text-red-600'
+                      ? 'text-brand-600'
                       : 'text-gray-500 hover:text-gray-700'
                   }`}
                 >
                   Description
                   {activeTab === 'description' && (
-                    <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-red-600"></div>
+                    <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-brand-600"></div>
                   )}
                 </button>
                 <button
                   onClick={() => setActiveTab('specifications')}
                   className={`pb-4 pt-6 px-6 text-base font-medium transition-colors relative ${
                     activeTab === 'specifications'
-                      ? 'text-red-600'
+                      ? 'text-brand-600'
                       : 'text-gray-500 hover:text-gray-700'
                   }`}
                 >
                   Specifications
                   {activeTab === 'specifications' && (
-                    <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-red-600"></div>
+                    <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-brand-600"></div>
                   )}
                 </button>
                 <button
                   onClick={() => setActiveTab('branding')}
                   className={`pb-4 pt-6 px-6 text-base font-medium transition-colors relative ${
                     activeTab === 'branding'
-                      ? 'text-red-600'
+                      ? 'text-brand-600'
                       : 'text-gray-500 hover:text-gray-700'
                   }`}
                 >
                   Branding Areas
                   {activeTab === 'branding' && (
-                    <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-red-600"></div>
+                    <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-brand-600"></div>
                   )}
                 </button>
               </div>
@@ -298,9 +301,7 @@ export const ProductDetailsModal: React.FC<ProductDetailsModalProps> = ({
                 )}
               </div>
             </div>
-          </div>
-        </div>
-      </DialogContent>
+          </div></DialogContent>
     </Dialog>
   );
 };

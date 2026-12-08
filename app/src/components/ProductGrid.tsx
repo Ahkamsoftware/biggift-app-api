@@ -145,7 +145,7 @@ const ProductGrid = ({ products, filters }: ProductGridProps) => {
                 ₹ {product.price.toFixed(2)}
               </p>
               <Button 
-                className="w-full bg-red-600 hover:bg-red-700 text-white"
+                className="w-full bg-brand-600 hover:bg-brand-700 text-white"
                 onClick={() => handleAddToCart(product)}
               >
                 <ShoppingBag className="h-4 w-4 mr-2" />

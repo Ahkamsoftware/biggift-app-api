@@ -144,7 +144,7 @@ const About = () => {
               <div className="space-y-4">
                 {achievements.map((achievement, index) => (
                   <div key={index} className="flex items-center space-x-3">
-                    <CheckCircle className="h-6 w-6 text-green-500 flex-shrink-0" />
+                    <CheckCircle className="h-6 w-6 text-success-600 flex-shrink-0" />
                     <span className="text-gray-700">{achievement}</span>
                   </div>
                 ))}

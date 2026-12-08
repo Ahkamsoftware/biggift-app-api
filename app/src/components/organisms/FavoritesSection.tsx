@@ -208,7 +208,7 @@ const FavoritesSection: React.FC = () => {
   >
     <button
       onClick={() => scroll("left")}
-      className="bg-white border border-gray-200 shadow-lg rounded-full p-3 hover:bg-gray-50 hover:shadow-xl transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
+      className="bg-white border border-gray-200 shadow-lg rounded-full p-3 hover:bg-gray-50 hover:shadow-xl transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-brand-600 focus:ring-offset-2"
       aria-label="Scroll left"
       type="button"
     >
@@ -226,7 +226,7 @@ const FavoritesSection: React.FC = () => {
   >
     <button
       onClick={() => scroll("right")}
-      className="bg-white border border-gray-200 shadow-lg rounded-full p-3 hover:bg-gray-50 hover:shadow-xl transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
+      className="bg-white border border-gray-200 shadow-lg rounded-full p-3 hover:bg-gray-50 hover:shadow-xl transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-brand-600 focus:ring-offset-2"
       aria-label="Scroll right"
       type="button"
     >

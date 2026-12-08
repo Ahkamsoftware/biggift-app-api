@@ -6,22 +6,22 @@ const StatsSection: React.FC = () => {
     {
       number: "50+",
       label: "Active Brand Stores",
-      icon: <Store className="w-10 h-10 text-red-500 mx-auto" strokeWidth={1.5} />,
+      icon: <Store className="w-10 h-10 text-brand-600 mx-auto" strokeWidth={1.5} />,
     },
     {
       number: "10K+",
       label: "Active Users",
-      icon: <Users className="w-10 h-10 text-red-500 mx-auto" strokeWidth={1.5} />,
+      icon: <Users className="w-10 h-10 text-brand-600 mx-auto" strokeWidth={1.5} />,
     },
     {
       number: "10K+",
       label: "Orders Processed",
-      icon: <Package className="w-10 h-10 text-red-500 mx-auto" strokeWidth={1.5} />,
+      icon: <Package className="w-10 h-10 text-brand-600 mx-auto" strokeWidth={1.5} />,
     },
     {
       number: "99%",
       label: "Uptime",
-      icon: <Clock className="w-10 h-10 text-red-500 mx-auto" strokeWidth={1.5} />,
+      icon: <Clock className="w-10 h-10 text-brand-600 mx-auto" strokeWidth={1.5} />,
     },
   ];
 

@@ -86,7 +86,7 @@ const Index = () => {
             {/* Top Brand Badge */}
             <div className="flex justify-between items-center mb-6">
 
-              <div className="inline-flex items-center px-4 py-2 rounded-full text-sm bg-red-50 text-red-600 border border-red-200">
+              <div className="inline-flex items-center px-4 py-2 rounded-full text-sm bg-brand-50 text-brand-600 border border-brand-100">
                 <Gift className="w-4 h-4 mr-2" />
                 Corporate Gifting Made Simple ✨
               </div>
@@ -102,7 +102,7 @@ const Index = () => {
               <div className="text-left">
                 <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-gray-900 mb-6 leading-tight">
                   ✨ Premium Custom{" "}
-                  <span className="text-red-600">Corporate Gifts</span>
+                  <span className="text-brand-600">Corporate Gifts</span>
                 </h1>
 
                 <p className="text-lg text-gray-600 mb-8 leading-relaxed">
@@ -118,7 +118,7 @@ const Index = () => {
                   />
                   <Link
                     to="/products"
-                    className="inline-flex items-center justify-center px-6 py-3 border-2 border-gray-300 text-gray-700 rounded-lg font-semibold hover:border-red-600 hover:text-red-600 transition-colors"
+                    className="inline-flex items-center justify-center px-6 py-3 border-2 border-gray-300 text-gray-700 rounded-lg font-semibold hover:border-brand-600 hover:text-brand-600 transition-colors"
                   >
                     <Package className="w-5 h-5 mr-2" />
                     Explore Catalogue
@@ -129,7 +129,7 @@ const Index = () => {
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
                   <div className="text-left">
                     <div className="flex items-center mb-2">
-                      <Users className="w-5 h-5 text-green-600 mr-2" />
+                      <Users className="w-5 h-5 text-success-600 mr-2" />
                       <span className="text-2xl font-bold text-gray-900">500+</span>
                     </div>
                     <p className="text-sm text-gray-600">Happy Clients</p>
@@ -143,7 +143,7 @@ const Index = () => {
                   </div>
                   <div className="text-left">
                     <div className="flex items-center mb-2">
-                      <CheckCircle className="w-5 h-5 text-green-600 mr-2" />
+                      <CheckCircle className="w-5 h-5 text-success-600 mr-2" />
                       <span className="text-2xl font-bold text-gray-900">10K+</span>
                     </div>
                     <p className="text-sm text-gray-600">Satisfaction Rate</p>
@@ -169,13 +169,13 @@ const Index = () => {
                   />
                   {/* Floating elements */}
                   <div className="absolute -top-4 -right-4 bg-white rounded-lg shadow-lg p-3">
-                    <div className="flex items-center text-green-600">
+                    <div className="flex items-center text-success-600">
                       <CheckCircle className="w-5 h-5 mr-2" />
                       <span className="font-semibold text-sm">Order Confirmed</span>
                     </div>
                     <p className="text-xs text-gray-500">Just Now</p>
                   </div>
-                  <div className="absolute top-1/2 -left-4 bg-red-600 text-white rounded-lg p-3">
+                  <div className="absolute top-1/2 -left-4 bg-brand-600 text-white rounded-lg p-3">
                     <div className="text-center">
                       <div className="text-xl font-bold">24h</div>
                       <div className="text-xs">Fast Delivery</div>
@@ -239,8 +239,8 @@ const Index = () => {
               </div>
 
               {/* Fast Delivery */}
-              <div className="bg-gradient-to-br from-green-50 to-green-100 border border-green-200 rounded-2xl p-8 text-center hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2">
-                <div className="w-16 h-16 bg-green-500 rounded-full flex items-center justify-center mx-auto mb-6">
+              <div className="bg-gradient-to-br from-success-50 to-success-100 border border-success-200 rounded-2xl p-8 text-center hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2">
+                <div className="w-16 h-16 bg-success-600 rounded-full flex items-center justify-center mx-auto mb-6">
                   <Clock className="w-8 h-8 text-white" />
                 </div>
                 <h3 className="text-2xl font-bold text-gray-900 mb-4">Fast Delivery</h3>
@@ -308,13 +308,13 @@ const Index = () => {
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link
                 to="/contact"
-                className="inline-flex items-center justify-center px-8 py-4 bg-red-600 text-white rounded-lg font-semibold hover:bg-red-700 transition-colors text-lg"
+                className="inline-flex items-center justify-center px-8 py-4 bg-brand-600 text-white rounded-lg font-semibold hover:bg-brand-700 transition-colors text-lg"
               >
                 Get Quote
               </Link>
               <Link
                 to="/products"
-                className="inline-flex items-center justify-center px-8 py-4 border-2 border-gray-300 text-gray-700 rounded-lg font-semibold hover:border-red-600 hover:text-red-600 transition-colors text-lg"
+                className="inline-flex items-center justify-center px-8 py-4 border-2 border-gray-300 text-gray-700 rounded-lg font-semibold hover:border-brand-600 hover:text-brand-600 transition-colors text-lg"
               >
                 View Catalog
               </Link>

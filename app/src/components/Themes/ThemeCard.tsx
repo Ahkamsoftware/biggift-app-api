@@ -34,19 +34,19 @@ const ThemeCard: React.FC<ThemeCardProps> = ({ theme, onViewAll }) => {
         <div className="space-y-2 mb-6">
           <div className="flex flex-wrap gap-2">
             {theme.theme_type && (
-              <span className="bg-red-50 text-primary text-xs px-3 py-1 rounded-full font-medium">
+              <span className="bg-brand-50 text-primary text-xs px-3 py-1 rounded-full font-medium">
                 {theme.theme_type}
               </span>
             )}
             {theme.selection_mode && (
-              <span className="bg-red-50 text-primary text-xs px-3 py-1 rounded-full font-medium">
+              <span className="bg-brand-50 text-primary text-xs px-3 py-1 rounded-full font-medium">
                 {theme.selection_mode}
               </span>
             )}
             {theme.key_features?.map((feature, index) => (
               <span
                 key={index}
-                className="bg-red-50 text-primary text-xs px-3 py-1 rounded-full font-medium"
+                className="bg-brand-50 text-primary text-xs px-3 py-1 rounded-full font-medium"
               >
                 {feature}
               </span>
@@ -58,7 +58,7 @@ const ThemeCard: React.FC<ThemeCardProps> = ({ theme, onViewAll }) => {
         <div className="mt-auto">
           <button
             onClick={onViewAll}
-            className="w-full bg-primary text-white py-3 rounded-lg font-semibold hover:bg-brand-red/90 transition-colors duration-300 flex items-center justify-center gap-2"
+            className="w-full bg-primary text-white py-3 rounded-lg font-semibold hover:bg-brand-600/90 transition-colors duration-300 flex items-center justify-center gap-2"
           >
             <svg
               className="w-4 h-4"

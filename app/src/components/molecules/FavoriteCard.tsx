@@ -35,21 +35,21 @@ const FavoriteCard: React.FC<FavoriteCardProps> = ({
           <h3 className="font-medium text-gray-800 line-clamp-1">
             {product.name}
           </h3>
-          <p className="text-red-600 font-semibold text-lg">₹ {product.price}</p>
+          <p className="text-brand-600 font-semibold text-lg">₹ {product.price}</p>
         </div>
 
         <button
           onClick={() => onRemoveFromFavorites(product.id)}
           className="bg-white rounded-full p-2 shadow hover:bg-gray-100"
         >
-          <Trash2 className="h-4 w-4 text-red-500" />
+          <Trash2 className="h-4 w-4 text-destructive" />
         </button>
       </div>
 
       {/* Actions */}
       <div className="flex items-center gap-2 p-3 border-t">
         <Button
-          className="flex-1 bg-red-600 hover:bg-red-700 text-white"
+          className="flex-1 bg-brand-600 hover:bg-brand-700 text-white"
           onClick={() => onAddToCart(product)}
           disabled={!product.inStock}
         >

@@ -40,7 +40,7 @@ const OrdersSection: React.FC = () => {
           {/* <Package className="h-5 w-5 text-primary" /> */}
           {/* Order History ({orders.length}) */}
           
-          <div className="text-[#525252]">My Orders</div>
+          <div className="text-gray-600">My Orders</div>
         </CardTitle>
       </CardHeader>
       

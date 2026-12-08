@@ -52,7 +52,7 @@ const PriceRangeSection: React.FC<Props> = ({
 
           <Button
             onClick={onSearch}
-            className="h-9 w-full rounded-xl bg-red-500 text-white hover:bg-red-600"
+            className="h-9 w-full rounded-xl bg-brand-600 text-white hover:bg-brand-600"
           >
             Search
           </Button>

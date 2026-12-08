@@ -86,9 +86,9 @@ export const AddSubCategoryModal: React.FC<AddSubCategoryModalProps> = ({
   return (
     <>
       <Dialog open={open} onOpenChange={onClose}>
-        <DialogContent className="max-w-2xl p-0">
+        <DialogContent layout="sections" className="max-w-2xl p-0">
           {/* Header */}
-          <div className="px-8 py-6 border-b">
+          <div className="px-8 py-6 border-b shrink-0 pr-12">
             <div className="flex items-start justify-between">
               <div>
                 <h2 className="text-2xl font-bold text-gray-900">Add New Sub-Category</h2>
@@ -100,24 +100,24 @@ export const AddSubCategoryModal: React.FC<AddSubCategoryModalProps> = ({
                     onClose();
                     setIsEditModalOpen(true);
                   }}
-                  className="flex items-center gap-2 text-red-600 hover:text-red-700 font-medium"
+                  className="flex items-center gap-2 text-brand-600 hover:text-brand-700 font-medium"
                 >
                   <Edit className="w-4 h-4" />
                   <span>Edit Exist Category</span>
                 </button>
               </div>
             </div>
-          </div>
+          </div><div data-dialog-body="" className="flex-1 min-h-0 overflow-y-auto">
 
           {/* Content */}
           <div className="px-8 py-6 space-y-6">
             {/* Category Select */}
             <div className="space-y-2">
               <label className="text-base font-semibold text-gray-900">
-                Category Name<span className="text-red-600">*</span>
+                Category Name<span className="text-brand-600">*</span>
               </label>
               <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-                <SelectTrigger className="bg-[#ECF2F9] border-gray-200 h-12" style={{ backgroundColor: '#ECF2F9' }}>
+                <SelectTrigger className="bg-surface border-gray-200 h-12">
                   <SelectValue placeholder="Select Category" />
                 </SelectTrigger>
                 <SelectContent>
@@ -133,27 +133,27 @@ export const AddSubCategoryModal: React.FC<AddSubCategoryModalProps> = ({
             {/* Sub-Category Name */}
             <div className="space-y-2">
               <label className="text-base font-semibold text-gray-900">
-                Sub-Category Name<span className="text-red-600">*</span>
+                Sub-Category Name<span className="text-brand-600">*</span>
               </label>
               <Input
                 placeholder="Enter Sub-Category Name"
                 value={subCategoryName}
                 onChange={(e) => setSubCategoryName(e.target.value)}
-                className="bg-[#ECF2F9] border-gray-200 h-12 text-base"
-                style={{ backgroundColor: '#ECF2F9' }}
+                className="bg-surface border-gray-200 h-12 text-base"
               />
             </div>
 
             {/* Save Button */}
-            <Button
+            
+          </div>
+        </div>
+<div className="shrink-0 flex flex-wrap items-center justify-end gap-3 px-8 py-4 border-t bg-gray-50/70"><Button
               onClick={handleSave}
               disabled={!selectedCategory || !subCategoryName.trim() || isLoading}
-              className="w-full bg-red-600 hover:bg-red-700 text-white h-14 text-base font-semibold"
+              className="w-full bg-brand-600 hover:bg-brand-700 text-white h-14 text-base font-semibold"
             >
               {isLoading ? 'Saving...' : 'Save'}
-            </Button>
-          </div>
-        </DialogContent>
+            </Button></div></DialogContent>
       </Dialog>
 
       <EditSubCategoryModal

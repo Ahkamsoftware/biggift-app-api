@@ -35,7 +35,7 @@ const StoreGlimpseCard: React.FC<StoreGlimpseCardProps> = ({ store }) => {
             {store.tags.map((tag, index) => (
               <span
                 key={index}
-                className="bg-red-100 text-red-600 px-3 py-1 rounded-full text-xs font-medium shadow-sm"
+                className="bg-brand-100 text-brand-600 px-3 py-1 rounded-full text-xs font-medium shadow-sm"
               >
                 {tag}
               </span>

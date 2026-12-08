@@ -82,7 +82,7 @@
 //         {/* Drawer Header */}
 //         <div className="flex items-center justify-between p-4 border-b border-gray-200 bg-white">
 //           <div className="flex items-center gap-2">
-//             <FaTshirt className="text-red-500 text-xl" />
+//             <FaTshirt className="text-brand-600 text-xl" />
 //             <h2 className="text-lg font-bold text-gray-800">Menu</h2>
 //           </div>
 //           <button 
@@ -103,7 +103,7 @@
 //                   onClick={handleHomeClick}
 //                   className={`block w-full text-left p-3 rounded-md font-semibold border transition-colors ${
 //                     isHomeActive() 
-//                       ? 'text-red-500 bg-red-50 border-red-200' 
+//                       ? 'text-brand-600 bg-brand-50 border-brand-100' 
 //                       : 'text-gray-700 bg-white border-gray-200 hover:bg-gray-50'
 //                   }`}
 //                 >
@@ -114,12 +114,12 @@
 //                   onClick={() => setDrawerSection('products')}
 //                   className={`w-full flex items-center justify-between p-3 rounded-md text-left font-medium border transition-colors ${
 //                     isProductsActive()
-//                       ? 'text-red-500 bg-red-50 border-red-200'
+//                       ? 'text-brand-600 bg-brand-50 border-brand-100'
 //                       : 'text-gray-700 bg-white border-gray-200 hover:bg-gray-50'
 //                   }`}
 //                 >
 //                   <div className="flex items-center gap-2">
-//                     <FaBox className={isProductsActive() ? 'text-red-500' : 'text-gray-500'} />
+//                     <FaBox className={isProductsActive() ? 'text-brand-600' : 'text-gray-500'} />
 //                     <span>Products</span>
 //                   </div>
 //                   <FaChevronRight className="w-4 h-4 text-gray-400" />
@@ -129,12 +129,12 @@
 //                   onClick={() => setDrawerSection('sources')}
 //                   className={`w-full flex items-center justify-between p-3 rounded-md text-left font-medium border transition-colors ${
 //                     isSourcesActive()
-//                       ? 'text-red-500 bg-red-50 border-red-200'
+//                       ? 'text-brand-600 bg-brand-50 border-brand-100'
 //                       : 'text-gray-700 bg-white border-gray-200 hover:bg-gray-50'
 //                   }`}
 //                 >
 //                   <div className="flex items-center gap-2">
-//                     <FaBlog className={isSourcesActive() ? 'text-red-500' : 'text-gray-500'} />
+//                     <FaBlog className={isSourcesActive() ? 'text-brand-600' : 'text-gray-500'} />
 //                     <span>Sources</span>
 //                   </div>
 //                   <FaChevronRight className="w-4 h-4 text-gray-400" />
@@ -185,7 +185,7 @@
 //                 {drawerSection === 'products' && (
 //                   <div>
 //                     <h3 className="font-bold text-gray-800 mb-4 flex items-center gap-2">
-//                       <FaBox className="text-red-500" />
+//                       <FaBox className="text-brand-600" />
 //                       Categories
 //                     </h3>
 //                     <div className="space-y-2">
@@ -194,7 +194,7 @@
 //                           <button
 //                             onClick={() => subcategories[category] ? handleCategoryToggle(category) : handleCategoryClick(category)}
 //                             className={`w-full flex items-center justify-between p-3 rounded-md text-left font-medium hover:bg-gray-50 border border-gray-200 transition-colors ${
-//                               activeCategory === category ? 'bg-red-50 text-red-600 border-red-200' : 'text-gray-700'
+//                               activeCategory === category ? 'bg-brand-50 text-brand-600 border-brand-100' : 'text-gray-700'
 //                             }`}
 //                           >
 //                             <span>{category}</span>
@@ -212,7 +212,7 @@
 //                                 <button
 //                                   key={sidx}
 //                                   onClick={() => handleSubCategoryClick(category, sub)}
-//                                   className="w-full text-left p-2 rounded text-sm text-gray-600 hover:bg-red-600 hover:text-white border border-gray-100 transition-colors"
+//                                   className="w-full text-left p-2 rounded text-sm text-gray-600 hover:bg-brand-600 hover:text-white border border-gray-100 transition-colors"
 //                                 >
 //                                   {sub}
 //                                 </button>
@@ -228,14 +228,14 @@
 //                 {drawerSection === 'sources' && (
 //                   <div className="space-y-2">
 //                     <h3 className="font-bold text-gray-800 mb-4 flex items-center gap-2">
-//                       <FaBlog className="text-red-500" />
+//                       <FaBlog className="text-brand-600" />
 //                       Sources
 //                     </h3>
 //                     {sourceItems.map((item, idx) => (
 //                       <button
 //                         key={idx}
 //                         onClick={() => handleSourceClick(item.label)}
-//                         className="w-full flex items-center gap-3 p-3 rounded-md text-left font-medium border border-gray-200 transition-colors text-gray-700 hover:bg-red-600 hover:text-white"
+//                         className="w-full flex items-center gap-3 p-3 rounded-md text-left font-medium border border-gray-200 transition-colors text-gray-700 hover:bg-brand-600 hover:text-white"
 //                       >
 //                         <item.icon />
 //                         <span>{item.label}</span>
@@ -247,7 +247,7 @@
 //                 {drawerSection === 'login' && (
 //                   <div className="space-y-2">
 //                     <h3 className="font-bold text-gray-800 mb-4 flex items-center gap-2">
-//                       <FaUser className="text-red-500" />
+//                       <FaUser className="text-brand-600" />
 //                       Login Options
 //                     </h3>
 //                     {loginItems.map((item, idx) => (
@@ -255,7 +255,7 @@
 //                         key={idx}
 //                         onClick={toggleDrawer}
 //                         className={`w-full flex items-center gap-3 p-3 rounded-md text-left font-medium border border-gray-200 transition-colors ${
-//                           idx === 0 ? 'bg-red-600 text-white' : 'text-gray-700 hover:bg-red-600 hover:text-white'
+//                           idx === 0 ? 'bg-brand-600 text-white' : 'text-gray-700 hover:bg-brand-600 hover:text-white'
 //                         }`}
 //                       >
 //                         <item.icon />
@@ -368,7 +368,7 @@ const MobileDrawer: React.FC = () => {
         {/* Drawer Header */}
         <div className="flex items-center justify-between p-4 border-b border-gray-200 bg-white">
           <div className="flex items-center gap-2">
-            <FaTshirt className="text-red-500 text-xl" />
+            <FaTshirt className="text-brand-600 text-xl" />
             <h2 className="text-lg font-bold text-gray-800">Menu</h2>
           </div>
           <button 
@@ -389,7 +389,7 @@ const MobileDrawer: React.FC = () => {
                   onClick={handleHomeClick}
                   className={`block w-full text-left p-3 rounded-md font-semibold border transition-colors ${
                     isHomeActive() 
-                      ? 'text-red-500 bg-red-50 border-red-200' 
+                      ? 'text-brand-600 bg-brand-50 border-brand-100' 
                       : 'text-gray-700 bg-white border-gray-200 hover:bg-gray-50'
                   }`}
                 >
@@ -400,12 +400,12 @@ const MobileDrawer: React.FC = () => {
                   onClick={() => setDrawerSection('products')}
                   className={`w-full flex items-center justify-between p-3 rounded-md text-left font-medium border transition-colors ${
                     isProductsActive()
-                      ? 'text-red-500 bg-red-50 border-red-200'
+                      ? 'text-brand-600 bg-brand-50 border-brand-100'
                       : 'text-gray-700 bg-white border-gray-200 hover:bg-gray-50'
                   }`}
                 >
                   <div className="flex items-center gap-2">
-                    <FaBox className={isProductsActive() ? 'text-red-500' : 'text-gray-500'} />
+                    <FaBox className={isProductsActive() ? 'text-brand-600' : 'text-gray-500'} />
                     <span>Products</span>
                   </div>
                   <FaChevronRight className="w-4 h-4 text-gray-400" />
@@ -415,12 +415,12 @@ const MobileDrawer: React.FC = () => {
                   onClick={() => setDrawerSection('sources')}
                   className={`w-full flex items-center justify-between p-3 rounded-md text-left font-medium border transition-colors ${
                     isSourcesActive()
-                      ? 'text-red-500 bg-red-50 border-red-200'
+                      ? 'text-brand-600 bg-brand-50 border-brand-100'
                       : 'text-gray-700 bg-white border-gray-200 hover:bg-gray-50'
                   }`}
                 >
                   <div className="flex items-center gap-2">
-                    <FaBlog className={isSourcesActive() ? 'text-red-500' : 'text-gray-500'} />
+                    <FaBlog className={isSourcesActive() ? 'text-brand-600' : 'text-gray-500'} />
                     <span>Sources</span>
                   </div>
                   <FaChevronRight className="w-4 h-4 text-gray-400" />
@@ -430,7 +430,7 @@ const MobileDrawer: React.FC = () => {
                   onClick={() => { navigate("/brand-store"); toggleDrawer(); }}
                   className={`block w-full text-left p-3 rounded-md font-medium border transition-colors ${
                     isBrandStoreActive()
-                      ? 'text-red-500 bg-red-50 border-red-200'
+                      ? 'text-brand-600 bg-brand-50 border-brand-100'
                       : 'text-gray-700 bg-white border-gray-200 hover:bg-gray-50'
                   }`}
                 >
@@ -441,7 +441,7 @@ const MobileDrawer: React.FC = () => {
                   onClick={() => { navigate("/themes"); toggleDrawer(); }}
                   className={`block w-full text-left p-3 rounded-md font-medium border transition-colors ${
                     isThemesActive()
-                      ? 'text-red-500 bg-red-50 border-red-200'
+                      ? 'text-brand-600 bg-brand-50 border-brand-100'
                       : 'text-gray-700 bg-white border-gray-200 hover:bg-gray-50'
                   }`}
                 >
@@ -452,7 +452,7 @@ const MobileDrawer: React.FC = () => {
                   onClick={() => { navigate("/about-us"); toggleDrawer(); }}
                   className={`block w-full text-left p-3 rounded-md font-medium border transition-colors ${
                     isAboutUsActive()
-                      ? 'text-red-500 bg-red-50 border-red-200'
+                      ? 'text-brand-600 bg-brand-50 border-brand-100'
                       : 'text-gray-700 bg-white border-gray-200 hover:bg-gray-50'
                   }`}
                 >
@@ -471,7 +471,7 @@ const MobileDrawer: React.FC = () => {
                       }}
                       className="w-full flex items-center gap-2 p-3 rounded-md text-left font-semibold text-gray-700 hover:bg-gray-50 border border-gray-200 transition-colors"
                     >
-                      <FaUser className="text-red-500" />
+                      <FaUser className="text-brand-600" />
                       <span>Profile</span>
                     </button>
                     <button
@@ -521,7 +521,7 @@ const MobileDrawer: React.FC = () => {
                 {drawerSection === 'products' && (
                   <div>
                     <h3 className="font-bold text-gray-800 mb-4 flex items-center gap-2">
-                      <FaBox className="text-red-500" />
+                      <FaBox className="text-brand-600" />
                       Categories
                     </h3>
                     <div className="space-y-2">
@@ -530,7 +530,7 @@ const MobileDrawer: React.FC = () => {
                           <button
                             onClick={() => subcategories[category] ? handleCategoryToggle(category) : handleCategoryClick(category)}
                             className={`w-full flex items-center justify-between p-3 rounded-md text-left font-medium hover:bg-gray-50 border border-gray-200 transition-colors ${
-                              activeCategory === category ? 'bg-red-50 text-red-600 border-red-200' : 'text-gray-700'
+                              activeCategory === category ? 'bg-brand-50 text-brand-600 border-brand-100' : 'text-gray-700'
                             }`}
                           >
                             <span>{category}</span>
@@ -548,7 +548,7 @@ const MobileDrawer: React.FC = () => {
                                 <button
                                   key={sidx}
                                   onClick={() => handleSubCategoryClick(category, sub)}
-                                  className="w-full text-left p-2 rounded text-sm text-gray-600 hover:bg-red-600 hover:text-white border border-gray-100 transition-colors"
+                                  className="w-full text-left p-2 rounded text-sm text-gray-600 hover:bg-brand-600 hover:text-white border border-gray-100 transition-colors"
                                 >
                                   {sub}
                                 </button>
@@ -564,14 +564,14 @@ const MobileDrawer: React.FC = () => {
                 {drawerSection === 'sources' && (
                   <div className="space-y-2">
                     <h3 className="font-bold text-gray-800 mb-4 flex items-center gap-2">
-                      <FaBlog className="text-red-500" />
+                      <FaBlog className="text-brand-600" />
                       Sources
                     </h3>
                     {sourceItems.map((item, idx) => (
                       <button
                         key={idx}
                         onClick={item.onClick}
-                        className="w-full flex items-center gap-3 p-3 rounded-md text-left font-medium border border-gray-200 transition-colors text-gray-700 hover:bg-red-600 hover:text-white"
+                        className="w-full flex items-center gap-3 p-3 rounded-md text-left font-medium border border-gray-200 transition-colors text-gray-700 hover:bg-brand-600 hover:text-white"
                       >
                         <item.icon />
                         <span>{item.label}</span>
@@ -583,7 +583,7 @@ const MobileDrawer: React.FC = () => {
                 {drawerSection === 'login' && (
                   <div className="space-y-2">
                     <h3 className="font-bold text-gray-800 mb-4 flex items-center gap-2">
-                      <FaUser className="text-red-500" />
+                      <FaUser className="text-brand-600" />
                       Login Options
                     </h3>
                     {loginItems.map((item, idx) => (
@@ -591,7 +591,7 @@ const MobileDrawer: React.FC = () => {
                         key={idx}
                         onClick={item.onClick}
                         className={`w-full flex items-center gap-3 p-3 rounded-md text-left font-medium border border-gray-200 transition-colors ${
-                          idx === 0 ? 'bg-red-600 text-white' : 'text-gray-700 hover:bg-red-600 hover:text-white'
+                          idx === 0 ? 'bg-brand-600 text-white' : 'text-gray-700 hover:bg-brand-600 hover:text-white'
                         }`}
                       >
                         <item.icon />

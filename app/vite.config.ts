@@ -29,6 +29,8 @@ export default defineConfig(({ mode }) => ({
     },
   },
   build: {
+    // Keep in sync with "browserslist" in package.json.
+    target: ["chrome88", "edge88", "firefox89", "safari15", "ios15"],
     rollupOptions: {
       output: {
         manualChunks(id) {

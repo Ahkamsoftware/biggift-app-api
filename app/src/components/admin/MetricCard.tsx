@@ -36,11 +36,11 @@ export const MetricCard: React.FC<MetricCardProps> = ({
             </p>
           <div className="flex items-center gap-1 mt-2">
             {isPositive ? (
-              <ArrowUpRight className="w-3.5 h-3.5 text-green-600" />
+              <ArrowUpRight className="w-3.5 h-3.5 text-success-600" />
             ) : (
-              <ArrowDownRight className="w-3.5 h-3.5 text-red-600" />
+              <ArrowDownRight className="w-3.5 h-3.5 text-brand-600" />
             )}
-            <p className={`text-xs font-medium ${isPositive ? 'text-green-600' : 'text-red-600'}`}>
+            <p className={`text-xs font-medium ${isPositive ? 'text-success-600' : 'text-brand-600'}`}>
               {change}
             </p>
           </div>

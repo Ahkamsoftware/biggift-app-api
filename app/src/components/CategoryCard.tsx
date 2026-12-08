@@ -26,13 +26,13 @@ const CategoryCard = ({ title, description, icon: Icon, image, link }: CategoryC
           </div>
         </div>
         <div className="p-4 sm:p-5 md:p-6">
-          <h3 className="text-lg sm:text-xl font-semibold text-gray-900 mb-2 group-hover:text-blue-600 transition-colors line-clamp-2">
+          <h3 className="text-lg sm:text-xl font-semibold text-gray-900 mb-2 group-hover:text-brand-600 transition-colors line-clamp-2">
             {title}
           </h3>
           <p className="text-gray-600 text-xs sm:text-sm leading-relaxed mb-3 sm:mb-4 line-clamp-3">
             {description}
           </p>
-          <button className="text-blue-600 font-medium text-xs sm:text-sm hover:text-blue-800 transition-colors">
+          <button className="text-brand-600 font-medium text-xs sm:text-sm hover:text-brand-700 transition-colors">
             Explore {title} →
           </button>
         </div>

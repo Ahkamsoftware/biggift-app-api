@@ -73,7 +73,7 @@ export default function UserManagement() {
                   <TableCell>
                     <div className="flex gap-2">
                       <Button variant="outline" size="sm">Edit</Button>
-                      <Button variant="outline" size="sm" className="text-red-600">Disable</Button>
+                      <Button variant="outline" size="sm" className="text-brand-600">Disable</Button>
                     </div>
                   </TableCell>
                 </TableRow>

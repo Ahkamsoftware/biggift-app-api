@@ -43,8 +43,7 @@ const values = [
 export default function CoreValues() {
   return (
     <section
-      className="w-full py-16 px-6 lg:px-20"
-      style={{ backgroundColor: "#FFF3F3" }}
+      className="w-full py-16 px-6 lg:px-20 bg-brand-50"
     >
       <div className="max-w-6xl mx-auto text-center mb-12">
         <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-4">
@@ -64,8 +63,8 @@ export default function CoreValues() {
             className="bg-white p-8 rounded-xl shadow-sm hover:shadow-md text-center transition"
           >
             <div className="flex justify-center mb-4">
-              <div className="bg-red-100 p-3 rounded-full">
-                <value.icon className="h-6 w-6 text-red-500" />
+              <div className="bg-brand-100 p-3 rounded-full">
+                <value.icon className="h-6 w-6 text-brand-600" />
               </div>
             </div>
             <h3 className="text-lg font-semibold text-gray-900 mb-3">

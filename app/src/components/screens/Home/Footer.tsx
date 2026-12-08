@@ -25,7 +25,7 @@
 //   }
 
 //   return (
-//     <footer className={cn('relative bg-slate-900 text-gray-300 py-16 overflow-hidden', className)}>
+//     <footer className={cn('relative bg-gray-900 text-gray-300 py-16 overflow-hidden', className)}>
 //       {/* Background Grey Logo positioned on right side */}
 //       <div className="absolute inset-y-0 right-0 w-1/3 flex items-center justify-center pointer-events-none opacity-10">
 //         <img
@@ -47,7 +47,7 @@
 //                 alt="BigGift Logo"
 //                 className="h-12 w-12 object-contain"
 //               />
-//               <span className="text-red-500 text-xl font-bold">MULTI MARKETING</span>
+//               <span className="text-brand-600 text-xl font-bold">MULTI MARKETING</span>
 //             </div>
 
 //             <p className="text-gray-400 leading-relaxed">
@@ -60,7 +60,7 @@
 //               <h3 className="text-white font-semibold text-lg mb-4">Get in Touch</h3>
 //               <div className="space-y-3">
 //                 <div className="flex items-start gap-3">
-//                   <MapPin className="h-5 w-5 text-red-500 mt-0.5 flex-shrink-0" />
+//                   <MapPin className="h-5 w-5 text-brand-600 mt-0.5 flex-shrink-0" />
 //                   <span className="text-gray-400 text-sm">
 //                     Lakkasandra, Lakkasandra Extension,<br />
 //                     Wilson Garden, Bengaluru, Karnataka 560027
@@ -68,7 +68,7 @@
 //                 </div>
 
 //                 <div className="flex items-center gap-3">
-//                   <Phone className="h-5 w-5 text-red-500 flex-shrink-0" />
+//                   <Phone className="h-5 w-5 text-brand-600 flex-shrink-0" />
 //                   <div className="text-gray-400 text-sm space-y-1">
 //                     <div>+91 7848992992</div>
 //                     <div>+91 9341362214</div>
@@ -76,7 +76,7 @@
 //                 </div>
 
 //                 <div className="flex items-center gap-3">
-//                   <Mail className="h-5 w-5 text-red-500 flex-shrink-0" />
+//                   <Mail className="h-5 w-5 text-brand-600 flex-shrink-0" />
 //                   <div className="text-gray-400 text-sm space-y-1">
 //                     <div>admin@multimarketing.in</div>
 //                     <div>raj@multimarketing.in</div>
@@ -84,7 +84,7 @@
 //                 </div>
 
 //                 <div className="flex items-center gap-3">
-//                   <Clock className="h-5 w-5 text-red-500 flex-shrink-0" />
+//                   <Clock className="h-5 w-5 text-brand-600 flex-shrink-0" />
 //                   <div className="text-gray-400 text-sm space-y-1">
 //                     <div>Mon-Fri: 9:00AM-7:00PM</div>
 //                     <div>Sat: 10:00AM-4:00PM</div>
@@ -102,7 +102,7 @@
 //               <ul className="space-y-2">
 //                 {['About Us', 'Our Team', 'Careers', 'Press & Media', 'Sustainability'].map((link) => (
 //                   <li key={link}>
-//                     <a href="#" className="text-gray-400 hover:text-red-500 transition-colors text-sm">
+//                     <a href="#" className="text-gray-400 hover:text-brand-600 transition-colors text-sm">
 //                       {link}
 //                     </a>
 //                   </li>
@@ -116,7 +116,7 @@
 //               <ul className="space-y-2">
 //                 {['Corporate Gifts', 'Brand Store Setup', 'Custom Branding', 'Bulk Orders', 'Design Services'].map((link) => (
 //                   <li key={link}>
-//                     <a href="#" className="text-gray-400 hover:text-red-500 transition-colors text-sm">
+//                     <a href="#" className="text-gray-400 hover:text-brand-600 transition-colors text-sm">
 //                       {link}
 //                     </a>
 //                   </li>
@@ -130,7 +130,7 @@
 //               <ul className="space-y-2">
 //                 {['Help Center', 'Contact Us', 'Track Order', 'Returns', 'FAQ'].map((link) => (
 //                   <li key={link}>
-//                     <a href="#" className="text-gray-400 hover:text-red-500 transition-colors text-sm">
+//                     <a href="#" className="text-gray-400 hover:text-brand-600 transition-colors text-sm">
 //                       {link}
 //                     </a>
 //                   </li>
@@ -144,7 +144,7 @@
 //               <ul className="space-y-2">
 //                 {['Privacy Policy', 'Terms of Service', 'Cookie Policy', 'Refund Policy', 'Shipping Policy'].map((link) => (
 //                   <li key={link}>
-//                     <a href="#" className="text-gray-400 hover:text-red-500 transition-colors text-sm">
+//                     <a href="#" className="text-gray-400 hover:text-brand-600 transition-colors text-sm">
 //                       {link}
 //                     </a>
 //                   </li>
@@ -169,7 +169,7 @@
 //                     key={label}
 //                     href={href}
 //                     aria-label={label}
-//                     className="w-10 h-10 bg-gray-700 rounded-lg flex items-center justify-center hover:bg-red-600 transition-all duration-200 group"
+//                     className="w-10 h-10 bg-gray-700 rounded-lg flex items-center justify-center hover:bg-brand-600 transition-all duration-200 group"
 //                   >
 //                     <Icon className="h-5 w-5 text-gray-300 group-hover:text-white" />
 //                   </a>
@@ -189,12 +189,12 @@
 //                   value={email}
 //                   onChange={(e) => setEmail(e.target.value)}
 //                   placeholder="Enter your email"
-//                   className="flex-1 px-4 py-2 bg-gray-800 border border-gray-700 rounded-l-lg text-white placeholder-gray-400 focus:outline-none focus:border-red-500"
+//                   className="flex-1 px-4 py-2 bg-gray-800 border border-gray-700 rounded-l-lg text-white placeholder-gray-400 focus:outline-none focus:border-brand-600"
 //                   required
 //                 />
 //                 <button
 //                   type="submit"
-//                   className="px-6 py-2 bg-red-600 text-white rounded-r-lg hover:bg-red-700 transition-colors focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 focus:ring-offset-gray-900"
+//                   className="px-6 py-2 bg-brand-600 text-white rounded-r-lg hover:bg-brand-700 transition-colors focus:outline-none focus:ring-2 focus:ring-brand-600 focus:ring-offset-2 focus:ring-offset-gray-900"
 //                 >
 //                   Subscribe
 //                 </button>
@@ -232,7 +232,7 @@ import wm from "@/assets/images/big_gift_watermark.svg";
 // src\assets\images\big_gift_tm.svg
 export default function Footer() {
   return (
-    <footer className="bg-[#1E293B] text-gray-400 relative overflow-hidden">
+    <footer className="bg-gray-800 text-gray-400 relative overflow-hidden">
       {/* Background watermark - BIGGIFT text */}
     <div className="absolute inset-0 flex justify-end items-center opacity-5 pointer-events-none z-0">
     <img
@@ -255,7 +255,7 @@ export default function Footer() {
     alt="BigGift Logo"
     className="h-15 w-15 object-contain"
   />
-  <span className="text-red-600 font-bold text-xl">MULTI MARKETING</span>
+  <span className="text-brand-600 font-bold text-xl">MULTI MARKETING</span>
 </div>
 
             
@@ -270,7 +270,7 @@ export default function Footer() {
               
               <div className="space-y-3 text-sm">
                 <div className="flex items-start gap-3">
-                  <MapPin className="text-red-600 h-4 w-4 shrink-0 mt-1" />
+                  <MapPin className="text-brand-600 h-4 w-4 shrink-0 mt-1" />
                   <span className="text-gray-400">
                     Lakkasandra, Lakkasandra Extension,<br />
                     Wilson Garden, Bengaluru, Karnataka 560027
@@ -278,7 +278,7 @@ export default function Footer() {
                 </div>
                 
                 <div className="flex items-start gap-3">
-                  <Phone className="text-red-600 h-4 w-4 shrink-0 mt-1" />
+                  <Phone className="text-brand-600 h-4 w-4 shrink-0 mt-1" />
                   <div className="text-gray-400">
                     <div><a href="tel:+917848992992" className="hover:text-white transition-colors">+91 7848992992</a></div>
                     <div><a href="tel:+919341362214" className="hover:text-white transition-colors">+91 9341362214</a></div>
@@ -286,7 +286,7 @@ export default function Footer() {
                 </div>
                 
                 <div className="flex items-start gap-3">
-                  <Mail className="text-red-600 h-4 w-4 shrink-0 mt-1" />
+                  <Mail className="text-brand-600 h-4 w-4 shrink-0 mt-1" />
                   <div className="text-gray-400">
                     <div><a href="mailto:admin@multimarketing.in" className="hover:text-white transition-colors">admin@multimarketing.in</a></div>
                     <div><a href="mailto:raj@multimarketing.in" className="hover:text-white transition-colors">raj@multimarketing.in</a></div>
@@ -294,7 +294,7 @@ export default function Footer() {
                 </div>
                 
                 <div className="flex items-start gap-3">
-                  <Clock className="text-red-600 h-4 w-4 shrink-0 mt-1" />
+                  <Clock className="text-brand-600 h-4 w-4 shrink-0 mt-1" />
                   <div className="text-gray-400">
                     <div>Mon–Fri: 9:00AM–7:00PM</div>
                     <div>Sat: 10:00AM–4:00PM</div>
@@ -375,7 +375,7 @@ export default function Footer() {
                     href={href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-10 h-10 bg-gray-700 hover:bg-red-600 rounded-lg flex items-center justify-center transition-colors duration-200"
+                    className="w-10 h-10 bg-gray-700 hover:bg-brand-600 rounded-lg flex items-center justify-center transition-colors duration-200"
                   >
                     <Icon className="w-5 h-5 text-white" />
                   </a>
@@ -400,11 +400,11 @@ export default function Footer() {
       <input
         type="email"
         placeholder="Enter your email"
-        className="flex-1 px-4 py-3 bg-gray-700 text-white placeholder-gray-400 rounded-l-lg focus:outline-none focus:ring-2 focus:ring-red-600 border-0"
+        className="flex-1 px-4 py-3 bg-gray-700 text-white placeholder-gray-400 rounded-l-lg focus:outline-none focus:ring-2 focus:ring-brand-600 border-0"
       />
       <button
         type="submit"
-        className="px-6 py-3 bg-red-600 hover:bg-red-700 text-white font-semibold rounded-r-lg transition-colors duration-200"
+        className="px-6 py-3 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-r-lg transition-colors duration-200"
       >
         Subscribe
       </button>
@@ -427,7 +427,7 @@ export default function Footer() {
                 href="https://www.ahkamintellectualsolutions.com/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-red-500 hover:text-red-400 transition-colors"
+                className="text-brand-600 hover:text-brand-600 transition-colors"
               >
                 Ahkam
               </a>

@@ -123,8 +123,8 @@ export const AddCaseStudyModal: React.FC<AddCaseStudyModalProps> = ({ open, onCl
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto p-0">
-        <DialogHeader className="px-6 pt-6 pb-4 border-b sticky top-0 bg-white z-10">
+      <DialogContent layout="sections" className="max-w-3xl p-0">
+        <DialogHeader className="px-6 pt-6 pb-4 border-b sticky top-0 bg-white z-10 shrink-0 pr-12">
           <div className="flex items-center justify-between">
             <div>
               <DialogTitle className="text-xl font-bold text-gray-900">{isEdit ? 'Edit Case Study' : 'Add New Case Studies'}</DialogTitle>
@@ -136,7 +136,7 @@ export const AddCaseStudyModal: React.FC<AddCaseStudyModalProps> = ({ open, onCl
               <X className="w-5 h-5" />
             </button>
           </div>
-        </DialogHeader>
+        </DialogHeader><div data-dialog-body="" className="flex-1 min-h-0 overflow-y-auto">
 
         <div className="px-6 py-6 space-y-5">
           {/* Row 1: Case Studies Title & Client Name */}
@@ -288,7 +288,7 @@ export const AddCaseStudyModal: React.FC<AddCaseStudyModalProps> = ({ open, onCl
               <button
                 onClick={() => setFormData({ ...formData, featuredCaseStudy: !formData.featuredCaseStudy })}
                 className={`relative inline-flex h-7 w-12 items-center rounded-full transition-colors ${
-                  formData.featuredCaseStudy ? 'bg-red-600' : 'bg-gray-300'
+                  formData.featuredCaseStudy ? 'bg-brand-600' : 'bg-gray-300'
                 }`}
               >
                 <span
@@ -430,16 +430,17 @@ export const AddCaseStudyModal: React.FC<AddCaseStudyModalProps> = ({ open, onCl
           />
         </div>
 
-        <div className="px-6 py-4 border-t bg-gray-50 flex gap-3 sticky bottom-0">
+        </div>
+<div className="flex gap-3 shrink-0 flex-wrap items-center justify-end px-6 py-4 border-t bg-gray-50/70">
           <Button
             variant="outline"
-            className="flex-1 border-red-600 text-red-600 hover:bg-red-50"
+            className="flex-1 border-brand-600 text-brand-600 hover:bg-brand-50"
             onClick={handleMarkAsDraft}
           >
             Mark As Draft
           </Button>
           <Button
-            className="flex-1 bg-red-600 hover:bg-red-700 text-white"
+            className="flex-1 bg-brand-600 hover:bg-brand-700 text-white"
             onClick={handleSave}
           >
             Save

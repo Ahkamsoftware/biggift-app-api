@@ -17,7 +17,7 @@ const Breadcrumb: React.FC<BreadcrumbProps> = ({ items }) => {
         <span key={index} className="flex items-center space-x-2">
           {index > 0 && (
             <svg 
-              className="w-4 h-4 text-neutral-400" 
+              className="w-4 h-4 text-gray-400" 
               fill="none" 
               stroke="currentColor" 
               viewBox="0 0 24 24"

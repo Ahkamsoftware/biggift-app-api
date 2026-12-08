@@ -16,6 +16,7 @@ import Breadcrumb from '@/components/Blog/Breadcrub';
 import CaseStudyCard from '@/components/CaseStudy/CaseStudyCard';
 import ConsultationBanner from '@/components/CaseStudy/ConsultationBanner';
 import Footer from '@/components/screens/Home/Footer';
+import { Input } from '@/components/ui/input';
 
 const CaseStudyListPage: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -29,11 +30,11 @@ const CaseStudyListPage: React.FC = () => {
   const currentPage = useSelector(selectCurrentPage);
 
   const bgIcons = [
-    { Icon: Gift, className: 'top-10 left-8 w-10 h-10 animate-bounce text-red-400 opacity-60' },
-    { Icon: Gift, className: 'top-32 right-16 w-8 h-8 animate-pulse text-red-300 opacity-40' },
-    { Icon: Heart, className: 'bottom-16 right-24 w-12 h-12 animate-bounce text-red-400 opacity-50' },
-    { Icon: Sparkles, className: 'bottom-20 left-16 w-10 h-10 animate-spin-slow text-red-300 opacity-40' },
-    { Icon: Heart, className: 'top-1/3 left-1/2 w-8 h-8 animate-pulse text-red-300 opacity-40' },
+    { Icon: Gift, className: 'top-10 left-8 w-10 h-10 animate-bounce text-brand-600 opacity-60' },
+    { Icon: Gift, className: 'top-32 right-16 w-8 h-8 animate-pulse text-brand-600 opacity-40' },
+    { Icon: Heart, className: 'bottom-16 right-24 w-12 h-12 animate-bounce text-brand-600 opacity-50' },
+    { Icon: Sparkles, className: 'bottom-20 left-16 w-10 h-10 animate-spin-slow text-brand-600 opacity-40' },
+    { Icon: Heart, className: 'top-1/3 left-1/2 w-8 h-8 animate-pulse text-brand-600 opacity-40' },
   ];
 
   // Debounce search
@@ -111,7 +112,7 @@ const CaseStudyListPage: React.FC = () => {
     <div className="min-h-screen bg-background">
       <ChatFloating />
 
-      <section className="relative bg-red-100 py-20 overflow-hidden">
+      <section className="relative bg-brand-100 py-20 overflow-hidden">
         {bgIcons.map(({ Icon, className }, idx) => (
           <Icon key={idx} className={`absolute ${className}`} />
         ))}
@@ -150,12 +151,11 @@ const CaseStudyListPage: React.FC = () => {
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                   <Search className="h-5 w-5 text-gray-400" />
                 </div>
-                <input
+                <Input
                   type="text"
                   placeholder="Search case studies..."
                   value={searchTerm}
-                  onChange={handleSearchChange}
-                  className="pl-10 pr-10 py-2 w-64 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-sm"
+                  onChange={handleSearchChange} className="pl-10 pr-10 w-64 rounded-lg"
                 />
                 {searchTerm && (
                   <button
@@ -191,7 +191,7 @@ const CaseStudyListPage: React.FC = () => {
         ) : (
           <div className="text-center py-12">
             <div className="mb-4">
-              <svg className="w-16 h-16 mx-auto text-neutral-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-16 h-16 mx-auto text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
               </svg>
             </div>
@@ -205,7 +205,7 @@ const CaseStudyListPage: React.FC = () => {
             {searchTerm && (
               <button 
                 onClick={clearSearch} 
-                className="bg-red-600 text-white px-6 py-2 rounded-lg hover:bg-red-700 transition-colors"
+                className="bg-brand-600 text-white px-6 py-2 rounded-lg hover:bg-brand-700 transition-colors"
               >
                 Clear Search
               </button>

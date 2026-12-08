@@ -178,7 +178,7 @@ export default function ProductRequests() {
       case 'Approved':
         return {
           label: 'Approved',
-          className: 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-50',
+          className: 'bg-success-50 text-success-700 border-success-200 hover:bg-success-50',
           icon: CheckCircle2,
         };
       case 'Rejected':
@@ -191,7 +191,7 @@ export default function ProductRequests() {
       default:
         return {
           label: 'Pending',
-          className: 'bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-50',
+          className: 'bg-warning-50 text-warning-700 border-warning-200 hover:bg-warning-50',
           icon: Clock,
         };
     }
@@ -351,11 +351,11 @@ export default function ProductRequests() {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b pb-5">
         <div>
-          <h1 className="text-3xl font-extrabold text-gray-900 tracking-tight">Product Addition Requests</h1>
+          <h1 className="text-3xl font-bold text-gray-900 tracking-tight">Product Addition Requests</h1>
           <p className="text-gray-500 mt-1">Submit suggestions or custom requests for new products to be listed in your store.</p>
         </div>
         <div className="flex items-center gap-2 text-sm text-gray-600 bg-white border px-3 py-1.5 rounded-full shadow-sm">
-          <Info className="w-4 h-4 text-red-500" />
+          <Info className="w-4 h-4 text-brand-600" />
           <span>Requires review from BigGift admin</span>
         </div>
       </div>
@@ -373,19 +373,19 @@ export default function ProductRequests() {
               {/* Product Name */}
               <div>
                 <label className="block text-sm font-semibold text-gray-700 mb-1.5">
-                  Product Name <span className="text-red-500">*</span>
+                  Product Name <span className="text-brand-600">*</span>
                 </label>
                 <Input
                   value={productName}
                   onChange={(e) => setProductName(e.target.value)}
                   placeholder="e.g. Custom Corporate Leather Diaries"
-                  className={`bg-gray-50/50 border-gray-200 focus-visible:ring-red-500 focus-visible:ring-1 h-11 ${
-                    errors.productName ? 'border-red-500 focus-visible:ring-red-500' : ''
+                  className={`bg-gray-50/50 border-gray-200 focus-visible:ring-brand-600 focus-visible:ring-1 h-11 ${
+                    errors.productName ? 'border-destructive focus-visible:ring-destructive' : ''
                   }`}
                   disabled={actionLoading}
                 />
                 {errors.productName && (
-                  <p className="text-xs text-red-500 mt-1 flex items-center gap-1 font-medium">
+                  <p className="text-xs text-destructive mt-1 flex items-center gap-1 font-medium">
                     <AlertCircle className="w-3.5 h-3.5" /> {errors.productName}
                   </p>
                 )}
@@ -394,11 +394,11 @@ export default function ProductRequests() {
               {/* Category Select */}
               <div>
                 <label className="block text-sm font-semibold text-gray-700 mb-1.5">
-                  Category <span className="text-red-500">*</span>
+                  Category <span className="text-brand-600">*</span>
                 </label>
                 {categoriesLoading ? (
                   <div className="flex items-center gap-2 h-11 px-3 border border-gray-200 bg-gray-50/50 rounded-lg text-sm text-gray-500">
-                    <RefreshCw className="w-4 h-4 animate-spin text-red-600" />
+                    <RefreshCw className="w-4 h-4 animate-spin text-brand-600" />
                     <span>Loading categories...</span>
                   </div>
                 ) : (
@@ -407,7 +407,7 @@ export default function ProductRequests() {
                     setErrors((prev) => ({ ...prev, category: undefined }));
                   }} disabled={actionLoading}>
                     <SelectTrigger className={`bg-gray-50/50 border-gray-200 h-11 ${
-                      errors.category ? 'border-red-500' : ''
+                      errors.category ? 'border-destructive' : ''
                     }`}>
                       <SelectValue placeholder="Select catalog category" />
                     </SelectTrigger>
@@ -422,14 +422,14 @@ export default function ProductRequests() {
                   </Select>
                 )}
                 {errors.category && (
-                  <p className="text-xs text-red-500 mt-1 flex items-center gap-1 font-medium">
+                  <p className="text-xs text-destructive mt-1 flex items-center gap-1 font-medium">
                     <AlertCircle className="w-3.5 h-3.5" /> {errors.category}
                   </p>
                 )}
                 {categoriesError && (
-                  <div className="mt-1 flex items-center justify-between text-xs text-amber-600 bg-amber-50 border border-amber-200 rounded p-1.5">
+                  <div className="mt-1 flex items-center justify-between text-xs text-warning-600 bg-warning-50 border border-warning-200 rounded p-1.5">
                     <span>Could not load server categories.</span>
-                    <button onClick={loadCategories} className="underline hover:text-amber-800 font-medium">Retry</button>
+                    <button onClick={loadCategories} className="underline hover:text-warning-800 font-medium">Retry</button>
                   </div>
                 )}
               </div>
@@ -446,13 +446,13 @@ export default function ProductRequests() {
                     onChange={(e) => setExpectedPrice(e.target.value)}
                     placeholder="e.g. 450 (Optional)"
                     className={`bg-gray-50/50 border-gray-200 pl-7 h-11 ${
-                      errors.expectedPrice ? 'border-red-500' : ''
+                      errors.expectedPrice ? 'border-destructive' : ''
                     }`}
                     disabled={actionLoading}
                   />
                 </div>
                 {errors.expectedPrice && (
-                  <p className="text-xs text-red-500 mt-1 flex items-center gap-1 font-medium">
+                  <p className="text-xs text-destructive mt-1 flex items-center gap-1 font-medium">
                     <AlertCircle className="w-3.5 h-3.5" /> {errors.expectedPrice}
                   </p>
                 )}
@@ -461,19 +461,19 @@ export default function ProductRequests() {
               {/* Description */}
               <div>
                 <label className="block text-sm font-semibold text-gray-700 mb-1.5">
-                  Product Description <span className="text-red-500">*</span>
+                  Product Description <span className="text-brand-600">*</span>
                 </label>
                 <Textarea
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Provide details such as expected branding placement, sizes, specific materials, target delivery dates, or estimated quantities."
                   className={`bg-gray-50/50 border-gray-200 min-h-[120px] resize-none ${
-                    errors.description ? 'border-red-500' : ''
+                    errors.description ? 'border-destructive' : ''
                   }`}
                   disabled={actionLoading}
                 />
                 {errors.description && (
-                  <p className="text-xs text-red-500 mt-1 flex items-center gap-1 font-medium">
+                  <p className="text-xs text-destructive mt-1 flex items-center gap-1 font-medium">
                     <AlertCircle className="w-3.5 h-3.5" /> {errors.description}
                   </p>
                 )}
@@ -516,7 +516,7 @@ export default function ProductRequests() {
                         <button
                           type="button"
                           onClick={() => removeImage(index)}
-                          className="absolute top-1 right-1 bg-red-600 text-white rounded-full p-1 shadow hover:bg-red-700 transition-colors"
+                          className="absolute top-1 right-1 bg-destructive text-white rounded-full p-1 shadow hover:bg-destructive/90 transition-colors"
                           title="Remove image"
                         >
                           <X className="w-3 h-3" />
@@ -540,7 +540,7 @@ export default function ProductRequests() {
                 <Button
                   onClick={handleSubmit}
                   disabled={actionLoading}
-                  className="w-2/3 bg-red-600 hover:bg-red-700 h-12 font-semibold text-white shadow transition-all disabled:opacity-60"
+                  className="w-2/3 bg-brand-600 hover:bg-brand-700 h-12 font-semibold text-white shadow transition-all disabled:opacity-60"
                 >
                   {actionLoading ? (
                     <span className="flex items-center justify-center gap-2">
@@ -569,7 +569,7 @@ export default function ProductRequests() {
           {listLoading && requests.length === 0 ? (
             <Card className="border border-gray-100">
               <CardContent className="flex flex-col items-center justify-center py-16 space-y-3">
-                <RefreshCw className="w-8 h-8 animate-spin text-red-600" />
+                <RefreshCw className="w-8 h-8 animate-spin text-brand-600" />
                 <p className="text-sm font-medium text-gray-500">Retrieving your requests history...</p>
               </CardContent>
             </Card>
@@ -617,7 +617,7 @@ export default function ProductRequests() {
                       
                       {/* Name & Status */}
                       <div className="flex items-start justify-between gap-4">
-                        <h3 className="font-bold text-gray-900 text-base md:text-lg leading-tight hover:text-red-600 transition-colors">
+                        <h3 className="font-bold text-gray-900 text-base md:text-lg leading-tight hover:text-brand-600 transition-colors">
                           {request.productName}
                         </h3>
                         <Badge className={`flex items-center gap-1 border shrink-0 text-xs px-2.5 py-1 ${config.className}`}>
@@ -638,7 +638,7 @@ export default function ProductRequests() {
                         </span>
 
                         {request.expectedPrice !== null && (
-                          <span className="flex items-center gap-0.5 text-emerald-600 font-bold">
+                          <span className="flex items-center gap-0.5 text-success-600 font-bold">
                             ₹{request.expectedPrice}
                           </span>
                         )}
@@ -660,7 +660,7 @@ export default function ProductRequests() {
                           <span className="text-xs text-gray-400">No attachments</span>
                         )}
 
-                        <span className="text-xs font-semibold text-red-600 flex items-center gap-0.5 group">
+                        <span className="text-xs font-semibold text-brand-600 flex items-center gap-0.5 group">
                           View details
                           <span className="group-hover:translate-x-0.5 transition-transform">→</span>
                         </span>
@@ -727,12 +727,12 @@ export default function ProductRequests() {
 
                 {/* Admin Feedback Comments */}
                 {selectedRequest.notes && (
-                  <div className="bg-amber-50/70 border border-amber-200 rounded-xl p-4 space-y-1.5">
-                    <div className="flex items-center gap-1.5 text-amber-800 font-bold text-sm">
+                  <div className="bg-warning-50/70 border border-warning-200 rounded-xl p-4 space-y-1.5">
+                    <div className="flex items-center gap-1.5 text-warning-800 font-bold text-sm">
                       <Info className="w-4 h-4" />
                       <span>Reviewer Feedback</span>
                     </div>
-                    <p className="text-amber-950 text-sm leading-relaxed whitespace-pre-wrap pl-5.5">
+                    <p className="text-warning-800 text-sm leading-relaxed whitespace-pre-wrap pl-5.5">
                       {selectedRequest.notes}
                     </p>
                   </div>
@@ -761,7 +761,7 @@ export default function ProductRequests() {
                           key={i}
                           onClick={() => setActivePreviewImage(url)}
                           className={`relative w-20 h-20 rounded-lg overflow-hidden border shrink-0 bg-white hover:opacity-90 shadow-sm transition-all ${
-                            activePreviewImage === url ? 'ring-2 ring-red-500 border-transparent' : 'border-gray-200'
+                            activePreviewImage === url ? 'ring-2 ring-brand-600 border-transparent' : 'border-gray-200'
                           }`}
                         >
                           <img src={url} alt={`thumb-${i}`} className="w-full h-full object-cover" />

@@ -54,7 +54,7 @@ export function CategoriesSection({
               </p>
               <a
                 href={link}
-                className="mt-4 inline-flex items-center text-sm font-semibold text-red-600 hover:underline"
+                className="mt-4 inline-flex items-center text-sm font-semibold text-brand-600 hover:underline"
               >
                 Explore {title}
                 <span className="ml-1">→</span>
@@ -68,7 +68,7 @@ export function CategoriesSection({
       <div className="mt-10 flex justify-center">
         <a
           href="#"
-          className="inline-flex items-center rounded-lg bg-red-600 px-6 py-3 font-semibold text-white shadow hover:bg-red-700 transition"
+          className="inline-flex items-center rounded-lg bg-brand-600 px-6 py-3 font-semibold text-white shadow hover:bg-brand-700 transition"
         >
           View All Category&nbsp;<ArrowRight />
         </a>

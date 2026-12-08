@@ -16,7 +16,7 @@ const CaseStudyCard: React.FC<CaseStudyCardProps> = ({ caseStudy }) => {
     >
       {/* Image with overlay tags */}
       <div className="relative h-60 rounded-t-xl overflow-hidden">
-        <div className="aspect-video rounded-lg overflow-hidden bg-neutral-100">
+        <div className="aspect-video rounded-lg overflow-hidden bg-gray-100">
           <img
             src={imageUrl}
             alt={caseStudy.title}
@@ -29,7 +29,7 @@ const CaseStudyCard: React.FC<CaseStudyCardProps> = ({ caseStudy }) => {
           {/* Overlay Tags */}
           <div className="absolute top-8 left-8 flex flex-wrap justify-between gap-y-2 w-[calc(100%-4rem)]">
             {caseStudy.is_featured && (
-              <span className="px-3 py-1 rounded-full text-sm font-medium shadow-md bg-[#5B5B5B] text-white">
+              <span className="px-3 py-1 rounded-full text-sm font-medium shadow-md bg-gray-600 text-white">
                 Featured
               </span>
             )}
@@ -45,7 +45,7 @@ const CaseStudyCard: React.FC<CaseStudyCardProps> = ({ caseStudy }) => {
       {/* Content */}
       <div className="p-4 flex flex-col flex-grow">
         {/* Title */}
-        <h3 className="text-lg font-semibold text-red-600 mb-3 line-clamp-2">
+        <h3 className="text-lg font-semibold text-brand-600 mb-3 line-clamp-2">
           {caseStudy.title}
         </h3>
         <div className="flex items-center justify-between mb-4">
@@ -76,10 +76,10 @@ const CaseStudyCard: React.FC<CaseStudyCardProps> = ({ caseStudy }) => {
               {caseStudy.highlights.slice(0, 2).map((highlight, index) => (
                 <div
                   key={index}
-                  className="flex-1 bg-red-50 p-3 rounded flex flex-col justify-between"
+                  className="flex-1 bg-brand-50 p-3 rounded flex flex-col justify-between"
                 >
                   <div 
-                    className="text-sm font-semibold text-red-500 line-clamp-3 prose prose-sm max-w-none"
+                    className="text-sm font-semibold text-brand-600 line-clamp-3 prose prose-sm max-w-none"
                     dangerouslySetInnerHTML={{ __html: highlight }}
                   />
                 </div>
@@ -100,7 +100,7 @@ const CaseStudyCard: React.FC<CaseStudyCardProps> = ({ caseStudy }) => {
           
           <Link 
             to={`/case-studies/${caseStudy.slug}`} 
-            className="text-sm font-semibold text-red-500 hover:text-red-600 flex items-center gap-1 transition-colors"
+            className="text-sm font-semibold text-brand-600 hover:text-brand-600 flex items-center gap-1 transition-colors"
           >
             View Study
             <ArrowRightIcon className="w-4 h-4" />

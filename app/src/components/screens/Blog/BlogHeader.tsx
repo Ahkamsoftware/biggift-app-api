@@ -49,10 +49,10 @@ function Gift({ className = "", size = 36, color = "#F8DDE0", style = {} }) {
 
 export default function BlogHeader({ active = "All" }) {
   return (
-    <header className="relative bg-[#fdeff1]"> 
+    <header className="relative bg-brand-50"> 
       {/* large faint background word */}
       {/* <div className="pointer-events-none absolute inset-0 flex items-start justify-center">
-        <span className="hidden md:inline-block text-[6.5rem] lg:text-[8rem] font-extrabold text-black/5 leading-none select-none">
+        <span className="hidden md:inline-block text-8xl lg:text-9xl font-bold text-black/5 leading-none select-none">
           BIGGIFT
         </span>
       </div> */}
@@ -83,7 +83,7 @@ export default function BlogHeader({ active = "All" }) {
       {/* Main content container */}
       <div className="max-w-6xl mx-auto px-6 py-16 relative z-10">
         <div className="text-center md:text-center">
-          <h1 className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-gray-900">
+          <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900">
             BIGGIFT Blog
           </h1>
 
@@ -103,7 +103,7 @@ export default function BlogHeader({ active = "All" }) {
                 type="button"
                 className={`inline-flex items-center justify-center min-w-[92px] px-4 py-2 rounded-md text-sm font-medium transition-shadow duration-150 ${
                   isActive
-                    ? "bg-red-600 text-white shadow-md"
+                    ? "bg-brand-600 text-white shadow-md"
                     : "bg-white border border-gray-200 text-gray-700 hover:shadow-sm"
                 }`}
               >

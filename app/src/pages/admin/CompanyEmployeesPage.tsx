@@ -6,6 +6,7 @@ import { AppDispatch, RootState } from '@/lib/store';
 import { fetchEmployeesList, createVendorEmployee, deletePlatformUser } from '@/lib/features/userAdminSlice';
 import { fetchVendorsThunk } from '@/lib/features/vendorAdminSlice';
 import AdminLayout from '@/components/admin/AdminLayout';
+import { copyWithToast } from '@/utils/shareFeedback';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -184,13 +185,13 @@ const CompanyEmployeesPage: React.FC = () => {
           </div>
           <Button
            onClick={() => setIsAddEmployeeOpen(true)}
-          className="bg-red-600 hover:bg-red-700 text-white">
+          className="bg-brand-600 hover:bg-brand-700 text-white">
             + Add New Employee
           </Button>
         </div>
 
         {/* Search and Filters */}
-        <div className="bg-red-50 rounded-lg p-4">
+        <div className="bg-brand-50 rounded-lg p-4">
           <div className="grid grid-cols-3 gap-4">
             {/* Search */}
             <div className="relative">
@@ -276,7 +277,7 @@ const CompanyEmployeesPage: React.FC = () => {
                     <Badge
                       className={`${
                         employee.status === 'Active'
-                          ? 'bg-green-100 text-green-700 border-0'
+                          ? 'bg-success-100 text-success-700 border-0'
                           : 'bg-gray-500 text-white border-0'
                       } hover:bg-opacity-100`}
                     >
@@ -319,8 +320,7 @@ const CompanyEmployeesPage: React.FC = () => {
                       className="p-1.5 hover:bg-gray-100 rounded transition-colors"
                       title="Copy"
                       onClick={() => {
-                        navigator.clipboard.writeText(employee.email);
-                        alert('Email copied to clipboard!');
+                        void copyWithToast(employee.email, 'Email');
                       }}
                     >
                       <Copy className="w-4 h-4 text-gray-600" />
@@ -336,7 +336,7 @@ const CompanyEmployeesPage: React.FC = () => {
                       title="Delete"
                       onClick={() => handleDeleteEmployeeClick(employee.id)}
                     >
-                      <Trash2 className="w-4 h-4 text-red-600" />
+                      <Trash2 className="w-4 h-4 text-destructive" />
                     </button>
                   </div>
                 </div>

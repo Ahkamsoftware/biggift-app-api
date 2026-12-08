@@ -64,7 +64,7 @@
 //               className={clsx(
 //                 "w-full flex items-center h-11 px-4 rounded-lg transition-all text-left",
 //                 getActiveState(item.path)
-//                   ? "bg-red-600 text-white font-medium shadow-sm"
+//                   ? "bg-brand-600 text-white font-medium shadow-sm"
 //                   : "text-gray-700 hover:bg-gray-100"
 //               )}
 //             >
@@ -199,7 +199,7 @@ const ClientAdminSidebar: React.FC<ClientAdminSidebarProps> = ({ onTabChange }) 
               className={clsx(
                 "w-full flex items-center h-11 px-4 rounded-lg transition-all text-left group",
                 getActiveState(item.path)
-                  ? "bg-[#DC2626] text-white font-medium shadow-sm"
+                  ? "bg-brand-600 text-white font-medium shadow-sm"
                   : "text-gray-700 hover:bg-gray-50"
               )}
             >

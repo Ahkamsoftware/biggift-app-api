@@ -28,6 +28,9 @@ export const brandConfig = {
     phones: ["+91 7848992992", "+91 9341362214"],
     emails: ["admin@multimarketing.in", "raj@multimarketing.in"],
     workingHours: "Mon-Fri: 9:00AM-7:00PM\nSat: 10:00AM-4:00PM",
+    /** WhatsApp number in international format, digits only (used for wa.me links) */
+    whatsapp: "919341362214",
+    whatsappDisplay: "+91 93413 62214",
   },
 
   // ── Social Media Links ──

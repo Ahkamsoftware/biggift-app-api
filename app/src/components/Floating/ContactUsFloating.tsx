@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 
 const ContactUsFloating: React.FC = () => {
   const [isExpanded, setIsExpanded] = useState(false);
@@ -42,9 +44,8 @@ const ContactUsFloating: React.FC = () => {
                 <label className="block text-xs sm:text-sm font-medium text-foreground mb-1">
                   Name
                 </label>
-                <input
+                <Input
                   type="text"
-                  className="w-full px-2 sm:px-3 py-1.5 sm:py-2 border border-border rounded focus:outline-none focus:ring-2 focus:ring-ring text-sm"
                   placeholder="Your name"
                 />
               </div>
@@ -53,9 +54,8 @@ const ContactUsFloating: React.FC = () => {
                 <label className="block text-xs sm:text-sm font-medium text-foreground mb-1">
                   Email
                 </label>
-                <input
+                <Input
                   type="email"
-                  className="w-full px-2 sm:px-3 py-1.5 sm:py-2 border border-border rounded focus:outline-none focus:ring-2 focus:ring-ring text-sm"
                   placeholder="Your email"
                 />
               </div>
@@ -64,9 +64,8 @@ const ContactUsFloating: React.FC = () => {
                 <label className="block text-xs sm:text-sm font-medium text-foreground mb-1">
                   Message
                 </label>
-                <textarea
+                <Textarea
                   rows={3}
-                  className="w-full px-2 sm:px-3 py-1.5 sm:py-2 border border-border rounded focus:outline-none focus:ring-2 focus:ring-ring text-sm"
                   placeholder="Your message"
                 />
               </div>

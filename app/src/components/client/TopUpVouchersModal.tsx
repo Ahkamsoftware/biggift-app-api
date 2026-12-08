@@ -42,9 +42,9 @@ const TopUpVouchersModal: React.FC<TopUpVouchersModalProps> = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-2xl p-0">
+      <DialogContent layout="sections" className="max-w-2xl p-0">
         {/* Header */}
-        <div className="px-8 py-6 border-b">
+        <div className="px-8 py-6 border-b shrink-0 pr-12">
           <div className="flex items-start justify-between">
             <div>
               <h2 className="text-2xl font-bold text-gray-900 mb-2">
@@ -58,7 +58,7 @@ const TopUpVouchersModal: React.FC<TopUpVouchersModalProps> = ({
               <X className="w-6 h-6" />
             </button>
           </div>
-        </div>
+        </div><div data-dialog-body="" className="flex-1 min-h-0 overflow-y-auto">
 
         {/* Content */}
         <div className="px-8 py-6">
@@ -90,22 +90,23 @@ const TopUpVouchersModal: React.FC<TopUpVouchersModalProps> = ({
                 value={points}
                 onChange={(e) => setPoints(e.target.value)}
                 placeholder="Enter amount"
-                className="bg-[#ECF2F9] border-gray-200 h-14 text-base"
+                className="bg-surface border-gray-200 h-14 text-base"
                 min="1"
               />
             </div>
 
             {/* Add Points Button */}
-            <Button
-              onClick={handleAddPoints}
-              disabled={!points || parseInt(points) <= 0}
-              className="w-full bg-red-600 hover:bg-red-700 h-14 text-lg font-semibold"
-            >
-              Add Points
-            </Button>
+            
           </div>
         </div>
-      </DialogContent>
+      </div>
+<div className="shrink-0 flex flex-wrap items-center justify-end gap-3 px-8 py-4 border-t bg-gray-50/70"><Button
+              onClick={handleAddPoints}
+              disabled={!points || parseInt(points) <= 0}
+              className="w-full bg-brand-600 hover:bg-brand-700 h-14 text-lg font-semibold"
+            >
+              Add Points
+            </Button></div></DialogContent>
     </Dialog>
   );
 };

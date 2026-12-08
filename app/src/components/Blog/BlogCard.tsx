@@ -28,7 +28,7 @@ const BlogCard: React.FC<BlogCardProps> = ({ blog, size = 'default' }) => {
         {/* Target Page Badge */}
         {targetPage && (
           <div className="absolute top-3 left-3 z-10">
-            <span className="bg-red-500 text-white px-3 py-1 rounded text-sm font-medium capitalize">
+            <span className="bg-brand-600 text-white px-3 py-1 rounded text-sm font-medium capitalize">
               {targetPage.replace(/_/g, ' ')}
             </span>
           </div>
@@ -52,7 +52,7 @@ const BlogCard: React.FC<BlogCardProps> = ({ blog, size = 'default' }) => {
       {/* Content */}
       <div className="p-6">
         <Link to={`/blog/${blog.slug}`}>
-          <h3 className={`font-bold text-gray-900 mb-3 line-clamp-2 group-hover:text-red-500 transition-colors leading-tight ${
+          <h3 className={`font-bold text-gray-900 mb-3 line-clamp-2 group-hover:text-brand-600 transition-colors leading-tight ${
             isLarge ? 'text-xl' : 'text-lg'
           }`}>
             {blog.title}
@@ -82,7 +82,7 @@ const BlogCard: React.FC<BlogCardProps> = ({ blog, size = 'default' }) => {
 
           <Link
             to={`/blog/${blog.slug}`}
-            className="inline-flex items-center space-x-1 text-red-500 hover:text-red-600 font-medium text-sm transition-colors group/link"
+            className="inline-flex items-center space-x-1 text-brand-600 hover:text-brand-600 font-medium text-sm transition-colors group/link"
           >
             <span>Read More</span>
             <svg

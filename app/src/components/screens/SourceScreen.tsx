@@ -19,10 +19,10 @@ export default function Blog() {
       {/* Floating Components */}
             {/* <ContactUsFloating /> */}
             <ChatFloating />
-      <div className="absolute top-4 left-4 w-6 h-6 border-2 border-red-300 opacity-30 transform rotate-45"></div>
-      <div className="absolute top-16 right-8 w-4 h-4 bg-red-300 opacity-30 rounded-full"></div>
-      <div className="absolute bottom-20 left-6 w-5 h-5 border-2 border-red-300 opacity-30"></div>
-      <div className="absolute bottom-8 right-6 w-3 h-3 bg-red-300 opacity-30"></div>
+      <div className="absolute top-4 left-4 w-6 h-6 border-2 border-brand-600 opacity-30 transform rotate-45"></div>
+      <div className="absolute top-16 right-8 w-4 h-4 bg-brand-600 opacity-30 rounded-full"></div>
+      <div className="absolute bottom-20 left-6 w-5 h-5 border-2 border-brand-600 opacity-30"></div>
+      <div className="absolute bottom-8 right-6 w-3 h-3 bg-brand-600 opacity-30"></div>
       
       <div className="max-w-6xl mx-auto px-6 py-12">
         
@@ -43,8 +43,8 @@ export default function Blog() {
               onClick={() => setSelectedCategory(category)}
               className={`px-4 py-1 text-sm font-medium rounded-full border transition-colors ${
                 selectedCategory === category
-                  ? 'bg-red-600 text-white border-red-600'
-                  : 'bg-white text-gray-700 border-gray-300 hover:bg-red-600 hover:text-white hover:border-red-600'
+                  ? 'bg-brand-600 text-white border-brand-600'
+                  : 'bg-white text-gray-700 border-gray-300 hover:bg-brand-600 hover:text-white hover:border-brand-600'
               }`}
             >
               {category}
@@ -76,7 +76,7 @@ export default function Blog() {
                   className="w-full h-full object-cover"
                 />
                 <div className="absolute top-3 left-3">
-                  <span className="bg-red-600 text-white text-xs font-semibold px-2 py-1 rounded">
+                  <span className="bg-brand-600 text-white text-xs font-semibold px-2 py-1 rounded">
                     {article.category}
                   </span>
                 </div>
@@ -84,7 +84,7 @@ export default function Blog() {
               
               {/* Content */}
               <div className="p-4 relative">
-                <h3 className="text-red-600 font-semibold text-base mb-2 line-clamp-2">
+                <h3 className="text-brand-600 font-semibold text-base mb-2 line-clamp-2">
                   {article.title}
                 </h3>
                 <p className="text-gray-500 text-xs mb-4 line-clamp-3">
@@ -101,7 +101,7 @@ export default function Blog() {
                 <div className="absolute bottom-3 right-4">
                   <a 
                     href="#" 
-                    className="text-red-600 text-xs font-semibold hover:text-red-700 flex items-center gap-1"
+                    className="text-brand-600 text-xs font-semibold hover:text-brand-700 flex items-center gap-1"
                   >
                     Read More →
                   </a>

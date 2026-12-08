@@ -37,6 +37,7 @@ import { CategorySelectWithModal } from "@/components/admin/CategorySelectWithMo
 import { SubCategorySelectWithModal } from "@/components/admin/SubCategorySelectWithModal";
 import { useToast } from "@/hooks/use-toast";
 import { BrandingAreaEditor } from "@/components/BrandingAreaEditor/BrandingAreaEditor";
+import { Textarea } from '@/components/ui/textarea';
 interface AddProductDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -1582,15 +1583,15 @@ export default function AddProductDialog({
       return (
         <>
           <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="sm:max-w-[650px] max-h-[90vh] overflow-y-auto">
-              <DialogHeader>
+            <DialogContent layout="sections" className="sm:max-w-[650px]">
+              <DialogHeader className="shrink-0 border-b pr-12 px-6 pt-6 pb-4">
                 <DialogTitle className="text-lg font-semibold">
                   {getDialogTitle()}
                 </DialogTitle>
                 <DialogDescription className="text-sm text-gray-600">
                   Create a new product with complete details and branding options.
                 </DialogDescription>
-              </DialogHeader>
+              </DialogHeader><div data-dialog-body="" className="flex-1 min-h-0 overflow-y-auto px-6 py-5">
 
               <div className="mt-4 space-y-4">
                 {/* Show initial dropdown when no product type selected */}
@@ -1710,31 +1711,31 @@ export default function AddProductDialog({
                         onValueChange={setActiveTab}
                         className="w-full"
                       >
-                        <TabsList className="grid w-full grid-cols-4 bg-[#FFE9E9]">
+                        <TabsList className="grid w-full grid-cols-4 bg-brand-100">
                           <TabsTrigger
                             value="basic"
-                            className="data-[state=active]:bg-[#DC2626] data-[state=active]:text-white"
+                            className="data-[state=active]:bg-brand-600 data-[state=active]:text-white"
                           >
                             Basic Details
                           </TabsTrigger>
                           <TabsTrigger
                             value="description"
                             disabled={!createdProductId}
-                            className="data-[state=active]:bg-[#DC2626] data-[state=active]:text-white"
+                            className="data-[state=active]:bg-brand-600 data-[state=active]:text-white"
                           >
                             Description
                           </TabsTrigger>
                           <TabsTrigger
                             value="media"
                             disabled={!createdProductId}
-                            className="data-[state=active]:bg-[#DC2626] data-[state=active]:text-white"
+                            className="data-[state=active]:bg-brand-600 data-[state=active]:text-white"
                           >
                             Image & Media
                           </TabsTrigger>
                           <TabsTrigger
                             value="branding"
                             disabled={!createdProductId}
-                            className="data-[state=active]:bg-[#DC2626] data-[state=active]:text-white"
+                            className="data-[state=active]:bg-brand-600 data-[state=active]:text-white"
                           >
                             Branding Areas
                           </TabsTrigger>
@@ -1748,7 +1749,7 @@ export default function AddProductDialog({
                               </label>
                               <Input
                                 placeholder="Enter Product Name"
-                                className="bg-[#ECF2F9]"
+                                className="bg-surface"
                                 value={productForm.productName}
                                 onChange={(e) =>
                                   setProductForm({
@@ -1768,7 +1769,7 @@ export default function AddProductDialog({
                               <Input
                                 value="BG:P-001"
                                 readOnly
-                                className="bg-[#ECF2F9]"
+                                className="bg-surface"
                               />
                             </div>
 
@@ -1781,7 +1782,7 @@ export default function AddProductDialog({
                               <Input
                                 type="number"
                                 placeholder="Enter Actual Price"
-                                className="bg-[#ECF2F9]"
+                                className="bg-surface"
                                 value={productForm.basePrice}
                                 onChange={(e) =>
                                   setProductForm({
@@ -1799,7 +1800,7 @@ export default function AddProductDialog({
                               <Input
                                 type="number"
                                 placeholder="Enter Offer Price"
-                                className="bg-[#ECF2F9]"
+                                className="bg-surface"
                                 value={productForm.comparePrice}
                                 onChange={(e) =>
                                   setProductForm({
@@ -1814,7 +1815,7 @@ export default function AddProductDialog({
                               <label className="text-sm text-gray-700">GST %</label>
                               <Input
                                 defaultValue="18%"
-                                className="bg-[#ECF2F9]"
+                                className="bg-surface"
                                 value={productForm.gstPercentage}
                                 onChange={(e) =>
                                   setProductForm({
@@ -1832,7 +1833,7 @@ export default function AddProductDialog({
                               <Input
                                 type="number"
                                 placeholder="Enter Stock Availability"
-                                className="bg-[#ECF2F9]"
+                                className="bg-surface"
                                 value={productForm.stock}
                                 onChange={(e) =>
                                   setProductForm({
@@ -1882,7 +1883,7 @@ export default function AddProductDialog({
                                       onClick={() =>
                                         setIsColorDropdownOpen(!isColorDropdownOpen)
                                       }
-                                      className="w-full flex items-center justify-between px-3 py-2 text-sm bg-[#ECF2F9] border border-gray-200 rounded-md"
+                                      className="w-full flex items-center justify-between px-3 py-2 text-sm bg-surface border border-gray-200 rounded-md"
                                     >
                                       <span className="text-gray-500">
                                         {selectedColors.length > 0
@@ -1950,7 +1951,7 @@ export default function AddProductDialog({
                                       onClick={() =>
                                         setIsSizeDropdownOpen(!isSizeDropdownOpen)
                                       }
-                                      className="w-full flex items-center justify-between px-3 py-2 text-sm bg-[#ECF2F9] border border-gray-200 rounded-md"
+                                      className="w-full flex items-center justify-between px-3 py-2 text-sm bg-surface border border-gray-200 rounded-md"
                                     >
                                       <span className="text-gray-500">
                                         {selectedSizes.length > 0
@@ -2013,8 +2014,7 @@ export default function AddProductDialog({
                             <label className="text-sm text-gray-700">
                               Meta Description
                             </label>
-                            <textarea
-                              className="w-full min-h-[80px] p-3 rounded-md border border-gray-200 bg-[#ECF2F9] resize-none text-sm"
+                            <Textarea className="min-h-[80px] p-3 bg-surface resize-none"
                               placeholder="Enter Meta Description for SEO"
                             />
                           </div>
@@ -2022,7 +2022,7 @@ export default function AddProductDialog({
                           <div className="space-y-1">
                             <label className="text-sm text-gray-700">Open Colours</label>
                             <Select>
-                              <SelectTrigger className="bg-[#ECF2F9]">
+                              <SelectTrigger className="bg-surface">
                                 <SelectValue placeholder="Add Open/Custom" />
                               </SelectTrigger>
                               <SelectContent>
@@ -2037,7 +2037,7 @@ export default function AddProductDialog({
                                 Specification
                               </label>
                               <button
-                                className="text-sm text-red-600 hover:text-red-700"
+                                className="text-sm text-brand-600 hover:text-brand-700"
                                 onClick={handleAddSpecification}
                               >
                                 Add Specification
@@ -2048,7 +2048,7 @@ export default function AddProductDialog({
                                 <div key={index} className="grid grid-cols-2 gap-2">
                                   <Input
                                     placeholder="Specification Name 1"
-                                    className="bg-[#ECF2F9]"
+                                    className="bg-surface"
                                     value={spec.name}
                                     onChange={(e) =>
                                       handleSpecificationChange(
@@ -2061,7 +2061,7 @@ export default function AddProductDialog({
                                   <div className="flex gap-2">
                                     <Input
                                       placeholder="Specification 1"
-                                      className="bg-[#ECF2F9]"
+                                      className="bg-surface"
                                       value={spec.value}
                                       onChange={(e) =>
                                         handleSpecificationChange(
@@ -2093,8 +2093,7 @@ export default function AddProductDialog({
                             <label className="text-sm text-gray-700">
                               Description
                             </label>
-                            <textarea
-                              className="w-full min-h-[120px] p-3 rounded-md border border-gray-200 bg-[#ECF2F9] resize-none text-sm"
+                            <Textarea className="min-h-[120px] p-3 bg-surface resize-none"
                               placeholder="Type your description here..."
                               value={productForm.fullDescription}
                               onChange={(e) =>
@@ -2110,8 +2109,7 @@ export default function AddProductDialog({
                             <label className="text-sm text-gray-700">
                               Meta Description
                             </label>
-                            <textarea
-                              className="w-full min-h-[100px] p-3 rounded-md border border-gray-200 bg-[#ECF2F9] resize-none text-sm"
+                            <Textarea className="min-h-[100px] p-3 bg-surface resize-none"
                               placeholder="Enter Meta Description for SEO"
                               value={productForm.metaDescription}
                               onChange={(e) =>
@@ -2131,7 +2129,7 @@ export default function AddProductDialog({
 
                               <button
                                 type="button"
-                                className="text-sm text-red-600 hover:text-red-700"
+                                className="text-sm text-brand-600 hover:text-brand-700"
                                 onClick={handleAddSpecification}
                               >
                                 Add Specification
@@ -2143,7 +2141,7 @@ export default function AddProductDialog({
                                 <div key={index} className="grid grid-cols-2 gap-2">
                                   <Input
                                     placeholder="Specification Name 1"
-                                    className="bg-[#ECF2F9]"
+                                    className="bg-surface"
                                     value={spec.name}
                                     onChange={(e) =>
                                       handleSpecificationChange(
@@ -2157,7 +2155,7 @@ export default function AddProductDialog({
                                   <div className="flex gap-2">
                                     <Input
                                       placeholder="Specification 1"
-                                      className="bg-[#ECF2F9]"
+                                      className="bg-surface"
                                       value={spec.value}
                                       onChange={(e) =>
                                         handleSpecificationChange(
@@ -2220,7 +2218,7 @@ export default function AddProductDialog({
                                         value={selectedUploadColor}
                                         onValueChange={setSelectedUploadColor}
                                       >
-                                        <SelectTrigger className="bg-[#ECF2F9] w-full">
+                                        <SelectTrigger className="bg-surface w-full">
                                           <SelectValue placeholder="Choose a Colour" />
                                         </SelectTrigger>
                                         <SelectContent>
@@ -2232,7 +2230,7 @@ export default function AddProductDialog({
                                         </SelectContent>
                                       </Select>
                                     ) : (
-                                      <div className="text-xs text-red-500 mt-1 font-medium">
+                                      <div className="text-xs text-brand-600 mt-1 font-medium">
                                         Please select at least one colour in Basic Details first.
                                       </div>
                                     )}
@@ -2246,7 +2244,7 @@ export default function AddProductDialog({
                               className={`border-2 border-dashed border-gray-300 rounded-lg p-8 transition-colors ${
                                 colorMode === "color" && !selectedUploadColor
                                   ? "cursor-not-allowed opacity-50 bg-gray-50"
-                                  : "cursor-pointer hover:border-red-400"
+                                  : "cursor-pointer hover:border-brand-600"
                               }`}
                               onClick={() => {
                                 if (colorMode === "color" && !selectedUploadColor) {
@@ -2263,7 +2261,7 @@ export default function AddProductDialog({
                               <div className="flex flex-col items-center justify-center text-center">
                                 <Upload className="w-10 h-10 text-gray-400 mb-2" />
                                 <p className="text-sm text-gray-600">
-                                  <span className="text-red-600 underline cursor-pointer">
+                                  <span className="text-brand-600 underline cursor-pointer">
                                     Click to upload
                                   </span>{" "}
                                   or drag and drop
@@ -2314,7 +2312,7 @@ export default function AddProductDialog({
                                         {image.status === "uploading" && (
                                           <div className="w-32 h-1 bg-gray-200 rounded-full mt-1">
                                             <div
-                                              className="h-full bg-red-600 rounded-full transition-all"
+                                              className="h-full bg-brand-600 rounded-full transition-all"
                                               style={{
                                                 width: `${image.progress}%`,
                                               }}
@@ -2336,7 +2334,7 @@ export default function AddProductDialog({
                                       <Button
                                         variant="ghost"
                                         size="icon"
-                                        className="text-red-600 hover:text-red-700"
+                                        className="text-brand-600 hover:text-brand-700"
                                         onClick={() => handleRemoveImage(image.id)}
                                       >
                                         <X className="h-4 w-4" />
@@ -2382,22 +2380,22 @@ export default function AddProductDialog({
                       themeType &&
                       themeType !== "new" && (
                         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-                          <TabsList className="grid w-full grid-cols-3 bg-[#FFE9E9]">
+                          <TabsList className="grid w-full grid-cols-3 bg-brand-100">
                             <TabsTrigger
                               value="basic"
-                              className="data-[state=active]:bg-[#DC2626] data-[state=active]:text-white"
+                              className="data-[state=active]:bg-brand-600 data-[state=active]:text-white"
                             >
                               Basic Details
                             </TabsTrigger>
                             <TabsTrigger
                               value="media"
-                              className="data-[state=active]:bg-[#DC2626] data-[state=active]:text-white"
+                              className="data-[state=active]:bg-brand-600 data-[state=active]:text-white"
                             >
                               Image & Media
                             </TabsTrigger>
                             <TabsTrigger
                               value="products"
-                              className="data-[state=active]:bg-[#DC2626] data-[state=active]:text-white"
+                              className="data-[state=active]:bg-brand-600 data-[state=active]:text-white"
                             >
                               Map Products
                             </TabsTrigger>
@@ -2418,7 +2416,7 @@ export default function AddProductDialog({
                                 <Input
                                   placeholder="Enter Theme Name"
                                   readOnly={true}
-                                  className="bg-[#ECF2F9]"
+                                  className="bg-surface"
                                   value={
                                     existingThemes.find((t) => t.id === themeType)
                                       ?.name
@@ -2439,7 +2437,7 @@ export default function AddProductDialog({
                                 <Input
                                   value={themeFormData.themeId}
                                   readOnly
-                                  className="bg-[#ECF2F9]"
+                                  className="bg-surface"
                                 />
                               </div>
                             </div>
@@ -2448,8 +2446,7 @@ export default function AddProductDialog({
                               <label className="text-sm text-gray-700">
                                 Theme Description
                               </label>
-                              <textarea
-                                className="w-full min-h-[100px] p-3 rounded-md border border-gray-200 bg-[#ECF2F9] resize-none text-sm"
+                              <Textarea className="min-h-[100px] p-3 bg-surface resize-none"
                                 placeholder="Type your description here..."
                                 value={themeFormData.themeDescription}
                                 onChange={(e) =>
@@ -2465,8 +2462,7 @@ export default function AddProductDialog({
                               <label className="text-sm text-gray-700">
                                 Theme Meta Description
                               </label>
-                              <textarea
-                                className="w-full min-h-[80px] p-3 rounded-md border border-gray-200 bg-[#ECF2F9] resize-none text-sm"
+                              <Textarea className="min-h-[80px] p-3 bg-surface resize-none"
                                 placeholder="Enter Meta Description for SEO"
                                 value={themeFormData.themeMetaDescription}
                                 onChange={(e) =>
@@ -2485,7 +2481,7 @@ export default function AddProductDialog({
 
                               <Input
                                 placeholder="Enter Key features"
-                                className="bg-[#ECF2F9] border-gray-200"
+                                className="bg-surface border-gray-200"
                                 value={keyFeatureInput}
                                 onChange={(e) => setKeyFeatureInput(e.target.value)}
                                 onKeyPress={(e) => {
@@ -2498,7 +2494,7 @@ export default function AddProductDialog({
 
                               <Button
                                 type="button"
-                                className="bg-red-600 hover:bg-red-700 text-white px-8"
+                                className="bg-brand-600 hover:bg-brand-700 text-white px-8"
                                 onClick={handleAddKeyFeature}
                               >
                                 Add
@@ -2509,7 +2505,7 @@ export default function AddProductDialog({
                                   {keyFeatures.map((feature, index) => (
                                     <span
                                       key={index}
-                                      className="inline-flex items-center gap-2 px-4 py-2 bg-[#FFE4E6] text-gray-900 rounded-md text-sm"
+                                      className="inline-flex items-center gap-2 px-4 py-2 bg-brand-100 text-gray-900 rounded-md text-sm"
                                     >
                                       {feature}
                                       <button
@@ -2558,7 +2554,7 @@ export default function AddProductDialog({
                                             {image.status === "uploading" && (
                                               <div className="w-32 h-1 bg-gray-200 rounded-full mt-1">
                                                 <div
-                                                  className="h-full bg-red-600 rounded-full transition-all"
+                                                  className="h-full bg-brand-600 rounded-full transition-all"
                                                   style={{
                                                     width: `${image.progress}%`,
                                                   }}
@@ -2571,7 +2567,7 @@ export default function AddProductDialog({
                                           <Button
                                             variant="ghost"
                                             size="icon"
-                                            className="text-red-600 hover:text-red-700"
+                                            className="text-brand-600 hover:text-brand-700"
                                             onClick={handleThemeThumbnailDelete}
                                           >
                                             <X className="h-4 w-4" />
@@ -2583,12 +2579,12 @@ export default function AddProductDialog({
                                 ) : (
                                   <div
                                     onClick={() => themeFileInputRef.current?.click()}
-                                    className="border-2 border-dashed border-gray-300 rounded-lg p-8 cursor-pointer hover:border-red-400"
+                                    className="border-2 border-dashed border-gray-300 rounded-lg p-8 cursor-pointer hover:border-brand-600"
                                   >
                                     <div className="flex flex-col items-center justify-center text-center">
                                       <Upload className="w-10 h-10 text-gray-400 mb-2" />
                                       <p className="text-sm text-gray-600">
-                                        <span className="text-red-600 underline cursor-pointer">
+                                        <span className="text-brand-600 underline cursor-pointer">
                                           Click to upload
                                         </span>{" "}
                                         or drag and drop
@@ -2624,7 +2620,7 @@ export default function AddProductDialog({
                                       handleCategoryToggle(category.value)
                                     }
                                     className={`${selectedCategories.includes(category.value)
-                                      ? "bg-red-600 text-white hover:bg-red-700 border-red-600"
+                                      ? "bg-brand-600 text-white hover:bg-brand-700 border-brand-600"
                                       : "bg-white text-gray-700 hover:bg-gray-50"
                                       }`}
                                   >
@@ -2666,7 +2662,7 @@ export default function AddProductDialog({
                                           {selectedProducts.some(
                                             (p) => p.id === product.id,
                                           ) && (
-                                              <span className="text-xs text-green-600 ml-2">
+                                              <span className="text-xs text-success-600 ml-2">
                                                 (Added)
                                               </span>
                                             )}
@@ -2692,7 +2688,7 @@ export default function AddProductDialog({
                                     variant="ghost"
                                     size="sm"
                                     onClick={() => setSelectedProducts([])}
-                                    className="text-red-600 hover:text-red-700 text-xs"
+                                    className="text-brand-600 hover:text-brand-700 text-xs"
                                   >
                                     Clear All
                                   </Button>
@@ -2729,7 +2725,7 @@ export default function AddProductDialog({
                                         <Button
                                           variant="ghost"
                                           size="icon"
-                                          className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                                          className="text-brand-600 hover:text-brand-700 hover:bg-brand-50"
                                           onClick={() => handleRemoveProduct(index)}
                                         >
                                           <X className="h-4 w-4" />
@@ -2760,7 +2756,7 @@ export default function AddProductDialog({
                         <div className="flex flex-wrap gap-2">
                           <Button
                             variant="outline"
-                            className="bg-red-600 text-white hover:bg-red-700"
+                            className="bg-brand-600 text-white hover:bg-brand-700"
                           >
                             Apparel
                           </Button>
@@ -2815,7 +2811,7 @@ export default function AddProductDialog({
                                 <Button
                                   variant="ghost"
                                   size="icon"
-                                  className="text-red-600 hover:text-red-700"
+                                  className="text-brand-600 hover:text-brand-700"
                                   onClick={() => handleRemoveProduct(index)}
                                 >
                                   <X className="h-4 w-4" />
@@ -2836,20 +2832,20 @@ export default function AddProductDialog({
                 <div className="flex justify-between mt-6 pt-4 border-t">
                   <Button
                     variant="outline"
-                    className="text-red-600 border-red-600 hover:bg-red-50"
+                    className="text-brand-600 border-brand-600 hover:bg-brand-50"
                     onClick={handleMarkAsDraft}
                   >
                     {activeTab === "branding" ? "Save Draft" : "Mark As Draft"}
                   </Button>
                   <Button
-                    className="bg-red-600 hover:bg-red-700 text-white px-8"
+                    className="bg-brand-600 hover:bg-brand-700 text-white px-8"
                     onClick={handleSaveAndContinue}
                   >
                     {activeTab === "branding" ? "Publish Product" : "Save & Continue"}
                   </Button>
                 </div>
               )}
-            </DialogContent>
+            </div></DialogContent>
           </Dialog>
 
           {/* Nested Dialog for Create New Theme */}
@@ -2857,15 +2853,15 @@ export default function AddProductDialog({
             open={isCreateThemeDialogOpen}
             onOpenChange={setIsCreateThemeDialogOpen}
           >
-            <DialogContent className="sm:max-w-[500px]">
-              <DialogHeader>
+            <DialogContent layout="sections" className="sm:max-w-[500px]">
+              <DialogHeader className="shrink-0 border-b pr-12 px-6 pt-6 pb-4">
                 <DialogTitle className="text-lg font-semibold">
                   Create New Theme
                 </DialogTitle>
                 <DialogDescription className="text-sm text-gray-600">
                   Add a new theme to your collection
                 </DialogDescription>
-              </DialogHeader>
+              </DialogHeader><div data-dialog-body="" className="flex-1 min-h-0 overflow-y-auto px-6 py-5">
 
               <div className="space-y-4 mt-4">
                 <div className="space-y-1">
@@ -2874,7 +2870,7 @@ export default function AddProductDialog({
                   </label>
                   <Input
                     placeholder="Enter Theme Name"
-                    className="bg-[#ECF2F9]"
+                    className="bg-surface"
                     value={themeFormData.themeName}
                     onChange={(e) =>
                       setThemeFormData({
@@ -2889,8 +2885,7 @@ export default function AddProductDialog({
                   <label className="text-sm text-gray-700 font-medium">
                     Theme Description
                   </label>
-                  <textarea
-                    className="w-full min-h-[100px] p-3 rounded-md border border-gray-200 bg-[#ECF2F9] resize-none text-sm"
+                  <Textarea className="min-h-[100px] p-3 bg-surface resize-none"
                     placeholder="Describe your theme..."
                     value={themeFormData.themeDescription}
                     onChange={(e) =>
@@ -2903,7 +2898,8 @@ export default function AddProductDialog({
                 </div>
               </div>
 
-              <div className="flex justify-end gap-3 mt-6">
+              </div>
+<div className="flex justify-end gap-3 shrink-0 flex-wrap items-center px-6 py-4 border-t bg-gray-50/70">
                 <Button
                   variant="outline"
                   onClick={() => {
@@ -2914,7 +2910,7 @@ export default function AddProductDialog({
                   Cancel
                 </Button>
                 <Button
-                  className="bg-red-600 hover:bg-red-700 text-white"
+                  className="bg-brand-600 hover:bg-brand-700 text-white"
                   onClick={handleCreateTheme}
                   disabled={!themeFormData.themeName.trim()}
                 >

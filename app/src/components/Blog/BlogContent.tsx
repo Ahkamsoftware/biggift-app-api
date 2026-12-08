@@ -1,6 +1,7 @@
 import React from 'react';
 import { Blog } from '../../lib/features/blogSlice';
 import { Share2 } from 'lucide-react';
+import { sharePage } from '@/utils/shareFeedback';
 
 interface BlogContentProps {
   blog: Blog;
@@ -8,15 +9,7 @@ interface BlogContentProps {
 
 const BlogContent: React.FC<BlogContentProps> = ({ blog }) => {
   const handleShare = () => {
-    if (navigator.share) {
-      navigator.share({
-        title: blog.title,
-        text: blog.content?.description || '',
-        url: window.location.href,
-      });
-    } else {
-      navigator.clipboard.writeText(window.location.href);
-    }
+    void sharePage({ title: blog.title, text: blog.content?.description });
   };
 
   const contentBlocks = blog.content?.content_blocks || [];

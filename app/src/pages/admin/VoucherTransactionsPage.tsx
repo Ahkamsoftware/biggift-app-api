@@ -90,8 +90,8 @@ const VoucherTransactionsPage: React.FC = () => {
       change: '',
       isPositive: true,
       icon: DollarSign,
-      color: 'bg-[#DBEAFE]',
-      iconColor: 'text-[#155DFC]',
+      color: 'bg-info-light',
+      iconColor: 'text-info',
     },
     {
       title: 'Total Issued',
@@ -99,8 +99,8 @@ const VoucherTransactionsPage: React.FC = () => {
       change: '',
       isPositive: true,
       icon: Gift,
-      color: 'bg-[#DBFCE7]',
-      iconColor: 'text-[#00A63E]',
+      color: 'bg-success-light',
+      iconColor: 'text-success',
     },
     {
       title: 'Total Redeemed',
@@ -108,8 +108,8 @@ const VoucherTransactionsPage: React.FC = () => {
       change: '',
       isPositive: false,
       icon: ShoppingCart,
-      color: 'bg-[#F3E8FF]',
-      iconColor: 'text-[#9810FA]',
+      color: 'bg-purple-100',
+      iconColor: 'text-purple-600',
     },
     {
       title: 'Active Employees',
@@ -117,29 +117,29 @@ const VoucherTransactionsPage: React.FC = () => {
       change: '',
       isPositive: true,
       icon: Users,
-      color: 'bg-[#FFEDD4]',
-      iconColor: 'text-[#F54900]',
+      color: 'bg-orange-100',
+      iconColor: 'text-orange-600',
     },
   ];
 
   function txStatusColor(status: string) {
     const s = (status ?? '').toLowerCase();
-    if (s === 'completed' || s === 'success') return 'bg-green-100 text-green-700 hover:bg-green-100 border-0';
-    if (s === 'pending') return 'bg-yellow-100 text-yellow-700 hover:bg-yellow-100 border-0';
-    return 'bg-red-100 text-red-700 hover:bg-red-100 border-0';
+    if (s === 'completed' || s === 'success') return 'bg-success-100 text-success-700 hover:bg-success-100 border-0';
+    if (s === 'pending') return 'bg-warning-100 text-warning-700 hover:bg-warning-100 border-0';
+    return 'bg-brand-100 text-brand-700 hover:bg-brand-100 border-0';
   }
 
   return (
     <AdminLayout>
       <div className="p-6 space-y-6">
         {successMessage && (
-          <div className="flex items-center justify-between bg-green-50 border border-green-200 text-green-800 px-4 py-3 rounded-lg text-sm font-medium">
+          <div className="flex items-center justify-between bg-success-50 border border-success-200 text-success-800 px-4 py-3 rounded-lg text-sm font-medium">
             <span>✅ {successMessage}</span>
             <button onClick={() => dispatch(clearWalletSuccess())} className="ml-4 opacity-60 hover:opacity-100">✕</button>
           </div>
         )}
         {error && (
-          <div className="flex items-center justify-between bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg text-sm font-medium">
+          <div className="flex items-center justify-between bg-destructive/10 border border-destructive/30 text-destructive px-4 py-3 rounded-lg text-sm font-medium">
             <span>❌ {error}</span>
             <button onClick={() => dispatch(clearWalletError())} className="ml-4 opacity-60 hover:opacity-100">✕</button>
           </div>
@@ -160,7 +160,7 @@ const VoucherTransactionsPage: React.FC = () => {
               <Download className="w-4 h-4" />
               Export Report
             </Button>
-            <Button className="bg-red-600 hover:bg-red-700 text-white" onClick={() => navigate('/admin/issue-voucher')}>
+            <Button className="bg-brand-600 hover:bg-brand-700 text-white" onClick={() => navigate('/admin/issue-voucher')}>
               + Issue Vouchers
             </Button>
           </div>
@@ -316,17 +316,17 @@ const VoucherTransactionsPage: React.FC = () => {
                     </Badge>
                   </div>
                   <div className="grid grid-cols-3 gap-4 mb-4">
-                    <div className="p-4 bg-[#DBEAFE] rounded-lg">
+                    <div className="p-4 bg-info-light rounded-lg">
                       <p className="text-sm text-gray-700 text-center font-medium">Total Issued</p>
-                      <p className="text-xl font-bold text-[#155DFC] text-center mt-1">₹{client.totalIssued.toLocaleString()}</p>
+                      <p className="text-xl font-bold text-info text-center mt-1">₹{client.totalIssued.toLocaleString()}</p>
                     </div>
-                    <div className="p-4 bg-[#DBFCE7] rounded-lg">
+                    <div className="p-4 bg-success-light rounded-lg">
                       <p className="text-sm text-gray-700 text-center font-medium">Total Redeemed</p>
-                      <p className="text-xl font-bold text-[#00A63E] text-center mt-1">₹{client.totalRedeemed.toLocaleString()}</p>
+                      <p className="text-xl font-bold text-success text-center mt-1">₹{client.totalRedeemed.toLocaleString()}</p>
                     </div>
-                    <div className="p-4 bg-[#FFEDD4] rounded-lg">
+                    <div className="p-4 bg-orange-100 rounded-lg">
                       <p className="text-sm text-gray-700 text-center font-medium">Remaining</p>
-                      <p className="text-xl font-bold text-[#F54900] text-center mt-1">₹{client.remaining.toLocaleString()}</p>
+                      <p className="text-xl font-bold text-orange-600 text-center mt-1">₹{client.remaining.toLocaleString()}</p>
                     </div>
                   </div>
                   <div className="flex justify-between items-center pt-3 border-t">

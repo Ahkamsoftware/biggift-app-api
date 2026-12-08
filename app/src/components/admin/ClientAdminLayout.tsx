@@ -33,9 +33,9 @@
 //               {/* Logo */}
 //               <div className="flex items-center space-x-3">
 //                 <div className="flex items-center space-x-2">
-//                   <div className="text-red-600 font-bold text-xl">ORACLE</div>
+//                   <div className="text-brand-600 font-bold text-xl">ORACLE</div>
 //                   <div className="flex flex-col">
-//                     <span className="text-red-600 font-bold text-sm leading-tight">BIGGY</span>
+//                     <span className="text-brand-600 font-bold text-sm leading-tight">BIGGY</span>
 //                     <span className="text-gray-600 text-xs leading-tight">BRAND STORE</span>
 //                   </div>
 //                 </div>
@@ -55,7 +55,7 @@
 //                 <div className="text-sm font-semibold text-gray-900">Admin</div>
 //                 <div className="text-xs text-gray-500">Tech Solutions Inc</div>
 //               </div>
-//               <div className="h-10 w-10 bg-red-600 rounded-full flex items-center justify-center">
+//               <div className="h-10 w-10 bg-brand-600 rounded-full flex items-center justify-center">
 //                 <User className="h-5 w-5 text-white" />
 //               </div>
 //             </div>
@@ -92,14 +92,14 @@
 
 //           {/* Main Content */}
 //           <main className="flex-1 min-w-0">
-//             <div className="container mx-auto px-3 sm:px-4 md:px-6 py-4 md:py-6 bg-[#F8F9FA]">
+//             <div className="container mx-auto px-3 sm:px-4 md:px-6 py-4 md:py-6 bg-gray-50">
 //               {children}
 //             </div>
 //           </main>
 //         </div>
 
 //         {/* Contact Us Button */}
-//         <button className="fixed left-0 top-1/2 -translate-y-1/2 bg-red-600 text-white px-3 py-8 rounded-r-lg shadow-lg hover:bg-red-700 transition-colors z-30 writing-mode-vertical">
+//         <button className="fixed left-0 top-1/2 -translate-y-1/2 bg-brand-600 text-white px-3 py-8 rounded-r-lg shadow-lg hover:bg-brand-700 transition-colors z-30 writing-mode-vertical">
 //           <span className="text-sm font-semibold tracking-wider" style={{ writingMode: 'vertical-rl' }}>
 //             Contact Us
 //           </span>
@@ -156,10 +156,10 @@ export default function ClientAdminLayout({ children }: ClientAdminLayoutProps) 
                   {myAdminProfile?.company_logo_url ? (
                     <img src={myAdminProfile.company_logo_url} alt="Logo" className="h-8 max-w-24 object-contain" />
                   ) : (
-                    <div className="text-[#DC2626] font-bold text-xl">ORACLE</div>
+                    <div className="text-brand-600 font-bold text-xl">ORACLE</div>
                   )}
                   <div className="flex flex-col">
-                    <span className="text-[#DC2626] font-bold text-sm leading-tight">BIGGY</span>
+                    <span className="text-brand-600 font-bold text-sm leading-tight">BIGGY</span>
                     <span className="text-gray-600 text-xs leading-tight">BRAND STORE</span>
                   </div>
                 </div>
@@ -179,7 +179,7 @@ export default function ClientAdminLayout({ children }: ClientAdminLayoutProps) 
                 <div className="text-sm font-semibold text-gray-900">{myAdminProfile?.display_name || "Admin"}</div>
                 <div className="text-xs text-gray-500">{myAdminProfile?.company_name || "Tech Solutions Inc"}</div>
               </div>
-              <div className="h-10 w-10 bg-[#DC2626] rounded-full flex items-center justify-center overflow-hidden">
+              <div className="h-10 w-10 bg-brand-600 rounded-full flex items-center justify-center overflow-hidden">
                 <User className="h-5 w-5 text-white" />
               </div>
             </div>
@@ -216,14 +216,14 @@ export default function ClientAdminLayout({ children }: ClientAdminLayoutProps) 
 
           {/* Main Content - With left margin for sidebar */}
           <main className="flex-1 min-w-0 lg:ml-64">
-            <div className="container mx-auto px-3 sm:px-4 md:px-6 py-4 md:py-6 bg-[#F8F9FA] min-h-[calc(100vh-65px)]">
+            <div className="container mx-auto px-3 sm:px-4 md:px-6 py-4 md:py-6 bg-gray-50 min-h-[calc(100vh-65px)]">
               {children}
             </div>
           </main>
         </div>
 
         {/* Contact Us Button */}
-        {/* <button className="fixed left-0 top-1/2 -translate-y-1/2 bg-[#DC2626] text-white px-3 py-8 rounded-r-lg shadow-lg hover:bg-[#B91C1C] transition-colors z-30 lg:left-64">
+        {/* <button className="fixed left-0 top-1/2 -translate-y-1/2 bg-brand-600 text-white px-3 py-8 rounded-r-lg shadow-lg hover:bg-brand-700 transition-colors z-30 lg:left-64">
           <span className="text-sm font-semibold tracking-wider" style={{ writingMode: 'vertical-rl' }}>
             Contact Us
           </span>

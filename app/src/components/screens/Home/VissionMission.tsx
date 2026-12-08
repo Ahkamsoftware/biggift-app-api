@@ -7,10 +7,10 @@ export default function VisionMission() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-6xl mx-auto">
         
         {/* Vision Card */}
-        <div className="border border-red-300 rounded-xl bg-white p-8 shadow-sm text-center hover:shadow-md transition">
+        <div className="border border-brand-600 rounded-xl bg-white p-8 shadow-sm text-center hover:shadow-md transition">
           <div className="flex justify-center mb-4">
-            <div className="bg-red-100 p-3 rounded-full">
-              <Eye className="h-6 w-6 text-red-500" />
+            <div className="bg-brand-100 p-3 rounded-full">
+              <Eye className="h-6 w-6 text-brand-600" />
             </div>
           </div>
           <h3 className="text-xl font-semibold mb-3">Our Vision</h3>
@@ -23,10 +23,10 @@ export default function VisionMission() {
         </div>
 
         {/* Mission Card */}
-        <div className="border border-red-300 rounded-xl bg-white p-8 shadow-sm text-center hover:shadow-md transition">
+        <div className="border border-brand-600 rounded-xl bg-white p-8 shadow-sm text-center hover:shadow-md transition">
           <div className="flex justify-center mb-4">
-            <div className="bg-red-100 p-3 rounded-full">
-              <Target className="h-6 w-6 text-red-500" />
+            <div className="bg-brand-100 p-3 rounded-full">
+              <Target className="h-6 w-6 text-brand-600" />
             </div>
           </div>
           <h3 className="text-xl font-semibold mb-3">Our Mission</h3>

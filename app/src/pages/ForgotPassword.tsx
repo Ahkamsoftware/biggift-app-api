@@ -26,18 +26,18 @@ const ForgotPassword = () => {
         <div className="flex items-center justify-center px-4 py-12">
           <Card className="w-full max-w-md">
             <CardHeader className="text-center">
-              <CardTitle className="text-2xl font-bold text-green-600">Check Your Email</CardTitle>
+              <CardTitle className="text-2xl font-bold text-success-600">Check Your Email</CardTitle>
               <CardDescription className="text-gray-600">
                 Password reset link sent successfully
               </CardDescription>
             </CardHeader>
 
             <CardContent className="text-center space-y-4">
-              <div className="p-4 bg-green-50 rounded-lg border border-green-200">
-                <p className="text-green-800 text-sm">
+              <div className="p-4 bg-success-50 rounded-lg border border-success-200">
+                <p className="text-success-800 text-sm">
                   We've sent a password reset link to <strong>{email}</strong>
                 </p>
-                <p className="text-green-700 text-sm mt-2">
+                <p className="text-success-700 text-sm mt-2">
                   Please check your email and click the link to reset your password.
                 </p>
               </div>
@@ -90,7 +90,7 @@ const ForgotPassword = () => {
             </CardContent>
 
             <CardFooter className="flex flex-col space-y-4">
-              <Button type="submit" className="w-full bg-blue-600 hover:bg-blue-700">
+              <Button type="submit" className="w-full bg-brand-600 hover:bg-brand-700">
                 Send Reset Link
               </Button>
               

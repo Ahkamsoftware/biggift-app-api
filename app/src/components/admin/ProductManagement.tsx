@@ -265,8 +265,8 @@ const ProductManagement = () => {
                 Add Product
               </Button>
             </DialogTrigger>
-            <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
-              <DialogHeader>
+            <DialogContent layout="sections" className="max-w-md">
+              <DialogHeader className="shrink-0 border-b pr-12 px-6 pt-6 pb-4">
                 <DialogTitle>
                   {editingProduct ? "Edit Product" : "Add New Product"}
                 </DialogTitle>
@@ -274,19 +274,20 @@ const ProductManagement = () => {
                   {editingProduct ? "Update product details" : "Add a new product to your catalog"}
                 </DialogDescription>
               </DialogHeader>
-              <form onSubmit={handleSubmit} className="space-y-4">
+              <form onSubmit={handleSubmit} className="space-y-4 flex flex-col flex-1 min-h-0">
+<div data-dialog-body="" className="flex-1 min-h-0 overflow-y-auto px-8 py-6">
                 <div className="space-y-2">
                   <Label htmlFor="name">Product Name *</Label>
                   <Input
                     id="name"
                     value={formData.name}
                     onChange={(e) => handleInputChange('name', e.target.value)}
-                    className={formErrors.name ? 'border-red-500' : ''}
+                    className={formErrors.name ? 'border-destructive' : ''}
                     disabled={isSubmitting}
                     maxLength={100}
                     required
                   />
-                  {formErrors.name && <p className="text-red-500 text-sm">{formErrors.name}</p>}
+                  {formErrors.name && <p className="text-destructive text-sm">{formErrors.name}</p>}
                 </div>
                 
                 <div className="space-y-2">
@@ -299,17 +300,17 @@ const ProductManagement = () => {
                     max="999999"
                     value={formData.price}
                     onChange={(e) => handleInputChange('price', e.target.value)}
-                    className={formErrors.price ? 'border-red-500' : ''}
+                    className={formErrors.price ? 'border-destructive' : ''}
                     disabled={isSubmitting}
                     required
                   />
-                  {formErrors.price && <p className="text-red-500 text-sm">{formErrors.price}</p>}
+                  {formErrors.price && <p className="text-destructive text-sm">{formErrors.price}</p>}
                 </div>
 
                 <div className="space-y-2">
                   <Label htmlFor="categories">Categories *</Label>
                   <Select onValueChange={handleCategorySelect} disabled={isSubmitting}>
-                    <SelectTrigger className={formErrors.categories ? 'border-red-500' : ''}>
+                    <SelectTrigger className={formErrors.categories ? 'border-destructive' : ''}>
                       <SelectValue placeholder="Select categories" />
                     </SelectTrigger>
                     <SelectContent>
@@ -335,7 +336,7 @@ const ProductManagement = () => {
                       ))}
                     </div>
                   )}
-                  {formErrors.categories && <p className="text-red-500 text-sm">{formErrors.categories}</p>}
+                  {formErrors.categories && <p className="text-destructive text-sm">{formErrors.categories}</p>}
                 </div>
 
                 <div className="space-y-2">
@@ -347,11 +348,11 @@ const ProductManagement = () => {
                     max="99999"
                     value={formData.stock}
                     onChange={(e) => handleInputChange('stock', e.target.value)}
-                    className={formErrors.stock ? 'border-red-500' : ''}
+                    className={formErrors.stock ? 'border-destructive' : ''}
                     disabled={isSubmitting}
                     required
                   />
-                  {formErrors.stock && <p className="text-red-500 text-sm">{formErrors.stock}</p>}
+                  {formErrors.stock && <p className="text-destructive text-sm">{formErrors.stock}</p>}
                 </div>
 
                 <div className="space-y-2">
@@ -360,13 +361,13 @@ const ProductManagement = () => {
                     id="description"
                     value={formData.description}
                     onChange={(e) => handleInputChange('description', e.target.value)}
-                    className={formErrors.description ? 'border-red-500' : ''}
+                    className={formErrors.description ? 'border-destructive' : ''}
                     disabled={isSubmitting}
                     maxLength={500}
                     required
                   />
                   <p className="text-sm text-gray-500">{formData.description.length}/500 characters</p>
-                  {formErrors.description && <p className="text-red-500 text-sm">{formErrors.description}</p>}
+                  {formErrors.description && <p className="text-destructive text-sm">{formErrors.description}</p>}
                 </div>
 
                 <div className="space-y-2">
@@ -376,17 +377,18 @@ const ProductManagement = () => {
                     type="url"
                     value={formData.image}
                     onChange={(e) => handleInputChange('image', e.target.value)}
-                    className={formErrors.image ? 'border-red-500' : ''}
+                    className={formErrors.image ? 'border-destructive' : ''}
                     disabled={isSubmitting}
                     placeholder="https://example.com/image.jpg"
                   />
-                  {formErrors.image && <p className="text-red-500 text-sm">{formErrors.image}</p>}
+                  {formErrors.image && <p className="text-destructive text-sm">{formErrors.image}</p>}
                 </div>
 
-                <Button type="submit" className="w-full" disabled={isSubmitting}>
+                
+              </div>
+<div className="shrink-0 flex flex-wrap items-center justify-end gap-3 px-6 py-4 border-t bg-gray-50/70"><Button type="submit" className="w-full" disabled={isSubmitting}>
                   {isSubmitting ? "Saving..." : editingProduct ? "Update Product" : "Add Product"}
-                </Button>
-              </form>
+                </Button></div></form>
             </DialogContent>
           </Dialog>
         </div>
@@ -446,7 +448,7 @@ const ProductManagement = () => {
                     <Button
                       variant="outline"
                       size="icon"
-                      className="text-red-600 hover:text-red-700"
+                      className="text-brand-600 hover:text-brand-700"
                     >
                       <Trash2 className="h-4 w-4" />
                     </Button>
@@ -454,7 +456,7 @@ const ProductManagement = () => {
                   <AlertDialogContent>
                     <AlertDialogHeader>
                       <AlertDialogTitle className="flex items-center space-x-2">
-                        <AlertTriangle className="h-5 w-5 text-red-500" />
+                        <AlertTriangle className="h-5 w-5 text-brand-600" />
                         <span>Delete Product</span>
                       </AlertDialogTitle>
                       <AlertDialogDescription>
@@ -465,7 +467,7 @@ const ProductManagement = () => {
                       <AlertDialogCancel>Cancel</AlertDialogCancel>
                       <AlertDialogAction
                         onClick={() => handleDeleteProduct(product.id)}
-                        className="bg-red-600 hover:bg-red-700"
+                        className="bg-destructive hover:bg-destructive/90"
                       >
                         Delete
                       </AlertDialogAction>

@@ -188,7 +188,7 @@ export const LivePreview: React.FC = () => {
     <div className="space-y-4">
       {/* Title row */}
       <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-extrabold tracking-tight">
+        <h2 className="text-2xl font-bold tracking-tight">
           {previewTitle}
         </h2>
         <div className="bg-corporate-red text-white px-2.5 py-1 rounded-md text-xs font-semibold uppercase tracking-wider">
@@ -270,7 +270,7 @@ export const LivePreview: React.FC = () => {
                 >
                   <div className="absolute inset-0 border border-dashed border-corporate-red/30 rounded-md pointer-events-none flex items-center justify-center bg-corporate-red/[0.01]">
                     {(!activeZoneData.logo && !activeZoneData.customText) && (
-                      <span className="text-[10px] text-corporate-red/50 uppercase font-semibold tracking-wider text-center px-1">
+                      <span className="text-xs text-corporate-red/50 uppercase font-semibold tracking-wider text-center px-1">
                         {activeZone.replace(/_/g, ' ')} Area
                       </span>
                     )}
@@ -357,7 +357,7 @@ export const LivePreview: React.FC = () => {
           </div>
           <div className="text-right">
             <div className="font-semibold text-sm text-corporate-red">+₹{activeZoneData?.customizationPrice || 0}</div>
-            <div className="text-[10px] text-muted-foreground">For this zone</div>
+            <div className="text-xs text-muted-foreground">For this zone</div>
           </div>
         </div>
       </Card>

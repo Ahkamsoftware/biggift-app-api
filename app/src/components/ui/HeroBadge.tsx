@@ -44,7 +44,7 @@ export function HeroBadge({
     { 
       type: 'icon',
       Icon: Gift, 
-      className: "absolute -top-8 -left-14 w-10 h-10 animate-bounce text-red-400 opacity-60", 
+      className: "absolute -top-8 -left-14 w-10 h-10 animate-bounce text-brand-600 opacity-60", 
       fill: "#ef4444",
       style: { animationDelay: "0s" }
     },
@@ -64,14 +64,14 @@ export function HeroBadge({
       type: "image",
       src: ballon,
       alt: "Decorative Logo",
-      className: "absolute top-10 right-[20%] w-9 h-9 animate-bounce text-red-400", 
+      className: "absolute top-10 right-[20%] w-9 h-9 animate-bounce text-brand-600", 
       style: { animationDelay: "1.3s" }
     },
     // Top right corner - Package/Card
     { 
       type: 'icon',
       Icon: Gift, 
-      className: "absolute -top-4 -right-5 w-10 h-10 animate-bounce text-red-400 opacity-20", 
+      className: "absolute -top-4 -right-5 w-10 h-10 animate-bounce text-brand-600 opacity-20", 
       fill: "#ef4444",
       style: { animationDelay: "1s" }
     },
@@ -102,7 +102,7 @@ export function HeroBadge({
     // { 
     //   type: 'icon',
     //   Icon: Box, 
-    //   className: "absolute bottom-12 -right-12 w-10 h-10 animate-bounce text-red-400 opacity-60", 
+    //   className: "absolute bottom-12 -right-12 w-10 h-10 animate-bounce text-brand-600 opacity-60", 
     //   fill: "#ef4444",
     //   style: { animationDelay: "1.6s" }
     // }
@@ -146,7 +146,7 @@ export function HeroBadge({
       <div className={cn(
         'relative inline-flex items-center gap-1 sm:gap-2 rounded-full px-2 sm:px-3 md:px-4 py-1 sm:py-1.5 md:py-2 text-xs sm:text-sm font-semibold',
         {
-          'bg-red-50 text-red-600 border border-red-200': color === 'red',
+          'bg-brand-50 text-brand-600 border border-brand-100': color === 'red',
           'bg-blue-50 text-blue-600 border border-blue-200': color === 'blue',
           'bg-green-50 text-green-600 border border-green-200': color === 'green',
           'bg-yellow-50 text-yellow-600 border border-yellow-200': color === 'yellow',

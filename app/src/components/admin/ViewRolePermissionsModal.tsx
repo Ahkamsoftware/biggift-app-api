@@ -52,8 +52,8 @@ const ViewRolePermissionsModal: React.FC<ViewRolePermissionsModalProps> = ({
 }) => {
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-md">
-        <DialogHeader className="flex flex-row items-center justify-between border-b pb-4">
+      <DialogContent layout="sections" className="max-w-md">
+        <DialogHeader className="flex flex-row items-center justify-between border-b pb-4 shrink-0 pr-12 px-6 pt-6">
           <div>
             <DialogTitle className="text-lg font-semibold">
               Role Permissions: {role.name}
@@ -63,7 +63,7 @@ const ViewRolePermissionsModal: React.FC<ViewRolePermissionsModalProps> = ({
             </p>
           </div>
        
-        </DialogHeader>
+        </DialogHeader><div data-dialog-body="" className="flex-1 min-h-0 overflow-y-auto px-6 py-5">
 
         <div className="mt-4">
           <div className="flex justify-between items-center mb-4 pb-2 border-b">
@@ -84,7 +84,7 @@ const ViewRolePermissionsModal: React.FC<ViewRolePermissionsModalProps> = ({
                     key={permission.name}
                     className="flex items-center gap-2 text-sm"
                   >
-                    <CheckCircle2 className="h-4 w-4 text-green-500" />
+                    <CheckCircle2 className="h-4 w-4 text-success-600" />
                     <span className="text-gray-700">{permission.name}</span>
                   </div>
                 ))}
@@ -92,7 +92,7 @@ const ViewRolePermissionsModal: React.FC<ViewRolePermissionsModalProps> = ({
             </div>
           ))}
         </div>
-      </DialogContent>
+      </div></DialogContent>
     </Dialog>
   );
 };

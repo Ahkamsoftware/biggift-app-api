@@ -29,7 +29,7 @@ const AboutPage: React.FC = () => {
     { label: 'About Us' }
   ];
 const companyIcon = (
-  <svg xmlns="http://www.w3.org/2000/svg" className="w-6 h-6 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+  <svg xmlns="http://www.w3.org/2000/svg" className="w-6 h-6 text-brand-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
     <path d="M12 3v2m6.364 1.636l-1.415 1.415M21 12h-2M18.364 18.364l-1.415-1.415M12 21v-2M5.636 18.364l1.415-1.415M3 12h2M5.636 5.636l1.415 1.415" />
   </svg>
 );
@@ -82,7 +82,7 @@ const sisterBrands = [
        
         <div className="flex items-center justify-center min-h-[50vh]">
           <div className="text-center">
-            <p className="text-red-600 mb-4">Error: {error}</p>
+            <p className="text-destructive mb-4">Error: {error}</p>
             <button 
               onClick={() => dispatch(fetchAbout())}
               className="px-4 py-2 bg-primary text-white rounded hover:bg-primary-hover"
@@ -164,7 +164,7 @@ const sisterBrands = [
               loading="lazy"
             />
             <div className="flex flex-col items-center w-full mt-6">
-              <div className="w-12 h-12 rounded-full bg-red-600 text-white flex items-center justify-center font-bold text-lg mb-3">
+              <div className="w-12 h-12 rounded-full bg-brand-600 text-white flex items-center justify-center font-bold text-lg mb-3">
                 {brand.id}
               </div>
               <div className="font-bold text-base mb-2 text-center">{brand.name}</div>
@@ -182,7 +182,7 @@ const sisterBrands = [
                 </div>
               )}
               {brand.button && (
-                <button className="px-6 py-2 rounded bg-red-600 text-white text-sm font-semibold hover:bg-red-700 transition">
+                <button className="px-6 py-2 rounded bg-brand-600 text-white text-sm font-semibold hover:bg-brand-700 transition">
                   {brand.button}
                 </button>
               )}

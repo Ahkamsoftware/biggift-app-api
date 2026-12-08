@@ -17,7 +17,7 @@ const CartSummary = ({ totalPrice, onDownloadPDF, onClearCart, onCheckout }: Car
       </div>
       <div className="space-y-2">
         <Button 
-          className="w-full bg-green-600 hover:bg-green-700"
+          className="w-full bg-success-600 hover:bg-success-700"
           onClick={onCheckout}
         >
           Proceed to Checkout

@@ -41,15 +41,15 @@ const StorySection: React.FC<StorySectionProps> = ({ story }) => {
           {/* Stats */}
           <div className="flex flex-wrap gap-10">
             <div>
-              <h3 className="text-2xl font-bold text-red-600 text-center">22+</h3>
+              <h3 className="text-2xl font-bold text-brand-600 text-center">22+</h3>
               <p className="text-gray-700">Years of Excellence</p>
             </div>
             <div>
-              <h3 className="text-2xl font-bold text-red-600 text-center">50K+</h3>
+              <h3 className="text-2xl font-bold text-brand-600 text-center">50K+</h3>
               <p className="text-gray-700">Products Delivered</p>
             </div>
             <div>
-              <h3 className="text-2xl font-bold text-red-600 text-center">98%</h3>
+              <h3 className="text-2xl font-bold text-brand-600 text-center">98%</h3>
               <p className="text-gray-700">Customer Satisfaction</p>
             </div>
           </div>
@@ -64,13 +64,13 @@ const StorySection: React.FC<StorySectionProps> = ({ story }) => {
           />
           {/* Floating Badge - overlapping */}
           <div className="absolute -bottom-6 -left-6 bg-white p-4 rounded-xl shadow-lg flex items-center gap-3 border border-gray-200">
-            <div className="bg-red-100 p-2 rounded-full">
+            <div className="bg-brand-100 p-2 rounded-full">
                 <img
             src="lovable-uploads\iso_badge.svg"
             alt="iso_badge"
             className="w-full h-[34px] object-cover rounded-2xl shadow-lg"
           />
-              {/* <BadgeCheck className="h-6 w-6 text-red-600" /> */}
+              {/* <BadgeCheck className="h-6 w-6 text-brand-600" /> */}
               {/* public\lovable-uploads\iso_badge.svg */}
             </div>
             <div>

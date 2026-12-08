@@ -4,13 +4,15 @@ import { RootState, AppDispatch } from '../../lib/store';
 import { fetchAddresses, addAddress, updateAddress, deleteAddress } from '../../lib/features/addressSlice';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
 import { Button } from '../ui/button';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '../ui/dialog';
+import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '../ui/dialog';
+import { Checkbox } from '../ui/checkbox';
+import { detectCurrentAddress, LocationError, osmEmbedUrl } from '../../utils/geolocation';
 import { Input } from '../ui/input';
 import { Label } from '../ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 import AddressList from '../molecules/AddressList';
 import { Address } from '../../types/Profile';
-import { Plus } from 'lucide-react';
+import { Loader2, LocateFixed, Plus } from 'lucide-react';
 import { Textarea } from '../ui/textarea';
 import { ConfirmationDialog } from '../ui/ConfirmationDialog';
 
@@ -21,6 +23,30 @@ const AddressSection: React.FC = () => {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingAddress, setEditingAddress] = useState<Address | null>(null);
   const [addressToDelete, setAddressToDelete] = useState<number | null>(null);
+  const [locating, setLocating] = useState(false);
+  const [locationError, setLocationError] = useState('');
+  const [pin, setPin] = useState<{ lat: number; lon: number } | null>(null);
+
+  // Fill the form from the device location; every field stays editable
+  const handleUseLocation = async () => {
+    setLocating(true);
+    setLocationError('');
+    try {
+      const found = await detectCurrentAddress();
+      setPin({ lat: found.lat, lon: found.lon });
+      setFormData(prev => ({
+        ...prev,
+        address: found.line1 || prev.address,
+        city: found.city || prev.city,
+        state: found.state || prev.state,
+        pincode: found.pincode || prev.pincode,
+      }));
+    } catch (err) {
+      setLocationError(err instanceof LocationError ? err.message : 'Could not get your location. Please enter the address manually.');
+    } finally {
+      setLocating(false);
+    }
+  };
   const [formData, setFormData] = useState({
     type: 'Office' as 'Office' | 'Home',
     name: '',
@@ -48,10 +74,14 @@ const AddressSection: React.FC = () => {
       isDefault: false,
     });
     setEditingAddress(null);
+    setPin(null);
+    setLocationError('');
   };
 
   const handleEdit = (address: Address) => {
     setEditingAddress(address);
+    setPin(null);
+    setLocationError('');
     setFormData({
       type: address.type,
       name: address.name,
@@ -102,154 +132,103 @@ const AddressSection: React.FC = () => {
                 Add Address
               </Button>
             </DialogTrigger>
-       <DialogContent className="max-w-lg w-full rounded-2xl shadow-2xl max-h-[90vh] overflow-y-auto">
-  <DialogHeader>
-    <DialogTitle className="text-lg font-bold text-gray-900">
-      {editingAddress ? "Edit Address" : "Add Address"}
-    </DialogTitle>
-    <p className="text-sm text-gray-500">
-      Create a new address with complete details for easy shipping.
-    </p>
-  </DialogHeader>
+            <DialogContent layout="sections" className="max-w-lg">
+              <DialogHeader>
+                <DialogTitle className="text-lg font-bold text-gray-900">
+                  {editingAddress ? 'Edit Address' : 'Add Address'}
+                </DialogTitle>
+                <DialogDescription>
+                  Use your current location or type the address yourself.
+                </DialogDescription>
+              </DialogHeader>
 
-  <div className="space-y-4 mt-2">
-    {/* Address Type */}
-    <div className="space-y-1">
-      <Label htmlFor="type" className="text-sm font-medium">
-        Address type
-      </Label>
-      <Select
-        value={formData.type}
-        onValueChange={(value) => handleInputChange("type", value)}
-      >
-        <SelectTrigger className="w-full bg-gray-50">
-          <SelectValue placeholder="Select Address Type" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="Home">Home</SelectItem>
-          <SelectItem value="Office">Office</SelectItem>
-          <SelectItem value="Custom">Custom</SelectItem>
-        </SelectContent>
-      </Select>
-    </div>
+              <DialogBody className="space-y-4">
+                {/* Live location */}
+                <div className="rounded-xl border border-dashed border-brand-600/40 bg-brand-50/50 p-3">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={handleUseLocation}
+                    disabled={locating}
+                    className="w-full gap-2 border-brand-600/40 bg-white text-brand-600 hover:bg-brand-600 hover:text-white"
+                  >
+                    {locating ? <Loader2 className="h-4 w-4 animate-spin" /> : <LocateFixed className="h-4 w-4" />}
+                    {locating ? 'Finding your location…' : 'Use my current location'}
+                  </Button>
+                  {locationError && <p className="mt-2 text-xs text-destructive">{locationError}</p>}
+                  {pin && (
+                    <div className="mt-3 overflow-hidden rounded-lg border border-white shadow-sm">
+                      <iframe
+                        title="Selected location on map"
+                        src={osmEmbedUrl(pin.lat, pin.lon)}
+                        className="h-36 w-full"
+                        loading="lazy"
+                      />
+                      <p className="bg-white px-3 py-1.5 text-[11px] text-gray-500">
+                        Filled from your location. Check the details below and edit anything that's off.
+                      </p>
+                    </div>
+                  )}
+                </div>
 
-    {/* Custom Name */}
-    <div className="space-y-1">
-      <Label htmlFor="name" className="text-sm font-medium">
-        Custom Name
-      </Label>
-      <Input
-        id="name"
-        value={formData.name}
-        onChange={(e) => handleInputChange("name", e.target.value)}
-        placeholder="Enter Custom Name"
-        className="bg-gray-50"
-      />
-    </div>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div className="space-y-1.5">
+                    <Label htmlFor="type">Address type</Label>
+                    <Select value={formData.type} onValueChange={(value) => handleInputChange('type', value)}>
+                      <SelectTrigger id="type" className="w-full">
+                        <SelectValue placeholder="Select type" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="Home">Home</SelectItem>
+                        <SelectItem value="Office">Office</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="name">Contact name</Label>
+                    <Input id="name" value={formData.name} onChange={(e) => handleInputChange('name', e.target.value)} placeholder="Who receives the delivery" />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="phone">Phone number</Label>
+                    <Input id="phone" type="tel" value={formData.phone} onChange={(e) => handleInputChange('phone', e.target.value)} placeholder="10-digit mobile number" />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="pincode">Pincode</Label>
+                    <Input id="pincode" inputMode="numeric" maxLength={6} value={formData.pincode} onChange={(e) => handleInputChange('pincode', e.target.value)} placeholder="6-digit pincode" />
+                  </div>
+                </div>
 
-    {/* Phone + Pincode (responsive grid) */}
-  
-      <div className="space-y-1">
-        <Label htmlFor="phone" className="text-sm font-medium">
-          Phone Number
-        </Label>
-        <Input
-          id="phone"
-          value={formData.phone}
-          onChange={(e) => handleInputChange("phone", e.target.value)}
-          placeholder="Enter Phone Number"
-          className="bg-gray-50"
-        />
-      </div>
-      <div className="space-y-1">
-        <Label htmlFor="pincode" className="text-sm font-medium">
-          Pincode
-        </Label>
-        <Input
-          id="pincode"
-          value={formData.pincode}
-          onChange={(e) => handleInputChange("pincode", e.target.value)}
-          placeholder="Enter Pincode"
-          className="bg-gray-50"
-        />
-      </div>
-    
+                <div className="space-y-1.5">
+                  <Label htmlFor="address">Address</Label>
+                  <Textarea id="address" value={formData.address} onChange={(e) => handleInputChange('address', e.target.value)} placeholder="House / flat no., building, street, area" className="min-h-[80px]" />
+                </div>
 
-    {/* Address */}
-    <div className="space-y-1">
-      <Label htmlFor="address" className="text-sm font-medium">
-        Address
-      </Label>
-      <Textarea
-        id="address"
-        value={formData.address}
-        onChange={(e) => handleInputChange("address", e.target.value)}
-        placeholder="Enter Address"
-        className="bg-gray-50 min-h-[80px]"
-      />
-    </div>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div className="space-y-1.5">
+                    <Label htmlFor="city">City / District / Town</Label>
+                    <Input id="city" value={formData.city} onChange={(e) => handleInputChange('city', e.target.value)} placeholder="City" />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="state">State</Label>
+                    <Input id="state" value={formData.state} onChange={(e) => handleInputChange('state', e.target.value)} placeholder="State" />
+                  </div>
+                </div>
 
-    {/* City + State (responsive grid) */}
-   
-      <div className="space-y-1">
-        <Label htmlFor="city" className="text-sm font-medium">
-          City/District/Town
-        </Label>
-        <Input
-          id="city"
-          value={formData.city}
-          onChange={(e) => handleInputChange("city", e.target.value)}
-          placeholder="Enter City/District/Town"
-          className="bg-gray-50"
-        />
-      </div>
-      <div className="space-y-1">
-        <Label htmlFor="state" className="text-sm font-medium">
-          State
-        </Label>
-        <Input
-          id="state"
-          value={formData.state}
-          onChange={(e) => handleInputChange("state", e.target.value)}
-          placeholder="Enter State"
-          className="bg-gray-50"
-        />
-      </div>
- 
+                <label className="flex cursor-pointer select-none items-center gap-2.5 text-sm font-medium text-gray-700">
+                  <Checkbox checked={formData.isDefault} onCheckedChange={(checked) => handleInputChange('isDefault', checked === true)} />
+                  Make this my default address
+                </label>
+              </DialogBody>
 
-    {/* Mark as Default */}
-    <div className="space-y-1">
-      <Label htmlFor="default" className="text-sm font-medium">
-        Mark as Default
-      </Label>
-      <Select
-        value={formData.isDefault ? "Yes" : "No"}
-        onValueChange={(value) =>
-          handleInputChange("isDefault", value === "Yes")
-        }
-      >
-        <SelectTrigger className="w-full bg-gray-50">
-          <SelectValue placeholder="Yes / No" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="Yes">Yes</SelectItem>
-          <SelectItem value="No">No</SelectItem>
-        </SelectContent>
-      </Select>
-    </div>
-
-    {/* Save Button */}
-    <div className="flex justify-end pt-4">
-      <Button
-        className="bg-red-600 hover:bg-red-700 text-white px-6"
-        onClick={handleSubmit}
-        disabled={loading}
-      >
-        Save Address
-      </Button>
-    </div>
-  </div>
-</DialogContent>
+              <DialogFooter>
+                <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)}>
+                  Cancel
+                </Button>
+                <Button type="button" className="bg-brand-600 px-6 text-white hover:bg-brand-700" onClick={handleSubmit} disabled={loading}>
+                  {editingAddress ? 'Update address' : 'Save address'}
+                </Button>
+              </DialogFooter>
+            </DialogContent>
 
 
             {/* <DialogContent className="max-w-md">

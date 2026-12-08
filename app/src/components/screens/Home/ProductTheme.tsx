@@ -51,7 +51,7 @@ export function ProductThemes({ themes, className }: ProductThemesProps) {
                 {features.map((f, idx) => (
                   <span
                     key={idx}
-                    className="rounded-md bg-red-50 px-3 py-1 text-xs font-medium text-red-600"
+                    className="rounded-md bg-brand-50 px-3 py-1 text-xs font-medium text-brand-600"
                   >
                     {f}
                   </span>
@@ -61,7 +61,7 @@ export function ProductThemes({ themes, className }: ProductThemesProps) {
               {/* Button */}
               <a
                 href={link}
-               className="mt-6 inline-flex items-center justify-center gap-2 rounded-lg bg-white px-4 py-2 text-black font-semibold shadow hover:bg-red-600 hover:text-white transition"
+               className="mt-6 inline-flex items-center justify-center gap-2 rounded-lg bg-white px-4 py-2 text-black font-semibold shadow hover:bg-brand-600 hover:text-white transition"
 
               >
                 <Eye className="h-4 w-4" />
@@ -76,7 +76,7 @@ export function ProductThemes({ themes, className }: ProductThemesProps) {
       <div className="mt-10 flex justify-center">
         <a
           href="#"
-          className="inline-flex items-center gap-2 rounded-lg bg-red-600 px-6 py-3 font-semibold text-white shadow hover:bg-red-700 transition"
+          className="inline-flex items-center gap-2 rounded-lg bg-brand-600 px-6 py-3 font-semibold text-white shadow hover:bg-brand-700 transition"
         >
           View Product Themes&nbsp;<ArrowRight />
         </a>

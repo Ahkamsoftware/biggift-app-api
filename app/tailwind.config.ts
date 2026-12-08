@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss";
+import colors from "tailwindcss/colors";
 
 export default {
 	darkMode: ["class"],
@@ -19,6 +20,57 @@ export default {
 		},
 		extend: {
 			colors: {
+				// Brand red — taken from the logo (#DA251C)
+				brand: {
+					50: '#FEF3F2',
+					100: '#FDE4E2',
+					600: '#DA251C',
+					700: '#B51E17',
+					DEFAULT: '#DA251C'
+				},
+				// Single neutral scale: use gray-* only (no slate-* / neutral-*)
+				gray: colors.gray,
+				// Light blue-grey surface used for chips / inputs / panels
+				surface: {
+					DEFAULT: '#ECF2F9',
+					light: '#F4F8FB'
+				},
+				success: {
+					50: '#F0FDF4',
+					100: '#DCFCE7',
+					200: '#BBF7D0',
+					600: '#16A34A',
+					700: '#15803D',
+					800: '#166534',
+					DEFAULT: '#16A34A',
+					dark: '#15803D',
+					light: '#DCFCE7',
+					foreground: '#FFFFFF'
+				},
+				warning: {
+					50: '#FEFCE8',
+					100: '#FEF9C3',
+					200: '#FEF08A',
+					600: '#CA8A04',
+					700: '#A16207',
+					800: '#854D0E',
+					DEFAULT: '#CA8A04',
+					dark: '#854D0E',
+					light: '#FEF9C3',
+					foreground: '#FFFFFF'
+				},
+				info: {
+					50: '#EFF6FF',
+					100: '#DBEAFE',
+					200: '#BFDBFE',
+					600: '#2563EB',
+					700: '#1D4ED8',
+					800: '#1E40AF',
+					DEFAULT: '#2563EB',
+					dark: '#1E40AF',
+					light: '#DBEAFE',
+					foreground: '#FFFFFF'
+				},
 				border: 'hsl(var(--border))',
 				input: 'hsl(var(--input))',
 				ring: 'hsl(var(--ring))',
@@ -36,8 +88,9 @@ export default {
 					DEFAULT: 'hsl(var(--secondary))',
 					foreground: 'hsl(var(--secondary-foreground))'
 				},
+				// Error / invalid / delete red — keep separate from brand red
 				destructive: {
-					DEFAULT: 'hsl(var(--destructive))',
+					DEFAULT: 'hsl(var(--destructive) / <alpha-value>)',
 					foreground: 'hsl(var(--destructive-foreground))'
 				},
 				muted: {

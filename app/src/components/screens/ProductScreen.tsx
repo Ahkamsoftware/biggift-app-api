@@ -17,7 +17,7 @@
 //             <FaArrowLeft />
 //             Back to Home
 //           </button>
-//           <div className="flex items-center gap-2 text-red-500">
+//           <div className="flex items-center gap-2 text-brand-600">
 //             <FaBox />
 //             <span className="font-semibold">Products</span>
 //           </div>
@@ -35,13 +35,13 @@
 //             {selectedCategory && (
 //               <>
 //                 <span>/</span>
-//                 <span className="text-red-500 font-semibold">{selectedCategory}</span>
+//                 <span className="text-brand-600 font-semibold">{selectedCategory}</span>
 //               </>
 //             )}
 //             {selectedSubCategory && (
 //               <>
 //                 <span>/</span>
-//                 <span className="text-red-500 font-semibold">{selectedSubCategory}</span>
+//                 <span className="text-brand-600 font-semibold">{selectedSubCategory}</span>
 //               </>
 //             )}
 //           </div>
@@ -53,13 +53,13 @@
 //           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 //             <div>
 //               <p className="text-gray-600 font-medium">Category:</p>
-//               <p className="text-lg text-red-500 font-semibold">
+//               <p className="text-lg text-brand-600 font-semibold">
 //                 {selectedCategory || 'None selected'}
 //               </p>
 //             </div>
 //             <div>
 //               <p className="text-gray-600 font-medium">Sub Category:</p>
-//               <p className="text-lg text-red-500 font-semibold">
+//               <p className="text-lg text-brand-600 font-semibold">
 //                 {selectedSubCategory || 'None selected'}
 //               </p>
 //             </div>
@@ -81,8 +81,8 @@
 //                   Premium quality {(selectedSubCategory || selectedCategory || 'product').toLowerCase()}
 //                 </p>
 //                 <div className="flex items-center justify-between">
-//                   <span className="text-lg font-bold text-red-500">₹{(idx + 1) * 299}</span>
-//                   <button className="bg-red-500 text-white px-3 py-1 rounded text-sm hover:bg-red-600">
+//                   <span className="text-lg font-bold text-brand-600">₹{(idx + 1) * 299}</span>
+//                   <button className="bg-brand-600 text-white px-3 py-1 rounded text-sm hover:bg-brand-600">
 //                     Add to Cart
 //                   </button>
 //                 </div>

@@ -27,7 +27,7 @@ export const ContentTabs: React.FC<ContentTabsProps> = ({
           onClick={() => onTabChange(tab.id)}
           className={`flex-1 px-6 py-2.5 text-sm font-semibold transition-all rounded-md ${
             activeTab === tab.id
-              ? 'bg-red-600 text-white shadow-sm'
+              ? 'bg-brand-600 text-white shadow-sm'
               : 'bg-transparent text-gray-700 hover:text-gray-900'
           }`}
         >

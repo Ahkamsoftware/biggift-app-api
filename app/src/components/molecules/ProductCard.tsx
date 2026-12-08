@@ -59,7 +59,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
         <button 
           onClick={handleToggleFavorite}
           className={`absolute top-3 left-3 p-1.5 rounded-full transition-colors shadow-sm ${
-            isFavorited ? 'bg-red-500 hover:bg-red-600' : 'bg-red-200 hover:bg-red-300'
+            isFavorited ? 'bg-brand-600 hover:bg-brand-600' : 'bg-brand-100 hover:bg-brand-600'
           }`}
         >
           <Heart className={`w-4 h-4 ${isFavorited ? 'text-white fill-white' : 'text-gray-700'}`} />
@@ -79,13 +79,13 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
           <button
             onClick={handleAddToCart}
             disabled={!product.stock}
-            className="flex-1 bg-red-500 hover:bg-red-600 disabled:bg-gray-300 text-white text-xs font-bold py-2 px-3 rounded transition-colors"
+            className="flex-1 bg-brand-600 hover:bg-brand-600 disabled:bg-gray-300 text-white text-xs font-bold py-2 px-3 rounded transition-colors"
           >
             Add to Cart
           </button>
           <button
             onClick={handleCustomize}
-            className="flex-1 border border-red-500 text-red-500 hover:bg-red-50 text-xs font-bold py-2 px-3 rounded transition-colors"
+            className="flex-1 border border-brand-600 text-brand-600 hover:bg-brand-50 text-xs font-bold py-2 px-3 rounded transition-colors"
           >
             Customize
           </button>

@@ -25,11 +25,11 @@ const JourneyTimeline: React.FC<JourneyTimelineProps> = ({ journey }) => {
         </div>
 
         {/* Timeline */}
-        <div className="relative border-l-2 border-dashed border-gray-300">
+        <div className="relative ml-6 border-l-2 border-dashed border-gray-300">
           {journey.map((item, index) => (
             <div key={index} className="mb-12 ml-8">
               {/* Year Badge */}
-              <div className="absolute -left-6 flex items-center justify-center w-12 h-12 bg-red-600 text-white font-bold rounded-full shadow-md">
+              <div className="absolute -left-6 flex items-center justify-center w-12 h-12 bg-brand-600 text-white font-bold rounded-full shadow-md">
                 {item.year}
               </div>
 

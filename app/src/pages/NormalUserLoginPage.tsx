@@ -56,7 +56,7 @@ export function NormalUserLoginPage() {
       <section className="py-8">
         <div className="container mx-auto px-4">
           <div className="flex justify-center">
-            <div className="w-full max-w-md bg-white rounded-2xl shadow-lg border border-border p-8">
+            <div className="w-full max-w-md bg-white rounded-2xl shadow-lg border border-border p-5 sm:p-8">
               {/* Pass tab state & setter */}
               <AuthTabs activeTab={activeTab} onTabChange={setActiveTab} />
             </div>

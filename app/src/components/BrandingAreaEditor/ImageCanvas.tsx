@@ -45,10 +45,10 @@ export const ImageCanvas: React.FC<ImageCanvasProps> = ({ imageUrl, onScaleChang
   );
 
   return (
-    <div className="relative flex flex-col items-center bg-slate-50 border border-slate-200 rounded-lg p-4 w-full">
+    <div className="relative flex flex-col items-center bg-gray-50 border border-gray-200 rounded-lg p-4 w-full">
       <div ref={containerRef} className="relative max-w-full overflow-hidden select-none">
         {imgError ? (
-          <div className="flex flex-col items-center justify-center h-[300px] text-slate-400">
+          <div className="flex flex-col items-center justify-center h-[300px] text-gray-400">
             <span>Failed to load reference image.</span>
           </div>
         ) : (
@@ -66,7 +66,7 @@ export const ImageCanvas: React.FC<ImageCanvasProps> = ({ imageUrl, onScaleChang
                 {/* Visual target rectangle */}
                 <div
                   ref={targetRef}
-                  className="absolute border-2 border-dashed border-red-500 bg-red-500/12 shadow-[0_0_0_2px_white,0_0_0_4px_#ef4444] transition-shadow cursor-move"
+                  className="absolute border-2 border-dashed border-brand-600 bg-brand-600/12 shadow-[0_0_0_2px_white,0_0_0_4px_#ef4444] transition-shadow cursor-move"
                   style={{
                     left: `${visualStyle.left}px`,
                     top: `${visualStyle.top}px`,
@@ -120,9 +120,9 @@ export const ImageCanvas: React.FC<ImageCanvasProps> = ({ imageUrl, onScaleChang
 
       {/* Live Info Panel */}
       {scaling.dimensions.naturalWidth > 0 && (
-        <div className="flex gap-6 mt-4 py-2 px-4 bg-slate-100 rounded text-xs text-slate-700 font-mono w-full justify-center">
+        <div className="flex gap-6 mt-4 py-2 px-4 bg-gray-100 rounded text-xs text-gray-700 font-mono w-full justify-center">
           <div>Position: X: {dbX || 0} | Y: {dbY || 0}</div>
-          <div className="border-l border-slate-300"></div>
+          <div className="border-l border-gray-300"></div>
           <div>Size: W: {dbWidth || 0} | H: {dbHeight || 0}</div>
         </div>
       )}

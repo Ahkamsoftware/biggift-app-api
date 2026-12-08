@@ -39,7 +39,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                   BIGGIFT Admin
                 </div>
                 <div
-                  className="hidden sm:block !text-[15px] md:text-sm text-muted-foreground"
+                  className="hidden sm:block !text-sm md:text-sm text-muted-foreground"
                   style={{ marginLeft: "0px" }}
                 >
                   Platform Management
@@ -140,7 +140,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
 
           {/* Main Content */}
           <main className="flex-1 min-w-0">
-            <div className="container mx-auto px-3 sm:px-4 md:px-4 py-4 md:py-6 bg-[#F8F9FA]">
+            <div className="container mx-auto px-3 sm:px-4 md:px-4 py-4 md:py-6 bg-gray-50">
               {children}
             </div>
           </main>

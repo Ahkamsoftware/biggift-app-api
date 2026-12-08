@@ -248,7 +248,7 @@ const ProfileSettingsPage: React.FC = () => {
 
         {loading && !isEditing ? (
           <div className="flex justify-center py-12">
-            <Loader2 className="w-8 h-8 animate-spin text-red-600" />
+            <Loader2 className="w-8 h-8 animate-spin text-brand-600" />
           </div>
         ) : (
           <>
@@ -334,8 +334,7 @@ const ProfileSettingsPage: React.FC = () => {
                           setProfileData({ ...profileData, firstName: e.target.value })
                         }
                         disabled={!isEditing}
-                        className="bg-[#ECF2F9] border-gray-200"
-                        style={{ backgroundColor: '#ECF2F9' }}
+                        className="bg-surface border-gray-200"
                       />
                     </div>
                     <div>
@@ -348,8 +347,7 @@ const ProfileSettingsPage: React.FC = () => {
                           setProfileData({ ...profileData, lastName: e.target.value })
                         }
                         disabled={!isEditing}
-                        className="bg-[#ECF2F9] border-gray-200"
-                        style={{ backgroundColor: '#ECF2F9' }}
+                        className="bg-surface border-gray-200"
                       />
                     </div>
                   </div>
@@ -364,8 +362,7 @@ const ProfileSettingsPage: React.FC = () => {
                         type="email"
                         value={profileData.email}
                         disabled={true}
-                        className="bg-[#ECF2F9] border-gray-200 opacity-70"
-                        style={{ backgroundColor: '#ECF2F9' }}
+                        className="bg-surface border-gray-200 opacity-70"
                       />
                     </div>
                     <div>
@@ -378,8 +375,7 @@ const ProfileSettingsPage: React.FC = () => {
                           setProfileData({ ...profileData, phone: e.target.value })
                         }
                         disabled={!isEditing}
-                        className="bg-[#ECF2F9] border-gray-200"
-                        style={{ backgroundColor: '#ECF2F9' }}
+                        className="bg-surface border-gray-200"
                       />
                     </div>
                   </div>
@@ -392,8 +388,7 @@ const ProfileSettingsPage: React.FC = () => {
                       onChange={(e) => setProfileData({ ...profileData, bio: e.target.value })}
                       disabled={!isEditing}
                       rows={3}
-                      className="bg-[#ECF2F9] border-gray-200"
-                      style={{ backgroundColor: '#ECF2F9' }}
+                      className="bg-surface border-gray-200"
                     />
                   </div>
 
@@ -410,7 +405,7 @@ const ProfileSettingsPage: React.FC = () => {
                         }
                         disabled={!isEditing}
                       >
-                        <SelectTrigger className="bg-[#ECF2F9] border-gray-200" style={{ backgroundColor: '#ECF2F9' }}>
+                        <SelectTrigger className="bg-surface border-gray-200">
                           <SelectValue placeholder="Select Location" />
                         </SelectTrigger>
                         <SelectContent>
@@ -433,7 +428,7 @@ const ProfileSettingsPage: React.FC = () => {
                         }
                         disabled={!isEditing}
                       >
-                        <SelectTrigger className="bg-[#ECF2F9] border-gray-200" style={{ backgroundColor: '#ECF2F9' }}>
+                        <SelectTrigger className="bg-surface border-gray-200">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -450,7 +445,7 @@ const ProfileSettingsPage: React.FC = () => {
                   {/* Save Button */}
                   {isEditing && (
                     <Button
-                      className="bg-red-600 hover:bg-red-700 text-white gap-2"
+                      className="bg-brand-600 hover:bg-brand-700 text-white gap-2"
                       onClick={handleSaveProfile}
                       disabled={loading}
                     >
@@ -480,8 +475,7 @@ const ProfileSettingsPage: React.FC = () => {
                       onChange={(e) =>
                         setPasswordData({ ...passwordData, currentPassword: e.target.value })
                       }
-                      className="bg-[#ECF2F9] border-gray-200"
-                      style={{ backgroundColor: '#ECF2F9' }}
+                      className="bg-surface border-gray-200"
                     />
                   </div>
 
@@ -498,8 +492,7 @@ const ProfileSettingsPage: React.FC = () => {
                         onChange={(e) =>
                           setPasswordData({ ...passwordData, newPassword: e.target.value })
                         }
-                        className="bg-[#ECF2F9] border-gray-200"
-                        style={{ backgroundColor: '#ECF2F9' }}
+                        className="bg-surface border-gray-200"
                       />
                     </div>
                     <div>
@@ -513,8 +506,7 @@ const ProfileSettingsPage: React.FC = () => {
                         onChange={(e) =>
                           setPasswordData({ ...passwordData, confirmPassword: e.target.value })
                         }
-                        className="bg-[#ECF2F9] border-gray-200"
-                        style={{ backgroundColor: '#ECF2F9' }}
+                        className="bg-surface border-gray-200"
                       />
                     </div>
                   </div>
@@ -534,7 +526,7 @@ const ProfileSettingsPage: React.FC = () => {
 
                   {/* Update Button */}
                   <Button
-                    className="bg-red-600 hover:bg-red-700 text-white gap-2"
+                    className="bg-brand-600 hover:bg-brand-700 text-white gap-2"
                     onClick={handleUpdatePassword}
                     disabled={loading}
                   >

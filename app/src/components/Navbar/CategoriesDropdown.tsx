@@ -1,6 +1,7 @@
 import React from 'react'
+import LiquidGlass from '@/components/ui/LiquidGlass'
 import { useSelector } from 'react-redux'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { FaTshirt } from 'react-icons/fa'
 import { RootState } from '../../lib/store'
 import { useMenu } from '../../contexts/MenuContext'
@@ -12,10 +13,16 @@ const CategoriesDropdown: React.FC = () => {
     showCategoryDropdown, 
     activeCategory, 
     setActiveCategory,
-    selectedCategory,
-    selectedSubCategory,
     closeAll
   } = useMenu()
+
+  // The current selection comes from the URL (/products?category=…&subCategory=…),
+  // so the item you picked stays highlighted after the menu closes and on refresh.
+  const location = useLocation()
+  const params = new URLSearchParams(location.search)
+  const onProducts = location.pathname.startsWith('/products')
+  const selectedCategory = onProducts ? params.get('category') : null
+  const selectedSubCategory = onProducts ? params.get('subCategory') : null
 
   const { 
     publicCategories = [], 
@@ -42,23 +49,25 @@ const CategoriesDropdown: React.FC = () => {
     closeAll()
   }
 
-  const activeCategoryObj = publicCategories.find((c: Category) => c.name === activeCategory)
+  // Until you hover another category, show the subcategories of the one you're viewing
+  const shownCategory = activeCategory ?? selectedCategory
+  const activeCategoryObj = publicCategories.find((c: Category) => c.name === shownCategory)
 
   return (
-    <div className="absolute top-full left-0 mt-2 z-50">
-      <div className="flex bg-white shadow-xl rounded-lg border border-gray-200 overflow-hidden">
+    <div className="absolute top-full left-0 mt-3 z-50">
+      <LiquidGlass variant="prominent" borderRadius={16} className="flex overflow-hidden">
         {/* Categories Panel */}
-        <div className="w-72 bg-gray-50 border-r border-gray-200">
-          <div className="p-4 bg-gray-100 border-b border-gray-200">
+        <div className="w-72 bg-white/30 border-r border-white/60">
+          <div className="p-4 bg-white/40 border-b border-white/60">
             <h3 className="font-bold text-gray-800 flex items-center gap-2">
-              <FaTshirt className="text-red-500" />
+              <FaTshirt className="text-brand-600" />
               All Categories
             </h3>
           </div>
           <div className="max-h-96 overflow-y-auto">
             {loading ? (
               <div className="p-8 text-center">
-                <div className="w-8 h-8 border-4 border-gray-200 border-t-red-500 rounded-full animate-spin mx-auto mb-3"></div>
+                <div className="w-8 h-8 border-4 border-gray-200 border-t-brand-600 rounded-full animate-spin mx-auto mb-3"></div>
                 <p className="text-gray-600 text-sm">Loading Categories...</p>
               </div>
             ) : (
@@ -77,8 +86,8 @@ const CategoriesDropdown: React.FC = () => {
                         }
                         className={`w-full text-left px-4 py-3 rounded-md mb-1 font-medium transition-colors ${
                           activeCategory === category.name || selectedCategory === category.name
-                            ? 'bg-red-600 text-white'
-                            : 'text-gray-700 hover:bg-red-600 hover:text-white'
+                            ? 'bg-brand-600 text-white'
+                            : 'text-gray-700 hover:bg-brand-600 hover:text-white'
                         }`}
                       >
                         <div className="flex items-center justify-between">
@@ -104,8 +113,8 @@ const CategoriesDropdown: React.FC = () => {
 
         {/* Subcategories Panel */}
         {activeCategoryObj && activeCategoryObj.subcategories && activeCategoryObj.subcategories.length > 0 && (
-          <div className="w-64 bg-white">
-            <div className="p-4 bg-red-50 border-b border-gray-200">
+          <div className="w-64 bg-white/40">
+            <div className="p-4 bg-brand-50/60 border-b border-white/60">
               <h4 className="font-bold text-gray-800">{activeCategoryObj.name}</h4>
               <p className="text-gray-600 text-sm mt-1">Choose from our collection</p>
             </div>
@@ -116,8 +125,8 @@ const CategoriesDropdown: React.FC = () => {
                   onClick={() => handleSubCategoryNavigate(activeCategoryObj.name, subCategory.name)}
                   className={`w-full text-left px-4 py-3 rounded-md mb-1 font-medium transition-colors ${
                     selectedSubCategory === subCategory.name && selectedCategory === activeCategoryObj.name
-                      ? 'bg-red-600 text-white'
-                      : 'text-gray-700 hover:bg-red-600 hover:text-white'
+                      ? 'bg-brand-600 text-white'
+                      : 'text-gray-700 hover:bg-brand-600 hover:text-white'
                   }`}
                 >
                   {subCategory.name}
@@ -126,7 +135,7 @@ const CategoriesDropdown: React.FC = () => {
             </div>
           </div>
         )}
-      </div>
+      </LiquidGlass>
     </div>
   )
 }

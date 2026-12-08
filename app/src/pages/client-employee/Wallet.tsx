@@ -25,8 +25,8 @@ const ClientEmployeeWallet = () => {
       points: '1,000',
       status: 'Pending',
       date: '2 days ago',
-      color: 'bg-yellow-100 text-yellow-700',
-      borderColor: 'border-yellow-400'
+      color: 'bg-warning-100 text-warning-700',
+      borderColor: 'border-warning-600'
     },
     {
       id: 2,
@@ -34,7 +34,7 @@ const ClientEmployeeWallet = () => {
       status: 'Added',
       date: '1 week ago',
       color: 'bg-green-100 text-green-700',
-      borderColor: 'border-green-400'
+      borderColor: 'border-success-600'
     }
   ];
 
@@ -52,15 +52,14 @@ const ClientEmployeeWallet = () => {
           </div>
           <div className="flex items-center gap-4 flex-1 justify-end">
             <div className="relative max-w-md w-full hidden md:block">
-              <input
+              <Input
                 type="text"
-                placeholder="Search Products"
-                className="w-full pl-10 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                placeholder="Search Products" className="pl-10 pr-4 bg-gray-50 rounded-lg"
               />
               <Search className="w-4 h-4 absolute left-3 top-2.5 text-gray-400" />
             </div>
             <div className="flex items-center gap-3 pl-4 border-l border-gray-200">
-              <div className="w-10 h-10 bg-red-600 rounded-full flex items-center justify-center text-white font-semibold shadow-sm">
+              <div className="w-10 h-10 bg-brand-600 rounded-full flex items-center justify-center text-white font-semibold shadow-sm">
                 J
               </div>
               <div className="hidden lg:block text-sm">
@@ -93,7 +92,7 @@ const ClientEmployeeWallet = () => {
             <h2 className="text-lg font-bold text-gray-900">Current Balance</h2>
 
             {/* Wallet Card */}
-            <Card className="bg-red-600 text-white p-6 rounded-2xl shadow-lg border-none overflow-hidden relative">
+            <Card className="bg-brand-600 text-white p-6 rounded-2xl shadow-lg border-none overflow-hidden relative">
               <div className="flex justify-between items-start mb-6">
                 <div className="flex items-center gap-3">
                   <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center">
@@ -135,7 +134,7 @@ const ClientEmployeeWallet = () => {
                   { id: 3, text: "Vouchers will be added to your wallet upon." }
                 ].map((step) => (
                   <div key={step.id} className="flex gap-4">
-                    <div className="w-8 h-8 rounded-full bg-red-600 text-white flex items-center justify-center font-bold text-sm shrink-0 shadow-sm border-2 border-white">
+                    <div className="w-8 h-8 rounded-full bg-brand-600 text-white flex items-center justify-center font-bold text-sm shrink-0 shadow-sm border-2 border-white">
                       {step.id}
                     </div>
                     <p className="text-sm text-gray-600 leading-relaxed pt-1">
@@ -184,7 +183,7 @@ const ClientEmployeeWallet = () => {
                         key={option.value}
                         onClick={() => setTopUpAmount(option.value)}
                         className={`py-2 px-3 rounded-lg text-sm font-medium transition-all border ${topUpAmount === option.value
-                            ? 'bg-red-50 border-red-200 text-red-700 ring-1 ring-red-200'
+                            ? 'bg-brand-50 border-brand-100 text-brand-700 ring-1 ring-brand-100'
                             : 'bg-white border-gray-200 text-gray-600 hover:border-gray-300 hover:bg-gray-50'
                           }`}
                       >
@@ -205,7 +204,7 @@ const ClientEmployeeWallet = () => {
                   />
                 </div>
 
-                <Button className="w-full bg-red-600 hover:bg-red-700 text-white font-bold h-12 text-base rounded-xl shadow-md transition-all hover:shadow-lg">
+                <Button className="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold h-12 text-base rounded-xl shadow-md transition-all hover:shadow-lg">
                   Pay Now
                 </Button>
               </div>
@@ -242,7 +241,7 @@ const ClientEmployeeWallet = () => {
       <Footer />
 
       {/* Contact Trigger (Visual only based on image) */}
-      <div className="fixed left-0 top-1/2 -translate-y-1/2 bg-red-600 text-white py-3 px-1 rounded-r-md writing-mode-vertical text-xs font-bold cursor-pointer hover:bg-red-700 transition-colors shadow-lg z-40 hidden md:block" style={{ writingMode: 'vertical-rl' }}>
+      <div className="fixed left-0 top-1/2 -translate-y-1/2 bg-brand-600 text-white py-3 px-1 rounded-r-md writing-mode-vertical text-xs font-bold cursor-pointer hover:bg-brand-700 transition-colors shadow-lg z-40 hidden md:block" style={{ writingMode: 'vertical-rl' }}>
         Contact Us
       </div>
     </div>

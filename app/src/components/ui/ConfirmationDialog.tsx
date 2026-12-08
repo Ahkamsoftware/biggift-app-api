@@ -46,7 +46,7 @@ export function ConfirmationDialog({
               onConfirm();
               onClose();
             }}
-            className={isDestructive ? "bg-red-600 hover:bg-red-700 text-white" : ""}
+            className={isDestructive ? "bg-destructive hover:bg-destructive/90 text-white" : ""}
           >
             {confirmText}
           </AlertDialogAction>

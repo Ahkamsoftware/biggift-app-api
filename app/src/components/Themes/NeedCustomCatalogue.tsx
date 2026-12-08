@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 
 const NeedCustomCatalogue: React.FC = () => {
   return (
-    <section className="bg-[#FFE6E6] py-16 px-4">
+    <section className="bg-brand-100 py-16 px-4">
       <div className="container mx-auto text-center">
         <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
           Need a Custom Catalogue?
@@ -22,7 +22,7 @@ const NeedCustomCatalogue: React.FC = () => {
           </Link>
           <Link
             to="/about-us"
-            className="border-2 border-[#4B5568] px-8 py-3 rounded-lg font-semibold hover:bg-primary hover:text-white transition-all duration-300"
+            className="border-2 border-gray-600 px-8 py-3 rounded-lg font-semibold hover:bg-primary hover:text-white transition-all duration-300"
           >
             Contact Sales Team
           </Link>

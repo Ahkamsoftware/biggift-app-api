@@ -10,9 +10,9 @@ interface OrderCardProps {
 }
 
 const statusColors: Record<Order['status'], string> = {
-  Delivered: 'bg-green-500',
-  'Out for Delivery': 'bg-blue-500',
-  Processing: 'bg-yellow-500',
+  Delivered: 'bg-success-600',
+  'Out for Delivery': 'bg-info-600',
+  Processing: 'bg-warning-600',
 };
 
 const OrderCard: React.FC<OrderCardProps> = ({ order, onReorder }) => {

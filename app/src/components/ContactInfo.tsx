@@ -59,11 +59,11 @@ const ContactInfo = () => {
       </div>
 
       {/* Emergency Contact */}
-      <div className="bg-red-50 border border-red-200 p-4 md:p-6 rounded-lg">
-        <h3 className="text-base md:text-lg font-semibold text-red-800 mb-2">
+      <div className="bg-brand-50 border border-brand-100 p-4 md:p-6 rounded-lg">
+        <h3 className="text-base md:text-lg font-semibold text-brand-700 mb-2">
           Urgent Orders?
         </h3>
-        <p className="text-red-700 text-sm md:text-base">
+        <p className="text-brand-700 text-sm md:text-base">
           For urgent or same-day orders, please call our priority line at{" "}
           <span className="font-semibold break-words">+1 (555) 911-GIFT</span> or email{" "}
           <span className="font-semibold break-words">rajanppit@gmail.com</span>

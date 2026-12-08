@@ -169,7 +169,7 @@ const RoleManagementPage: React.FC = () => {
 
   const stats = [
     { title: 'Total Roles', count: roles.length, icon: Shield, bgColor: 'bg-blue-50', iconColor: 'text-blue-600' },
-    { title: `Users in ${activeRoleTab}`, count: totalUsersCount, icon: Users, bgColor: 'bg-green-50', iconColor: 'text-green-600' },
+    { title: `Users in ${activeRoleTab}`, count: totalUsersCount, icon: Users, bgColor: 'bg-success-50', iconColor: 'text-success-600' },
     { title: 'Permissions', count: permissionMatrix ? permissionMatrix.modules.reduce((acc, mod) => acc + mod.permissions.length, 0) : 0, icon: Key, bgColor: 'bg-purple-50', iconColor: 'text-purple-600' },
   ];
 
@@ -306,7 +306,7 @@ const RoleManagementPage: React.FC = () => {
                       <Button
                         size="sm"
                         onClick={handleAddUser}
-                        className="bg-red-600 hover:bg-red-700 text-white"
+                        className="bg-brand-600 hover:bg-brand-700 text-white"
                       >
                         Add User
                       </Button>
@@ -381,7 +381,7 @@ const RoleManagementPage: React.FC = () => {
                       }}
                       className={
                         activeRoleTab === role.name
-                          ? 'bg-red-600 hover:bg-red-700 text-white flex-shrink-0'
+                          ? 'bg-brand-600 hover:bg-brand-700 text-white flex-shrink-0'
                           : 'bg-white hover:bg-gray-50 flex-shrink-0'
                       }
                     >
@@ -425,7 +425,7 @@ const RoleManagementPage: React.FC = () => {
                         <Badge variant="outline">{user.role}</Badge>
                       </TableCell>
                       <TableCell>
-                        <Badge className="bg-green-100 text-green-700 border-0">
+                        <Badge className="bg-success-100 text-success-700 border-0">
                           {user.status}
                         </Badge>
                       </TableCell>

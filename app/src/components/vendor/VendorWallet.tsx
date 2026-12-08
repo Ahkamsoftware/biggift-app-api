@@ -34,6 +34,7 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
+import Dropdown from '@/components/atoms/Dropdown';
 
 interface SelectedBulkEmployee {
   id: number;
@@ -299,7 +300,7 @@ export default function VendorWallet() {
             onClick={() => setActiveSubTab('overview')}
             className={`px-4 py-2 text-xs font-semibold rounded-md transition-all ${
               activeSubTab === 'overview' 
-                ? 'bg-white shadow text-red-700' 
+                ? 'bg-white shadow text-brand-700' 
                 : 'text-gray-600 hover:text-gray-900'
             }`}
           >
@@ -310,7 +311,7 @@ export default function VendorWallet() {
             onClick={() => setActiveSubTab('distribute')}
             className={`px-4 py-2 text-xs font-semibold rounded-md transition-all ${
               activeSubTab === 'distribute' 
-                ? 'bg-white shadow text-red-700' 
+                ? 'bg-white shadow text-brand-700' 
                 : 'text-gray-600 hover:text-gray-900'
             }`}
           >
@@ -321,7 +322,7 @@ export default function VendorWallet() {
             onClick={() => setActiveSubTab('history')}
             className={`px-4 py-2 text-xs font-semibold rounded-md transition-all ${
               activeSubTab === 'history' 
-                ? 'bg-white shadow text-red-700' 
+                ? 'bg-white shadow text-brand-700' 
                 : 'text-gray-600 hover:text-gray-900'
             }`}
           >
@@ -337,11 +338,11 @@ export default function VendorWallet() {
           {/* Metrics Grid */}
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
             {/* Balance Card */}
-            <Card className="bg-gradient-to-br from-rose-500 via-red-600 to-red-700 border-none text-white shadow-lg overflow-hidden relative">
+            <Card className="bg-gradient-to-br from-rose-500 via-brand-600 to-brand-700 border-none text-white shadow-lg overflow-hidden relative">
               <CardContent className="p-6 relative z-10 flex flex-col justify-between h-full min-h-[140px]">
                 <div>
                   <p className="text-rose-100 text-xs font-medium uppercase tracking-wider">Wallet Balance</p>
-                  <h3 className="text-3xl font-extrabold mt-1">
+                  <h3 className="text-3xl font-bold mt-1">
                     ₹ {balance ? parseFloat(balance.balance).toLocaleString() : '0.00'}
                   </h3>
                 </div>
@@ -408,10 +409,10 @@ export default function VendorWallet() {
 
           {/* Top-up Balance Form */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <Card className="md:col-span-2 border-red-100 shadow-sm">
-              <CardHeader className="border-b border-red-50/50 bg-red-50/30">
+            <Card className="md:col-span-2 border-brand-100 shadow-sm">
+              <CardHeader className="border-b border-brand-50/50 bg-brand-50/30">
                 <CardTitle className="text-lg font-bold text-gray-900 flex items-center gap-2">
-                  <Ticket className="h-5 w-5 text-red-600" />
+                  <Ticket className="h-5 w-5 text-brand-600" />
                   Top-up Wallet Balance
                 </CardTitle>
                 <CardDescription>
@@ -432,10 +433,10 @@ export default function VendorWallet() {
                           onChange={(e) => setTopUpAmount(e.target.value)}
                           required
                           min="1"
-                          className="pl-9 border-gray-200 focus-visible:ring-red-500 focus-visible:border-red-500"
+                          className="pl-9 border-gray-200 focus-visible:ring-brand-600 focus-visible:border-brand-600"
                         />
                       </div>
-                      <p className="text-[10px] text-gray-400">1 Point is valued at ₹1 INR.</p>
+                      <p className="text-xs text-gray-400">1 Point is valued at ₹1 INR.</p>
                     </div>
 
                     <div className="space-y-2">
@@ -445,7 +446,7 @@ export default function VendorWallet() {
                         placeholder="e.g. Month budget top-up"
                         value={topUpDescription}
                         onChange={(e) => setTopUpDescription(e.target.value)}
-                        className="border-gray-200 focus-visible:ring-red-500"
+                        className="border-gray-200 focus-visible:ring-brand-600"
                       />
                     </div>
                   </div>
@@ -453,7 +454,7 @@ export default function VendorWallet() {
                   <div className="pt-2 flex justify-end">
                     <Button 
                       type="submit" 
-                      className="bg-red-600 hover:bg-red-700 text-white font-medium px-6 h-11"
+                      className="bg-brand-600 hover:bg-brand-700 text-white font-medium px-6 h-11"
                       disabled={actionLoading}
                     >
                       {actionLoading ? 'Processing Top-up...' : 'Generate and Recharge'}
@@ -470,15 +471,15 @@ export default function VendorWallet() {
               </CardHeader>
               <CardContent className="space-y-4 text-sm text-gray-600">
                 <div className="flex gap-3">
-                  <CheckCircle2 className="h-5 w-5 text-green-600 flex-shrink-0 mt-0.5" />
+                  <CheckCircle2 className="h-5 w-5 text-success-600 flex-shrink-0 mt-0.5" />
                   <p>Wallet balance is used to allocate digital vouchers to your employee base.</p>
                 </div>
                 <div className="flex gap-3">
-                  <CheckCircle2 className="h-5 w-5 text-green-600 flex-shrink-0 mt-0.5" />
+                  <CheckCircle2 className="h-5 w-5 text-success-600 flex-shrink-0 mt-0.5" />
                   <p>When employees redeem items from the store, points are automatically deducted from the allocated circulation pool.</p>
                 </div>
                 <div className="flex gap-3">
-                  <CheckCircle2 className="h-5 w-5 text-green-600 flex-shrink-0 mt-0.5" />
+                  <CheckCircle2 className="h-5 w-5 text-success-600 flex-shrink-0 mt-0.5" />
                   <p>You can top-up points anytime, and they reflect instantly in your active balance.</p>
                 </div>
               </CardContent>
@@ -502,19 +503,16 @@ export default function VendorWallet() {
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div className="space-y-2">
                       <label className="text-sm font-semibold text-gray-700">Choose Employee</label>
-                      <select
+                      <Dropdown
                         value={selectedEmpId}
-                        onChange={(e) => setSelectedEmpId(e.target.value)}
+                        onChange={setSelectedEmpId}
+                        options={employees.map(emp => ({
+                          value: String(emp.id),
+                          label: `${emp.employee_profile?.full_name || emp.username} (${emp.employee_profile?.department || 'No Dept'})`,
+                        }))}
+                        placeholder="Select Employee"
                         required
-                        className="w-full h-10 px-3 py-2 bg-white border border-gray-200 rounded-md text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500"
-                      >
-                        <option value="">Select Employee</option>
-                        {employees.map(emp => (
-                          <option key={emp.id} value={emp.id}>
-                            {emp.employee_profile?.full_name || emp.username} ({emp.employee_profile?.department || 'No Dept'})
-                          </option>
-                        ))}
-                      </select>
+                      />
                     </div>
 
                     <div className="space-y-2">
@@ -526,7 +524,7 @@ export default function VendorWallet() {
                         onChange={(e) => setSingleAllocAmount(e.target.value)}
                         required
                         min="1"
-                        className="border-gray-200 focus-visible:ring-red-500"
+                        className="border-gray-200 focus-visible:ring-brand-600"
                       />
                     </div>
 
@@ -537,7 +535,7 @@ export default function VendorWallet() {
                         placeholder="e.g. Performance reward"
                         value={singleAllocDesc}
                         onChange={(e) => setSingleAllocDesc(e.target.value)}
-                        className="border-gray-200 focus-visible:ring-red-500"
+                        className="border-gray-200 focus-visible:ring-brand-600"
                       />
                     </div>
                   </div>
@@ -545,7 +543,7 @@ export default function VendorWallet() {
                   <div className="pt-2 flex justify-end">
                     <Button 
                       type="submit" 
-                      className="bg-red-600 hover:bg-red-700 text-white font-medium"
+                      className="bg-brand-600 hover:bg-brand-700 text-white font-medium"
                       disabled={actionLoading}
                     >
                       {actionLoading ? 'Allocating...' : 'Allocate Points'}
@@ -578,20 +576,18 @@ export default function VendorWallet() {
                   </div>
 
                   <div className="flex items-end gap-2 flex-wrap sm:flex-nowrap pt-2 sm:pt-0">
-                    <select
-                      onChange={(e) => {
-                        handleAddEmployeeToBulk(e.target.value);
-                        e.target.value = ''; // Reset selection
-                      }}
-                      className="h-9 px-3 py-1 bg-white border border-gray-200 rounded-md text-xs text-gray-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 w-44"
-                    >
-                      <option value="">+ Add Individual</option>
-                      {employees.map(emp => (
-                        <option key={emp.id} value={emp.id}>
-                          {emp.employee_profile?.full_name || emp.username}
-                        </option>
-                      ))}
-                    </select>
+                    {/* Action picker: value stays '' so it resets to the placeholder after each pick */}
+                    <Dropdown
+                      value=""
+                      onChange={handleAddEmployeeToBulk}
+                      options={employees.map(emp => ({
+                        value: String(emp.id),
+                        label: emp.employee_profile?.full_name || emp.username,
+                      }))}
+                      placeholder="+ Add Individual"
+                      size="sm"
+                      className="w-44"
+                    />
 
                     <Button
                       variant="outline"
@@ -640,7 +636,7 @@ export default function VendorWallet() {
                               <td className="px-4 py-3 text-center">
                                 <button
                                   onClick={() => handleRemoveFromBulk(item.id)}
-                                  className="p-1 text-red-600 hover:bg-red-50 rounded"
+                                  className="p-1 text-brand-600 hover:bg-brand-50 rounded"
                                 >
                                   <Trash2 className="h-4 w-4" />
                                 </button>
@@ -659,7 +655,7 @@ export default function VendorWallet() {
                         placeholder="e.g. Corporate anniversary reward points"
                         value={bulkDesc}
                         onChange={(e) => setBulkDesc(e.target.value)}
-                        className="border-gray-200 focus-visible:ring-red-500"
+                        className="border-gray-200 focus-visible:ring-brand-600"
                       />
                     </div>
                   </div>
@@ -670,8 +666,8 @@ export default function VendorWallet() {
 
           {/* Allocation Cart / Payment Summary Card */}
           <div className="space-y-6">
-            <Card className="border-red-100 shadow-md">
-              <CardHeader className="bg-red-50/30 border-b border-red-50">
+            <Card className="border-brand-100 shadow-md">
+              <CardHeader className="bg-brand-50/30 border-b border-brand-50">
                 <CardTitle className="text-lg font-bold text-gray-900">Distribution Summary</CardTitle>
               </CardHeader>
               <CardContent className="p-6 space-y-6">
@@ -695,18 +691,18 @@ export default function VendorWallet() {
                 <Button
                   onClick={handleBulkSubmit}
                   disabled={bulkList.length === 0 || actionLoading}
-                  className="w-full bg-red-600 hover:bg-red-700 text-white font-semibold h-11 disabled:bg-gray-300 disabled:cursor-not-allowed"
+                  className="w-full bg-brand-600 hover:bg-brand-700 text-white font-semibold h-11 disabled:bg-gray-300 disabled:cursor-not-allowed"
                 >
                   {actionLoading ? 'Allocating Points...' : `Proceed to Allocate (₹${totalBulkCost.toLocaleString()})`}
                 </Button>
 
-                <div className="space-y-3 bg-red-50/50 p-4 rounded-lg border border-red-50 text-xs text-gray-600">
+                <div className="space-y-3 bg-brand-50/50 p-4 rounded-lg border border-brand-50 text-xs text-gray-600">
                   <div className="flex gap-2">
-                    <AlertCircle className="h-4 w-4 text-red-600 flex-shrink-0" />
+                    <AlertCircle className="h-4 w-4 text-brand-600 flex-shrink-0" />
                     <span>Allocated voucher points are immediately added to target employee wallets.</span>
                   </div>
                   <div className="flex gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-green-600 flex-shrink-0" />
+                    <CheckCircle2 className="h-4 w-4 text-success-600 flex-shrink-0" />
                     <span>Employees can instantly redeem gifts on the storefront with their new balances.</span>
                   </div>
                 </div>
@@ -733,26 +729,28 @@ export default function VendorWallet() {
                   placeholder="Search ledger..."
                   value={txSearch}
                   onChange={(e) => setTxSearch(e.target.value)}
-                  className="pl-9 h-9 text-xs border-gray-200 focus-visible:ring-red-500 w-full sm:w-48"
+                  className="pl-9 h-9 text-xs border-gray-200 focus-visible:ring-brand-600 w-full sm:w-48"
                 />
               </div>
 
-              <select
+              <Dropdown
                 value={txTypeFilter}
-                onChange={(e) => setTxTypeFilter(e.target.value)}
-                className="h-9 px-3 py-1 bg-white border border-gray-200 rounded-md text-xs text-gray-700 focus:outline-none focus:ring-2 focus:ring-red-500"
-              >
-                <option value="all">All Types</option>
-                <option value="deposit">Deposits</option>
-                <option value="allocate">Allocations</option>
-                <option value="generate">Generations</option>
-              </select>
+                onChange={setTxTypeFilter}
+                options={[
+                  { value: 'all', label: 'All Types' },
+                  { value: 'deposit', label: 'Deposits' },
+                  { value: 'allocate', label: 'Allocations' },
+                  { value: 'generate', label: 'Generations' },
+                ]}
+                size="sm"
+                className="w-full sm:w-40"
+              />
             </div>
           </CardHeader>
           <CardContent className="p-0">
             {loading ? (
               <div className="py-12 text-center text-gray-500">
-                <RefreshCw className="h-8 w-8 text-red-600 animate-spin mx-auto mb-3" />
+                <RefreshCw className="h-8 w-8 text-brand-600 animate-spin mx-auto mb-3" />
                 <span>Syncing transactions history...</span>
               </div>
             ) : filteredTransactions.length === 0 ? (
@@ -788,10 +786,10 @@ export default function VendorWallet() {
                         <td className="px-6 py-4 whitespace-nowrap">
                           <Badge 
                             variant="outline" 
-                            className={`text-[10px] font-semibold border-none uppercase ${
+                            className={`text-xs font-semibold border-none uppercase ${
                               tx.transaction_type.toLowerCase() === 'generate' || tx.transaction_type.toLowerCase() === 'deposit'
-                                ? 'bg-green-50 text-green-700' 
-                                : 'bg-red-50 text-red-700'
+                                ? 'bg-success-50 text-success-700' 
+                                : 'bg-brand-50 text-brand-700'
                             }`}
                           >
                             {tx.transaction_type}
@@ -805,12 +803,12 @@ export default function VendorWallet() {
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
                           <Badge 
-                            className={`text-[10px] border-none ${
+                            className={`text-xs border-none ${
                               tx.status.toUpperCase() === 'SUCCESS' || tx.status.toUpperCase() === 'COMPLETED'
-                                ? 'bg-green-100 text-green-800' 
+                                ? 'bg-success-100 text-success-800' 
                                 : tx.status.toUpperCase() === 'PENDING'
-                                ? 'bg-yellow-100 text-yellow-800'
-                                : 'bg-red-100 text-red-800'
+                                ? 'bg-warning-100 text-warning-800'
+                                : 'bg-brand-100 text-brand-700'
                             }`}
                           >
                             {tx.status}

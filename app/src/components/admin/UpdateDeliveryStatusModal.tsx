@@ -46,11 +46,11 @@ export const UpdateDeliveryStatusModal: React.FC<UpdateDeliveryStatusModalProps>
   const getStatusColor = (status: string) => {
     switch (status.toLowerCase()) {
       case 'delivered':
-        return 'bg-[#DBFCE5] text-[#15803D]';
+        return 'bg-success-light text-success-dark';
       case 'shipped':
-        return 'bg-[#DBE3FF] text-[#0B54B4]';
+        return 'bg-info-light text-info';
       case 'processing':
-        return 'bg-[#FEF9C2] text-[#884B00]';
+        return 'bg-warning-light text-warning-dark';
       default:
         return 'bg-gray-100 text-gray-700';
     }
@@ -63,8 +63,8 @@ export const UpdateDeliveryStatusModal: React.FC<UpdateDeliveryStatusModalProps>
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-md">
-        <DialogHeader className="border-b pb-4">
+      <DialogContent layout="sections" className="max-w-md">
+        <DialogHeader className="border-b pb-4 shrink-0 pr-12 px-6 pt-6">
           <div className="flex items-center justify-between">
             <div>
               <DialogTitle className="text-lg font-bold text-gray-900">
@@ -76,7 +76,7 @@ export const UpdateDeliveryStatusModal: React.FC<UpdateDeliveryStatusModalProps>
             </div>
          
           </div>
-        </DialogHeader>
+        </DialogHeader><div data-dialog-body="" className="flex-1 min-h-0 overflow-y-auto px-6 py-5">
 
         <div className="space-y-4 py-4">
           {/* Order Information */}
@@ -151,7 +151,8 @@ export const UpdateDeliveryStatusModal: React.FC<UpdateDeliveryStatusModalProps>
         </div>
 
         {/* Footer Actions */}
-        <div className="flex gap-3 pt-4 border-t">
+        </div>
+<div className="flex gap-3 shrink-0 flex-wrap items-center justify-end px-6 py-4 border-t bg-gray-50/70">
           <Button
             variant="outline"
             className="flex-1 border-gray-300"
@@ -160,7 +161,7 @@ export const UpdateDeliveryStatusModal: React.FC<UpdateDeliveryStatusModalProps>
             Cancel
           </Button>
           <Button
-            className="flex-1 bg-red-600 hover:bg-red-700 text-white"
+            className="flex-1 bg-brand-600 hover:bg-brand-700 text-white"
             onClick={handleSubmit}
           >
             Send

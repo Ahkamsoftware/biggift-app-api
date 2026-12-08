@@ -25,15 +25,14 @@ const ClientEmployeeProfile = () => {
           </div>
           <div className="flex items-center gap-4 flex-1 justify-end">
             <div className="relative max-w-md w-full hidden md:block">
-              <input
+              <Input
                 type="text"
-                placeholder="Search Products"
-                className="w-full pl-10 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                placeholder="Search Products" className="pl-10 pr-4 bg-gray-50 rounded-lg"
               />
               <Search className="w-4 h-4 absolute left-3 top-2.5 text-gray-400" />
             </div>
             <div className="flex items-center gap-3 pl-4 border-l border-gray-200">
-              <div className="w-10 h-10 bg-red-600 rounded-full flex items-center justify-center text-white font-semibold shadow-sm">
+              <div className="w-10 h-10 bg-brand-600 rounded-full flex items-center justify-center text-white font-semibold shadow-sm">
                 J
               </div>
               <div className="hidden lg:block text-sm">
@@ -91,13 +90,13 @@ const ClientEmployeeProfile = () => {
           {/* Right Column: Profile Information */}
           <div className="lg:col-span-8">
             {/* Tabs */}
-            <div className="bg-red-50 p-1 rounded-xl flex mb-6">
+            <div className="bg-brand-50 p-1 rounded-xl flex mb-6">
               {tabs.map((tab) => (
                 <button
                   key={tab}
                   onClick={() => setActiveTab(tab)}
                   className={`flex-1 py-2.5 text-sm font-medium rounded-lg transition-all ${activeTab === tab
-                    ? 'bg-red-600 text-white shadow-sm'
+                    ? 'bg-brand-600 text-white shadow-sm'
                     : 'text-gray-600 hover:text-gray-900'
                     }`}
                 >
@@ -168,7 +167,7 @@ const ClientEmployeeProfile = () => {
                     qty: 2,
                     total: '2550',
                     status: 'Delivered',
-                    statusColor: 'bg-green-500 text-white',
+                    statusColor: 'bg-success-600 text-white',
                     items: 'Premium Welcome Kit',
                     image: 'https://images.unsplash.com/photo-1549465220-1a8b9238cd48?q=80&w=200&auto=format&fit=crop',
                     showReorder: true
@@ -179,7 +178,7 @@ const ClientEmployeeProfile = () => {
                     qty: 5,
                     total: '1250',
                     status: 'Out for Delivery',
-                    statusColor: 'bg-blue-500 text-white',
+                    statusColor: 'bg-info-600 text-white',
                     items: 'Branded Water Bottle',
                     image: 'https://images.unsplash.com/photo-1602143407151-7111542de6e8?q=80&w=200&auto=format&fit=crop',
                     showReorder: false
@@ -190,7 +189,7 @@ const ClientEmployeeProfile = () => {
                     qty: 1,
                     total: '3750',
                     status: 'Processing',
-                    statusColor: 'bg-yellow-500 text-white',
+                    statusColor: 'bg-warning-600 text-white',
                     items: 'Executive Desk Set',
                     image: 'https://images.unsplash.com/photo-1518458028785-8fbcd101ebb9?q=80&w=200&auto=format&fit=crop', // Replaced with a valid desk set like image
                     showReorder: false
@@ -261,16 +260,16 @@ const ClientEmployeeProfile = () => {
                     <Card key={item.id} className="p-4 border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
                       <div className="relative h-48 rounded-lg overflow-hidden mb-4 bg-gray-100">
                         <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
-                        <button className="absolute top-2 right-2 p-1.5 bg-white/80 hover:bg-white rounded-full text-gray-500 hover:text-red-500 transition-colors">
+                        <button className="absolute top-2 right-2 p-1.5 bg-white/80 hover:bg-white rounded-full text-gray-500 hover:text-brand-600 transition-colors">
                           <Trash2 className="w-4 h-4" />
                         </button>
                       </div>
 
                       <h3 className="font-bold text-gray-900 mb-1">{item.name}</h3>
-                      <p className="text-red-600 font-bold mb-4">₹ {item.price}</p>
+                      <p className="text-brand-600 font-bold mb-4">₹ {item.price}</p>
 
                       <div className="flex gap-3">
-                        <Button className="flex-1 bg-red-600 hover:bg-red-700 text-white">
+                        <Button className="flex-1 bg-brand-600 hover:bg-brand-700 text-white">
                           Add to Cart
                         </Button>
                         <Button variant="outline" className="px-3 border-gray-200">
@@ -310,7 +309,7 @@ const ClientEmployeeProfile = () => {
                     <Card key={addr.id} className="p-6 border border-gray-200 shadow-sm">
                       <div className="flex justify-between items-start mb-4">
                         <div className="flex gap-3">
-                          <span className="px-3 py-1 bg-red-600 text-white text-xs font-bold rounded">
+                          <span className="px-3 py-1 bg-brand-600 text-white text-xs font-bold rounded">
                             {addr.type}
                           </span>
                           {addr.isDefault && (
@@ -323,7 +322,7 @@ const ClientEmployeeProfile = () => {
                           <Button variant="outline" size="sm" className="h-8 w-8 p-0 border-gray-200">
                             <Pencil className="w-4 h-4 text-gray-700" />
                           </Button>
-                          <Button variant="outline" size="sm" className="h-8 w-8 p-0 border-gray-200 hover:text-red-600 hover:border-red-200">
+                          <Button variant="outline" size="sm" className="h-8 w-8 p-0 border-gray-200 hover:text-brand-600 hover:border-brand-100">
                             <Trash2 className="w-4 h-4" />
                           </Button>
                         </div>
@@ -349,7 +348,7 @@ const ClientEmployeeProfile = () => {
       <Footer />
 
       {/* Contact Trigger (Visual only based on image) */}
-      <div className="fixed left-0 top-1/2 -translate-y-1/2 bg-red-600 text-white py-3 px-1 rounded-r-md writing-mode-vertical text-xs font-bold cursor-pointer hover:bg-red-700 transition-colors shadow-lg z-40 hidden md:block" style={{ writingMode: 'vertical-rl' }}>
+      <div className="fixed left-0 top-1/2 -translate-y-1/2 bg-brand-600 text-white py-3 px-1 rounded-r-md writing-mode-vertical text-xs font-bold cursor-pointer hover:bg-brand-700 transition-colors shadow-lg z-40 hidden md:block" style={{ writingMode: 'vertical-rl' }}>
         Contact Us
       </div>
     </div>

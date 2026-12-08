@@ -212,14 +212,14 @@
 //                   Add New User
 //                 </Button>
 //               </DialogTrigger>
-//               <DialogContent className="sm:max-w-[425px]">
-//                 <DialogHeader>
+//               <DialogContent layout="sections" className="sm:max-w-[425px]">
+//                 <DialogHeader className="shrink-0 border-b pr-12 px-6 pt-6 pb-4">
 //                   <DialogTitle>Add New User</DialogTitle>
 //                   <DialogDescription>
 //                     Create a new user account. Fill in all the required
 //                     information.
 //                   </DialogDescription>
-//                 </DialogHeader>
+//                 </DialogHeader><div data-dialog-body="" className="flex-1 min-h-0 overflow-y-auto px-6 py-5">
 //                 <div className="grid gap-4 py-4">
 //                   <div className="grid grid-cols-4 items-center gap-4">
 //                     <Input className="col-span-4" placeholder="Full Name" />
@@ -247,7 +247,8 @@
 //                     <Input className="col-span-4" placeholder="Company Name" />
 //                   </div>
 //                 </div>
-//                 <DialogFooter>
+//                 </div>
+<DialogFooter className="shrink-0 flex flex-wrap items-center justify-end gap-3 px-8 py-4 border-t bg-gray-50/70">
 //                   <Button type="submit">Create User</Button>
 //                 </DialogFooter>
 //               </DialogContent>
@@ -255,13 +256,13 @@
 //           </div>
 //         </div>
 //         {/* Tab Headers */}
-//         <div className="flex w-fit  border-b bg-[#FFE9E9] rounded-sm border-gray-200">
+//         <div className="flex w-fit  border-b bg-brand-100 rounded-sm border-gray-200">
 //           <button
 //             onClick={() => setActiveTab("Users")}
 //             className={`px-24 py-2 text-sm font-medium border-b-2 transition ${
 //               activeTab === "Users"
-//                 ? "text-white bg-[#DA251C] rounded-md"
-//                 : "text-gray-600 border-transparent hover:text-[#DC2E2D] hover:border-[#DC2E2D]"
+//                 ? "text-white bg-brand-600 rounded-md"
+//                 : "text-gray-600 border-transparent hover:text-brand-600 hover:border-brand-600"
 //             }`}
 //           >
 //             Users
@@ -271,8 +272,8 @@
 //             onClick={() => setActiveTab("Inquiries")}
 //             className={`px-24 py-2 text-sm font-medium border-b-2 transition ${
 //               activeTab === "Inquiries"
-//                 ? "text-white bg-[#DA251C] rounded-md"
-//                 : "text-gray-600 border-transparent hover:text-[#DC2E2D] hover:border-[#DC2E2D]"
+//                 ? "text-white bg-brand-600 rounded-md"
+//                 : "text-gray-600 border-transparent hover:text-brand-600 hover:border-brand-600"
 //             }`}
 //           >
 //             Inquiries
@@ -288,16 +289,16 @@
 //                   <div className="flex items-baseline mt-1">
 //                     <p className="text-2xl font-semibold">{stat.value}</p>
 //                     <p className={`ml-2 text-sm font-medium ${
-//                       stat.trend === 'up' ? 'text-green-600' : 'text-red-600'
+//                       stat.trend === 'up' ? 'text-success-600' : 'text-brand-600'
 //                     }`}>
 //                       {stat.change}
 //                     </p>
 //                   </div>
 //                   <div className="flex items-center mt-1">
 //                     {stat.trend === 'up' ? (
-//                       <ArrowUpRight className="h-4 w-4 text-green-600" />
+//                       <ArrowUpRight className="h-4 w-4 text-success-600" />
 //                     ) : (
-//                       <ArrowDownRight className="h-4 w-4 text-red-600" />
+//                       <ArrowDownRight className="h-4 w-4 text-brand-600" />
 //                     )}
 //                     <p className="text-xs text-gray-500 ml-1">{stat.changeLabel}</p>
 //                   </div>
@@ -308,7 +309,7 @@
 //         </div> */}
 
 //         {/* Search and Filters */}
-//         <Card className="mb-6 mt-4 bg-[#FFE9E9]">
+//         <Card className="mb-6 mt-4 bg-brand-100">
 //           {/* <CardHeader>
 //             <div className="flex items-center justify-between">
 //               <CardTitle>Users List</CardTitle>
@@ -397,10 +398,10 @@
 //                               }
 //                               className={
 //                                 user.status === "Active"
-//                                   ? "bg-green-100 text-green-800"
+//                                   ? "bg-success-100 text-success-800"
 //                                   : user.status === "Inactive"
 //                                   ? "bg-gray-100 text-gray-800"
-//                                   : "bg-red-100 text-red-800"
+//                                   : "bg-brand-100 text-brand-700"
 //                               }
 //                             >
 //                               {user.status}
@@ -430,17 +431,17 @@
 //                                   </DropdownMenuItem>
 //                                   <DropdownMenuSeparator />
 //                                   {user.status === "Active" ? (
-//                                     <DropdownMenuItem className="text-amber-600">
+//                                     <DropdownMenuItem className="text-warning-600">
 //                                       <Ban className="h-4 w-4 mr-2" />
 //                                       Suspend User
 //                                     </DropdownMenuItem>
 //                                   ) : (
-//                                     <DropdownMenuItem className="text-green-600">
+//                                     <DropdownMenuItem className="text-success-600">
 //                                       <CheckCircle className="h-4 w-4 mr-2" />
 //                                       Activate User
 //                                     </DropdownMenuItem>
 //                                   )}
-//                                   <DropdownMenuItem className="text-red-600">
+//                                   <DropdownMenuItem className="text-brand-600">
 //                                     <Trash2 className="h-4 w-4 mr-2" />
 //                                     Delete User
 //                                   </DropdownMenuItem>
@@ -459,13 +460,13 @@
 //           {activeTab === "Inquiries" && (
 //             <div className="bg-white py-3 px-5 shadow-md rounded-sm">
 //               {/* Tab Headers */}
-//               <div className="flex w-fit  border-b bg-[#FFE9E9] rounded-sm border-gray-200 mb-3">
+//               <div className="flex w-fit  border-b bg-brand-100 rounded-sm border-gray-200 mb-3">
 //                 <button
 //                   onClick={() => setActiveTab2("Catalogue Downloader ")}
 //                   className={`px-24 py-2 text-sm font-medium border-b-2 transition ${
 //                     activeTab2 === "Catalogue Downloader "
-//                       ? "text-white bg-[#DA251C] rounded-md"
-//                       : "text-gray-600 border-transparent hover:text-[#DC2E2D] hover:border-[#DC2E2D]"
+//                       ? "text-white bg-brand-600 rounded-md"
+//                       : "text-gray-600 border-transparent hover:text-brand-600 hover:border-brand-600"
 //                   }`}
 //                 >
 //                   Catalogue Downloader 
@@ -475,8 +476,8 @@
 //                   onClick={() => setActiveTab2("Get in Touch")}
 //                   className={`px-24 py-2 text-sm font-medium border-b-2 transition ${
 //                     activeTab2 === "Get in Touch"
-//                       ? "text-white bg-[#DA251C] rounded-md"
-//                       : "text-gray-600 border-transparent hover:text-[#DC2E2D] hover:border-[#DC2E2D]"
+//                       ? "text-white bg-brand-600 rounded-md"
+//                       : "text-gray-600 border-transparent hover:text-brand-600 hover:border-brand-600"
 //                   }`}
 //                 >
 //                  Get in Touch
@@ -485,33 +486,33 @@
 //               {GetInTouch?.length > 0
 //                 ? GetInTouch.map((item, index) => (
 //                     <div key={item.id || index} className="mb-3">
-//                       <div className="border-[#DED1D1] border rounded-sm p-3">
+//                       <div className="border-gray-200 border rounded-sm p-3">
 //                         <div className="flex justify-between">
 //                           <div className="flex items-center gap-3">
-//                             <p className="text-[#000000] font-medium text-lg">
+//                             <p className="text-black font-medium text-lg">
 //                               {item?.name}
 //                             </p>
 //                             <p
-//                               className={`text-[10px] rounded-sm font-medium ${
+//                               className={`text-xs rounded-sm font-medium ${
 //                                 item?.status === "New"
-//                                   ? "bg-[#DBEAFE] text-[#193CB8] py-1 px-2"
+//                                   ? "bg-info-light text-info-dark py-1 px-2"
 //                                   : item?.status === "In Progress"
-//                                   ? "bg-[#FFEDD4] text-[#9F2D00] py-1 px-2"
+//                                   ? "bg-orange-100 text-orange-800 py-1 px-2"
 //                                   : item?.status === "Resolved"
-//                                   ? "bg-[#DBFCE5] text-[#1EAC4C] py-1 px-2"
+//                                   ? "bg-success-light text-success py-1 px-2"
 //                                   : null
 //                               }`}
 //                             >
 //                               {item?.status}
 //                             </p>
 //                             <p
-//                               className={`text-[10px] rounded-sm font-medium ${
+//                               className={`text-xs rounded-sm font-medium ${
 //                                 item?.priority === "High"
-//                                   ? "bg-[#FEE1E0] text-[#9E0812] py-1 px-2"
+//                                   ? "bg-brand-100 text-brand-700 py-1 px-2"
 //                                   : item?.priority === "Medium"
-//                                   ? "bg-[#FEF9C2] text-[#884B00] py-1 px-2"
+//                                   ? "bg-warning-light text-warning-dark py-1 px-2"
 //                                   : item?.priority === "Low"
-//                                   ? "bg-[#DBFCE5] text-[#1EAC4C] py-1 px-2"
+//                                   ? "bg-success-light text-success py-1 px-2"
 //                                   : null
 //                               }`}
 //                             >
@@ -519,47 +520,47 @@
 //                             </p>
 //                           </div>
 //                           <div>
-//                             <p className="flex items-center gap-1 text-[#222020] text-sm border[#DED1D1] cursor-pointer border py-1 rounded-sm px-2">
+//                             <p className="flex items-center gap-1 text-gray-900 text-sm border-gray-200 cursor-pointer border py-1 rounded-sm px-2">
 //                               <Eye size={14} />
 //                               View
 //                             </p>
 //                           </div>
 //                         </div>
 //                         <div className="flex gap-4 my-2">
-//                           <p className="flex items-center gap-2 text-[#525252] text-sm">
+//                           <p className="flex items-center gap-2 text-gray-600 text-sm">
 //                             <Mail size={13} />
 //                             <a
 //                               href={`mailto:${item?.email}`}
-//                               className="hover:text-[#DC2E2D] transition"
+//                               className="hover:text-brand-600 transition"
 //                             >
 //                               {item?.email}
 //                             </a>
 //                           </p>
 
-//                           <p className="flex items-center gap-2 text-[#525252] text-sm">
+//                           <p className="flex items-center gap-2 text-gray-600 text-sm">
 //                             <Phone size={13} />
 //                             <a
 //                               href={`tel:${item?.nummber}`}
-//                               className="hover:text-[#DC2E2D] transition"
+//                               className="hover:text-brand-600 transition"
 //                             >
 //                               {item?.nummber}
 //                             </a>
 //                           </p>
 //                         </div>
 //                         <div className="flex gap-4 my-2">
-//                           <p className="flex items-center gap-2 text-[#525252] text-sm">
+//                           <p className="flex items-center gap-2 text-gray-600 text-sm">
 //                             <Building2 size={13} />
 //                             {item?.company}
 //                           </p>
 //                         </div>
 //                         <div className="flex gap-4 my-2">
-//                           <p className="flex items-center gap-2 text-[#525252] text-sm">
+//                           <p className="flex items-center gap-2 text-gray-600 text-sm">
 //                             <Clock size={13} />
 //                             {item?.date}
 //                           </p>
 //                         </div>
 //                         <div className="flex gap-4 my-2">
-//                           <p className="flex items-center gap-2 text-[#525252] text-sm pl-5">
+//                           <p className="flex items-center gap-2 text-gray-600 text-sm pl-5">
 //                             {item?.desc}
 //                           </p>
 //                         </div>
@@ -834,11 +835,11 @@ export default function UserManagementPage() {
   const getStatusBadgeColor = (status) => {
     switch (status) {
       case "New":
-        return "bg-[#DBEAFE] text-[#193CB8]";
+        return "bg-info-light text-info-dark";
       case "In Progress":
-        return "bg-[#FFEDD4] text-[#9F2D00]";
+        return "bg-orange-100 text-orange-800";
       case "Resolved":
-        return "bg-[#DBFCE5] text-[#1EAC4C]";
+        return "bg-success-light text-success";
       default:
         return "bg-gray-100 text-gray-700";
     }
@@ -848,11 +849,11 @@ export default function UserManagementPage() {
   const getPriorityBadgeColor = (priority) => {
     switch (priority) {
       case "High":
-        return "bg-[#FEE1E0] text-[#9E0812]";
+        return "bg-brand-100 text-brand-700";
       case "Medium":
-        return "bg-[#FEF9C2] text-[#884B00]";
+        return "bg-warning-light text-warning-dark";
       case "Low":
-        return "bg-[#DBFCE5] text-[#1EAC4C]";
+        return "bg-success-light text-success";
       default:
         return "bg-gray-100 text-gray-700";
     }
@@ -994,8 +995,8 @@ export default function UserManagementPage() {
                               <Badge
                                 className={
                                   user.status === "Active"
-                                    ? "bg-green-100 text-green-700 font-medium text-xs hover:bg-green-100"
-                                    : "bg-yellow-100 text-yellow-700 font-medium text-xs hover:bg-yellow-100"
+                                    ? "bg-success-100 text-success-700 font-medium text-xs hover:bg-success-100"
+                                    : "bg-warning-100 text-warning-700 font-medium text-xs hover:bg-warning-100"
                                 }
                               >
                                 {user.status}
@@ -1020,7 +1021,7 @@ export default function UserManagementPage() {
                                   variant="ghost"
                                   size="icon"
                                   onClick={() => handleViewUser(user)}
-                                  className="h-8 w-8 text-blue-600 hover:text-blue-700 hover:bg-blue-50"
+                                  className="h-8 w-8 text-brand-600 hover:text-brand-700 hover:bg-brand-50"
                                 >
                                   <Eye className="h-4 w-4" />
                                 </Button>
@@ -1028,7 +1029,7 @@ export default function UserManagementPage() {
                                   variant="ghost"
                                   size="icon"
                                   onClick={() => openDeleteDialog(user)}
-                                  className="h-8 w-8 text-red-600 hover:text-red-700 hover:bg-red-50"
+                                  className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10"
                                 >
                                   <Trash2 className="h-4 w-4" />
                                 </Button>
@@ -1149,14 +1150,14 @@ export default function UserManagementPage() {
                             {inquiry.name}
                           </h3>
                           <Badge
-                            className={`text-[10px] font-semibold px-2 py-0.5 ${getStatusBadgeColor(
+                            className={`text-xs font-semibold px-2 py-0.5 ${getStatusBadgeColor(
                               inquiry.status
                             )}`}
                           >
                             {inquiry.status}
                           </Badge>
                           <Badge
-                            className={`text-[10px] font-semibold px-2 py-0.5 ${getPriorityBadgeColor(
+                            className={`text-xs font-semibold px-2 py-0.5 ${getPriorityBadgeColor(
                               inquiry.priority
                             )}`}
                           >
@@ -1179,7 +1180,7 @@ export default function UserManagementPage() {
                           <Mail size={14} className="text-gray-400" />
                           <a
                             href={`mailto:${inquiry.email}`}
-                            className="hover:text-[#DC2E2D] transition-colors"
+                            className="hover:text-brand-600 transition-colors"
                           >
                             {inquiry.email}
                           </a>
@@ -1189,7 +1190,7 @@ export default function UserManagementPage() {
                           <Phone size={14} className="text-gray-400" />
                           <a
                             href={`tel:${inquiry.number}`}
-                            className="hover:text-[#DC2E2D] transition-colors"
+                            className="hover:text-brand-600 transition-colors"
                           >
                             {inquiry.number}
                           </a>
@@ -1262,9 +1263,9 @@ export default function UserManagementPage() {
 
         {/* View User Dialog */}
         <Dialog open={isViewDialogOpen} onOpenChange={setIsViewDialogOpen}>
-          <DialogContent className="max-w-[900px] p-0">
+          <DialogContent layout="sections" className="max-w-[900px] p-0">
             {/* Header */}
-            <div className="px-8 py-6 border-b">
+            <div className="px-8 py-6 border-b shrink-0 pr-12">
               <div className="flex items-start justify-between">
                 <div>
                   <h2 className="text-2xl font-bold text-gray-900">User Details</h2>
@@ -1274,7 +1275,7 @@ export default function UserManagementPage() {
                 </div>
 
               </div>
-            </div>
+            </div><div data-dialog-body="" className="flex-1 min-h-0 overflow-y-auto">
 
             {selectedUser && (
               <div className="px-8 py-6">
@@ -1329,8 +1330,8 @@ export default function UserManagementPage() {
                         <span className="text-base font-semibold text-gray-900">Status: </span>
                         <Badge
                           className={`${selectedUser.status === 'Active'
-                            ? 'bg-green-100 text-green-700 border-0'
-                            : 'bg-yellow-100 text-yellow-700 border-0'
+                            ? 'bg-success-100 text-success-700 border-0'
+                            : 'bg-warning-100 text-warning-700 border-0'
                             } font-medium px-3 py-1 ml-2`}
                         >
                           {selectedUser.status}
@@ -1376,7 +1377,7 @@ export default function UserManagementPage() {
                       <p className="text-base text-gray-600 font-medium mb-3">
                         Total Orders
                       </p>
-                      <p className="text-5xl font-bold text-green-600">
+                      <p className="text-5xl font-bold text-success-600">
                         {selectedUser.orders || 145}
                       </p>
                     </div>
@@ -1384,26 +1385,26 @@ export default function UserManagementPage() {
                 </div>
               </div>
             )}
-          </DialogContent>
+          </div></DialogContent>
         </Dialog>
 
 
 
         {/* Delete Confirmation Dialog */}
         <Dialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
-          <DialogContent className="max-w-[700px] p-0">
+          <DialogContent layout="sections" className="max-w-[700px] p-0">
             {/* Header */}
-            <div className="px-8 py-6 border-b">
+            <div className="px-8 py-6 border-b shrink-0 pr-12">
               <div className="flex items-start justify-between">
                 <div>
                   <h2 className="text-2xl font-bold text-gray-900">Confirm Delete?</h2>
-                  <p className="text-base text-red-600 mt-2 font-medium">
+                  <p className="text-base text-destructive mt-2 font-medium">
                     Delete this item? This action is permanent and can't be undone.
                   </p>
                 </div>
 
               </div>
-            </div>
+            </div><div data-dialog-body="" className="flex-1 min-h-0 overflow-y-auto">
 
             {/* Content - Trash Icon */}
             <div className="px-8 py-12 flex justify-center">
@@ -1413,18 +1414,19 @@ export default function UserManagementPage() {
             </div>
 
             {/* Footer Buttons */}
-            <div className="px-8 py-6 border-t">
+            </div>
+<div className="shrink-0 flex flex-wrap items-center justify-end gap-3 px-8 py-4 border-t bg-gray-50/70">
               <div className="grid grid-cols-2 gap-4">
                 <Button
                   onClick={handleDeleteUser}
-                  className="w-full bg-red-600 hover:bg-red-700 text-white h-14 text-base font-semibold"
+                  className="w-full bg-destructive hover:bg-destructive/90 text-white h-14 text-base font-semibold"
                 >
                   Delete
                 </Button>
                 <Button
                   variant="outline"
                   onClick={() => setIsDeleteDialogOpen(false)}
-                  className="w-full h-14 text-base font-semibold text-red-600 border-red-600 hover:bg-red-50"
+                  className="w-full h-14 text-base font-semibold text-destructive border-destructive hover:bg-destructive/10"
                 >
                   Back
                 </Button>
@@ -1436,9 +1438,9 @@ export default function UserManagementPage() {
 
         {/* View Inquiry Dialog */}
         <Dialog open={isInquiryViewOpen} onOpenChange={setIsInquiryViewOpen}>
-          <DialogContent className="max-w-[800px] p-0 max-h-[90vh] overflow-y-auto">
+          <DialogContent layout="sections" className="max-w-[800px] p-0">
             {/* Header */}
-            <div className="px-8 py-6 border-b sticky top-0 bg-white z-10">
+            <div className="px-8 py-6 border-b sticky top-0 bg-white z-10 shrink-0 pr-12">
               <div className="flex items-start justify-between">
                 <div>
                   <h2 className="text-2xl font-bold text-gray-900">
@@ -1450,7 +1452,7 @@ export default function UserManagementPage() {
                 </div>
 
               </div>
-            </div>
+            </div><div data-dialog-body="" className="flex-1 min-h-0 overflow-y-auto">
 
             {selectedInquiry && (
               <div className="px-8 py-6">
@@ -1574,8 +1576,7 @@ export default function UserManagementPage() {
                     </label>
                     <Input
                       defaultValue={`Re: ${selectedInquiry.subject || 'Corporate Gifting Solutions Inquiry'}`}
-                      className="bg-[#ECF2F9] border-gray-200 h-12 text-base"
-                      style={{ backgroundColor: '#ECF2F9' }}
+                      className="bg-surface border-gray-200 h-12 text-base"
                     />
                   </div>
 
@@ -1586,8 +1587,7 @@ export default function UserManagementPage() {
                     </label>
                     <Textarea
                       placeholder="Type your response message here..."
-                      className="bg-[#ECF2F9] border-gray-200 min-h-[120px] text-base resize-none"
-                      style={{ backgroundColor: '#ECF2F9' }}
+                      className="bg-surface border-gray-200 min-h-[120px] text-base resize-none"
                     />
                   </div>
 
@@ -1599,8 +1599,7 @@ export default function UserManagementPage() {
                       </label>
                       <Select defaultValue="pending">
                         <SelectTrigger
-                          className="bg-[#ECF2F9] border-gray-200 h-12"
-                          style={{ backgroundColor: '#ECF2F9' }}
+                          className="bg-surface border-gray-200 h-12"
                         >
                           <SelectValue />
                         </SelectTrigger>
@@ -1618,8 +1617,7 @@ export default function UserManagementPage() {
                       </label>
                       <Select defaultValue="unassigned">
                         <SelectTrigger
-                          className="bg-[#ECF2F9] border-gray-200 h-12"
-                          style={{ backgroundColor: '#ECF2F9' }}
+                          className="bg-surface border-gray-200 h-12"
                         >
                           <SelectValue />
                         </SelectTrigger>
@@ -1636,13 +1634,13 @@ export default function UserManagementPage() {
                   {/* Action Buttons */}
                   <div className="grid grid-cols-2 gap-4">
                     <Button
-                      className="w-full bg-red-600 hover:bg-red-700 text-white h-14 text-base font-semibold"
+                      className="w-full bg-brand-600 hover:bg-brand-700 text-white h-14 text-base font-semibold"
                     >
                       Send Email Response
                     </Button>
                     <Button
                       variant="outline"
-                      className="w-full h-14 text-base font-semibold text-red-600 border-2 border-red-600 hover:bg-red-50"
+                      className="w-full h-14 text-base font-semibold text-brand-600 border-2 border-brand-600 hover:bg-brand-50"
                     >
                       Mark Resolved
                     </Button>
@@ -1650,17 +1648,17 @@ export default function UserManagementPage() {
                 </div>
               </div>
             )}
-          </DialogContent>
+          </div></DialogContent>
         </Dialog>
 
         {/* <Dialog open={isInquiryViewOpen} onOpenChange={setIsInquiryViewOpen}>
-          <DialogContent className="sm:max-w-[500px]">
-            <DialogHeader>
+          <DialogContent layout="sections" className="sm:max-w-[500px]">
+            <DialogHeader className="shrink-0 border-b pr-12 px-6 pt-6 pb-4">
               <DialogTitle>Inquiry Details</DialogTitle>
               <DialogDescription>
                 Complete information about the inquiry
               </DialogDescription>
-            </DialogHeader>
+            </DialogHeader><div data-dialog-body="" className="flex-1 min-h-0 overflow-y-auto px-6 py-5">
             {selectedInquiry && (
               <div className="grid gap-4 py-4">
                 <div className="grid grid-cols-3 items-center gap-4">
@@ -1723,7 +1721,8 @@ export default function UserManagementPage() {
                 </div>
               </div>
             )}
-            <DialogFooter>
+            </div>
+<DialogFooter className="shrink-0 flex flex-wrap items-center justify-end gap-3 px-8 py-4 border-t bg-gray-50/70">
               <Button
                 variant="outline"
                 onClick={() => setIsInquiryViewOpen(false)}

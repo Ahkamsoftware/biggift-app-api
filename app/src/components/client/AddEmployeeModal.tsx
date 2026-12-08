@@ -83,9 +83,9 @@ export default function AddEmployeeModal({ isOpen, onClose }: AddEmployeeModalPr
 
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
-      <DialogContent className="max-w-3xl p-0">
+      <DialogContent layout="sections" className="max-w-3xl p-0">
         {/* Header */}
-        <div className="px-8 py-6 border-b">
+        <div className="px-8 py-6 border-b shrink-0 pr-12">
           <div>
             <DialogTitle className="text-2xl font-bold text-gray-900 mb-1">
               Add New Employee
@@ -97,7 +97,8 @@ export default function AddEmployeeModal({ isOpen, onClose }: AddEmployeeModalPr
         </div>
 
         {/* Content */}
-        <form onSubmit={handleSubmit} className="px-8 py-6">
+        <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0">
+<div data-dialog-body="" className="flex-1 min-h-0 overflow-y-auto px-8 py-6">
           <div className="space-y-6">
             {/* Form Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
@@ -111,7 +112,7 @@ export default function AddEmployeeModal({ isOpen, onClose }: AddEmployeeModalPr
                   onChange={(e) => setFullName(e.target.value)}
                   required
                   placeholder="e.g. John Doe"
-                  className="bg-gray-50 border-gray-200 h-12 focus-visible:ring-red-500 focus-visible:border-red-500"
+                  className="bg-gray-50 border-gray-200 h-12 focus-visible:ring-brand-600 focus-visible:border-brand-600"
                 />
               </div>
 
@@ -126,7 +127,7 @@ export default function AddEmployeeModal({ isOpen, onClose }: AddEmployeeModalPr
                   onChange={(e) => setEmail(e.target.value)}
                   required
                   placeholder="e.g. john@company.com"
-                  className="bg-gray-50 border-gray-200 h-12 focus-visible:ring-red-500 focus-visible:border-red-500"
+                  className="bg-gray-50 border-gray-200 h-12 focus-visible:ring-brand-600 focus-visible:border-brand-600"
                 />
               </div>
 
@@ -140,7 +141,7 @@ export default function AddEmployeeModal({ isOpen, onClose }: AddEmployeeModalPr
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="e.g. +91 9999999999"
-                  className="bg-gray-50 border-gray-200 h-12 focus-visible:ring-red-500"
+                  className="bg-gray-50 border-gray-200 h-12 focus-visible:ring-brand-600"
                 />
               </div>
 
@@ -173,7 +174,7 @@ export default function AddEmployeeModal({ isOpen, onClose }: AddEmployeeModalPr
                   value={jobTitle}
                   onChange={(e) => setJobTitle(e.target.value)}
                   placeholder="e.g. Software Engineer"
-                  className="bg-gray-50 border-gray-200 h-12 focus-visible:ring-red-500"
+                  className="bg-gray-50 border-gray-200 h-12 focus-visible:ring-brand-600"
                 />
               </div>
 
@@ -186,13 +187,16 @@ export default function AddEmployeeModal({ isOpen, onClose }: AddEmployeeModalPr
                   value={employeeId}
                   onChange={(e) => setEmployeeId(e.target.value)}
                   placeholder="e.g. EMP-12345"
-                  className="bg-gray-50 border-gray-200 h-12 focus-visible:ring-red-500"
+                  className="bg-gray-50 border-gray-200 h-12 focus-visible:ring-brand-600"
                 />
               </div>
             </div>
 
             {/* Action Buttons */}
-            <div className="flex justify-end gap-3 pt-6 border-t">
+            
+          </div>
+        </div>
+<div className="flex justify-end gap-3 shrink-0 flex-wrap items-center px-8 py-4 border-t bg-gray-50/70">
               <Button
                 type="button"
                 variant="outline"
@@ -204,14 +208,12 @@ export default function AddEmployeeModal({ isOpen, onClose }: AddEmployeeModalPr
               </Button>
               <Button
                 type="submit"
-                className="bg-red-600 hover:bg-red-700 text-white h-12 px-8 font-semibold"
+                className="bg-brand-600 hover:bg-brand-700 text-white h-12 px-8 font-semibold"
                 disabled={loading}
               >
                 {loading ? 'Adding...' : 'Add Employee'}
               </Button>
-            </div>
-          </div>
-        </form>
+            </div></form>
       </DialogContent>
     </Dialog>
   );

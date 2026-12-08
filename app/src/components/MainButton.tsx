@@ -19,7 +19,7 @@ const MainButton = ({ to, label, icon: Icon, className }: MainButtonProps) => {
         whitespace-nowrap
         px-8 py-4 text-lg font-semibold
         rounded-md
-        bg-red-600 hover:bg-red-700 text-white
+        bg-brand-600 hover:bg-brand-700 text-white
         transition-all duration-300
         hover:scale-105 hover:shadow-lg
         relative overflow-hidden group

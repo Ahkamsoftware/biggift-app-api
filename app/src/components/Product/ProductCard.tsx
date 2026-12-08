@@ -86,12 +86,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
         />
         <button
           onClick={handleWishlistToggle}
-          className="absolute top-3 left-3 p-2 rounded-full bg-[#FFEDED] hover:bg-[#ffdada] transition-colors"
+          className="absolute top-3 left-3 p-2 rounded-full bg-brand-100 hover:bg-brand-100 transition-colors"
           aria-label={isInWishlist ? 'Remove from wishlist' : 'Add to wishlist'}
         >
           <Heart
             className={isInWishlist
-              ? 'h-4 w-4 stroke-current fill-current text-red-500'
+              ? 'h-4 w-4 stroke-current fill-current text-brand-600'
               : 'h-4 w-4 stroke-current fill-none text-muted-foreground'}
           />
         </button>

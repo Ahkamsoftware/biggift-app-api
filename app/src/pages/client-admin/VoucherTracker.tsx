@@ -190,7 +190,7 @@ export default function VoucherTracker() {
         </div>
         <Button
           onClick={handleExportReport}
-          className="bg-red-600 hover:bg-red-700 h-10 sm:h-12 px-4 sm:px-6 font-semibold w-full sm:w-auto"
+          className="bg-brand-600 hover:bg-brand-700 h-10 sm:h-12 px-4 sm:px-6 font-semibold w-full sm:w-auto"
         >
           <Download className="w-4 h-4 mr-2" />
           Export Report
@@ -217,8 +217,8 @@ export default function VoucherTracker() {
   <Card className="shadow-sm">
     <CardContent className="p-3 sm:p-6">
       <div className="flex items-start gap-2 sm:gap-4">
-        <div className="bg-green-100 p-2 sm:p-3 rounded-full flex-shrink-0 mt-1">
-          <TrendingUp className="w-4 h-4 sm:w-6 sm:h-6 text-green-600" />
+        <div className="bg-success-100 p-2 sm:p-3 rounded-full flex-shrink-0 mt-1">
+          <TrendingUp className="w-4 h-4 sm:w-6 sm:h-6 text-success-600" />
         </div>
         <div className="flex-1 min-w-0">
           <p className="text-xs sm:text-sm text-gray-600 mb-1">Total Distributed</p>
@@ -262,7 +262,7 @@ export default function VoucherTracker() {
 
 
       {/* Filters */}
-      <div className="bg-red-50 border border-red-100 rounded-lg p-3 sm:p-4">
+      <div className="bg-brand-50 border border-brand-100 rounded-lg p-3 sm:p-4">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4">
           <div className="flex-1 relative">
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />

@@ -106,12 +106,12 @@ const UserLogin = () => {
           </form>
         </CardContent>
         <CardFooter className="flex flex-col space-y-2 sm:space-y-3 px-4 sm:px-6">
-          <Link to="/forgot-password" className="text-xs sm:text-sm text-blue-600 hover:text-blue-700">
+          <Link to="/forgot-password" className="text-xs sm:text-sm text-brand-600 hover:text-brand-700">
             Forgot Password?
           </Link>
           <div className="text-xs sm:text-sm text-gray-600 text-center">
             Don't have an account?{" "}
-            <Link to="/register" className="text-blue-600 hover:text-blue-700 font-medium">
+            <Link to="/register" className="text-brand-600 hover:text-brand-700 font-medium">
               Register here
             </Link>
           </div>

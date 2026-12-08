@@ -3,7 +3,9 @@
 
 import React, { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { Loader2 } from 'lucide-react';
+import { Loader2, SlidersHorizontal } from 'lucide-react';
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+import { Button } from '@/components/ui/button';
 import { SearchBar } from "@/components/ui/SearchBar";
 import { SortDropdown } from "@/components/Product/SortDropdown";
 import { FilterSidebar } from "@/components/Product/FilterSidebar";
@@ -110,16 +112,35 @@ export const ProductScreen: React.FC = () => {
           <p className="text-gray-600 text-md">Transform your corporate gifting strategy with our handpicked collection.</p>
         </div>
       </div>
-      <div className="max-w-full mx-auto px-6 py-4 
-                sm:mx-2 md:mx-4 lg:mx-8 flex items-start">
+      <div className="max-w-full mx-auto px-4 sm:px-6 py-4 
+                sm:mx-2 md:mx-4 lg:mx-8 flex flex-col lg:flex-row lg:items-start gap-3 lg:gap-0">
         {/* Sidebar */}
-        <div className="w-80 p-4 shadow-sm">
+        <div className="hidden lg:block w-80 p-4 shadow-sm">
           <ClearFilter />
         </div>
 
+        {/* Mobile / tablet filter controls */}
+        <div className="flex lg:hidden items-center gap-2">
+          <Sheet>
+            <SheetTrigger asChild>
+              <Button variant="outline" className="flex-1 gap-2 rounded-2xl">
+                <SlidersHorizontal className="h-4 w-4" />
+                Filters
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="left" className="w-[88vw] max-w-sm p-0 overflow-y-auto">
+              <SheetTitle className="sr-only">Filters</SheetTitle>
+              <FilterSidebar className="!w-full border-r-0" />
+            </SheetContent>
+          </Sheet>
+          <div className="flex-1">
+            <ClearFilter />
+          </div>
+        </div>
+
         {/* Main Content */}
-        <div className="flex-1 p-6">
-          <div className="flex justify-between items-center mb-4">
+        <div className="flex-1 lg:p-6 min-w-0">
+          <div className="flex flex-wrap justify-between items-center gap-3 mb-4">
             <div className="text-sm text-gray-600 font-medium">
               {filteredProducts.length} Products Found
             </div>
@@ -129,13 +150,13 @@ export const ProductScreen: React.FC = () => {
       </div>
 
 
-      <div className="max-w-full mx-auto px-6 py-4 
+      <div className="max-w-full mx-auto px-4 sm:px-6 py-4 
                 sm:mx-2 md:mx-4 lg:mx-8 flex">
 
         <FilterSidebar className="hidden lg:block sticky top-[120px] h-[calc(100vh-120px)] overflow-y-auto" />
 
 
-        <div className="flex-1 p-6">
+        <div className="flex-1 min-w-0 lg:p-6">
           <div className="mb-6 flex items-center justify-between">
             <div className="flex items-center gap-2">
               {loading && (

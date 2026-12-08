@@ -129,9 +129,9 @@ export const BrandingAreaEditor: React.FC<BrandingAreaEditorProps> = ({ images, 
         {/* Left Form Configuration Panel (35% on Desktop) */}
         <div className="w-full md:w-[35%] space-y-4">
           <div className="space-y-1">
-            <label className="text-xs font-semibold text-slate-700">Select Reference Image*</label>
+            <label className="text-xs font-semibold text-gray-700">Select Reference Image*</label>
             <Select value={selectedImageId} onValueChange={handleImageChange}>
-              <SelectTrigger className="bg-white border-slate-200">
+              <SelectTrigger className="bg-white border-gray-200">
                 <SelectValue placeholder="Choose image" />
               </SelectTrigger>
               <SelectContent>
@@ -161,7 +161,7 @@ export const BrandingAreaEditor: React.FC<BrandingAreaEditorProps> = ({ images, 
                   type="button"
                   variant="outline"
                   onClick={handleCreateDefaultArea}
-                  className="w-1/2 text-xs border-slate-300 hover:bg-slate-50"
+                  className="w-1/2 text-xs border-gray-300 hover:bg-gray-50"
                   aria-label="Create default rectangle coordinates"
                 >
                   Create Canvas Default
@@ -169,7 +169,7 @@ export const BrandingAreaEditor: React.FC<BrandingAreaEditorProps> = ({ images, 
                 <Button 
                   type="button" 
                   onClick={handleAddArea} 
-                  className="w-1/2 bg-[#DC2626] hover:bg-[#B91C1C] text-white text-xs font-semibold"
+                  className="w-1/2 bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold"
                   aria-label="Save branding area to list"
                 >
                   <Plus className="h-3 w-3 mr-1" />
@@ -181,13 +181,13 @@ export const BrandingAreaEditor: React.FC<BrandingAreaEditorProps> = ({ images, 
 
           {/* Configured Branding Areas List */}
           {savedAreas.length > 0 && (
-            <div className="border-t border-slate-200 pt-4 space-y-2">
-              <label className="text-xs font-semibold text-slate-700">Configured Areas ({savedAreas.length})</label>
+            <div className="border-t border-gray-200 pt-4 space-y-2">
+              <label className="text-xs font-semibold text-gray-700">Configured Areas ({savedAreas.length})</label>
               <div className="space-y-1.5 max-h-[220px] overflow-y-auto pr-1">
                 {savedAreas.map((area, idx) => {
                   const refImg = images.find((i) => i.id === area.reference_image_id);
                   return (
-                    <div key={idx} className="flex justify-between items-center p-2.5 bg-slate-50 border border-slate-200 rounded-md text-xs">
+                    <div key={idx} className="flex justify-between items-center p-2.5 bg-gray-50 border border-gray-200 rounded-md text-xs">
                       <div className="flex items-center gap-2">
                         {refImg?.thumbnail_url || refImg?.image_url ? (
                           <img
@@ -197,8 +197,8 @@ export const BrandingAreaEditor: React.FC<BrandingAreaEditorProps> = ({ images, 
                           />
                         ) : null}
                         <div>
-                          <div className="font-semibold text-slate-900">{area.name}</div>
-                          <div className="text-slate-500 text-[10px]">
+                          <div className="font-semibold text-gray-900">{area.name}</div>
+                          <div className="text-gray-500 text-xs">
                             {area.width}x{area.height}px | X:{area.x_coordinate} Y:{area.y_coordinate} | Rs.{area.customization_price}
                           </div>
                         </div>
@@ -207,7 +207,7 @@ export const BrandingAreaEditor: React.FC<BrandingAreaEditorProps> = ({ images, 
                         variant="ghost" 
                         size="icon" 
                         onClick={() => handleRemoveArea(idx)} 
-                        className="h-7 w-7 text-red-500 hover:text-red-700 hover:bg-red-50"
+                        className="h-7 w-7 text-brand-600 hover:text-brand-700 hover:bg-brand-50"
                         aria-label={`Delete branding area ${area.name}`}
                       >
                         <Trash2 className="h-3.5 w-3.5" />
@@ -225,7 +225,7 @@ export const BrandingAreaEditor: React.FC<BrandingAreaEditorProps> = ({ images, 
           {selectedImage ? (
             <ImageCanvas imageUrl={selectedImage.image_url} onScaleChange={setScaleHook} />
           ) : (
-            <div className="flex flex-col items-center justify-center border-2 border-dashed border-slate-200 rounded-lg p-10 h-[320px] text-slate-400 text-sm">
+            <div className="flex flex-col items-center justify-center border-2 border-dashed border-gray-200 rounded-lg p-10 h-[320px] text-gray-400 text-sm">
               <span className="text-center font-medium">Select a reference image to begin creating branding areas.</span>
             </div>
           )}

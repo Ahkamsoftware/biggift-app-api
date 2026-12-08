@@ -58,9 +58,9 @@ const EditEmployeeModal: React.FC<EditEmployeeModalProps> = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-3xl p-0">
+      <DialogContent layout="sections" className="max-w-3xl p-0">
         {/* Header */}
-        <div className="px-8 py-6 border-b">
+        <div className="px-8 py-6 border-b shrink-0 pr-12">
           <div className="flex items-start justify-between">
             <div>
               <h2 className="text-2xl font-bold text-gray-900 mb-1">
@@ -72,7 +72,7 @@ const EditEmployeeModal: React.FC<EditEmployeeModalProps> = ({
             </div>
            
           </div>
-        </div>
+        </div><div data-dialog-body="" className="flex-1 min-h-0 overflow-y-auto">
 
         {/* Content */}
         <div className="px-8 py-6">
@@ -87,7 +87,7 @@ const EditEmployeeModal: React.FC<EditEmployeeModalProps> = ({
                 <Input
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="bg-[#ECF2F9] border-gray-200 h-12"
+                  className="bg-surface border-gray-200 h-12"
                   placeholder="Enter full name"
                 />
               </div>
@@ -101,7 +101,7 @@ const EditEmployeeModal: React.FC<EditEmployeeModalProps> = ({
                   type="email"
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  className="bg-[#ECF2F9] border-gray-200 h-12"
+                  className="bg-surface border-gray-200 h-12"
                   placeholder="Enter email address"
                 />
               </div>
@@ -114,7 +114,7 @@ const EditEmployeeModal: React.FC<EditEmployeeModalProps> = ({
                 <Input
                   value={formData.phone}
                   onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                  className="bg-[#ECF2F9] border-gray-200 h-12"
+                  className="bg-surface border-gray-200 h-12"
                   placeholder="Enter phone number"
                 />
               </div>
@@ -128,7 +128,7 @@ const EditEmployeeModal: React.FC<EditEmployeeModalProps> = ({
                   value={formData.department}
                   onValueChange={(value) => setFormData({ ...formData, department: value })}
                 >
-                  <SelectTrigger className="bg-[#ECF2F9] border-gray-200 h-12">
+                  <SelectTrigger className="bg-surface border-gray-200 h-12">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -151,7 +151,7 @@ const EditEmployeeModal: React.FC<EditEmployeeModalProps> = ({
                   value={formData.status}
                   onValueChange={(value) => setFormData({ ...formData, status: value as 'Active' | 'Inactive' })}
                 >
-                  <SelectTrigger className="bg-[#ECF2F9] border-gray-200 h-12">
+                  <SelectTrigger className="bg-surface border-gray-200 h-12">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -170,14 +170,18 @@ const EditEmployeeModal: React.FC<EditEmployeeModalProps> = ({
                   type="number"
                   value={formData.voucherBalance}
                   onChange={(e) => setFormData({ ...formData, voucherBalance: parseInt(e.target.value) })}
-                  className="bg-[#ECF2F9] border-gray-200 h-12"
+                  className="bg-surface border-gray-200 h-12"
                   placeholder="Enter voucher balance"
                 />
               </div>
             </div>
 
             {/* Action Buttons */}
-            <div className="flex justify-end gap-3 pt-6 border-t">
+            
+          </div>
+        </div>
+      </div>
+<div className="flex justify-end gap-3 shrink-0 flex-wrap items-center px-8 py-4 border-t bg-gray-50/70">
               <Button
                 variant="outline"
                 onClick={onClose}
@@ -187,14 +191,11 @@ const EditEmployeeModal: React.FC<EditEmployeeModalProps> = ({
               </Button>
               <Button
                 onClick={handleSave}
-                className="bg-red-600 hover:bg-red-700 h-12 px-8 font-semibold"
+                className="bg-brand-600 hover:bg-brand-700 h-12 px-8 font-semibold"
               >
                 Save Changes
               </Button>
-            </div>
-          </div>
-        </div>
-      </DialogContent>
+            </div></DialogContent>
     </Dialog>
   );
 };

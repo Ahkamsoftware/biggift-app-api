@@ -406,12 +406,12 @@ const SettingsPage: React.FC = () => {
         .settings-page-title {
           font-size: 1.6rem;
           font-weight: 700;
-          color: #0f172a;
+          color: #111827;
           margin: 0 0 0.25rem;
         }
 
         .settings-page-subtitle {
-          color: #64748b;
+          color: #6b7280;
           font-size: 0.875rem;
           margin: 0;
         }
@@ -422,9 +422,9 @@ const SettingsPage: React.FC = () => {
           gap: 0.4rem;
           padding: 0.45rem 1rem;
           border-radius: 8px;
-          border: 1.5px solid #cbd5e1;
+          border: 1.5px solid #d1d5db;
           background: #fff;
-          color: #334155;
+          color: #374151;
           font-size: 0.85rem;
           font-weight: 500;
           cursor: pointer;
@@ -432,8 +432,8 @@ const SettingsPage: React.FC = () => {
           white-space: nowrap;
         }
         .btn-refresh:hover:not(:disabled) {
-          background: #f1f5f9;
-          border-color: #94a3b8;
+          background: #f3f4f6;
+          border-color: #9ca3af;
         }
         .btn-refresh:disabled { opacity: 0.6; cursor: not-allowed; }
 
@@ -489,16 +489,16 @@ const SettingsPage: React.FC = () => {
         .settings-search-input {
           width: 100%;
           padding: 0.55rem 2.5rem 0.55rem 2.2rem;
-          border: 1.5px solid #e2e8f0;
+          border: 1.5px solid #e5e7eb;
           border-radius: 10px;
           font-size: 0.875rem;
-          color: #1e293b;
-          background: #f8fafc;
+          color: #1f2937;
+          background: #f9fafb;
           outline: none;
           transition: border-color 0.15s;
         }
         .settings-search-input:focus {
-          border-color: #6366f1;
+          border-color: #DA251C;
           background: #fff;
         }
         .settings-search-clear {
@@ -507,11 +507,11 @@ const SettingsPage: React.FC = () => {
           background: none;
           border: none;
           cursor: pointer;
-          color: #94a3b8;
+          color: #9ca3af;
           font-size: 0.85rem;
           line-height: 1;
         }
-        .settings-search-clear:hover { color: #475569; }
+        .settings-search-clear:hover { color: #4b5563; }
 
         /* ── Tabs ────────────────────────────────────────────── */
         .settings-tabs {
@@ -520,7 +520,7 @@ const SettingsPage: React.FC = () => {
           flex-wrap: wrap;
           margin-bottom: 1.5rem;
           padding-bottom: 0.75rem;
-          border-bottom: 2px solid #f1f5f9;
+          border-bottom: 2px solid #f3f4f6;
         }
         .settings-tab {
           display: inline-flex;
@@ -528,21 +528,21 @@ const SettingsPage: React.FC = () => {
           gap: 0.3rem;
           padding: 0.4rem 0.85rem;
           border-radius: 20px;
-          border: 1.5px solid #e2e8f0;
+          border: 1.5px solid #e5e7eb;
           background: #fff;
-          color: #475569;
+          color: #4b5563;
           font-size: 0.8rem;
           font-weight: 500;
           cursor: pointer;
           transition: all 0.15s;
         }
         .settings-tab:hover {
-          background: #f1f5f9;
-          border-color: #94a3b8;
+          background: #f3f4f6;
+          border-color: #9ca3af;
         }
         .settings-tab-active {
-          background: #6366f1;
-          border-color: #6366f1;
+          background: #DA251C;
+          border-color: #DA251C;
           color: #fff;
         }
         .settings-tab-count {
@@ -561,13 +561,13 @@ const SettingsPage: React.FC = () => {
         .settings-empty {
           text-align: center;
           padding: 4rem 1rem;
-          color: #94a3b8;
+          color: #9ca3af;
         }
         .spinner {
           width: 36px;
           height: 36px;
-          border: 3px solid #e2e8f0;
-          border-top-color: #6366f1;
+          border: 3px solid #e5e7eb;
+          border-top-color: #DA251C;
           border-radius: 50%;
           animation: spin 0.7s linear infinite;
           margin: 0 auto 1rem;
@@ -594,14 +594,14 @@ const SettingsPage: React.FC = () => {
         /* ── Setting Row ─────────────────────────────────────── */
         .settings-row {
           background: #fff;
-          border: 1.5px solid #e2e8f0;
+          border: 1.5px solid #e5e7eb;
           border-radius: 12px;
           padding: 1.1rem 1.25rem 0.9rem;
           transition: border-color 0.15s, box-shadow 0.15s;
         }
         .settings-row:hover {
-          border-color: #a5b4fc;
-          box-shadow: 0 2px 12px rgba(99,102,241,0.08);
+          border-color: #F3A39E;
+          box-shadow: 0 2px 12px rgba(218,37,28,0.08);
         }
 
         .settings-row-header {
@@ -617,8 +617,8 @@ const SettingsPage: React.FC = () => {
         .settings-key {
           font-family: 'JetBrains Mono', 'Fira Code', monospace;
           font-size: 0.82rem;
-          color: #4f46e5;
-          background: #eef2ff;
+          color: #B51E17;
+          background: #FEF3F2;
           padding: 0.15rem 0.5rem;
           border-radius: 4px;
           font-weight: 600;
@@ -636,7 +636,7 @@ const SettingsPage: React.FC = () => {
         }
         .settings-description {
           font-size: 0.8rem;
-          color: #64748b;
+          color: #6b7280;
           margin: 0;
         }
 
@@ -655,23 +655,23 @@ const SettingsPage: React.FC = () => {
         .settings-label {
           font-size: 0.75rem;
           font-weight: 600;
-          color: #94a3b8;
+          color: #9ca3af;
           text-transform: uppercase;
           letter-spacing: 0.04em;
         }
         .settings-input {
           padding: 0.5rem 0.75rem;
-          border: 1.5px solid #e2e8f0;
+          border: 1.5px solid #e5e7eb;
           border-radius: 8px;
           font-size: 0.875rem;
-          color: #1e293b;
-          background: #f8fafc;
+          color: #1f2937;
+          background: #f9fafb;
           outline: none;
           transition: border-color 0.15s;
           font-family: inherit;
         }
         .settings-input:focus {
-          border-color: #6366f1;
+          border-color: #DA251C;
           background: #fff;
         }
         .settings-textarea {
@@ -687,7 +687,7 @@ const SettingsPage: React.FC = () => {
           border: none;
           cursor: pointer;
           font-size: 0.75rem;
-          color: #6366f1;
+          color: #DA251C;
           font-weight: 600;
         }
         .settings-reveal-btn:hover { text-decoration: underline; }
@@ -708,13 +708,13 @@ const SettingsPage: React.FC = () => {
           user-select: none;
         }
         .settings-toggle {
-          accent-color: #6366f1;
+          accent-color: #DA251C;
           width: 14px;
           height: 14px;
         }
         .settings-toggle-text {
           font-size: 0.8rem;
-          color: #475569;
+          color: #4b5563;
           font-weight: 500;
         }
 
@@ -726,38 +726,38 @@ const SettingsPage: React.FC = () => {
         .btn-ghost-sm {
           padding: 0.35rem 0.8rem;
           border-radius: 6px;
-          border: 1.5px solid #e2e8f0;
+          border: 1.5px solid #e5e7eb;
           background: #fff;
-          color: #64748b;
+          color: #6b7280;
           font-size: 0.8rem;
           font-weight: 500;
           cursor: pointer;
           transition: all 0.15s;
         }
-        .btn-ghost-sm:hover { background: #f1f5f9; }
+        .btn-ghost-sm:hover { background: #f3f4f6; }
         .btn-save-sm {
           display: inline-flex;
           align-items: center;
           gap: 0.3rem;
           padding: 0.35rem 0.9rem;
           border-radius: 6px;
-          border: 1.5px solid #e2e8f0;
-          background: #f1f5f9;
-          color: #94a3b8;
+          border: 1.5px solid #e5e7eb;
+          background: #f3f4f6;
+          color: #9ca3af;
           font-size: 0.8rem;
           font-weight: 600;
           cursor: not-allowed;
           transition: all 0.15s;
         }
         .btn-save-active {
-          background: #6366f1;
-          border-color: #6366f1;
+          background: #DA251C;
+          border-color: #DA251C;
           color: #fff;
           cursor: pointer;
         }
         .btn-save-active:hover:not(:disabled) {
-          background: #4f46e5;
-          border-color: #4f46e5;
+          background: #B51E17;
+          border-color: #B51E17;
         }
         .btn-save-sm:disabled { opacity: 0.7; cursor: not-allowed; }
 
@@ -767,8 +767,8 @@ const SettingsPage: React.FC = () => {
           gap: 1.25rem;
           margin-top: 0.75rem;
           font-size: 0.72rem;
-          color: #94a3b8;
-          border-top: 1px solid #f1f5f9;
+          color: #9ca3af;
+          border-top: 1px solid #f3f4f6;
           padding-top: 0.5rem;
         }
 
@@ -776,7 +776,7 @@ const SettingsPage: React.FC = () => {
         .settings-legend {
           margin-top: 1.5rem;
           font-size: 0.8rem;
-          color: #94a3b8;
+          color: #9ca3af;
           text-align: right;
         }
       `}</style>

@@ -12,7 +12,7 @@ const NavbarItem: FC<NavbarItemProps> = ({ children, onClick, active, className 
     <div
       onClick={onClick}
       className={`cursor-pointer select-none whitespace-nowrap flex items-center px-3 py-2 rounded-md text-sm font-medium ${
-        active ? 'text-red-600 font-semibold' : 'text-gray-700 hover:text-red-600'
+        active ? 'text-brand-600 font-semibold' : 'text-gray-700 hover:text-brand-600'
       } ${className}`}
       role="menuitem"
     >
