@@ -562,3 +562,144 @@
 @media (prefers-reduced-motion: reduce) {
   [role="alertdialog"][data-state="open"] .confirm-icon { animation: none; }
 }
+
+/* ==========================================================================
+   Motion system: shared UX motion for the whole site.
+   JS helpers: hooks/useInView.ts, components/ui/Reveal.tsx, lib/celebrate.ts,
+   components/ui/gift-cta.tsx. Only transform/opacity animate (no layout shift).
+   ========================================================================== */
+:root {
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Page enter: opacity only, so fixed/sticky children keep their containing block */
+.page-enter { animation: page-fade 0.28s ease-out backwards; }
+@keyframes page-fade { from { opacity: 0; } }
+
+/* Slim progress bar while a lazy route loads */
+.route-progress {
+  position: fixed; top: 0; left: 0; z-index: 9999; height: 3px; width: 100%;
+  background: linear-gradient(90deg, #DA251C, #FF8FA3, #DA251C);
+  transform-origin: left; animation: route-progress 2.4s var(--ease-out-soft) forwards;
+  box-shadow: 0 0 8px rgba(218, 37, 28, 0.45);
+}
+@keyframes route-progress { from { transform: scaleX(0); } to { transform: scaleX(0.85); } }
+
+/* Scroll reveal (components/ui/Reveal.tsx) */
+.reveal {
+  opacity: 0; transform: translateY(18px);
+  transition: opacity 0.6s var(--ease-out-soft), transform 0.6s var(--ease-out-soft);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.reveal.in-view { opacity: 1; transform: none; }
+
+/* Staggered entrance for grids and lists: set --i on each child */
+.stagger-item { animation: fade-up 0.45s var(--ease-out-soft) backwards; animation-delay: calc(min(var(--i, 0), 11) * 45ms); }
+.stagger-in > * { animation: fade-up 0.35s var(--ease-out-soft) backwards; }
+.stagger-in > *:nth-child(2) { animation-delay: 40ms; }
+.stagger-in > *:nth-child(3) { animation-delay: 80ms; }
+.stagger-in > *:nth-child(4) { animation-delay: 120ms; }
+.stagger-in > *:nth-child(5) { animation-delay: 160ms; }
+.stagger-in > *:nth-child(6) { animation-delay: 200ms; }
+.stagger-in > *:nth-child(n+7) { animation-delay: 240ms; }
+@keyframes fade-up { from { opacity: 0; transform: translateY(12px); } }
+
+/* Interactive cards: lift + soft shadow, inner .card-zoom image zooms */
+.interactive-card { transition: transform 0.3s var(--ease-spring), box-shadow 0.3s ease, border-color 0.3s ease; }
+.interactive-card .card-zoom { transition: transform 0.6s var(--ease-out-soft); }
+@media (hover: hover) {
+  .interactive-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 32px -14px rgba(17, 24, 39, 0.22), 0 4px 10px -6px rgba(17, 24, 39, 0.08);
+  }
+  .interactive-card:hover .card-zoom { transform: scale(1.06); }
+}
+.interactive-card:active { transform: translateY(-1px) scale(0.99); }
+
+/* Loading skeletons: a soft shine sweeps across instead of pulsing */
+.skeleton-shimmer { position: relative; overflow: hidden; }
+.skeleton-shimmer::after {
+  content: ""; position: absolute; inset: 0; transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  animation: skeleton-shine 1.4s ease-in-out infinite;
+}
+@keyframes skeleton-shine { to { transform: translateX(100%); } }
+
+/* Wishlist heart pop */
+.heart-pop { animation: heart-pop 0.45s var(--ease-spring); }
+@keyframes heart-pop { 0% { transform: scale(1); } 35% { transform: scale(1.35); } 65% { transform: scale(0.92); } 100% { transform: scale(1); } }
+
+/* ---------- Gift CTAs (Option 4: mix by context) ----------
+   unwrap: hero + marketing CTAs   fly: Add to Cart   ribbon: checkout / place order / submit */
+.gift-spring { animation: gift-spring 0.5s var(--ease-spring); }
+@keyframes gift-spring { 0% { transform: scale(0.94); } 60% { transform: scale(1.05); } 100% { transform: scale(1); } }
+
+/* Unwrap */
+.gift-icon { width: 1.15em; height: 1.15em; overflow: visible; flex: none; }
+.gift-icon .gift-lid, .gift-icon .gift-bow { transform-box: fill-box; transition: transform 0.3s var(--ease-spring), opacity 0.3s ease; }
+.gift-icon .gift-lid { transform-origin: 10% 100%; }
+.gift-icon .gift-bow { transform-origin: 50% 100%; animation: gift-bow-sway 4s ease-in-out infinite; }
+.gift-unwrap:hover .gift-lid, .gift-unwrap:focus-visible .gift-lid { transform: translateY(-3px) rotate(-10deg); }
+.gift-unwrap:hover .gift-bow, .gift-unwrap:focus-visible .gift-bow { animation: gift-bow-wiggle 0.6s ease-in-out infinite; }
+.gift-unwrap.gift-open .gift-lid { transform: translate(-6px, -12px) rotate(-35deg); opacity: 0; transition-duration: 0.45s; }
+.gift-unwrap.gift-open .gift-bow { animation: none; transform: translateY(-16px) scale(0.4); opacity: 0; transition-duration: 0.45s; }
+.gift-unwrap .gift-arrow { transition: transform 0.25s var(--ease-spring); }
+.gift-unwrap:hover .gift-arrow { transform: translateX(4px); }
+@keyframes gift-bow-sway { 0%, 85%, 100% { transform: rotate(0); } 90% { transform: rotate(-8deg); } 95% { transform: rotate(8deg); } }
+@keyframes gift-bow-wiggle { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
+
+/* Ribbon wrap */
+.gift-ribbon { position: relative; isolation: isolate; overflow: visible; }
+.gift-ribbon-clip { position: absolute; inset: 0; z-index: -1; border-radius: inherit; overflow: hidden; pointer-events: none; }
+.gift-ribbon-clip::before, .gift-ribbon-clip::after {
+  content: ""; position: absolute; background: rgba(255, 255, 255, 0.22);
+  transition: transform 0.45s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.gift-ribbon-clip::before { left: 0; right: 0; top: 50%; height: 7px; margin-top: -3.5px; transform: scaleX(0); transform-origin: left; }
+.gift-ribbon-clip::after { top: 0; bottom: 0; left: 22px; width: 7px; transform: scaleY(0); transform-origin: top; transition-delay: 0.12s; }
+.gift-ribbon:hover .gift-ribbon-clip::before, .gift-ribbon:focus-visible .gift-ribbon-clip::before { transform: scaleX(1); }
+.gift-ribbon:hover .gift-ribbon-clip::after, .gift-ribbon:focus-visible .gift-ribbon-clip::after { transform: scaleY(1); }
+.gift-ribbon-shine {
+  position: absolute; inset: 0; transform: translateX(-120%);
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.55) 50%, transparent 70%);
+}
+.gift-ribbon.gift-tied .gift-ribbon-shine { animation: gift-shine 0.7s ease-out; }
+.gift-ribbon .gift-ribbon-tie {
+  position: absolute; left: 50%; top: -14px; width: 34px; height: 20px; margin-left: -17px;
+  transform: scale(0); pointer-events: none; z-index: 2;
+}
+.gift-ribbon.gift-tied .gift-ribbon-tie { animation: gift-tie 0.55s var(--ease-spring) forwards; }
+@keyframes gift-shine { to { transform: translateX(120%); } }
+@keyframes gift-tie { 0% { transform: scale(0) rotate(-30deg); } 70% { transform: scale(1.15) rotate(6deg); } 100% { transform: scale(1) rotate(0); } }
+
+/* Fly to cart */
+.gift-flyer { position: fixed; z-index: 9999; width: 28px; height: 28px; pointer-events: none; }
+.cart-bump { animation: cart-shake 0.45s ease; }
+.cart-bump .cart-badge { animation: badge-bump 0.45s var(--ease-spring); }
+@keyframes cart-shake { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-10deg); } 60% { transform: rotate(8deg); } }
+@keyframes badge-bump { 0% { transform: scale(1); } 40% { transform: scale(1.45); } 100% { transform: scale(1); } }
+
+/* Confetti particles (lib/celebrate.ts) */
+.gift-confetti { position: fixed; z-index: 9999; pointer-events: none; border-radius: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .page-enter, .route-progress, .stagger-item, .stagger-in > *, .skeleton-shimmer::after, .heart-pop,
+  .gift-spring, .gift-icon .gift-bow, .gift-ribbon-shine, .gift-ribbon-tie, .cart-bump, .cart-bump .cart-badge {
+    animation: none !important;
+  }
+  .reveal { opacity: 1; transform: none; transition: none; }
+  .interactive-card, .interactive-card .card-zoom, .gift-icon .gift-lid, .gift-ribbon-clip::before, .gift-ribbon-clip::after {
+    transition: none !important;
+  }
+  .interactive-card:hover, .interactive-card:active, .interactive-card:hover .card-zoom { transform: none; }
+  .route-progress { transform: scaleX(0.85); }
+}
+
+/* Children of a revealed section cascade in: add .reveal-child and style --i (0, 1, 2...) */
+.reveal:not(.in-view) .reveal-child { opacity: 0; }
+.reveal.in-view .reveal-child { animation: fade-up 0.5s var(--ease-out-soft) backwards; animation-delay: calc(min(var(--i, 0), 8) * 70ms + 120ms); }
+@media (prefers-reduced-motion: reduce) {
+  .reveal:not(.in-view) .reveal-child { opacity: 1; }
+  .reveal.in-view .reveal-child { animation: none; }
+}

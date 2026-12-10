@@ -50,11 +50,11 @@ export default function ProductDetailPage() {
   }, [dispatch, id]);
 
   const handleAddToCart = () => {
-    if (!product) return;
+    if (!product) return false;
     
     if (!selectedColor || !selectedSize) {
       notify.error('Please select color and size');
-      return;
+      return false;
     }
 
     dispatch(addToCart({
@@ -79,6 +79,7 @@ export default function ProductDetailPage() {
     }));
 
     notify.success('Product added to cart!');
+    return true;
   };
 
   const handleCustomize = () => {

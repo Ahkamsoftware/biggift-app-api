@@ -55,15 +55,16 @@ export function FeaturesSection({ heading, subheading, features, className }: Fe
         {features.map(({ icon: Icon, title, description, color }, i) => (
           <div
             key={i}
+            style={{ ["--i" as string]: i }}
             className={cn(
-              "rounded-2xl p-6 text-center shadow-sm hover:shadow-md transition-all border-2 flex flex-col justify-center items-center", // ⬅ border is thicker now
+              "reveal-child interactive-card group rounded-2xl p-6 text-center shadow-sm border-2 flex flex-col justify-center items-center", // ⬅ border is thicker now
              
               borderStyles[color]
             )}
           >
             {/* Icon */}
             <div className="mb-4 flex justify-center">
-              <div className={cn("rounded-full p-3", colorStyles[color])}>
+              <div className={cn("rounded-full p-3 transition-transform duration-300 ease-spring group-hover:scale-110 group-hover:-rotate-6", colorStyles[color])}>
                 <Icon className="h-6 w-6" />
               </div>
             </div>

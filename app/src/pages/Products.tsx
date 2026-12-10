@@ -1,6 +1,7 @@
 
 
 
+import { EmptyState } from "@/components/feedback/EmptyState";
 import React, { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Loader2, SlidersHorizontal } from 'lucide-react';
@@ -12,7 +13,7 @@ import { FilterSidebar } from "@/components/Product/FilterSidebar";
 import { ProductCardSkeleton } from "@/components/ui/product-skeleton";
 import { ProductCard } from "@/components/Product/ProductCard";
 import { RootState, AppDispatch } from '../lib/store';
-import { fetchProducts, setFilters } from '../lib/features/productsSlice';
+import { fetchProducts, setFilters, clearFilters } from '../lib/features/productsSlice';
 import Breadcrumb from '@/components/Blog/Breadcrub';
 import ChatFloating from '@/components/Floating/ChatFloating';
 import ClearFilter from '@/components/molecules/ClearFilter';
@@ -22,7 +23,7 @@ import { useLocation } from 'react-router-dom';
 export const ProductScreen: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
   const location = useLocation();
-  const { filteredProducts, loading, error, filters } = useSelector(
+  const { products, filteredProducts, loading, error, filters } = useSelector(
     (state: RootState) => state.products
   );
   const searchParams = new URLSearchParams(location.search);
@@ -179,18 +180,31 @@ export const ProductScreen: React.FC = () => {
               ))}
             </div>
           ) : filteredProducts.length === 0 ? (
-            <div className="text-center py-12">
-              <h3 className="text-lg font-semibold text-muted-foreground mb-2">
-                No Products Found
-              </h3>
-              <p className="text-muted-foreground">
-                Try adjusting your filters or search query.
-              </p>
-            </div>
+            products.length === 0 ? (
+              <EmptyState
+                size="lg"
+                title="No gifts here yet"
+                description="BIGGY is stocking the shelves with new corporate gifts. Check back soon!"
+              />
+            ) : (
+              <EmptyState
+                size="lg"
+                mood="thinking"
+                title="No gifts match your filters"
+                description="BIGGY looked everywhere. Try a different search, or clear the filters to see every gift."
+                action={
+                  <Button variant="outline" onClick={() => dispatch(clearFilters())}>
+                    Clear filters
+                  </Button>
+                }
+              />
+            )
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-6">
-              {filteredProducts.map((product) => (
-                <ProductCard key={product.id} product={product} />
+              {filteredProducts.map((product, i) => (
+                <div key={product.id} className="stagger-item" style={{ ["--i" as string]: i }}>
+                  <ProductCard product={product} />
+                </div>
               ))}
             </div>
           )}

@@ -16,13 +16,13 @@ const FavoriteCard: React.FC<FavoriteCardProps> = ({
   onRemoveFromFavorites,
 }) => {
   return (
-    <Card className="overflow-hidden rounded-[16px] border shadow-sm">
+    <Card interactive className="group overflow-hidden rounded-[16px] border shadow-sm">
       {/* Image */}
-      <div className="relative">
+      <div className="relative overflow-hidden">
         <img
           src={product.image || "/placeholder.svg"}
           alt={product.name}
-          className="w-full h-40 object-cover"
+          className="card-zoom w-full h-40 object-cover"
           onError={(e) => {
             e.currentTarget.src = "/placeholder.svg";
           }}
@@ -49,6 +49,7 @@ const FavoriteCard: React.FC<FavoriteCardProps> = ({
       {/* Actions */}
       <div className="flex items-center gap-2 p-3 border-t">
         <Button
+          gift="fly"
           className="flex-1 bg-brand-600 hover:bg-brand-700 text-white"
           onClick={() => onAddToCart(product)}
           disabled={!product.inStock}

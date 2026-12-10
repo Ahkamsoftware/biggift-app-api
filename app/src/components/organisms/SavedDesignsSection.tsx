@@ -1,9 +1,10 @@
+import { EmptyState } from "@/components/feedback/EmptyState";
 import React, { useEffect, useState } from 'react';
 import { Card, CardContent } from '../ui/card';
 import { Button } from '../ui/button';
 import { Link } from 'react-router-dom';
 import { apiService } from '../../api/api';
-import { Palette, Trash2, Edit } from 'lucide-react';
+import { Trash2, Edit } from 'lucide-react';
 import { useToast } from '../ui/use-toast';
 import { DesignThumbnail } from './DesignThumbnail';
 
@@ -67,17 +68,16 @@ const SavedDesignsSection: React.FC = () => {
     return (
       <div className="space-y-4">
         <h2 className="text-xl font-bold">My Saved Designs</h2>
-        <Card className="p-12 text-center border-dashed">
-          <Palette className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-          <h3 className="text-lg font-medium text-foreground mb-2">No designs saved yet</h3>
-          <p className="text-muted-foreground mb-6">
-            You haven't saved any customized product designs. Explore our products and start creating!
-          </p>
-          <Link to="/products">
-            <Button className="bg-primary text-white hover:bg-corporate-red/90">
-              Explore Products
-            </Button>
-          </Link>
+        <Card className="border-dashed">
+          <EmptyState
+            title="No designs saved yet"
+            description="Customize a product with your logo and BIGGY will save the design here for later."
+            action={
+              <Button asChild>
+                <Link to="/products">Explore products</Link>
+              </Button>
+            }
+          />
         </Card>
       </div>
     );

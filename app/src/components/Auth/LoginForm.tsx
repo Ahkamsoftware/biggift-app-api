@@ -191,6 +191,7 @@ const LoginForm: React.FC = () => {
 
         <Button
           type="submit"
+          gift="ribbon"
           className="w-full bg-brand-600 hover:bg-brand-700 text-white"
           disabled={isLoading}
         >

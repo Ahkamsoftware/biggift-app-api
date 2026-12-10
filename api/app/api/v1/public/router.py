@@ -8,6 +8,7 @@ from app.themes.routes_public import router as themes_router
 from app.catalogue.routes_public import router as catalogue_router
 from app.casestudies.routes_public import router as casestudies_public_router
 from app.blogs.public_routes import router as blogs_public_router
+from app.reviews.public_routes import router as google_reviews_router
 
 router = APIRouter(prefix="/public")
 
@@ -20,3 +21,4 @@ router.include_router(themes_router)
 router.include_router(catalogue_router)
 router.include_router(casestudies_public_router)
 router.include_router(blogs_public_router)
+router.include_router(google_reviews_router)

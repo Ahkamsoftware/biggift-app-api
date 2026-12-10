@@ -1,4 +1,5 @@
 // pages/client-admin/Orders.tsx
+import { EmptyState } from "@/components/feedback/EmptyState";
 import React, { useState, useEffect, useMemo } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { AppDispatch, RootState } from '@/lib/store';
@@ -232,7 +233,15 @@ export default function Orders() {
             <tbody className="divide-y divide-gray-200">
               {filteredOrders.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-4 py-12 text-center text-gray-500">No orders found</td>
+                  <td colSpan={6}>
+                    <EmptyState
+                      mood={searchQuery || statusFilter !== 'All Status' ? 'thinking' : 'idle'}
+                      title={searchQuery || statusFilter !== 'All Status' ? 'No orders match your filters' : 'No orders yet'}
+                      description={searchQuery || statusFilter !== 'All Status'
+                        ? 'Try a different search or status.'
+                        : "Your team's gift orders will appear here once employees start redeeming."}
+                    />
+                  </td>
                 </tr>
               ) : (
                 filteredOrders.map((order) => (
@@ -274,7 +283,16 @@ export default function Orders() {
       <div className="md:hidden space-y-3">
         <h2 className="text-lg font-bold text-gray-900">Order History</h2>
         {filteredOrders.length === 0 ? (
-          <div className="bg-white rounded-lg border border-gray-200 p-8 text-center text-gray-500">No orders found</div>
+          <div className="bg-white rounded-lg border border-gray-200">
+            <EmptyState
+              size="sm"
+              mood={searchQuery || statusFilter !== 'All Status' ? 'thinking' : 'idle'}
+              title={searchQuery || statusFilter !== 'All Status' ? 'No orders match your filters' : 'No orders yet'}
+              description={searchQuery || statusFilter !== 'All Status'
+                ? 'Try a different search or status.'
+                : "Your team's gift orders will appear here once employees start redeeming."}
+            />
+          </div>
         ) : (
           filteredOrders.map((order) => (
             <div key={order.id} className="bg-white rounded-lg border border-gray-200 p-4">

@@ -1,3 +1,4 @@
+import { EmptyState } from "@/components/feedback/EmptyState";
 import React, { useEffect, useMemo, useState, useCallback } from 'react';
 import AdminLayout from '@/components/admin/AdminLayout';
 import { useDispatch, useSelector } from 'react-redux';
@@ -355,9 +356,11 @@ const SettingsPage: React.FC = () => {
             <p>Loading settings…</p>
           </div>
         ) : filtered.length === 0 ? (
-          <div className="settings-empty">
-            <p>No settings found{search ? ` matching "${search}"` : ''}.</p>
-          </div>
+          <EmptyState
+            mood={search ? 'thinking' : 'idle'}
+            title={search ? `No settings match "${search}"` : 'No settings yet'}
+            description={search ? 'Try a different keyword.' : 'Platform settings will appear here once they are configured.'}
+          />
         ) : (
           <div className="settings-list">
             {filtered.map((setting) => (

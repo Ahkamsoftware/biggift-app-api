@@ -1,4 +1,5 @@
 // components/TopProductsCard.tsx
+import { EmptyState } from "@/components/feedback/EmptyState";
 import React from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -37,9 +38,11 @@ export const TopProductsCard: React.FC<TopProductsCardProps> = ({
         </CardHeader>
         <CardContent>
           {products.length === 0 ? (
-            <div className="text-center py-8 text-gray-500 text-sm">
-              No top products available
-            </div>
+            <EmptyState
+              size="sm"
+              title="No top products yet"
+              description="Best-sellers will appear here once orders start coming in."
+            />
           ) : (
             <>
               <div className="space-y-4">

@@ -1,11 +1,14 @@
 import { apiErrorMessage } from "@/lib/apiError";
-import React, { useState } from "react"
+import React, { useRef, useState } from "react"
+import { confettiFrom, tieRibbon } from "@/lib/celebrate"
+import { RibbonParts } from "@/components/ui/gift-cta"
 import { MapPin, Phone, Mail, Clock } from "lucide-react"
 import axiosClient from "../../../api/axiosClient"
 import { useToast } from "../../../hooks/use-toast"
 import Dropdown from "@/components/atoms/Dropdown"
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { brandConfig } from "@/config/brandConfig";
 
 export default function GetInTouch() {
   const { toast } = useToast()
@@ -22,11 +25,15 @@ export default function GetInTouch() {
     setFormData(prev => ({ ...prev, [e.target.name]: e.target.value }))
   }
 
+  const submitRef = useRef<HTMLButtonElement>(null)
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setLoading(true)
     try {
       await axiosClient.post("/api/v1/public/enquiries", formData)
+      tieRibbon(submitRef.current)
+      confettiFrom(submitRef.current)
       toast({
         title: "Message Sent!",
         description: "We've received your enquiry and will get back to you shortly.",
@@ -139,11 +146,13 @@ export default function GetInTouch() {
 
               {/* Button */}
               <button
+                ref={submitRef}
                 type="submit"
                 disabled={loading}
-                className="w-full bg-brand-600 hover:bg-brand-700 disabled:opacity-50 text-white py-3 rounded-lg font-semibold"
+                className="gift-ribbon w-full bg-brand-600 hover:bg-brand-700 disabled:opacity-50 text-white py-3 rounded-lg font-semibold transition-all hover:shadow-lg active:scale-[0.98]"
               >
                 {loading ? "Sending..." : "Send Message"}
+                <RibbonParts />
               </button>
             </form>
           </div>
@@ -161,12 +170,18 @@ export default function GetInTouch() {
               <div className="flex items-start gap-3">
                 <MapPin className="text-brand-600 w-6 h-6 mt-1" />
                 <div>
-                  <h4 className="font-semibold">Our Office</h4>
-                  <p className="text-sm text-gray-600">
-                    Lakkasandra, Lakkasandra Extension,<br/>
-                    Wilson Garden, Bengaluru,<br/>
-                    Karnataka 560027
-                  </p>
+                  <h4 className="font-semibold">{brandConfig.contact.officeName}</h4>
+                  <address className="not-italic text-sm text-gray-600">
+                    {brandConfig.contact.addressLines.map((line) => (
+                      <span key={line} className="block">{line}</span>
+                    ))}
+                  </address>
+                  <a
+                    href="#office-location"
+                    className="inline-block mt-2 text-sm font-medium text-brand-600 hover:text-brand-700"
+                  >
+                    View on map
+                  </a>
                 </div>
               </div>
             </div>

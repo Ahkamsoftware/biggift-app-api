@@ -1,4 +1,5 @@
 // pages/client/ClientAdminDashboard.tsx
+import { EmptyState } from "@/components/feedback/EmptyState";
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { AppDispatch, RootState } from '@/lib/store';
@@ -211,7 +212,11 @@ export default function ClientAdminDashboard() {
                     </div>
                   ))
                 ) : (
-                  <p className="text-sm text-gray-500">No recent activity.</p>
+                  <EmptyState
+                    size="sm"
+                    title="No recent activity"
+                    description="Vouchers, orders and team updates will show up here."
+                  />
                 )}
               </div>
 

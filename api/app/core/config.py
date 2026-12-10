@@ -233,6 +233,19 @@ class CloudinaryConfig(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="CLOUDINARY_")
 
 
+class GoogleConfig(BaseSettings):
+    """Google Places API (New) — live Google Maps reviews for the home page."""
+
+    # Server-side key with "Places API (New)" enabled. Never sent to the browser.
+    GOOGLE_PLACES_API_KEY: Optional[str] = Field(default=None)
+    # Place ID of the BigGift Google Maps listing (ChIJ...).
+    GOOGLE_PLACE_ID: Optional[str] = Field(default=None)
+    # Seconds to cache Google's response (each call is billed).
+    GOOGLE_REVIEWS_CACHE_TTL: int = Field(default=3600)
+
+    model_config = SettingsConfigDict()
+
+
 class CeleryConfig(BaseSettings):
     """Celery configuration."""
 
@@ -256,6 +269,7 @@ class Settings(
     EmailConfig,
     RazorpayConfig,
     CloudinaryConfig,
+    GoogleConfig,
     CeleryConfig,
 ):
     """

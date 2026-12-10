@@ -8,13 +8,13 @@ interface ThemeCardProps {
 
 const ThemeCard: React.FC<ThemeCardProps> = ({ theme, onViewAll }) => {
   return (
-    <div className="flex flex-col bg-card border border-border rounded-xl overflow-hidden hover:shadow-card-hover transition-all duration-300 ">
+    <div className="interactive-card group flex flex-col bg-card border border-border rounded-xl overflow-hidden">
       {/* Theme Image */}
-      <div className="h-80 bg-muted">
+      <div className="h-80 bg-muted overflow-hidden">
         <img
           src={theme.thumbnail_image_url || "/placeholder.svg"}
           alt={theme.title}
-          className="w-full h-full object-cover"
+          className="card-zoom w-full h-full object-cover"
           onError={(e) => {
             (e.target as HTMLImageElement).src = "/placeholder.svg";
           }}

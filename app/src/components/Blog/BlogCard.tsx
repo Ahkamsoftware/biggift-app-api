@@ -22,7 +22,7 @@ const BlogCard: React.FC<BlogCardProps> = ({ blog, size = 'default' }) => {
 
   return (
     <article
-      className="bg-white rounded-lg shadow-sm hover:shadow-md transition-shadow duration-300 overflow-hidden group"
+      className="interactive-card bg-white rounded-lg shadow-sm overflow-hidden group"
     >
       <div className="relative">
         {/* Target Page Badge */}
@@ -40,7 +40,7 @@ const BlogCard: React.FC<BlogCardProps> = ({ blog, size = 'default' }) => {
             <img
               src={imageUrl}
               alt={blog.title}
-              className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105 cursor-pointer"
+              className="card-zoom w-full h-full object-cover cursor-pointer"
               onError={(e) => {
                 { const img = e.currentTarget as HTMLImageElement; if (!img.src.endsWith("/placeholder.svg")) img.src = "/placeholder.svg"; }
               }}

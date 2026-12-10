@@ -4,6 +4,8 @@
 //  - if the organisation wallet covers the total, points are distributed from it;
 //  - otherwise the shortfall is paid through Razorpay and the backend credits the
 //    wallet and distributes to every selected employee in the same confirm call.
+import { Link } from "react-router-dom";
+import { EmptyState } from "@/components/feedback/EmptyState";
 import { confirmAction, notify } from "@/lib/notify";
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
@@ -341,7 +343,18 @@ export default function VoucherPurchase() {
                     <Loader2 className="h-4 w-4 animate-spin" /> Loading employees…
                   </div>
                 ) : allEmployees.length === 0 ? (
-                  <p className="text-sm text-gray-500">No active employees yet. Add employees first.</p>
+                  <div className="rounded-lg border border-dashed border-gray-200">
+                    <EmptyState
+                      size="sm"
+                      title="No active employees yet"
+                      description="Add your team first, then BIGGY can help you send them vouchers."
+                      action={
+                        <Link to="/client-admin/employees" className="text-sm font-medium text-brand-600 hover:text-brand-700">
+                          Add employees
+                        </Link>
+                      }
+                    />
+                  </div>
                 ) : (
                   <div className="flex flex-wrap gap-2">
                     <button type="button" disabled={busy} onClick={handleSelectAll} className={chip(isAllSelected)} aria-pressed={isAllSelected}>

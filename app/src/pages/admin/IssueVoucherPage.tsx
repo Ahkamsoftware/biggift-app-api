@@ -1,4 +1,5 @@
 // pages/admin/IssueVoucherPage.tsx
+import { EmptyState } from "@/components/feedback/EmptyState";
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import AdminLayout from '@/components/admin/AdminLayout';
@@ -337,10 +338,11 @@ const IssueVoucherPage: React.FC = () => {
                   ))}
                 </div>
               ) : (
-                <div className="text-center py-8 text-gray-500">
-                  <p className="text-sm">No employees selected</p>
-                  <p className="text-xs mt-1">Select department or individual employees to add</p>
-                </div>
+                <EmptyState
+                  size="sm"
+                  title="No employees selected"
+                  description="Pick a department or individual employees to add them here."
+                />
               )}
             </Card>
           </div>

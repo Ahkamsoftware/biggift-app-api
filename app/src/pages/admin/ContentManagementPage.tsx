@@ -1,3 +1,4 @@
+import { EmptyState } from "@/components/feedback/EmptyState";
 import { apiErrorMessage } from "@/lib/apiError";
 import { confirmAction } from "@/lib/notify";
 import React, { useEffect, useState } from 'react';
@@ -801,7 +802,7 @@ const ContentManagementPage: React.FC = () => {
                     </table>
                   </div>
                 ) : (
-                  <div className="p-12 text-center text-gray-500">No blog posts found.</div>
+                  <EmptyState title="No blog posts found" description="Write a post to share gifting ideas, or adjust the search and filters." />
                 )}
               </div>
             )}
@@ -939,7 +940,7 @@ const ContentManagementPage: React.FC = () => {
                     </table>
                   </div>
                 ) : (
-                  <div className="p-12 text-center text-gray-500">No case studies found.</div>
+                  <EmptyState title="No case studies found" description="Add a client success story, or adjust the search and filters." />
                 )}
               </div>
             )}
@@ -1075,7 +1076,7 @@ const ContentManagementPage: React.FC = () => {
                     </table>
                   </div>
                 ) : (
-                  <div className="p-12 text-center text-gray-500">No catalogues found.</div>
+                  <EmptyState title="No catalogues found" description="Upload a catalogue PDF for customers to download, or adjust the search and filters." />
                 )}
               </div>
             )}
@@ -1213,7 +1214,7 @@ const ContentManagementPage: React.FC = () => {
                     ))}
                   </div>
                 ) : (
-                  <div className="p-12 text-center text-gray-500">No banners found.</div>
+                  <EmptyState title="No banners found" description="Create a banner to highlight offers on the storefront, or adjust the filters." />
                 )}
               </div>
             )}

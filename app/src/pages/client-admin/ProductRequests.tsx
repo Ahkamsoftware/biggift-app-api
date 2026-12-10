@@ -1,4 +1,5 @@
 // pages/client-admin/ProductRequests.tsx
+import { EmptyState } from "@/components/feedback/EmptyState";
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { AppDispatch, RootState } from '@/lib/store';
@@ -593,12 +594,12 @@ export default function ProductRequests() {
             </Card>
           ) : requests.length === 0 ? (
             /* Empty state */
-            <Card className="border-dashed border-2 py-16 text-center bg-gray-50/20">
-              <CardContent className="space-y-3">
-                <ImageIcon className="w-12 h-12 mx-auto text-gray-300" />
-                <h3 className="font-medium text-gray-700 text-base">No requests submitted yet</h3>
-                <p className="text-sm text-gray-400 max-w-sm mx-auto">Your requested products will show up here. BigGift admins will review them shortly.</p>
-              </CardContent>
+            <Card className="border-dashed border-2 bg-gray-50/20">
+              <EmptyState
+                size="lg"
+                title="No requests submitted yet"
+                description="Can't find the right gift? Request it above and BIGGY will pass it to our team for review."
+              />
             </Card>
           ) : (
             /* History List */

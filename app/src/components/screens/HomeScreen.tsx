@@ -42,7 +42,9 @@ import ContactSupport from "./Home/ContactSupport";
 import GoogleReviews from "./Home/GoogleReviews";
 import InstagramFeed from "./Home/InstagramComponent";
 import GetInTouch from "./Home/GetInTouch";
+import OfficeLocation from "./Home/OfficeLocation";
 import Footer from "./Home/Footer";
+import { Reveal } from "@/components/ui/Reveal";
 import ChatFloating from "../Floating/ChatFloating";
 import Navbar from "../Navbar/Navbar";
 import { useSelector, useDispatch } from "react-redux";
@@ -273,33 +275,70 @@ const HomeScreen: React.FC = () => {
         {/* Floating Components */}
         <ChatFloating />
         <CorporateGiftingHero {...heroData} />
-        <TrustedCompaniesSection />
+        <Reveal>
+          <TrustedCompaniesSection />
+        </Reveal>
 
-        <FeaturesSection
-          heading="Why Choose BIGGIFT?"
-          subheading="We make corporate gifting simple, reliable, and impactful. Here's what sets us apart from the competition."
-          features={features}
-        />
-        <CallToAction />
-        <CategoriesSection
-          heading="Our Product Categories"
-          subheading="Discover our extensive range of corporate gifts designed to impress clients and motivate employees."
-          categories={finalCategories}
-        />
+        <Reveal>
+          <FeaturesSection
+            heading="Why Choose BIGGIFT?"
+            subheading="We make corporate gifting simple, reliable, and impactful. Here's what sets us apart from the competition."
+            features={features}
+          />
+        </Reveal>
+        <Reveal>
+          <CallToAction />
+        </Reveal>
+        <Reveal>
+          <CategoriesSection
+            heading="Our Product Categories"
+            subheading="Discover our extensive range of corporate gifts designed to impress clients and motivate employees."
+            categories={finalCategories}
+          />
+        </Reveal>
 
-        <ProductThemes themes={finalThemes} />
-        <CallToActionCatelogue />
-        <AboutUs />
-        <VisionMission />
-        <CoreValues />
-        <LatestInsights />
-        <Newsletter />
-        <TestimonialsCarousel />
-        <FAQSection />
-        <ContactSupport />
-        <GoogleReviews />
-        <InstagramFeed />
-        <GetInTouch />
+        <Reveal>
+          <ProductThemes themes={finalThemes} />
+        </Reveal>
+        <Reveal>
+          <CallToActionCatelogue />
+        </Reveal>
+        <Reveal>
+          <AboutUs />
+        </Reveal>
+        <Reveal>
+          <VisionMission />
+        </Reveal>
+        <Reveal>
+          <CoreValues />
+        </Reveal>
+        <Reveal>
+          <LatestInsights />
+        </Reveal>
+        <Reveal>
+          <Newsletter />
+        </Reveal>
+        <Reveal>
+          <TestimonialsCarousel />
+        </Reveal>
+        <Reveal>
+          <FAQSection />
+        </Reveal>
+        <Reveal>
+          <ContactSupport />
+        </Reveal>
+        <Reveal>
+          <GoogleReviews />
+        </Reveal>
+        <Reveal>
+          <InstagramFeed />
+        </Reveal>
+        <Reveal>
+          <GetInTouch />
+        </Reveal>
+        <Reveal>
+          <OfficeLocation />
+        </Reveal>
         <Footer />
       </div>
     </>

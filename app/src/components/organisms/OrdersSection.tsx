@@ -1,7 +1,7 @@
+import { EmptyState } from "@/components/feedback/EmptyState";
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Link } from 'react-router-dom';
-import { Package } from 'lucide-react';
 import { RootState, AppDispatch } from '../../lib/store';
 import { cancelOrder, fetchOrders, reorderItems } from '../../lib/features/ordersSlice';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
@@ -113,13 +113,15 @@ const OrdersSection: React.FC<OrdersSectionProps> = ({ browsePath = '/products' 
     );
   } else if (orders.length === 0) {
     body = (
-      <div className="text-center py-8">
-        <Package className="h-12 w-12 text-muted-foreground mx-auto mb-4" aria-hidden="true" />
-        <p className="text-muted-foreground">No orders yet</p>
-        <Button asChild variant="outline" className="mt-4">
-          <Link to={browsePath}>Browse products</Link>
-        </Button>
-      </div>
+      <EmptyState
+        title="No orders yet"
+        description="Once you place an order, BIGGY will track it for you right here."
+        action={
+          <Button asChild variant="outline">
+            <Link to={browsePath}>Browse products</Link>
+          </Button>
+        }
+      />
     );
   } else {
     body = (

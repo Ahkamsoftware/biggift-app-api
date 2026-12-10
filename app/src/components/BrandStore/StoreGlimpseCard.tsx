@@ -7,13 +7,13 @@ interface StoreGlimpseCardProps {
 
 const StoreGlimpseCard: React.FC<StoreGlimpseCardProps> = ({ store }) => {
   return (
-    <div className="h-full bg-card border border-border rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 hover:scale-[1.02] flex flex-col">
+    <div className="interactive-card group h-full bg-card border border-border rounded-2xl overflow-hidden shadow-sm flex flex-col">
       {/* Image + badge */}
-      <div className="relative">
+      <div className="relative overflow-hidden">
         <img
           src={store.image}
           alt={store.title}
-          className="w-full h-48 object-cover"
+          className="card-zoom w-full h-48 object-cover"
         />
         <span className="absolute top-4 right-4 bg-white text-muted-foreground text-xs font-bold px-3 py-1 rounded-[8px] shadow-sm">
   Active Store

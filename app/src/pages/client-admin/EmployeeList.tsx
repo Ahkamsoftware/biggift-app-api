@@ -1,4 +1,5 @@
 // pages/client-admin/EmployeeList.tsx
+import { EmptyState } from "@/components/feedback/EmptyState";
 import { notify } from "@/lib/notify";
 import React, { useState, useMemo, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
@@ -483,8 +484,12 @@ export default function EmployeeList() {
 
       {/* Empty State */}
       {filteredEmployees.length === 0 && (
-        <div className="bg-white rounded-lg border border-gray-200 p-12 text-center">
-          <p className="text-gray-500">No employees found matching your filters</p>
+        <div className="bg-white rounded-lg border border-gray-200">
+          <EmptyState
+            mood="thinking"
+            title="No employees found"
+            description="Try a different search or filter, or add employees to start sending vouchers."
+          />
         </div>
       )}
 

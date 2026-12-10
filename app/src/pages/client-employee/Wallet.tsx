@@ -92,7 +92,7 @@ const ClientEmployeeWallet = () => {
             <h2 className="text-lg font-bold text-gray-900">Current Balance</h2>
 
             {/* Wallet Card */}
-            <Card className="bg-brand-600 text-white p-6 rounded-2xl shadow-lg border-none overflow-hidden relative">
+            <Card interactive className="stagger-item bg-brand-600 text-white p-6 rounded-2xl shadow-lg border-none overflow-hidden relative">
               <div className="flex justify-between items-start mb-6">
                 <div className="flex items-center gap-3">
                   <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center">
@@ -204,7 +204,7 @@ const ClientEmployeeWallet = () => {
                   />
                 </div>
 
-                <Button className="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold h-12 text-base rounded-xl shadow-md transition-all hover:shadow-lg">
+                <Button gift="ribbon" className="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold h-12 text-base rounded-xl shadow-md hover:shadow-lg">
                   Pay Now
                 </Button>
               </div>

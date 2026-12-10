@@ -1,3 +1,4 @@
+import { EmptyState } from "@/components/feedback/EmptyState";
 import React from 'react';
 import {
   Dialog,
@@ -160,8 +161,12 @@ const EmployeeDetailsModal: React.FC<EmployeeDetailsModalProps> = ({
               <div>
                 <h3 className="text-sm font-bold text-gray-400 uppercase mb-4 font-semibold">Recent Orders</h3>
                 {!employee.recent_orders || employee.recent_orders.length === 0 ? (
-                  <div className="bg-gray-50 border rounded-lg py-8 text-center text-sm text-gray-500">
-                    No recent orders placed by this employee yet.
+                  <div className="bg-gray-50 border rounded-lg">
+                    <EmptyState
+                      size="sm"
+                      title="No orders yet"
+                      description="This employee hasn't redeemed a gift yet."
+                    />
                   </div>
                 ) : (
                   <div className="space-y-3 max-h-[300px] overflow-y-auto">

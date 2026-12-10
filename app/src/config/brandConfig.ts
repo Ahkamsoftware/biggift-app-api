@@ -6,6 +6,15 @@
  * All components reference this single config.
  */
 
+const OFFICE_NAME = "BIGGIFT Corporate Office";
+const OFFICE_ADDRESS_LINES = [
+  "1st Floor, No. 161, 4th Cross Road, Lal Bagh Road",
+  "K.S. Garden, Lalbagh, Sudhama Nagar",
+  "Bengaluru, Karnataka 560027",
+];
+// Business name + address so the pin lands on the Google listing, not just the street.
+const OFFICE_MAP_QUERY = encodeURIComponent(`${OFFICE_NAME}, ${OFFICE_ADDRESS_LINES.join(", ")}`);
+
 export const brandConfig = {
   // ── App Identity ──
   appName: "BIGGIFT",
@@ -23,8 +32,14 @@ export const brandConfig = {
 
   // ── Contact Info ──
   contact: {
-    address: "Lakkasandra, Lakkasandra Extension, Wilson Garden, Bengaluru, Karnataka 560027",
-    addressMapUrl: "https://www.google.com/maps?q=Lakkasandra,+Lakkasandra+Extension,+Wilson+Garden,+Bengaluru,+Karnataka+560027",
+    officeName: OFFICE_NAME,
+    /** Display lines for the corporate office address (footer, contact cards, PDFs). */
+    addressLines: OFFICE_ADDRESS_LINES,
+    address: OFFICE_ADDRESS_LINES.join(", "),
+    /** Opens the Google Maps listing (directions on mobile). */
+    addressMapUrl: `https://www.google.com/maps/search/?api=1&query=${OFFICE_MAP_QUERY}`,
+    /** Keyless Google Maps embed for the location section. */
+    mapEmbedUrl: `https://maps.google.com/maps?q=${OFFICE_MAP_QUERY}&z=17&output=embed`,
     phones: ["+91 7848992992", "+91 9341362214"],
     emails: ["admin@multimarketing.in", "raj@multimarketing.in"],
     workingHours: "Mon-Fri: 9:00AM-7:00PM\nSat: 10:00AM-4:00PM",
@@ -36,10 +51,12 @@ export const brandConfig = {
   // ── Social Media Links ──
   // Leave a network empty ("") to hide it; only real profiles belong here.
   social: {
-    facebook: "",
+    facebook: "https://www.facebook.com/BIGGIFT19",
     twitter: "",
     instagram: "https://www.instagram.com/official_biggift/",
-    linkedin: "",
+    linkedin: "https://www.linkedin.com/in/biggift-in-87ab1a384/",
+    pinterest: "https://in.pinterest.com/bgift1918/",
+    threads: "https://www.threads.com/@official_biggift",
   },
 
   // ── Certifications ──

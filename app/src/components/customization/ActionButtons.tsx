@@ -125,6 +125,7 @@ export const ActionButtons: React.FC<ActionButtonsProps> = ({
 
       <div className="space-y-3 pt-2">
         <Button
+          gift="fly"
           onClick={() => handleAddToCart(false)}
           variant="outline"
           className="w-full border-primary text-primary hover:bg-primary/5"
@@ -135,6 +136,7 @@ export const ActionButtons: React.FC<ActionButtonsProps> = ({
         </Button>
 
         <Button
+          gift="fly"
           onClick={() => handleAddToCart(true)}
           disabled={!hasValidCustomization}
           className="w-full bg-primary hover:bg-corporate-red/90 text-white"

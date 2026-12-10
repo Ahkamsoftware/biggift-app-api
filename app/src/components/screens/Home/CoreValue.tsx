@@ -60,10 +60,11 @@ export default function CoreValues() {
         {values.map((value, index) => (
           <div
             key={index}
-            className="bg-white p-8 rounded-xl shadow-sm hover:shadow-md text-center transition"
+            style={{ ["--i" as string]: index }}
+            className="reveal-child interactive-card group bg-white p-8 rounded-xl shadow-sm text-center"
           >
             <div className="flex justify-center mb-4">
-              <div className="bg-brand-100 p-3 rounded-full">
+              <div className="bg-brand-100 p-3 rounded-full transition-transform duration-300 ease-spring group-hover:scale-110 group-hover:-rotate-6">
                 <value.icon className="h-6 w-6 text-brand-600" />
               </div>
             </div>

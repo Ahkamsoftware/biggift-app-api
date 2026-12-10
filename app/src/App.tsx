@@ -31,6 +31,15 @@ function LoadingScreen() {
   );
 }
 
+// Inside the site layout: a slim top progress bar instead of a full-page spinner flash
+function RouteProgress() {
+  return (
+    <div className="min-h-[60vh] w-full" aria-busy="true" aria-label="Loading page">
+      <div className="route-progress" />
+    </div>
+  );
+}
+
 // Lazy-loaded page components (default exports)
 const BlogListPage = lazy(() => import("./pages/BlogListPage"));
 const CaseStudyListPage = lazy(() => import("./pages/CaseStudyListPage"));
@@ -139,8 +148,11 @@ function AppLayout() {
       {!isAdminScreen && <Navbar />}
       <div className="flex-1 bg-gray-50">
         <ErrorBoundary resetKey={location.pathname}>
-          <Suspense fallback={<LoadingScreen />}>
-            <Outlet />
+          <Suspense fallback={<RouteProgress />}>
+            {/* Soft fade on every page change (opacity only; see .page-enter) */}
+            <div key={location.pathname} className="page-enter">
+              <Outlet />
+            </div>
           </Suspense>
         </ErrorBoundary>
       </div>

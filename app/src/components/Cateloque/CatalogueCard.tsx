@@ -40,12 +40,12 @@ const CatalogueCard: React.FC<CatalogueCardProps> = ({ catalogue }) => {
   const imageUrl = catalogue.thumbnail_url || '/placeholder.svg';
 
   return (
-    <div className="bg-white rounded-xl shadow-md overflow-hidden flex flex-col w-full max-w-sm min-h-[450px]">
-      <div className="relative h-52">
+    <div className="interactive-card group bg-white rounded-xl shadow-md overflow-hidden flex flex-col w-full max-w-sm min-h-[450px]">
+      <div className="relative h-52 overflow-hidden">
         <img 
           src={imageUrl} 
           alt={catalogue.title} 
-          className="w-full h-52 object-cover" 
+          className="card-zoom w-full h-52 object-cover" 
           onError={(e) => {
             const img = e.currentTarget;
             if (!img.src.endsWith('/placeholder.svg')) img.src = '/placeholder.svg';

@@ -55,14 +55,15 @@ export default function LatestInsights() {
         {articles.map((article, index) => (
           <div
             key={index}
-            className="bg-white rounded-xl shadow-sm hover:shadow-md transition overflow-hidden"
+            style={{ ["--i" as string]: index }}
+            className="reveal-child interactive-card group bg-white rounded-xl shadow-sm overflow-hidden"
           >
             {/* Image */}
-            <div className="relative">
+            <div className="relative overflow-hidden">
               <img
                 src={article.image}
                 alt={article.title}
-                className="w-full h-48 object-cover"
+                className="card-zoom w-full h-48 object-cover"
               />
               <span className="absolute top-3 left-3 bg-brand-600 text-white text-xs font-medium px-3 py-1 rounded">
                 {article.category}

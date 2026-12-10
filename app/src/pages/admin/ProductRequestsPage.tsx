@@ -1,4 +1,5 @@
 // pages/admin/ProductRequestsPage.tsx
+import { EmptyState } from "@/components/feedback/EmptyState";
 import React, { useEffect, useMemo } from 'react';
 import AdminLayout from '@/components/admin/AdminLayout';
 import { StatCard } from '@/components/admin/StatCard';
@@ -171,8 +172,14 @@ const ProductRequestsPage: React.FC = () => {
               />
             ))
           ) : (
-            <div className="text-center py-12 bg-white rounded-lg border border-gray-200">
-              <p className="text-gray-500">No requests found matching your filters</p>
+            <div className="bg-white rounded-lg border border-gray-200">
+              <EmptyState
+                mood={statusFilter !== 'all' ? 'thinking' : 'idle'}
+                title="No product requests found"
+                description={statusFilter !== 'all'
+                  ? 'Nothing matches this filter. Try another status.'
+                  : 'When clients ask for new products, their requests will appear here for review.'}
+              />
             </div>
           )}
         </div>

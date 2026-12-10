@@ -1,9 +1,17 @@
-import React from "react"
+import React, { useEffect, useRef } from "react"
 import { Input } from '@/components/ui/input';
 import { useNewsletter } from '@/hooks/useNewsletter';
+import { confettiFrom, tieRibbon } from '@/lib/celebrate';
+import { RibbonParts } from '@/components/ui/gift-cta';
 
 export default function Newsletter() {
-  const { email, setEmail, submitting, submit } = useNewsletter("homepage");
+  const { email, setEmail, submitting, done, submit } = useNewsletter("homepage");
+  const submitRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!done) return;
+    tieRibbon(submitRef.current);
+    confettiFrom(submitRef.current);
+  }, [done]);
   return (
     <section className="w-full py-10 px-4 sm:px-6 lg:px-20">
       <div className="max-w-7xl mx-auto bg-brand-100 rounded-xl shadow-sm text-center p-6 sm:p-10">
@@ -28,11 +36,13 @@ export default function Newsletter() {
             placeholder="Enter your email" size="lg" className="flex-1 sm:rounded-r-none"
           />
           <button
+            ref={submitRef}
             type="submit"
             disabled={submitting}
-            className="bg-brand-600 hover:bg-brand-700 disabled:opacity-60 text-white font-medium px-6 py-3 rounded-lg sm:rounded-l-none sm:rounded-r-lg"
+            className="gift-ribbon bg-brand-600 hover:bg-brand-700 disabled:opacity-60 text-white font-medium px-6 py-3 rounded-lg sm:rounded-l-none sm:rounded-r-lg transition-all hover:shadow-lg active:scale-[0.97]"
           >
             {submitting ? "Subscribing…" : "Subscribe"}
+            <RibbonParts />
           </button>
         </form>
       </div>

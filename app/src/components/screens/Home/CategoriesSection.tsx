@@ -38,13 +38,14 @@ export function CategoriesSection({
         {categories.map(({ title, description, image, link }, i) => (
           <div
             key={i}
-            className="flex flex-col overflow-hidden rounded-2xl bg-white shadow-md transition hover:shadow-xl"
+            style={{ ["--i" as string]: i }}
+            className="reveal-child interactive-card group flex flex-col overflow-hidden rounded-2xl bg-white shadow-md"
           >
             {/* Image */}
             <img
               src={image}
               alt={title}
-              className="h-40 w-full object-cover"
+              className="card-zoom h-40 w-full object-cover"
             />
 
             {/* Content */}

@@ -1,4 +1,5 @@
 // components/PendingTasksCard.tsx
+import { EmptyState } from "@/components/feedback/EmptyState";
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { PendingTaskItem } from './PendingTaskItem';
 import pendingTask from "../assets/images/pending_task.svg"
@@ -49,9 +50,12 @@ export const PendingTasksCard: React.FC<PendingTasksCardProps> = ({
       </CardHeader>
       <CardContent>
         {tasks.length === 0 ? (
-          <div className="text-center py-6 text-gray-500 text-sm">
-            No pending tasks
-          </div>
+          <EmptyState
+            size="sm"
+            mood="happy"
+            title="All caught up!"
+            description="No pending tasks right now. BIGGY will flag anything that needs you."
+          />
         ) : (
           <div className="space-y-3">
             {tasks.map((task, index) => (

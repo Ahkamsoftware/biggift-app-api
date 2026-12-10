@@ -7,9 +7,9 @@ interface FeatureHighlightCardProps {
 
 const FeatureHighlightCard: React.FC<FeatureHighlightCardProps> = ({ feature }) => {
   return (
-    <div className="bg-white border border-gray-100 rounded-xl p-6 hover:shadow-lg transition-all duration-200 flex items-start">
+    <div className="interactive-card group bg-white border border-gray-100 rounded-xl p-6 flex items-start">
       {/* Left side - Icon wrapper */}
-      <div className="flex items-center justify-center w-12 h-12 rounded-full bg-brand-50 mr-4 shrink-0">
+      <div className="flex items-center justify-center w-12 h-12 rounded-full bg-brand-50 mr-4 shrink-0 transition-transform duration-300 ease-spring group-hover:scale-110 group-hover:-rotate-6">
         <svg
           viewBox="0 0 24 24"
           fill="none"

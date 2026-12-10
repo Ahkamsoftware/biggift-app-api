@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";
+import { EmptyState } from "@/components/feedback/EmptyState";
+import React, { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { getRole, loginUrl } from "@/lib/session";
@@ -10,6 +11,7 @@ import { removeCartItem, setCartItemQuantity, clearCart, type CartItem } from "@
 import { useToast } from "../hooks/use-toast";
 import CartItemRow from "./CartItemRow";
 import CartSummary from "./CartSummary";
+import { bumpCart, isFlyingToCart } from "@/lib/celebrate";
 
 const CartSidebar = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -44,6 +46,13 @@ const CartSidebar = () => {
   };
 
   const totalItems = items.reduce((sum, item) => sum + item.quantity, 0);
+
+  // Bounce the cart when its count goes up. A gift flying in bumps it on landing instead.
+  const prevTotal = useRef(totalItems);
+  useEffect(() => {
+    if (totalItems > prevTotal.current && !isFlyingToCart()) bumpCart();
+    prevTotal.current = totalItems;
+  }, [totalItems]);
   const totalPrice = items.reduce(
     (sum, item) => sum + (item.product.price + item.customizationFee) * item.quantity,
     0
@@ -142,6 +151,7 @@ const CartSidebar = () => {
       <SheetTrigger asChild>
         <button
           type="button"
+          data-cart-target
           aria-label={totalItems > 0 ? `Cart, ${totalItems} item${totalItems === 1 ? "" : "s"}` : "Cart"}
           className="
             relative
@@ -159,7 +169,7 @@ const CartSidebar = () => {
           <ShoppingCart className="h-6 w-6" />
           {totalItems > 0 && (
             <span
-              className="absolute -top-2 -right-2 bg-brand-600 text-white rounded-full h-5 w-5 flex items-center justify-center p-0 text-xs font-semibold shadow-md"
+              className="cart-badge absolute -top-2 -right-2 bg-brand-600 text-white rounded-full h-5 w-5 flex items-center justify-center p-0 text-xs font-semibold shadow-md"
             >
               {totalItems}
             </span>
@@ -174,12 +184,11 @@ const CartSidebar = () => {
         </SheetHeader>
         <div className="flex-1 overflow-y-auto py-4 space-y-4">
           {items.length === 0 ? (
-            <div className="flex flex-col items-center justify-center h-48 text-center">
-              <ShoppingCart className="h-10 w-10 text-muted-foreground/60 mb-2" />
-              <p className="text-muted-foreground py-2 text-sm sm:text-base">
-                Your cart is empty
-              </p>
-            </div>
+            <EmptyState
+              className="h-56 py-0"
+              title="Your cart is empty"
+              description="BIGGY is waiting to wrap your first gift."
+            />
           ) : (
             <div className="space-y-4">
               {items.map((item) => {

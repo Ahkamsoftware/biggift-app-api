@@ -65,8 +65,8 @@ const ClientEmployeeDashboard = () => {
           <div className="lg:col-span-1 space-y-6">
 
             {/* Wallet Card */}
-            <Card className="bg-brand-600 text-white p-6 rounded-2xl shadow-lg border-none overflow-hidden relative">
-              <div className="absolute top-0 right-0 p-4 opacity-10">
+            <Card interactive className="group bg-brand-600 text-white p-6 rounded-2xl shadow-lg border-none overflow-hidden relative stagger-item">
+              <div className="absolute top-0 right-0 p-4 opacity-10 transition-transform duration-500 ease-out-soft group-hover:rotate-12 group-hover:scale-110">
                 <Wallet size={100} />
               </div>
               <div className="relative z-10">
@@ -105,7 +105,7 @@ const ClientEmployeeDashboard = () => {
             </Card>
 
             {/* Quick Links */}
-            <Card className="bg-white rounded-2xl p-2 shadow-sm border border-gray-100">
+            <Card className="bg-white rounded-2xl p-2 shadow-sm border border-gray-100 stagger-item" style={{ ["--i" as string]: 1 }}>
               <div className="p-4 pb-2">
                 <h3 className="font-bold text-gray-900 text-lg">Quick Links</h3>
               </div>
@@ -119,13 +119,13 @@ const ClientEmployeeDashboard = () => {
                   <button
                     key={idx}
                     onClick={() => navigate(link.path)}
-                    className="flex items-center justify-between p-3 rounded-xl hover:bg-gray-50 group transition-all duration-200 text-left w-full"
+                    className="flex items-center justify-between p-3 rounded-xl hover:bg-gray-50 active:scale-[0.98] group transition-all duration-200 text-left w-full"
                   >
                     <div className="flex items-center gap-3 text-gray-600 group-hover:text-brand-600">
                       <link.icon size={18} />
                       <span className="text-sm font-medium">{link.label}</span>
                     </div>
-                    <ChevronRight size={16} className="text-gray-300 group-hover:text-brand-600 transition-colors" />
+                    <ChevronRight size={16} className="text-gray-300 group-hover:text-brand-600 group-hover:translate-x-1 transition-all" />
                   </button>
                 ))}
               </nav>
@@ -180,13 +180,14 @@ const ClientEmployeeDashboard = () => {
               ].map((category, index) => (
                 <div
                   key={index}
-                  className="bg-white rounded-2xl border border-gray-100 overflow-hidden hover:shadow-xl transition-all duration-300 group cursor-pointer flex flex-col h-full"
+                  style={{ ["--i" as string]: index + 2 }}
+                  className="stagger-item interactive-card bg-white rounded-2xl border border-gray-100 overflow-hidden group cursor-pointer flex flex-col h-full"
                 >
                   <div className="relative h-56 overflow-hidden bg-gray-100">
                     <img
                       src={category.image}
                       alt={category.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      className="card-zoom w-full h-full object-cover"
                     />
                     <Badge className="absolute bottom-4 left-4 bg-brand-600 hover:bg-brand-700 text-white border-none px-3 py-1 shadow-md">
                       {category.products} Products
@@ -202,7 +203,8 @@ const ClientEmployeeDashboard = () => {
                     </p>
 
                     <Button
-                      className="w-full bg-brand-600 hover:bg-brand-700 text-white font-medium h-10 rounded-xl shadow-sm transition-all hover:shadow-md"
+                      gift="unwrap"
+                      className="w-full bg-brand-600 hover:bg-brand-700 text-white font-medium h-10 rounded-xl shadow-sm hover:shadow-md"
                     >
                       Browse Products
                     </Button>

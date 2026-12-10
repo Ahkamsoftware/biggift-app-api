@@ -16,7 +16,8 @@ const CartSummary = ({ totalPrice, onDownloadPDF, onClearCart, onCheckout }: Car
         <span>Total: ₹ {totalPrice.toFixed(2)}</span>
       </div>
       <div className="space-y-2">
-        <Button 
+        <Button
+          gift="ribbon"
           className="w-full bg-success-600 hover:bg-success-700"
           onClick={onCheckout}
         >

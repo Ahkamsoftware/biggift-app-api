@@ -5,6 +5,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { RootState, AppDispatch } from '@/lib/store';
 import { addToFavorites, removeFromFavorites } from '@/lib/features/favoritesSlice';
 import { useToast } from '@/hooks/use-toast';
+import { flyToCart, restartClass } from '@/lib/celebrate';
 
 interface ProductInfoProps {
   productId: number;
@@ -22,7 +23,8 @@ interface ProductInfoProps {
   onColorChange: (color: string) => void;
   onSizeChange: (size: string) => void;
   onQuantityChange: (quantity: number) => void;
-  onAddToCart: () => void;
+  /** Return false when nothing was added (e.g. validation failed), so no gift flies. */
+  onAddToCart: () => void | boolean;
   onCustomize: () => void;
 }
 
@@ -95,7 +97,10 @@ export const ProductInfo = ({
           <Button aria-label="Toggle favourite"
             variant="outline"
             size="icon"
-            onClick={handleToggleFavorite}
+            onClick={(e) => {
+              restartClass(e.currentTarget, 'heart-pop');
+              handleToggleFavorite();
+            }}
             className={`rounded-md transition-colors ${
               isFavorited ? 'bg-brand-50 hover:bg-brand-100 border-brand-100' : ''
             }`}
@@ -200,7 +205,12 @@ export const ProductInfo = ({
       {/* Action Buttons */}
       <div className="flex flex-col min-[360px]:flex-row gap-3">
         <Button
-          onClick={onAddToCart}
+          gift="fly"
+          giftOnClick={false}
+          onClick={(e) => {
+            const el = e.currentTarget;
+            if (onAddToCart() !== false) flyToCart(el);
+          }}
           className="w-full min-[360px]:w-auto min-[360px]:flex-1 bg-brand-600 hover:bg-brand-600 text-white"
           size="lg"
         >

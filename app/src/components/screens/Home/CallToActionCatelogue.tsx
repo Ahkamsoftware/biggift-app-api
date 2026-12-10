@@ -1,5 +1,7 @@
 import React from "react"
 import { Link } from "react-router-dom"
+import { unwrapGift } from "@/lib/celebrate"
+import { UnwrapGiftIcon } from "@/components/ui/gift-cta"
 
 export function CallToActionCatelogue() {
   return (
@@ -20,13 +22,16 @@ export function CallToActionCatelogue() {
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
           <Link
             to="/brand-store#brand-store-form"
-            className="rounded-md bg-white px-6 py-2 font-semibold text-brand-600 shadow hover:bg-gray-100 transition"
+            onClick={(e) => unwrapGift(e.currentTarget)}
+            style={{ ["--gift-stripe" as string]: "#fff" }}
+            className="gift-unwrap inline-flex items-center gap-2 rounded-md bg-white px-6 py-2 font-semibold text-brand-600 shadow transition-all hover:bg-gray-100 hover:-translate-y-0.5 hover:shadow-lg active:scale-[0.97]"
           >
+            <UnwrapGiftIcon />
             Get Custom Quote
           </Link>
           <Link
             to="/catalogue"
-            className="rounded-md border border-white px-6 py-2 font-semibold text-white hover:bg-brand-700 transition"
+            className="rounded-md border border-white px-6 py-2 font-semibold text-white transition-all hover:bg-brand-700 hover:-translate-y-0.5 active:scale-[0.97]"
           >
             Browse Full Catalogue
           </Link>

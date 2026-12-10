@@ -1,4 +1,5 @@
 // pages/admin/OrdersManagementPage.tsx
+import { EmptyState } from "@/components/feedback/EmptyState";
 import React, { useEffect, useMemo } from 'react';
 import AdminLayout from '@/components/admin/AdminLayout';
 import { Search, Download, MoreVertical, Phone, RefreshCw } from 'lucide-react';
@@ -376,8 +377,19 @@ const OrdersManagementPage: React.FC = () => {
                     ))
                   ) : (
                     <tr>
-                      <td colSpan={6} className="px-6 py-12 text-center text-gray-500">
-                        No orders found matching your filters.
+                      <td colSpan={6}>
+                        {orders.length === 0 ? (
+                          <EmptyState
+                            title="No orders yet"
+                            description="Customer orders will appear here as soon as they're placed."
+                          />
+                        ) : (
+                          <EmptyState
+                            mood="thinking"
+                            title="No orders match your filters"
+                            description="Try a different search or status."
+                          />
+                        )}
                       </td>
                     </tr>
                   )}

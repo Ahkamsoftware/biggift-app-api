@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { Loader2, Lock } from "lucide-react";
@@ -25,6 +25,7 @@ import {
 } from "@/api/checkoutApi";
 import { getRole } from "@/lib/session";
 import { formatINR } from "@/utils/currency";
+import { celebrate, tieRibbon } from "@/lib/celebrate";
 
 interface CheckoutDialogProps {
   open: boolean;
@@ -59,6 +60,7 @@ export function CheckoutDialog({ open, onOpenChange, onOrderPlaced }: CheckoutDi
 
   const [address, setAddress] = useState<ShippingAddressInput>(EMPTY);
   const [errors, setErrors] = useState<FieldErrors>({});
+  const submitRef = useRef<HTMLButtonElement>(null);
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -103,6 +105,7 @@ export function CheckoutDialog({ open, onOpenChange, onOrderPlaced }: CheckoutDi
     setErrors(found);
     if (Object.keys(found).length) return;
 
+    tieRibbon(submitRef.current);
     setSubmitting(true);
     setFormError(null);
     try {
@@ -127,6 +130,7 @@ export function CheckoutDialog({ open, onOpenChange, onOrderPlaced }: CheckoutDi
       });
 
       if (result.status === "paid") {
+        celebrate();
         toast({ title: "Order placed", description: `Order ${result.orderNumber} is confirmed.` });
       } else {
         toast({
@@ -203,7 +207,14 @@ export function CheckoutDialog({ open, onOpenChange, onOrderPlaced }: CheckoutDi
             <p className="text-sm text-muted-foreground">
               Total <span className="font-semibold text-foreground">{formatINR(total)}</span>
             </p>
-            <Button type="submit" disabled={submitting || items.length === 0} className="w-full sm:w-auto">
+            <Button
+              ref={submitRef}
+              type="submit"
+              gift="ribbon"
+              giftOnClick={false}
+              disabled={submitting || items.length === 0}
+              className="w-full sm:w-auto"
+            >
               {submitting ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" /> Placing order…

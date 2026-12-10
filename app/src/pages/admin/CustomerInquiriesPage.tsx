@@ -1,3 +1,4 @@
+import { EmptyState } from "@/components/feedback/EmptyState";
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { AppDispatch, RootState } from '@/lib/store';
@@ -22,7 +23,6 @@ import {
   MessageSquare,
   Clock,
   User,
-  AlertCircle,
   Inbox,
   ChevronRight,
   Send,
@@ -223,10 +223,14 @@ const CustomerInquiriesPage: React.FC = () => {
                   {loading && enquiries.length === 0 ? (
                     <div className="p-6 text-center text-gray-500">Loading inbox...</div>
                   ) : filteredEnquiries.length === 0 ? (
-                    <div className="p-12 text-center text-gray-400 flex flex-col items-center justify-center gap-2">
-                      <Inbox className="w-8 h-8 opacity-40" />
-                      <span>No inquiries found</span>
-                    </div>
+                    <EmptyState
+                      size="sm"
+                      mood={searchTerm || statusFilter !== 'ALL' ? 'thinking' : 'idle'}
+                      title="No inquiries found"
+                      description={searchTerm || statusFilter !== 'ALL'
+                        ? 'Nothing matches the search or status filter.'
+                        : 'New customer messages will land here.'}
+                    />
                   ) : (
                     filteredEnquiries.map(enq => (
                       <button
@@ -388,10 +392,11 @@ const CustomerInquiriesPage: React.FC = () => {
                 </CardContent>
               </Card>
             ) : (
-              <Card className="shadow-sm border border-gray-200 h-96 flex flex-col items-center justify-center text-center p-6 text-gray-400">
-                <AlertCircle className="w-12 h-12 mb-3 opacity-30 text-gray-400" />
-                <h3 className="font-semibold text-lg text-gray-500 mb-1">No Inquiry Selected</h3>
-                <p className="text-sm max-w-xs">Select an inquiry from the inbox sidebar to view details, update ticket properties, or respond to the client.</p>
+              <Card className="shadow-sm border border-gray-200 h-96 flex items-center justify-center">
+                <EmptyState
+                  title="No inquiry selected"
+                  description="Pick an inquiry from the inbox to view details, update its status, or reply to the client."
+                />
               </Card>
             )}
           </div>

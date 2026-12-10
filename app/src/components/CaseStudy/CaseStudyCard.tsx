@@ -13,7 +13,7 @@ const CaseStudyCard: React.FC<CaseStudyCardProps> = ({ caseStudy }) => {
   
   return (
     <div 
-      className="bg-card rounded-xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 group w-full h-full flex flex-col"
+      className="interactive-card bg-card rounded-xl overflow-hidden shadow-md group w-full h-full flex flex-col"
     >
       {/* Image with overlay tags */}
       <div className="relative h-60 rounded-t-xl overflow-hidden">
@@ -21,7 +21,7 @@ const CaseStudyCard: React.FC<CaseStudyCardProps> = ({ caseStudy }) => {
           <img
             src={imageUrl}
             alt={caseStudy.title}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+            className="card-zoom w-full h-full object-cover"
             onError={(e) => {
               { const img = e.currentTarget as HTMLImageElement; if (!img.src.endsWith("/placeholder.svg")) img.src = "/placeholder.svg"; }
             }}

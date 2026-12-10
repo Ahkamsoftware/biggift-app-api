@@ -1,3 +1,6 @@
+import { Button } from '@/components/ui/button';
+import { Link } from 'react-router-dom';
+import { EmptyState } from "@/components/feedback/EmptyState";
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState, AppDispatch } from "../../lib/store";
@@ -7,7 +10,7 @@ import { addToCart } from "../../lib/features/cartSlice";
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
 import FavoriteCard from "../molecules/FavoriteCard";
 import { FavoriteProduct } from "../../types/Profile";
-import { Heart, ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { notify } from "@/lib/notify";
 
 const FavoritesSection: React.FC = () => {
@@ -163,20 +166,22 @@ const FavoritesSection: React.FC = () => {
 
       <CardContent className="p-0 pb-6">
         {favorites.length === 0 ? (
-          <div className="text-center py-12 px-6">
-            <Heart className="h-16 w-16 text-gray-300 mx-auto mb-4" />
-            <p className="text-lg text-gray-600 font-medium">No favorites yet</p>
-            <p className="text-sm text-gray-500 mt-2">
-              Start adding products to your favorites to see them here!
-            </p>
-          </div>
+          <EmptyState
+            title="No favorites yet"
+            description="Tap the heart on any gift you love and BIGGY will keep it safe here."
+            action={
+              <Button asChild variant="outline">
+                <Link to="/products">Explore gifts</Link>
+              </Button>
+            }
+          />
         ) : (
           <div className="relative px-6">
             <div className="relative">
               {/* Scrollable Container */}
               <div
                 ref={scrollRef}
-                className="flex gap-4 overflow-x-auto scrollbar-hide scroll-smooth pb-2"
+                className="flex gap-4 overflow-x-auto scrollbar-hide scroll-smooth pt-2 pb-3"
                 style={{
                   scrollbarWidth: 'none',
                   msOverflowStyle: 'none',
@@ -185,7 +190,8 @@ const FavoritesSection: React.FC = () => {
                 {favorites.map((product, index) => (
                   <div
                     key={`favorite-${product.id}-${index}`}
-                    className="flex-shrink-0 w-[260px]"
+                    className="flex-shrink-0 w-[260px] stagger-item"
+                    style={{ ["--i" as string]: index }}
                   >
                     <FavoriteCard
                       product={product}

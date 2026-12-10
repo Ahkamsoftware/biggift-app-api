@@ -1,6 +1,7 @@
 
 import jsPDF from 'jspdf';
 import { sanitizeHtml } from "@/utils/sanitize";
+import { brandConfig } from "@/config/brandConfig";
 /** A cart line as printed on the quote PDF. */
 export interface CartItem {
   id: number;
@@ -31,7 +32,7 @@ export const generateCartPDF = (
     // Add company header information
     pdf.setFontSize(20);
     pdf.setFont(undefined, 'bold');
-    pdf.text('CorporateGifts Pro', 60, 25);
+    pdf.text(brandConfig.appName, 60, 25);
     
     pdf.setFontSize(10);
     pdf.setFont(undefined, 'normal');
@@ -42,9 +43,10 @@ export const generateCartPDF = (
     pdf.rect(20, 45, 170, 25);
     
     pdf.setFontSize(9);
-    pdf.text('Address: 123 Business District, Corporate Plaza, Suite 500', 25, 52);
-    pdf.text('City: New York, NY 10001', 25, 58);
-    pdf.text('Phone: +1 (555) 123-4567  |  Email: rajanppit@gmail.com', 25, 64);
+    const { addressLines, phones, emails } = brandConfig.contact;
+    pdf.text(`Address: ${addressLines.slice(0, -1).join(', ')}`, 25, 52);
+    pdf.text(addressLines[addressLines.length - 1], 25, 58);
+    pdf.text(`Phone: ${phones[0]}  |  Email: ${emails[0]}`, 25, 64);
     
     // Add a decorative line
     pdf.setDrawColor(59, 130, 246);
@@ -144,8 +146,8 @@ export const generateCartPDF = (
     pdf.setTextColor(0, 0, 0);
     pdf.setFont(undefined, 'normal');
     pdf.setFontSize(8);
-    pdf.text('Thank you for choosing CorporateGifts Pro!', 20, yPosition);
-    pdf.text('For any queries, please contact us at rajanppit@gmail.com', 20, yPosition + 5);
+    pdf.text(`Thank you for choosing ${brandConfig.appName}!`, 20, yPosition);
+    pdf.text(`For any queries, please contact us at ${brandConfig.contact.emails[0]}`, 20, yPosition + 5);
     
     // Generate safe filename
     const timestamp = new Date().toISOString().slice(0, 10);

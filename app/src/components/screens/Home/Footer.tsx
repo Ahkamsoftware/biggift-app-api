@@ -1,6 +1,7 @@
 
           
-import { Mail, Phone, MapPin, Clock, Facebook, Twitter, Instagram, Linkedin } from "lucide-react";
+import { Mail, Phone, MapPin, Clock } from "lucide-react";
+import { FaFacebookF, FaInstagram, FaLinkedinIn, FaPinterestP, FaThreads, FaXTwitter } from "react-icons/fa6";
 import { Link } from "react-router-dom";
 
 import tm from "@/assets/images/big_gift_tm.svg";
@@ -10,10 +11,12 @@ import { useNewsletter } from "@/hooks/useNewsletter";
 
 // Only networks with a real profile URL in brandConfig are shown.
 const SOCIAL_LINKS = [
-  { Icon: Facebook, href: brandConfig.social.facebook, label: "Facebook" },
-  { Icon: Twitter, href: brandConfig.social.twitter, label: "X (Twitter)" },
-  { Icon: Instagram, href: brandConfig.social.instagram, label: "Instagram" },
-  { Icon: Linkedin, href: brandConfig.social.linkedin, label: "LinkedIn" },
+  { Icon: FaInstagram, href: brandConfig.social.instagram, label: "Instagram" },
+  { Icon: FaFacebookF, href: brandConfig.social.facebook, label: "Facebook" },
+  { Icon: FaLinkedinIn, href: brandConfig.social.linkedin, label: "LinkedIn" },
+  { Icon: FaThreads, href: brandConfig.social.threads, label: "Threads" },
+  { Icon: FaPinterestP, href: brandConfig.social.pinterest, label: "Pinterest" },
+  { Icon: FaXTwitter, href: brandConfig.social.twitter, label: "X (Twitter)" },
 ].filter((link) => !!link.href);
 
 export default function Footer() {
@@ -58,10 +61,19 @@ export default function Footer() {
               <div className="space-y-3 text-sm">
                 <div className="flex items-start gap-3">
                   <MapPin className="text-brand-600 h-4 w-4 shrink-0 mt-1" />
-                  <span className="text-gray-400">
-                    Lakkasandra, Lakkasandra Extension,<br />
-                    Wilson Garden, Bengaluru, Karnataka 560027
-                  </span>
+                  <a
+                    href={brandConfig.contact.addressMapUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-gray-400 hover:text-white transition-colors"
+                  >
+                    <address className="not-italic">
+                      {brandConfig.contact.addressLines.map((line) => (
+                        <span key={line} className="block">{line}</span>
+                      ))}
+                    </address>
+                    <span className="sr-only">(opens Google Maps in a new tab)</span>
+                  </a>
                 </div>
                 
                 <div className="flex items-start gap-3">
@@ -150,7 +162,7 @@ export default function Footer() {
             {/* Social Links - Moved here */}
             <div className="space-y-4 pt-6 border-t border-gray-700">
               <h4 className="text-white font-semibold text-base">Follow Us</h4>
-              <div className="flex gap-3">
+              <div className="flex flex-wrap gap-3">
                 {SOCIAL_LINKS.map(({ Icon, href, label }) => (
                   <a
                     key={label}
@@ -160,7 +172,7 @@ export default function Footer() {
                     aria-label={`BIGGIFT on ${label}`}
                     className="w-10 h-10 bg-gray-700 hover:bg-brand-600 rounded-lg flex items-center justify-center transition-colors duration-200"
                   >
-                    <Icon className="w-5 h-5 text-white" />
+                    <Icon className="w-5 h-5 text-white" aria-hidden="true" />
                   </a>
                 ))}
               </div>

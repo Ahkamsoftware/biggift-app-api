@@ -8,6 +8,7 @@
 // export default ProductManagementPage;
 // pages/ProductManagementPage.tsx
 
+import { EmptyState } from "@/components/feedback/EmptyState";
 import { apiErrorMessage } from "@/lib/apiError";
 import React, { useState, useEffect } from "react";
 import AdminLayout from "@/components/admin/AdminLayout";
@@ -479,8 +480,12 @@ const ProductManagementPage: React.FC = () => {
                   ))}
                 </div>
                 {filteredProducts.length === 0 && (
-                  <Card className="p-8 text-center">
-                    <p className="text-gray-500">No products found</p>
+                  <Card>
+                    <EmptyState
+                      mood="thinking"
+                      title="No products found"
+                      description="Try a different search or status, or add a new product to the catalogue."
+                    />
                   </Card>
                 )}
               </>
@@ -606,8 +611,12 @@ const ProductManagementPage: React.FC = () => {
             </div>
 
             {filteredThemes.length === 0 && (
-              <Card className="p-8 text-center">
-                <p className="text-gray-500">No themes found</p>
+              <Card>
+                <EmptyState
+                  mood="thinking"
+                  title="No themes found"
+                  description="Try a different search, or create a theme to group products for a campaign."
+                />
               </Card>
             )}
           </>

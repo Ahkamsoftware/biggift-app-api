@@ -14,7 +14,7 @@ const CartItemRow = ({ item, onUpdateQuantity, onRemove }: CartItemRowProps) => 
   const totalPrice = item.product.price + item.customizationFee;
 
   return (
-    <div className="flex items-start space-x-4 p-4 border rounded-xl bg-card hover:shadow-md transition-shadow">
+    <div className="flex items-start space-x-4 p-4 border rounded-xl bg-card hover:shadow-md transition-shadow animate-in fade-in-0 slide-in-from-right-4 duration-300 motion-reduce:animate-none">
       <div className="relative">
         <img
           src={item.product.image || item.product.images?.front || "/placeholder.svg"}
@@ -152,7 +152,10 @@ const CartItemRow = ({ item, onUpdateQuantity, onRemove }: CartItemRowProps) => 
           >
             <Minus className="h-3.5 w-3.5" />
           </Button>
-          <span className="w-7 text-center text-xs font-semibold text-foreground">
+          <span
+            key={item.quantity}
+            className="w-7 text-center text-xs font-semibold text-foreground animate-in zoom-in-50 fade-in-0 duration-200 motion-reduce:animate-none"
+          >
             {item.quantity}
           </span>
           <Button

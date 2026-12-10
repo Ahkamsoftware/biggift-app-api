@@ -1,4 +1,5 @@
 // pages/admin/VoucherTransactionsPage.tsx
+import { EmptyState } from "@/components/feedback/EmptyState";
 import React, { useEffect, useMemo } from 'react';
 import AdminLayout from '@/components/admin/AdminLayout';
 import { Card } from '@/components/ui/card';
@@ -295,10 +296,11 @@ const VoucherTransactionsPage: React.FC = () => {
                 </div>
               </>
             ) : (
-              <div className="p-12 text-center text-gray-500">
-                <p className="text-lg font-medium">No transactions found</p>
-                <p className="text-sm mt-1">Try adjusting your search or filters</p>
-              </div>
+              <EmptyState
+                mood="thinking"
+                title="No transactions found"
+                description="Try adjusting the search or filters. New voucher activity shows up here as it happens."
+              />
             )}
           </div>
         ) : (

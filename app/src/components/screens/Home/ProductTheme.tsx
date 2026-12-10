@@ -33,13 +33,14 @@ export function ProductThemes({ themes, className }: ProductThemesProps) {
         {themes.map(({ title, description, image, features, link }, i) => (
           <div
             key={i}
-            className="flex flex-col overflow-hidden rounded-sm bg-white shadow-md hover:shadow-lg transition"
+            style={{ ["--i" as string]: i }}
+            className="reveal-child interactive-card group flex flex-col overflow-hidden rounded-sm bg-white shadow-md"
           >
             {/* Image */}
             <img
               src={image}
               alt={title}
-              className="h-48 w-full object-cover"
+              className="card-zoom h-48 w-full object-cover"
             />
 
             {/* Content */}

@@ -1,8 +1,9 @@
+import { EmptyState } from "@/components/feedback/EmptyState";
 import React from "react";
 import { Card, CardContent } from "../ui/card";
 import { Button } from "../ui/button";
 import { Badge } from "../ui/badge";
-import { MapPin, Edit, Trash2, Phone } from "lucide-react";
+import { Edit, Trash2, Phone } from "lucide-react";
 import { Address } from "../../types/Profile";
 
 interface AddressListProps {
@@ -18,10 +19,10 @@ const AddressList: React.FC<AddressListProps> = ({
 }) => {
   if (addresses.length === 0) {
     return (
-      <div className="text-center py-8">
-        <MapPin className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-        <p className="text-muted-foreground">No addresses saved yet</p>
-      </div>
+      <EmptyState
+        title="No addresses saved yet"
+        description="Add a delivery address and BIGGY will remember it for a faster checkout."
+      />
     );
   }
 

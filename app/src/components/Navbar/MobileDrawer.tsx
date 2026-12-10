@@ -108,7 +108,7 @@ const MobileDrawer: React.FC = () => {
           {!drawerSection ? (
             /* Main Menu */
             <div className="p-4">
-              <div className="space-y-2">
+              <div className={`space-y-2 ${drawerOpen ? 'stagger-in' : ''}`}>
                 <button 
                   onClick={handleHomeClick}
                   className={`block w-full text-left p-3 rounded-md font-semibold border transition-colors ${

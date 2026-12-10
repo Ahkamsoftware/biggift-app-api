@@ -12,6 +12,7 @@ import { addToFavorites, removeFromFavorites } from '../../lib/features/favorite
 import { fetchProductDetail } from '../../lib/features/productDetailSlice';
 import { RootState } from '../../lib/store';
 import { useToast } from '../../hooks/use-toast';
+import { restartClass } from '@/lib/celebrate';
 
 interface ProductCardProps {
   product: Product;
@@ -40,7 +41,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
     });
   };
 
-  const handleWishlistToggle = () => {
+  const handleWishlistToggle = (e: React.MouseEvent<HTMLButtonElement>) => {
+    restartClass(e.currentTarget, 'heart-pop');
     if (isInWishlist) {
       if (isLoggedIn) {
         dispatch(removeFromFavorites(product.id) as any);
@@ -70,15 +72,16 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
   };
 
   return (
-    <Card 
+    <Card
+      interactive
       onMouseEnter={handlePrefetch}
-      className="group overflow-hidden hover:shadow-lg transition-all duration-300"
+      className="group overflow-hidden h-full"
     >
-      <div className="relative">
+      <div className="relative overflow-hidden">
         <img
           src={product.image}
           alt={product.name}
-          className="w-full aspect-square object-cover bg-muted cursor-pointer"
+          className="card-zoom w-full aspect-square object-cover bg-muted cursor-pointer"
           onClick={handleImageClick}
           onError={(e) => {
             const target = e.target as HTMLImageElement;
@@ -87,7 +90,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
         />
         <button
           onClick={handleWishlistToggle}
-          className="absolute top-3 left-3 p-2 rounded-full bg-brand-100 hover:bg-brand-100 transition-colors"
+          className="absolute top-3 left-3 p-2 rounded-full bg-brand-100 hover:bg-brand-100 shadow-sm transition-transform hover:scale-110"
           aria-label={isInWishlist ? 'Remove from wishlist' : 'Add to wishlist'}
         >
           <Heart
@@ -122,6 +125,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
 
         <div className="flex gap-2">
           <Button
+            gift="fly"
             onClick={handleAddToCart}
             variant="corporate"
             size="sm"
