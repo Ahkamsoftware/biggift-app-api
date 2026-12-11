@@ -175,7 +175,8 @@ async def get_vendor_balance(
     profile: ProfileType = Depends(get_current_user_profile),
 ):
     """Get the current balance for the vendor's wallet."""
-    if current_user.user_type not in [UserType.ADMIN, UserType.VENDOR_ADMIN]:
+    platform_admin = current_user.user_type in (UserType.SUPER_ADMIN, UserType.ADMIN)
+    if not platform_admin and current_user.user_type != UserType.VENDOR_ADMIN:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Only Admins or Vendor Admins can check organization balance",
@@ -184,7 +185,7 @@ async def get_vendor_balance(
     # Use provided vendor_id if Platform Admin, else use profile's vendor_id
     target_vendor_id = (
         vendor_id
-        if current_user.user_type == UserType.ADMIN and vendor_id
+        if platform_admin and vendor_id
         else getattr(profile, "vendor_id", None)
     )
 
@@ -196,14 +197,22 @@ async def get_vendor_balance(
 
     try:
         wallet = await WalletService.get_vendor_wallet(db, target_vendor_id)
+    except WalletNotFoundError:
+        # No wallet yet (created on approval, or on the first purchase/top-up):
+        # nothing has been funded, so the balance is zero. Read-only: no write here.
         return {
             "vendor_id": target_vendor_id,
-            "balance": float(wallet.balance),
+            "balance": 0.0,
             "currency": "INR",
-            "status": wallet.status,
+            "status": "NOT_CREATED",
         }
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+
+    return {
+        "vendor_id": target_vendor_id,
+        "balance": float(wallet.balance),
+        "currency": "INR",
+        "status": wallet.status,
+    }
 
 
 # Vendor Endpoints

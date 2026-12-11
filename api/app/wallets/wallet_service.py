@@ -246,6 +246,20 @@ class WalletService:
         return wallet
 
     @staticmethod
+    async def get_or_create_vendor_wallet(db: AsyncSession, vendor_id: int) -> Wallet:
+        """
+        Get the vendor's wallet, creating it if the vendor was set up without one
+        (approval/provisioning normally create it). Only for money-in flows:
+        purchases, top-ups and admin credits.
+        """
+        try:
+            return await WalletService.get_vendor_wallet(db, vendor_id)
+        except WalletNotFoundError:
+            return await WalletService.create_wallet(
+                db=db, wallet_type=WalletType.VENDOR, vendor_id=vendor_id
+            )
+
+    @staticmethod
     async def get_employee_wallet(db: AsyncSession, employee_id: int) -> Wallet:
         """
         Get employee's wallet.

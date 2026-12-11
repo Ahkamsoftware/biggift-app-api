@@ -88,6 +88,8 @@ class CatalogService:
             selectinload(Product.product_branding_areas).selectinload(ProductBrandingArea.reference_image),
             selectinload(Product.images),
             selectinload(Product.reviews),
+            # vendor_ids / brand_stores (ProductRead) read curations -> must be eager-loaded in async
+            selectinload(Product.curations),
         )
 
         # Apply pagination with search
@@ -156,6 +158,8 @@ class CatalogService:
             selectinload(Product.product_branding_areas).selectinload(ProductBrandingArea.reference_image),
             selectinload(Product.images),
             selectinload(Product.reviews),
+            # vendor_ids / brand_stores (ProductRead) read curations -> must be eager-loaded in async
+            selectinload(Product.curations),
         )
 
         return await paginate_query(
@@ -308,6 +312,8 @@ class CatalogService:
             selectinload(Product.product_branding_areas).selectinload(ProductBrandingArea.reference_image),
             selectinload(Product.images),
             selectinload(Product.reviews),
+            # vendor_ids / brand_stores (ProductRead) read curations -> must be eager-loaded in async
+            selectinload(Product.curations),
         )
 
         # Apply pagination
@@ -368,6 +374,8 @@ class CatalogService:
                 selectinload(Product.product_branding_areas).selectinload(ProductBrandingArea.reference_image),
                 selectinload(Product.subcategory).selectinload(Subcategory.category),
                 selectinload(Product.reviews),
+                # vendor_ids / brand_stores (ProductRead) read curations -> must be eager-loaded in async
+                selectinload(Product.curations),
             )
         )
 

@@ -38,7 +38,7 @@ class FundingService:
         Vendor purchases vouchers with real money.
         """
         # Get vendor wallet
-        vendor_wallet = await WalletService.get_vendor_wallet(db, vendor_id)
+        vendor_wallet = await WalletService.get_or_create_vendor_wallet(db, vendor_id)
 
         # Generate idempotency key
         idempotency_key = f"purchase_{vendor_id}_{payment_reference}"
@@ -90,7 +90,7 @@ class FundingService:
         """
         Super Admin directly credits vendor's wallet (no payment required).
         """
-        vendor_wallet = await WalletService.get_vendor_wallet(db, vendor_id)
+        vendor_wallet = await WalletService.get_or_create_vendor_wallet(db, vendor_id)
 
         # Create credit entry
         entry = await LedgerService.create_ledger_entry(
@@ -435,7 +435,7 @@ class FundingService:
         """
         Vendor manually tops up their Biggy Points wallet via Razorpay.
         """
-        vendor_wallet = await WalletService.get_vendor_wallet(db, vendor_id)
+        vendor_wallet = await WalletService.get_or_create_vendor_wallet(db, vendor_id)
 
         ledger_entry = await LedgerService.create_ledger_entry(
             db=db,

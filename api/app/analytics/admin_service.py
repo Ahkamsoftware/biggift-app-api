@@ -69,7 +69,17 @@ class AdminAnalyticsService:
                 )
             )
         ).scalar()
-        active_products = products_metric.get("count", 0) if products_metric else 0
+        if products_metric:
+            active_products = products_metric.get("count", 0)
+        else:
+            # Metric not aggregated yet today: count live, like the other fallbacks.
+            active_products = (
+                await self.db.execute(
+                    select(func.count(Product.id)).where(
+                        Product.status == ProductStatus.PUBLISHED
+                    )
+                )
+            ).scalar() or 0
 
         # 3. Brand Store Count
         vendor_count = (
