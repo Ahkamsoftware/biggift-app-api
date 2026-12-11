@@ -16,6 +16,7 @@ from app.orders.models import Order, OrderItem, Cart, CartItem
 from app.orders.enums import OrderStatus, PaymentMethod, PaymentStatus
 from app.users.enums import UserType
 from app.orders.pricing import PricingEngine
+from app.orders.availability import ensure_purchasable
 from app.orders.state_machine import OrderStateMachine
 from app.orders.payment_service import payment_gateway_service
 from app.core.exceptions import (
@@ -66,7 +67,11 @@ class CheckoutService:
             raise BusinessRuleViolation("Cannot checkout an empty cart")
 
         # 2. Identify User
-        res = await self.db.execute(select(User).where(User.id == user_id))
+        res = await self.db.execute(
+            select(User)
+            .where(User.id == user_id)
+            .options(selectinload(User.employee_profile))
+        )
         user = res.scalar_one_or_none()
         if not user:
             raise BusinessRuleViolation("User not found")
@@ -89,7 +94,13 @@ class CheckoutService:
         order = Order(
             order_number=order_number,
             user_id=user_id,
-            vendor_id=getattr(user, "vendor_id", None),  # Assuming user has vendor_id link if employee
+            # Employees order on behalf of their company (vendor_id lives on the
+            # employee profile, not the user); customer orders have no vendor.
+            vendor_id=(
+                user.employee_profile.vendor_id
+                if user.user_type == UserType.VENDOR_EMPLOYEE and user.employee_profile
+                else None
+            ),
             status=OrderStatus.PENDING_PAYMENT,
             payment_method=payment_method,
             payment_status=PaymentStatus.PENDING,
@@ -155,7 +166,7 @@ class CheckoutService:
         items = []
         for cart_item in cart.items:
             prod_res = await self.db.execute(select(Product).where(Product.id == cart_item.product_id))
-            product = prod_res.scalar_one()
+            product = ensure_purchasable(prod_res.scalar_one_or_none(), f"#{cart_item.product_id}")
             
             variant = None
             if cart_item.variant_id:
@@ -199,9 +210,22 @@ class CheckoutService:
             raise BusinessRuleViolation("Order not found")
 
         if order.status not in [OrderStatus.PAYMENT_FAILED, OrderStatus.PENDING_PAYMENT]:
-            raise BusinessRuleViolation(f"Cannot retry checkout for status {order.status}")
+            raise BusinessRuleViolation(
+                "Only PENDING_PAYMENT or PAYMENT_FAILED orders can be retried "
+                f"(current status: {order.status.value})"
+            )
 
         await self._revalidate_all_items(order, order.items)
+
+        # PAYMENT_FAILED -> PAYMENT_CONFIRMED is not an allowed transition, so a
+        # retried order must be back in PENDING_PAYMENT before the new payment
+        # lands; otherwise the success webhook is rejected and the paid order sticks.
+        await self.state_machine.transition(
+            order_id=order.id,
+            to_status=OrderStatus.PENDING_PAYMENT,
+            changed_by_user_id=user_id,
+            reason="Retrying payment session",
+        )
         razorpay_data = await self._create_razorpay_order(order)
 
         return {
@@ -222,9 +246,7 @@ class CheckoutService:
 
         for item in items:
             prod_res = await self.db.execute(select(Product).where(Product.id == item.product_id))
-            product = prod_res.scalar_one_or_none()
-            if not product or product.status == "INACTIVE":
-                raise BusinessRuleViolation(f"Product '{item.product_name}' is no longer available")
+            product = ensure_purchasable(prod_res.scalar_one_or_none(), item.product_name)
 
             variant = None
             if item.variant_id:

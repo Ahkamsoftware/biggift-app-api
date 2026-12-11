@@ -8,7 +8,7 @@
     <script>
       (function () {
         try {
-          if (!/^\/(login|forgot-password|setup-password|admin|client-admin)(\/|$)/.test(location.pathname)) return;
+          if (!/^\/(login|forgot-password|setup-password|admin|client-admin|client-employee|profile)(\/|$)/.test(location.pathname)) return;
           var t = localStorage.getItem("biggift-theme");
           if (t === "dark" || (t !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
             document.documentElement.classList.add("dark");

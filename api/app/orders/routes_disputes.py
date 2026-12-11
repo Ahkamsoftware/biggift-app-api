@@ -110,9 +110,9 @@ async def review_return_request(
 
     order = await order_service.process_return_review(
         return_request_id=request_id,
-        admin_user_id=current_user.id,
+        user_id=current_user.id,
         approved=approved,
-        admin_notes=admin_notes,
+        notes=admin_notes,
     )
 
     # P0 FIX: Audit Log for Return Review

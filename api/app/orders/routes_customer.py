@@ -12,6 +12,7 @@ from sqlalchemy import select
 from typing import List, Optional
 
 from app.core.db import get_session
+from app.core.transaction import transactional
 from app.core.pagination import PaginatedParams, PaginatedResponse
 from app.auth.dependencies import get_current_active_user
 from app.rbac.dependencies import require_ownership
@@ -108,9 +109,11 @@ async def cancel_order(
     Restores stock automatically.
     """
     order_service = OrderService(db)
-    return await order_service.cancel_order(
-        order_id=order.id, user_id=current_user.id, reason=request.reason
-    )
+    async with transactional(db):
+        cancelled = await order_service.cancel_order(
+            order_id=order.id, user_id=current_user.id, reason=request.reason
+        )
+    return cancelled
 
 
 @router.post("/{order_id}/return", response_model=OrderReturnRequestRead)
@@ -126,9 +129,12 @@ async def request_return(
     Transition order to RETURN_REQUESTED.
     """
     order_service = OrderService(db)
-    return await order_service.submit_return_request(
-        order_id=order.id,
-        user_id=current_user.id,
-        reason=request.reason,
-        description=request.description,
-    )
+    async with transactional(db):
+        return_request = await order_service.submit_return_request(
+            order_id=order.id,
+            user_id=current_user.id,
+            reason=request.reason,
+            description=request.description,
+            proof_media_urls=request.proof_media_urls,
+        )
+    return return_request

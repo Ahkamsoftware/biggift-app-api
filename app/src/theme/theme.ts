@@ -5,11 +5,11 @@ export const THEME_STORAGE_KEY = "biggift-theme";
 
 /**
  * Routes that support the dark theme: the four login screens, the password flows they link
- * to, and the Super Admin / Client Admin portals. Everything else (the storefront) is always
+ * to, the Super Admin / Client Admin portals, the employee portal and the customer profile. Everything else (the storefront) is always
  * light. Keep in sync with the inline script in index.html, which applies the class before
  * React loads so these pages never flash white.
  */
-export const THEMED_PATH = /^\/(login|forgot-password|setup-password|admin|client-admin)(\/|$)/;
+export const THEMED_PATH = /^\/(login|forgot-password|setup-password|admin|client-admin|client-employee|profile)(\/|$)/;
 
 export const isThemedPath = (pathname: string) => THEMED_PATH.test(pathname);
 

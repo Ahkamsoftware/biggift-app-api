@@ -1721,7 +1721,7 @@ export default function AddProductDialog({
                         onValueChange={setActiveTab}
                         className="w-full"
                       >
-                        <TabsList className="grid w-full grid-cols-4 bg-brand-100">
+                        <TabsList className="grid w-full grid-cols-4 bg-brand-100 sticky -top-5 z-20 shadow-[0_0_0_8px_hsl(var(--background))]">
                           <TabsTrigger
                             value="basic"
                             className="data-[state=active]:bg-brand-600 data-[state=active]:text-white"
@@ -1904,6 +1904,11 @@ export default function AddProductDialog({
                                     </button>
                                     {isColorDropdownOpen && (
                                       <div className="absolute z-50 w-full mt-1 bg-white border border-gray-200 rounded-md shadow-lg max-h-60 overflow-auto">
+                                        {availableColors.length === 0 && (
+                                          <p className="px-3 py-3 text-sm text-gray-500">
+                                            No colours set up yet. Ask an admin to add them.
+                                          </p>
+                                        )}
                                         {availableColors.map((color) => (
                                           <div
                                             key={color.value}
@@ -1972,6 +1977,11 @@ export default function AddProductDialog({
                                     </button>
                                     {isSizeDropdownOpen && (
                                       <div className="absolute z-50 w-full mt-1 bg-white border border-gray-200 rounded-md shadow-lg max-h-60 overflow-auto">
+                                        {availableSizes.length === 0 && (
+                                          <p className="px-3 py-3 text-sm text-gray-500">
+                                            No sizes set up yet. Ask an admin to add them.
+                                          </p>
+                                        )}
                                         {availableSizes.map((size) => (
                                           <div
                                             key={size.value}
@@ -2393,7 +2403,7 @@ export default function AddProductDialog({
                       themeType &&
                       themeType !== "new" && (
                         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-                          <TabsList className="grid w-full grid-cols-3 bg-brand-100">
+                          <TabsList className="grid w-full grid-cols-3 bg-brand-100 sticky -top-5 z-20 shadow-[0_0_0_8px_hsl(var(--background))]">
                             <TabsTrigger
                               value="basic"
                               className="data-[state=active]:bg-brand-600 data-[state=active]:text-white"
@@ -2840,9 +2850,10 @@ export default function AddProductDialog({
                   </>
                 )}
               </div>
+            </div>
 
               {productType && (
-                <div className="flex justify-between mt-6 pt-4 border-t">
+                <div data-dialog-footer="" className="flex justify-between gap-3">
                   <Button
                     variant="outline"
                     className="text-brand-600 border-brand-600 hover:bg-brand-50"
@@ -2858,7 +2869,7 @@ export default function AddProductDialog({
                   </Button>
                 </div>
               )}
-            </div></DialogContent>
+            </DialogContent>
           </Dialog>
 
           {/* Nested Dialog for Create New Theme */}

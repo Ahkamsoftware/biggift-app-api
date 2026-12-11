@@ -21,7 +21,7 @@ class MockBlog:
         self.desktop_image_url = "https://example.com/desktop.jpg"
         self.mobile_image_url = "https://example.com/mobile.jpg"
         self.thumbnail_url = "https://example.com/thumb.jpg"
-        self.target_page = BlogTargetPage.HOME_PAGE
+        self.target_page = BlogTargetPage.HOME
         self.meta_description = "Summer fashion trends blog"
         self.is_active = True
         self.always_active = False

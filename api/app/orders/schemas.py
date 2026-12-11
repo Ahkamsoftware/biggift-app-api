@@ -388,3 +388,6 @@ class OrderReturnCreate(BaseModel):
 
     reason: RefundReason
     description: str = Field(..., max_length=1000, description="Detailed explanation")
+    proof_media_urls: Optional[List[str]] = Field(
+        default=None, max_length=10, description="Photos of the damage or defect"
+    )

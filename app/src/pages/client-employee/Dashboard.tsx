@@ -1,3 +1,4 @@
+import { ThemeToggle } from '@/theme/ThemeToggle';
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Card } from '@/components/ui/card';
@@ -34,6 +35,7 @@ const ClientEmployeeDashboard = () => {
               <Search className="w-4 h-4 absolute left-3 top-2.5 text-gray-400" />
             </div>
 
+            <ThemeToggle />
             <div className="flex items-center gap-3 pl-4 border-l border-gray-200">
               <div className="w-10 h-10 bg-brand-600 rounded-full flex items-center justify-center text-white font-semibold shadow-sm">
                 J
@@ -88,14 +90,14 @@ const ClientEmployeeDashboard = () => {
 
                 <div className="grid grid-cols-2 gap-3">
                   <Button
-                    className="bg-white text-brand-600 hover:bg-gray-100 font-semibold border-none rounded-lg h-9 text-xs"
+                    className="bg-white text-brand-600 hover:bg-gray-100 dark:bg-[#ffffff] dark:hover:bg-[#f3f4f6] font-semibold border-none rounded-lg h-9 text-xs"
                     onClick={() => navigate('/client-employee/wallet')}
                   >
                     Top Up
                   </Button>
                   <Button
                     variant="outline"
-                    className="bg-white/20 text-white border-white/40 hover:bg-white/30 backdrop-blur-sm h-9 text-xs"
+                    className="bg-white/20 text-white border-white/40 hover:bg-white/30 dark:bg-[rgb(255_255_255/0.2)] dark:text-[#ffffff] dark:border-[rgb(255_255_255/0.4)] dark:hover:bg-[rgb(255_255_255/0.3)] backdrop-blur-sm h-9 text-xs"
                     onClick={() => navigate('/client-employee/transaction-history')}
                   >
                     History

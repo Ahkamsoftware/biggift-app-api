@@ -1,3 +1,4 @@
+import { ThemeToggle } from '@/theme/ThemeToggle';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Card } from '@/components/ui/card';
@@ -118,6 +119,7 @@ const ClientEmployeeTransactionHistory = () => {
               />
               <Search className="w-4 h-4 absolute left-3 top-2.5 text-gray-400" />
             </div>
+            <ThemeToggle />
             <div className="flex items-center gap-3 pl-4 border-l border-gray-200">
               <div className="w-10 h-10 bg-brand-600 rounded-full flex items-center justify-center text-white font-semibold shadow-sm">
                 J

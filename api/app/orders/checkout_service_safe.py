@@ -22,6 +22,7 @@ from app.orders.payment_service import payment_gateway_service
 from app.core.exceptions import BusinessRuleViolation, InsufficientStockError
 from app.core.config import settings
 from app.products.stock_service import StockService
+from app.orders.availability import is_purchasable
 
 logger = logging.getLogger(__name__)
 
@@ -205,7 +206,7 @@ class CheckoutService:
         for item in cart.items:
             # Fetch latest product
             product = await self.db.get(Product, item.product_id)
-            if not product or product.status == "INACTIVE":
+            if not is_purchasable(product):
                 raise BusinessRuleViolation(
                     f"Product {item.product_id} no longer available"
                 )

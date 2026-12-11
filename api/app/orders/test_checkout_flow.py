@@ -1,115 +1,112 @@
-import pytest
-from unittest.mock import AsyncMock, patch, MagicMock
+"""Cart -> order checkout against the real database (Razorpay stubbed)."""
+
 from decimal import Decimal
+from unittest.mock import AsyncMock
+
+import pytest
+from sqlalchemy import select
+
+from conftest import SHIPPING, _make_user
+from app.core.exceptions import BusinessRuleViolation
+from app.orders.cart_service import CartService
 from app.orders.checkout_service import CheckoutService
-from app.orders.models import Order, OrderItem
-from app.orders.enums import OrderStatus, PaymentMethod
-from app.products.models import Product
+from app.orders.enums import OrderStatus, PaymentMethod, PaymentStatus
+from app.orders.models import Order
+from app.products.enums import ProductStatus
+from app.users.enums import UserType
 
 
-@pytest.mark.async_with_db
-async def test_initiate_checkout_success():
-    """Test successful checkout initiation with price revalidation."""
-    db = AsyncMock()
+@pytest.fixture
+def razorpay(monkeypatch):
+    from app.orders import checkout_service
 
-    # Setup cart and items
-    cart = Order(
-        id=1, user_id=1, status=OrderStatus.DRAFT, payment_method=PaymentMethod.RAZORPAY
+    stub = AsyncMock(return_value={"id": "rzp_test_123"})
+    monkeypatch.setattr(checkout_service.payment_gateway_service, "create_order", stub)
+    return stub
+
+
+async def _checkout(db_session, user_id, **kwargs):
+    return await CheckoutService(db_session).initiate_checkout(
+        user_id=user_id, shipping_details=SHIPPING, **kwargs
     )
-    item = OrderItem(
-        order_id=1,
-        product_id=10,
-        product_name="Old Name",
-        unit_price=Decimal("10.00"),
-        quantity=2,
+
+
+async def test_initiate_checkout_success(db_session, test_user, test_product, razorpay):
+    await CartService(db_session).add_item(test_user.id, test_product.id, quantity=2)
+
+    result = await _checkout(db_session, test_user.id)
+
+    assert result["payment_method"] == "RAZORPAY"
+    assert result["razorpay_order_id"] == "rzp_test_123"
+    order = await db_session.get(Order, result["order_id"])
+    assert order.status == OrderStatus.PENDING_PAYMENT
+    assert order.payment_status == PaymentStatus.PENDING
+    assert order.vendor_id is None  # customer orders have no company
+    assert order.razorpay_order_id == "rzp_test_123"
+    assert order.subtotal_amount == Decimal("200.00")
+    assert result["amount"] == float(order.total_amount)
+    assert [(i.product_name, i.quantity, i.unit_price) for i in order.items] == [
+        ("Pytest Gift Box", 2, Decimal("100.00"))
+    ]
+    razorpay.assert_awaited_once()
+
+    # The cart is emptied once the order exists.
+    cart = await CartService(db_session).get_or_create_cart(test_user.id)
+    assert cart.items == []
+
+
+async def test_checkout_uses_current_price(db_session, test_user, test_product, razorpay):
+    await CartService(db_session).add_item(test_user.id, test_product.id, quantity=1)
+    test_product.base_price = Decimal("150.00")
+    await db_session.flush()
+
+    result = await _checkout(db_session, test_user.id)
+
+    order = await db_session.get(Order, result["order_id"])
+    assert order.items[0].unit_price == Decimal("150.00")
+    assert order.subtotal_amount == Decimal("150.00")
+
+
+async def test_initiate_checkout_inactive_product(db_session, test_user, test_product, razorpay):
+    await CartService(db_session).add_item(test_user.id, test_product.id)
+    test_product.status = ProductStatus.UNPUBLISHED  # unpublished after it was added
+    await db_session.flush()
+
+    with pytest.raises(BusinessRuleViolation, match="no longer available"):
+        await _checkout(db_session, test_user.id)
+    razorpay.assert_not_awaited()
+
+
+async def test_checkout_empty_cart(db_session, test_user, razorpay):
+    with pytest.raises(BusinessRuleViolation, match="empty cart"):
+        await _checkout(db_session, test_user.id)
+
+
+async def test_wallet_payment_only_for_employees(db_session, test_user, test_product, razorpay):
+    await CartService(db_session).add_item(test_user.id, test_product.id)
+
+    with pytest.raises(BusinessRuleViolation, match="only available for Vendor Employees"):
+        await _checkout(db_session, test_user.id, payment_method=PaymentMethod.WALLET)
+
+
+async def test_employee_order_belongs_to_their_company(
+    db_session, test_vendor, test_product, razorpay
+):
+    from app.profiles.models import EmployeeProfile
+
+    employee = await _make_user(db_session, UserType.VENDOR_EMPLOYEE)
+    db_session.add(
+        EmployeeProfile(user_id=employee.id, vendor_id=test_vendor.id, full_name="Pytest Employee")
     )
-    cart.items = [item]
+    await db_session.flush()
+    employee_id = employee.id
+    db_session.expunge(employee)  # make checkout load the user (and profile) itself
+    await CartService(db_session).add_item(employee_id, test_product.id)
 
-    # Mock cart retrieve (from CartService)
-    with patch(
-        "app.orders.cart_service.CartService.get_or_create_cart", return_value=cart
-    ):
-        # Mock product retrieve for revalidation
-        product = Product(
-            id=10, name="Fresh Name", base_price=Decimal("15.00"), sku="SKU-123"
-        )
-        mock_prod_res = MagicMock()
-        mock_prod_res.scalar_one_or_none.return_value = product
-        db.execute.return_value = mock_prod_res
+    result = await _checkout(db_session, employee_id)
 
-        service = CheckoutService(db)
-
-        # Mock StateMachine transition
-        with patch.object(
-            service.state_machine, "transition", AsyncMock()
-        ) as mock_transition:
-            shipping_details = {
-                "line1": "123 Street",
-                "city": "Mumbai",
-                "state": "MH",
-                "pincode": "400001",
-                "phone": "9876543210",
-            }
-
-            response = await service.initiate_checkout(
-                user_id=1, shipping_details=shipping_details
-            )
-
-            # Verify revalidation happened
-            assert item.unit_price == Decimal("15.00")  # Updated from 10.00 to 15.00
-            assert item.product_name == "Fresh Name"
-            assert cart.shipping_city == "Mumbai"
-
-            # Verify state transition
-            mock_transition.assert_called_once()
-            assert response["razorpay_order_id"].startswith("rzp_order_")
-
-
-@pytest.mark.async_with_db
-async def test_initiate_checkout_empty_cart():
-    """Verify that empty carts cannot be checked out."""
-    db = AsyncMock()
-    cart = Order(id=1, user_id=1, status=OrderStatus.DRAFT)
-    cart.items = []
-
-    with patch(
-        "app.orders.cart_service.CartService.get_or_create_cart", return_value=cart
-    ):
-        service = CheckoutService(db)
-        with pytest.raises(Exception) as excinfo:
-            await service.initiate_checkout(user_id=1, shipping_details={})
-
-        assert "empty cart" in str(excinfo.value).lower()
-
-
-@pytest.mark.async_with_db
-async def test_initiate_checkout_inactive_product():
-    """Test rejection of checkout if a product is no longer active."""
-    db = AsyncMock()
-    cart = Order(id=1, user_id=1, status=OrderStatus.DRAFT)
-    item = OrderItem(order_id=1, product_id=10)
-    cart.items = [item]
-
-    with patch(
-        "app.orders.cart_service.CartService.get_or_create_cart", return_value=cart
-    ):
-        # Mock inactive product
-        product = Product(id=10, status="INACTIVE")
-        mock_res = MagicMock()
-        mock_res.scalar_one_or_none.return_value = product
-        db.execute.return_value = mock_res
-
-        service = CheckoutService(db)
-        with pytest.raises(Exception) as excinfo:
-            await service.initiate_checkout(
-                user_id=1,
-                shipping_details={
-                    "line1": "test",
-                    "city": "test",
-                    "state": "test",
-                    "pincode": "test",
-                    "phone": "test",
-                },
-            )
-
-        assert "no longer available" in str(excinfo.value).lower()
+    assert result["payment_method"] == "WALLET"
+    assert result["status"] == "ready_to_confirm"
+    order = (await db_session.execute(select(Order).where(Order.id == result["order_id"]))).scalar_one()
+    assert order.vendor_id == test_vendor.id
+    razorpay.assert_not_awaited()

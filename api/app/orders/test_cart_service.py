@@ -1,109 +1,121 @@
-from unittest.mock import MagicMock
-import pytest
-from unittest.mock import AsyncMock, patch
+"""CartService against the real database (rolled back per test; see conftest.py)."""
+
 from decimal import Decimal
+
+import pytest
+
+from app.core.exceptions import BusinessRuleViolation
 from app.orders.cart_service import CartService
-from app.orders.models import Order, OrderItem
-from app.orders.enums import OrderStatus
-from app.products.models import Product
+from app.orders.models import Cart
+from app.products.enums import ProductStatus
 
 
-@pytest.mark.async_with_db
-async def test_get_or_create_cart_new():
-    """Test that a new cart is created if one doesn't exist."""
-    db = AsyncMock()
-    # Mock result of cart search (None)
-    mock_result = MagicMock()
-    mock_result.scalar_one_or_none.return_value = None
-    db.execute.return_value = mock_result
+async def test_get_or_create_cart_is_idempotent(db_session, test_user):
+    service = CartService(db_session)
 
-    service = CartService(db)
+    cart = await service.get_or_create_cart(test_user.id)
+    again = await service.get_or_create_cart(test_user.id)
 
-    # Mock _generate_order_number from OrderService
-    with patch(
-        "app.orders.order_service.OrderService._generate_order_number",
-        return_value="ORD-2026-00001",
-    ):
-        cart = await service.get_or_create_cart(user_id=1)
-
-        assert cart.status == OrderStatus.DRAFT
-        assert cart.order_number == "ORD-2026-00001"
-        assert cart.user_id == 1
-        db.add.assert_called()
+    assert isinstance(cart, Cart)
+    assert cart.id is not None and again.id == cart.id
+    assert cart.user_id == test_user.id
+    assert cart.total_amount == Decimal("0.00")
 
 
-@pytest.mark.async_with_db
-async def test_get_or_create_cart_existing():
-    """Test that an existing DRAFT cart is retrieved."""
-    db = AsyncMock()
-    existing_cart = Order(id=1, user_id=1, status=OrderStatus.DRAFT)
+async def test_add_item_recalculates_totals(db_session, test_user, test_product):
+    service = CartService(db_session)
 
-    mock_result = MagicMock()
-    mock_result.scalar_one_or_none.return_value = existing_cart
-    db.execute.return_value = mock_result
+    item = await service.add_item(test_user.id, test_product.id, quantity=2)
+    cart = await service.get_or_create_cart(test_user.id)
 
-    service = CartService(db)
-    cart = await service.get_or_create_cart(user_id=1)
-
-    assert cart.id == 1
-    db.add.assert_not_called()
-
-
-@pytest.mark.async_with_db
-async def test_add_item_to_cart():
-    """Test adding an item and recalculating totals."""
-    db = AsyncMock()
-    cart = Order(id=10, user_id=1, status=OrderStatus.DRAFT)
-
-    # Mock cart retrieve
-    mock_cart_res = MagicMock()
-    mock_cart_res.scalar_one_or_none.return_value = cart
-
-    # Mock product retrieve
-    product = Product(
-        id=5, name="Gift Box", base_price=Decimal("50.00"), is_customizable=False
+    assert item.quantity == 2
+    assert cart.subtotal_amount == Decimal("200.00")
+    assert cart.tax_amount == Decimal("36.00")  # 18% of 200
+    assert cart.total_amount == (
+        cart.subtotal_amount + cart.tax_amount + cart.shipping_amount
     )
-    mock_product_res = MagicMock()
-    mock_product_res.scalar_one_or_none.return_value = product
-
-    # Mock order items for recalculation
-    mock_items_res = MagicMock()
-    mock_items_res.scalars.return_value.all.return_value = []  # Initially empty
-
-    db.execute.side_effect = [mock_cart_res, mock_product_res, mock_items_res]
-
-    service = CartService(db)
-
-    # Add item
-    with patch.object(service, "_recalculate_cart", AsyncMock()):
-        item = await service.add_item(user_id=1, product_id=5, quantity=2)
-
-        assert item.product_id == 5
-        assert item.quantity == 2
-        assert item.unit_price == Decimal("50.00")
-        assert item.total_price == Decimal("100.00")
-        db.add.assert_called()  # Added item
 
 
-@pytest.mark.async_with_db
-async def test_remove_item_from_cart():
-    """Test removing an item and triggering recalculation."""
-    db = AsyncMock()
-    cart = Order(id=10, user_id=1, status=OrderStatus.DRAFT)
-    item = OrderItem(id=1, order_id=10, product_id=5)
+async def test_add_same_product_increments_quantity(db_session, test_user, test_product):
+    service = CartService(db_session)
 
-    # Mock cart retrieve
-    mock_cart_res = MagicMock()
-    mock_cart_res.scalar_one_or_none.return_value = cart
+    first = await service.add_item(test_user.id, test_product.id, quantity=1)
+    second = await service.add_item(test_user.id, test_product.id, quantity=3)
+    cart = await service.get_or_create_cart(test_user.id)
 
-    # Mock item retrieve
-    mock_item_res = MagicMock()
-    mock_item_res.scalar_one_or_none.return_value = item
+    assert first is second
+    assert len(cart.items) == 1
+    assert cart.items[0].quantity == 4
+    assert cart.subtotal_amount == Decimal("400.00")
 
-    db.execute.side_effect = [mock_cart_res, mock_item_res]
 
-    service = CartService(db)
+@pytest.mark.parametrize("status", [ProductStatus.DRAFT, ProductStatus.ARCHIVED])
+async def test_add_unpublished_product_is_rejected(db_session, test_user, test_product, status):
+    test_product.status = status
+    await db_session.flush()
 
-    with patch.object(service, "_recalculate_cart", AsyncMock()):
-        await service.remove_item(user_id=1, item_id=1)
-        db.delete.assert_called_with(item)
+    with pytest.raises(BusinessRuleViolation, match="no longer available"):
+        await CartService(db_session).add_item(test_user.id, test_product.id)
+
+
+async def test_add_missing_product_is_rejected(db_session, test_user):
+    with pytest.raises(BusinessRuleViolation, match="no longer available"):
+        await CartService(db_session).add_item(test_user.id, 2_000_000_000)
+
+
+async def test_update_item_quantity(db_session, test_user, test_product):
+    service = CartService(db_session)
+    item = await service.add_item(test_user.id, test_product.id, quantity=1)
+
+    await service.update_item(test_user.id, item.id, quantity=5)
+    cart = await service.get_or_create_cart(test_user.id)
+
+    assert cart.items[0].quantity == 5
+    assert cart.subtotal_amount == Decimal("500.00")
+
+
+async def test_remove_item_empties_cart_and_totals(db_session, test_user, test_product):
+    service = CartService(db_session)
+    item = await service.add_item(test_user.id, test_product.id, quantity=2)
+
+    await service.remove_item(test_user.id, item.id)
+    cart = await service.get_or_create_cart(test_user.id)
+
+    assert cart.items == []
+    assert cart.subtotal_amount == Decimal("0.00")
+    assert cart.total_amount == Decimal("0.00")
+
+
+async def test_update_to_zero_removes_item(db_session, test_user, test_product):
+    service = CartService(db_session)
+    item = await service.add_item(test_user.id, test_product.id, quantity=2)
+
+    await service.update_item(test_user.id, item.id, quantity=0)
+    cart = await service.get_or_create_cart(test_user.id)
+
+    assert cart.items == []
+    assert cart.total_amount == Decimal("0.00")
+
+
+async def test_cannot_touch_another_users_cart_item(db_session, test_user, test_product, admin_user):
+    service = CartService(db_session)
+    item = await service.add_item(test_user.id, test_product.id)
+
+    with pytest.raises(BusinessRuleViolation):
+        await service.update_item(admin_user.id, item.id, quantity=9)
+    await service.remove_item(admin_user.id, item.id)  # silently ignored
+
+    cart = await service.get_or_create_cart(test_user.id)
+    assert cart.items[0].quantity == 1
+
+
+async def test_clear_cart(db_session, test_user, test_product):
+    service = CartService(db_session)
+    await service.add_item(test_user.id, test_product.id, quantity=3)
+
+    await service.clear_cart(test_user.id)
+    await db_session.flush()
+    cart = await service.get_or_create_cart(test_user.id)
+
+    assert cart.items == []
+    assert cart.total_amount == Decimal("0.00")

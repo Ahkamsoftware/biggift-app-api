@@ -22,6 +22,7 @@ from app.products.models import Product, ProductVariant
 from app.core.exceptions import BusinessRuleViolation
 from app.users.enums import UserType
 from app.products.stock_service import StockService
+from app.orders.availability import is_purchasable
 
 logger = logging.getLogger(__name__)
 
@@ -133,7 +134,7 @@ class CartService:
         if not product:
             raise BusinessRuleViolation(f"Product {product_id} not found")
 
-        if product.status == "INACTIVE":
+        if not is_purchasable(product):
             raise BusinessRuleViolation(f"Product {product_id} is not available")
 
         variant = None

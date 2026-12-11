@@ -8,6 +8,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Optional, List
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 from fastapi import HTTPException, status
 
 from app.disputes.models import OrderDispute, DisputeEvidence, DisputeEvent
@@ -145,7 +146,17 @@ class DisputeService:
                 user_id=user_id,
             )
 
-        return new_dispute
+        return await self.get_dispute(new_dispute.id)
+
+    async def get_dispute(self, dispute_id: int) -> Optional[OrderDispute]:
+        """Load a dispute with its evidence, ready to serialise (no lazy loads)."""
+        result = await self.db.execute(
+            select(OrderDispute)
+            .where(OrderDispute.id == dispute_id)
+            .options(selectinload(OrderDispute.evidence))
+            .execution_options(populate_existing=True)
+        )
+        return result.scalar_one_or_none()
 
     async def add_evidence(
         self, dispute_id: int, user_id: int, evidence_in: DisputeEvidenceCreate
@@ -243,6 +254,5 @@ class DisputeService:
         )
 
         await self.db.commit()
-        await self.db.refresh(dispute)
 
-        return dispute
+        return await self.get_dispute(dispute.id)

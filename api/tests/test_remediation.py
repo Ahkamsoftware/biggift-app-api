@@ -27,11 +27,11 @@ def test_product_request_image_validation():
 
 
 @pytest.mark.asyncio
-async def test_wallet_balance_atomic_update(db_session):
+async def test_wallet_balance_atomic_update(db_session, test_vendor):
     """Verify Wallet.balance updates after ledger entry."""
     # Create a test wallet
     wallet = Wallet(
-        wallet_type=WalletType.VENDOR, vendor_id=1, balance=Decimal("100.00")
+        wallet_type=WalletType.VENDOR, vendor_id=test_vendor.id, balance=Decimal("100.00")
     )
     db_session.add(wallet)
     await db_session.flush()
@@ -42,10 +42,10 @@ async def test_wallet_balance_atomic_update(db_session):
         wallet_id=wallet.id,
         type=TransactionType.CREDIT,
         amount=Decimal("50.00"),
-        reason=TransactionReason.TOPUP,
+        reason=TransactionReason.VENDOR_TOP_UP,
         reference="test_ref_1",
         created_by=1,
-        idempotency_key="key_1",
+        idempotency_key=f"pytest-{wallet.id}-key_1",
     )
 
     await db_session.refresh(wallet)
@@ -57,10 +57,10 @@ async def test_wallet_balance_atomic_update(db_session):
         wallet_id=wallet.id,
         type=TransactionType.DEBIT,
         amount=Decimal("30.00"),
-        reason=TransactionReason.PURCHASE,
+        reason=TransactionReason.ORDER_PAYMENT,
         reference="test_ref_2",
         created_by=1,
-        idempotency_key="key_2",
+        idempotency_key=f"pytest-{wallet.id}-key_2",
     )
 
     await db_session.refresh(wallet)
@@ -73,8 +73,8 @@ async def test_wallet_balance_atomic_update(db_session):
             wallet_id=wallet.id,
             type=TransactionType.DEBIT,
             amount=Decimal("200.00"),
-            reason=TransactionReason.PURCHASE,
+            reason=TransactionReason.ORDER_PAYMENT,
             reference="test_ref_3",
             created_by=1,
-            idempotency_key="key_3",
+            idempotency_key=f"pytest-{wallet.id}-key_3",
         )
