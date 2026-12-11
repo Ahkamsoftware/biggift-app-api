@@ -5,6 +5,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.orders.models import Order, OrderItem
 from app.orders.enums import OrderStatus
 from app.products.models import Product, ProductVariant, ProductStock, Category, Subcategory
+from app.vendors.models import VendorCuration
 
 
 from app.wallets.models import Voucher, Wallet, WalletType
@@ -130,7 +131,9 @@ class VendorAnalyticsService:
             select(Product.name, ProductVariant.sku, ProductStock.quantity)
             .join(ProductVariant, ProductVariant.product_id == Product.id)
             .join(ProductStock, ProductStock.variant_id == ProductVariant.id)
-            .where(Product.vendor_id == self.vendor_id)
+            # A client's products are its curated set (products are platform-owned).
+            .join(VendorCuration, VendorCuration.product_id == Product.id)
+            .where(VendorCuration.vendor_id == self.vendor_id)
             .where(ProductStock.quantity < threshold)
             .order_by(ProductStock.quantity.asc())
         )

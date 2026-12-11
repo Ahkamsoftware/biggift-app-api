@@ -150,27 +150,19 @@ class CleanupService:
     async def _notify_vendor_stuck_order(self, order: Order, stage: str, days: int):
         """Find vendor contacts and send nudge email."""
         from app.core.email import email_service, EmailRequest
-        from app.products.models import Product
         from app.profiles.models import VendorProfile
         from app.users.models import User
-        from app.orders.models import OrderItem
 
         vendor_id = order.vendor_id
 
-        # If normal user order (no direct vendor_id), infer from first item
+        # Customer (NORMAL_USER) orders have no client by design: products are
+        # platform-owned and the platform fulfils them, so there is no client
+        # admin to nudge. (A product can be curated by many clients, so the
+        # client cannot be inferred from its items.)
         if not vendor_id:
-            # Join OrderItem -> Product to get vendor_id
-            item_result = await self.db.execute(
-                select(Product.vendor_id)
-                .join(OrderItem, OrderItem.product_id == Product.id)
-                .where(OrderItem.order_id == order.id)
-                .limit(1)
-            )
-            vendor_id = item_result.scalar_one_or_none()
-
-        if not vendor_id:
-            logger.warning(
-                f"Could not resolve vendor for Stuck Order {order.order_number}"
+            logger.info(
+                f"Stuck order {order.order_number} ({stage}, {days}d) is platform-fulfilled; "
+                "no client admin to notify"
             )
             return
 

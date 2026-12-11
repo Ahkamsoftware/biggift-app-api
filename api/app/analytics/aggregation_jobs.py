@@ -21,7 +21,7 @@ from app.wallets.models import Wallet, VoucherPurchaseRequest
 from app.wallets.ledger import LedgerEntry
 from app.wallets.enums import TransactionReason
 from app.users.models import User
-from app.vendors.models import Vendor
+from app.vendors.models import Vendor, VendorCuration
 from app.customizations.models import VisualProof
 from app.customizations.proof_service import ProofGenerationService
 from app.customizations.enums import ProofStatus
@@ -40,29 +40,48 @@ async def batch_aggregate_product_metrics(db: AsyncSession) -> None:
     """
     today = date.today()
 
-    # 1. Active products count per vendor
-    active_query = (
-        select(Product.vendor_id, func.count())
-        .where(and_(Product.status == "PUBLISHED", Product.visibility == "PUBLIC"))
-        .group_by(Product.vendor_id)
-    )
-    active_results = (await db.execute(active_query)).all()
+    # Products are platform-owned; a client's catalogue is its curated set
+    # (vendor_curations), so per-client figures join through that table.
+    published = Product.status == ProductStatus.PUBLISHED
 
-    for v_id, count in active_results:
+    # 1a. Active (published) products platform-wide -> admin dashboard
+    total_active = (
+        await db.execute(select(func.count(Product.id)).where(published))
+    ).scalar() or 0
+    await _save_metric(db, today, "product_active_count", None, {"count": total_active})
+
+    # 1b. Active products per client
+    active_query = (
+        select(VendorCuration.vendor_id, func.count(Product.id))
+        .join(Product, Product.id == VendorCuration.product_id)
+        .where(published)
+        .group_by(VendorCuration.vendor_id)
+    )
+    for v_id, count in (await db.execute(active_query)).all():
         await _save_metric(db, today, "product_active_count", v_id, {"count": count})
 
-    # 2. Category distribution per vendor (Note: using subcategory_id)
-    dist_query = select(
-        Product.vendor_id, Product.subcategory_id, func.count()
-    ).group_by(Product.vendor_id, Product.subcategory_id)
-    dist_results = (await db.execute(dist_query)).all()
+    # 2a. Subcategory distribution platform-wide
+    platform_dist = {
+        str(sub_id or "unknown"): count
+        for sub_id, count in (
+            await db.execute(
+                select(Product.subcategory_id, func.count(Product.id)).group_by(
+                    Product.subcategory_id
+                )
+            )
+        ).all()
+    }
+    await _save_metric(db, today, "product_category_distribution", None, platform_dist)
 
-    # Process results into vendor-scoped dicts
-    vendor_dist = {}
-    for v_id, sub_id, count in dist_results:
-        if v_id not in vendor_dist:
-            vendor_dist[v_id] = {}
-        vendor_dist[v_id][str(sub_id or "unknown")] = count
+    # 2b. Subcategory distribution per client
+    dist_query = (
+        select(VendorCuration.vendor_id, Product.subcategory_id, func.count(Product.id))
+        .join(Product, Product.id == VendorCuration.product_id)
+        .group_by(VendorCuration.vendor_id, Product.subcategory_id)
+    )
+    vendor_dist: Dict[int, Dict[str, int]] = {}
+    for v_id, sub_id, count in (await db.execute(dist_query)).all():
+        vendor_dist.setdefault(v_id, {})[str(sub_id or "unknown")] = count
 
     for v_id, dist in vendor_dist.items():
         await _save_metric(db, today, "product_category_distribution", v_id, dist)

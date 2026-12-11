@@ -1,7 +1,7 @@
 from app.core.celery_app import celery_app
 from app.core.db import get_session
 from sqlalchemy import select, func, and_
-from app.vendors.models import Vendor
+from app.vendors.models import Vendor, VendorCuration
 from app.wallets.models import Wallet, Voucher
 from app.wallets.enums import WalletType
 from app.products.models import Product, ProductVariant, ProductStock
@@ -110,7 +110,9 @@ async def _check_low_stock_internal():
         # Join variants and stock records
         result = await db.execute(
             select(Vendor, Product.name, ProductVariant.sku, ProductStock.quantity)
-            .join(Product, Vendor.id == Product.vendor_id)
+            # Products are platform-owned; alert each client about its curated set.
+            .join(VendorCuration, VendorCuration.vendor_id == Vendor.id)
+            .join(Product, Product.id == VendorCuration.product_id)
             .join(ProductVariant, Product.id == ProductVariant.product_id)
             .join(ProductStock, ProductVariant.id == ProductStock.variant_id)
             .where(

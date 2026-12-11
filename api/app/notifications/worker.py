@@ -37,7 +37,7 @@ async def run_worker():
                 stmt = (
                     select(Event)
                     .where(Event.status == EventStatus.PENDING)
-                    .order_by(Event.occurred_at.asc())
+                    .order_by(Event.created_at.asc())  # oldest first
                     .limit(10)
                     .with_for_update(skip_locked=True)
                 )

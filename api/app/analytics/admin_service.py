@@ -65,6 +65,7 @@ class AdminAnalyticsService:
                     and_(
                         MetricsDaily.metric_type == "product_active_count",
                         MetricsDaily.metric_date == today,
+                        MetricsDaily.tenant_id.is_(None),  # platform-wide row
                     )
                 )
             )

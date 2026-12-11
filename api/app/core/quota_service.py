@@ -9,8 +9,7 @@ from typing import Dict, Any
 from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.vendors.models import Vendor, SubscriptionTier
-from app.products.models import Product
+from app.vendors.models import Vendor, SubscriptionTier, VendorCuration
 from app.core.exceptions import BusinessRuleViolation
 
 
@@ -76,7 +75,10 @@ class QuotaService:
         if quota_type == QuotaType.MAX_PRODUCTS:
             usage = (
                 await self.db.execute(
-                    select(func.count(Product.id)).where(Product.vendor_id == vendor_id)
+                    # Products are platform-owned; a client's usage is its curated set.
+                    select(func.count(VendorCuration.id)).where(
+                        VendorCuration.vendor_id == vendor_id
+                    )
                 )
             ).scalar() or 0
         # Add other usage checks as needed

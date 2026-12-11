@@ -2,9 +2,9 @@ from datetime import datetime
 from decimal import Decimal
 from typing import List, Optional
 from sqlalchemy import select
-from sqlalchemy.orm import joinedload
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.wallets.models import VoucherPurchaseRequest, Wallet
+from app.users.models import User
 from app.wallets.funding_service import FundingService
 from app.notifications.service import notification_service
 
@@ -40,9 +40,7 @@ class WalletRequestService:
     ) -> VoucherPurchaseRequest:
         """Approve or reject a point purchase request."""
         result = await db.execute(
-            select(VoucherPurchaseRequest)
-            .options(joinedload(VoucherPurchaseRequest.requested_by))
-            .where(VoucherPurchaseRequest.id == request_id)
+            select(VoucherPurchaseRequest).where(VoucherPurchaseRequest.id == request_id)
         )
         request = result.scalar_one_or_none()
 
@@ -70,19 +68,22 @@ class WalletRequestService:
 
         await db.commit()
 
-        # Trigger Notification
-        if request.requested_by and request.requested_by.email:
+        # Trigger Notification (requested_by_id is a plain user id, no relationship)
+        requester_email = (
+            await db.execute(select(User.email).where(User.id == request.requested_by_id))
+        ).scalar_one_or_none()
+        if requester_email:
             if status == "approved":
                 await notification_service.notify_purchase_request_approved(
                     db,
-                    to_email=request.requested_by.email,
+                    to_email=requester_email,
                     amount=f"{request.amount} points",
                     user_id=request.requested_by_id,
                 )
             elif status == "rejected":
                 await notification_service.notify_purchase_request_rejected(
                     db,
-                    to_email=request.requested_by.email,
+                    to_email=requester_email,
                     amount=f"{request.amount} points",
                     reason=admin_notes or "Payment reference could not be verified.",
                     user_id=request.requested_by_id,

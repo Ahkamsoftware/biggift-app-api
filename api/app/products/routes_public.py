@@ -612,9 +612,11 @@ async def generate_catalogue(
         )
 
     if lead_in.theme_id:
-        from app.themes.models import Kit
-        query = query.join(Kit, Kit.product_id == Product.id).where(
-            Kit.theme_id == lead_in.theme_id
+        # A theme's own product list (Kit/KitItem are order snapshots, not definitions).
+        from app.themes.models import ThemeProduct
+        query = query.join(ThemeProduct, ThemeProduct.product_id == Product.id).where(
+            ThemeProduct.theme_id == lead_in.theme_id,
+            ThemeProduct.is_excluded.is_(False),
         )
 
     result = await db.execute(query.limit(100))

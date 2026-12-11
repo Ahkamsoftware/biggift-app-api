@@ -512,9 +512,10 @@ class UserService:
             return None
 
         # 2. Fetch Wallet Balance
+        # Wallet.employee_id references employee_profiles.id (not users.id).
         wallet_stmt = select(Wallet).where(
             and_(
-                Wallet.user_id == employee_id,
+                Wallet.employee_id == user.employee_profile.id,
                 Wallet.wallet_type == WalletType.EMPLOYEE,
             )
         )

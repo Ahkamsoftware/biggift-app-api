@@ -336,42 +336,38 @@ class VendorApprovalService:
                 from app.notifications.service import notification_service
                 from app.profiles.models import VendorProfile
 
-                # Get vendor admin email
-                result = await db.execute(
-                    select(VendorProfile).where(
-                        VendorProfile.vendor_id == vendor_id,
-                        VendorProfile.is_primary_admin == True,
-                    )
+                # Recipient: the client's admin (its first vendor profile, as in
+                # approval), else the contact email from the application.
+                admin_email_result = await db.execute(
+                    select(User.email)
+                    .join(VendorProfile, VendorProfile.user_id == User.id)
+                    .where(VendorProfile.vendor_id == vendor_id)
+                    .order_by(VendorProfile.id)
+                    .limit(1)
                 )
-                profile = result.scalar_one_or_none()
+                recipient = admin_email_result.scalar_one_or_none() or vendor.contact_email
 
-                if profile:
-                    user_result = await db.execute(
-                        select(User).where(User.id == profile.user_id)
+                if recipient:
+                    await notification_service.send_email(
+                        db=db,
+                        to=recipient,
+                        subject=f"Brand Store Application Update - {vendor.company_name}",
+                        content=f"""
+                        <h2>Brand Store Application Status</h2>
+                        <p>Dear {vendor.company_name} Team,</p>
+                        <p>Thank you for your interest in joining the BigGift platform.</p>
+                        
+                        <p>After careful review, we regret to inform you that we are unable to approve your brand store application at this time.</p>
+                        
+                        <h3>Reason:</h3>
+                        <p>{reason}</p>
+                        
+                        <p>If you believe this decision was made in error or if you would like to reapply after addressing the concerns, please contact our support team.</p>
+                        
+                        <p>Best regards,<br>The BigGift Team</p>
+                        """,
                     )
-                    user = user_result.scalar_one_or_none()
-
-                    if user:
-                        await notification_service.send_email(
-                            db=db,
-                            to=user.email,
-                            subject=f"Brand Store Application Update - {vendor.company_name}",
-                            content=f"""
-                            <h2>Brand Store Application Status</h2>
-                            <p>Dear {vendor.company_name} Team,</p>
-                            <p>Thank you for your interest in joining the BigGift platform.</p>
-                            
-                            <p>After careful review, we regret to inform you that we are unable to approve your brand store application at this time.</p>
-                            
-                            <h3>Reason:</h3>
-                            <p>{reason}</p>
-                            
-                            <p>If you believe this decision was made in error or if you would like to reapply after addressing the concerns, please contact our support team.</p>
-                            
-                            <p>Best regards,<br>The BigGift Team</p>
-                            """,
-                        )
-                        logger.info(f"Sent rejection email to {user.email}")
+                    logger.info(f"Sent rejection email to {recipient}")
             except Exception as e:
                 logger.error(f"Failed to send rejection email: {str(e)}")
 
