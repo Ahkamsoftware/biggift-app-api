@@ -545,19 +545,9 @@
 .biggy-online { animation: biggy-online 2s ease-in-out infinite; }
 @keyframes biggy-online { 0%, 100% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.6); } 50% { box-shadow: 0 0 0 5px rgba(37, 211, 102, 0); } }
 
-/* WhatsApp button: expanding ring pulse + gentle wobble every few seconds */
-.wa-float { transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease; animation: wa-wobble 5s ease-in-out 1.5s infinite; }
-.wa-float::before,
-.wa-float::after { content: ""; position: absolute; inset: 0; border-radius: 9999px; background: #25D366; z-index: 0; animation: wa-ring 2.4s ease-out infinite; }
-.wa-float::after { animation-delay: 1.2s; }
-.wa-float:hover { transform: translateY(-2px) scale(1.08); }
-.wa-float:active { transform: scale(0.94); }
-@keyframes wa-ring   { from { transform: scale(1); opacity: 0.45; } to { transform: scale(1.7); opacity: 0; } }
-@keyframes wa-wobble { 0%, 86%, 100% { rotate: 0deg; } 89% { rotate: -14deg; } 92% { rotate: 12deg; } 95% { rotate: -8deg; } 98% { rotate: 4deg; } }
-
 @media (prefers-reduced-motion: reduce) {
   .biggy *, .biggy-launcher, .biggy-pop, .biggy-teaser, .biggy-window, .biggy-msg, .biggy-chip,
-  .biggy-dot, .biggy-online, .wa-float, .wa-float::before, .wa-float::after { animation: none !important; }
+  .biggy-dot, .biggy-online { animation: none !important; }
 }
 
 /* ==========================================================================
