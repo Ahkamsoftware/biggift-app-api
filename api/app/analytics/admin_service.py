@@ -21,7 +21,7 @@ from app.disputes.models import OrderDispute
 from app.disputes.enums import DisputeStatus
 from app.products.enums import ProductStatus
 from app.wallets.ledger import LedgerEntry
-from app.wallets.enums import TransactionReason
+from app.wallets.enums import TransactionReason, TransactionType
 from decimal import Decimal
 from app.audit.models import AuditLog
 
@@ -164,8 +164,8 @@ class AdminAnalyticsService:
                 await self.db.execute(
                     select(func.sum(LedgerEntry.amount)).where(
                         and_(
-                            LedgerEntry.transaction_reason
-                            == TransactionReason.VOUCHER_PURCHASE,
+                            LedgerEntry.reason == TransactionReason.VOUCHER_PURCHASE,
+                            LedgerEntry.type == TransactionType.CREDIT,
                             LedgerEntry.created_at
                             >= datetime.combine(today, datetime.min.time()),
                         )
