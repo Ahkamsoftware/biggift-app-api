@@ -24,7 +24,8 @@ import ContentIcon from "../assets/images/content.png";
 import UserTickIcon from "../assets/images/usericon.png";
 import ChatIcon from "../assets/images/chat.png"
 import BrandIcon from "../assets/images/brand.png";
-import CartIcon from "../assets/images/chat.png";
+import CartIcon from "../assets/images/cart.png";
+import WalletIcon from "../assets/images/wallet.svg";
 import DocumentIcon from "../assets/images/document.png"
 import { MetricsGrid } from '@/components/MetricsGrid';
 import { QuickActionsGrid } from '@/components/QuickActionsGrid';
@@ -34,7 +35,7 @@ import { RecentActivityCard } from '@/components/RecentActivityCard';
 
 export default function AdminDashboard() {
   const dispatch = useDispatch<AppDispatch>();
-  const { metrics: apiMetrics, pendingTasks, recentActivities, topProducts } = useSelector(
+  const { metrics: apiMetrics, pendingTasks, recentActivities, topProducts, loading: dashboardLoading } = useSelector(
     (state: RootState) => state.dashboard
   );
   const navigate = useNavigate();
@@ -125,16 +126,20 @@ export default function AdminDashboard() {
       case 'user':
         return UserTickIcon;
       case 'product':
-        return ChatIcon;
+        return ProductIcon;
       case 'approval':
         return BrandIcon;
       case 'orders':
         return CartIcon;
+      case 'wallet':
+        return WalletIcon;
       case 'blog':
       case 'content':
         return DocumentIcon;
+      case 'settings':
+        return ContentIcon;
       default:
-        return UserTickIcon;
+        return ChatIcon;
     }
   };
 
@@ -146,10 +151,13 @@ export default function AdminDashboard() {
       const diffMs = Date.now() - date.getTime();
       const diffMins = Math.floor(diffMs / 60000);
       if (diffMins < 1) return 'Just now';
-      if (diffMins < 60) return `${diffMins} minutes ago`;
+      if (diffMins < 60) return `${diffMins} ${diffMins === 1 ? 'minute' : 'minutes'} ago`;
       const diffHours = Math.floor(diffMins / 60);
-      if (diffHours < 24) return `${diffHours} hours ago`;
-      return date.toLocaleDateString();
+      if (diffHours < 24) return `${diffHours} ${diffHours === 1 ? 'hour' : 'hours'} ago`;
+      const diffDays = Math.floor(diffHours / 24);
+      if (diffDays === 1) return 'Yesterday';
+      if (diffDays < 7) return `${diffDays} days ago`;
+      return date.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
     } catch {
       return 'Recently';
     }
@@ -162,7 +170,7 @@ export default function AdminDashboard() {
       time: formatActivityTime(activity.timestamp),
       icon: getIconForType(activity.type)
     }))
-    : undefined;
+    : [];
 
   const productsToRender = topProducts
     ? topProducts.map(prod => ({
@@ -192,7 +200,7 @@ export default function AdminDashboard() {
                 icon: Package,
                 color: "bg-blue-50 border-blue-200",
                 iconColor: "text-blue-600",
-                descriptionColor: "text-blue-400",
+                descriptionColor: "text-blue-600",
                 onClick: () => navigate('/admin/product-management')
               },
               {
@@ -200,8 +208,8 @@ export default function AdminDashboard() {
                 description: "Approve pending brand store requests",
                 icon: Store,
                 color: "bg-green-50 border-green-200",
-                iconColor: "text-green-600",
-                descriptionColor: "text-green-400",
+                iconColor: "text-green-700",
+                descriptionColor: "text-green-700",
                 onClick: () => navigate('/admin/brand-stores')
               },
               {
@@ -210,7 +218,7 @@ export default function AdminDashboard() {
                 icon: Users,
                 color: "bg-purple-50 border-purple-200",
                 iconColor: "text-purple-600",
-                descriptionColor: "text-purple-400",
+                descriptionColor: "text-purple-600",
                 onClick: () => navigate('/admin/user-management')
               },
               {
@@ -218,8 +226,8 @@ export default function AdminDashboard() {
                 description: "Add blog posts or case studies",
                 icon: FileText,
                 color: "bg-orange-50 border-orange-200",
-                iconColor: "text-orange-600",
-                descriptionColor: "text-orange-400",
+                iconColor: "text-orange-700",
+                descriptionColor: "text-orange-700",
                 onClick: () => navigate('/admin/content-management')
               }
             ]} />
@@ -238,7 +246,10 @@ export default function AdminDashboard() {
         <div className="grid grid-cols-1 lg:grid-cols-6 gap-6 mt-3">
 
           <div className="lg:col-span-3 space-y-6">
-            <RecentActivityCard activities={activitiesToRender} />
+            <RecentActivityCard
+              activities={activitiesToRender}
+              isLoading={dashboardLoading && activitiesToRender.length === 0}
+            />
           </div>
           <div className="lg:col-span-3 space-y-6">   <TopProductsCard products={productsToRender} /> </div>
         </div>

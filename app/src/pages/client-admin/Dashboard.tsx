@@ -99,7 +99,7 @@ export default function ClientAdminDashboard() {
       icon: Users,
       color: "bg-blue-50 border-blue-200",
       iconColor: "text-blue-600",
-      descriptionColor: "text-blue-400",
+      descriptionColor: "text-blue-600",
       onClick: () => navigate('/client-admin/employees')
     },
     {
@@ -107,8 +107,8 @@ export default function ClientAdminDashboard() {
       description: "Purchase vouchers for your employees",
       icon: Wallet,
       color: "bg-green-50 border-green-200",
-      iconColor: "text-green-600",
-      descriptionColor: "text-green-400",
+      iconColor: "text-green-700",
+      descriptionColor: "text-green-700",
       onClick: () => navigate('/client-admin/voucher-purchase')
     },
     {
@@ -117,7 +117,7 @@ export default function ClientAdminDashboard() {
       icon: Users,
       color: "bg-purple-50 border-purple-200",
       iconColor: "text-purple-600",
-      descriptionColor: "text-purple-400",
+      descriptionColor: "text-purple-600",
       onClick: () => navigate('/client-admin/employee-list')
     },
     {
@@ -125,8 +125,8 @@ export default function ClientAdminDashboard() {
       description: "Submit product requests to BIGGIFT",
       icon: ShoppingCart,
       color: "bg-orange-50 border-orange-200",
-      iconColor: "text-orange-600",
-      descriptionColor: "text-orange-400",
+      iconColor: "text-orange-700",
+      descriptionColor: "text-orange-700",
       onClick: () => navigate('/client-admin/product-requests')
     }
   ];
@@ -136,26 +136,27 @@ export default function ClientAdminDashboard() {
     let iconBg = "bg-gray-100";
     let iconColor = "text-gray-600";
     
-    if (activity.type === 'ORDER') {
+    const kind = (activity.type || '').toLowerCase();
+    if (kind === 'orders' || kind === 'order') {
       icon = ShoppingCart;
       iconBg = "bg-purple-100";
       iconColor = "text-purple-600";
-    } else if (activity.type === 'PRODUCT') {
+    } else if (kind === 'product') {
       icon = ShoppingCart;
       iconBg = "bg-orange-100";
       iconColor = "text-orange-600";
-    } else if (activity.type === 'USER') {
+    } else if (kind === 'user') {
       icon = Users;
       iconBg = "bg-blue-100";
       iconColor = "text-blue-600";
-    } else if (activity.type === 'WALLET') {
+    } else if (kind === 'wallet') {
       icon = Wallet;
       iconBg = "bg-green-100";
       iconColor = "text-green-600";
     }
     
     return {
-      title: activity.title,
+      title: activity.description || activity.title,
       time: new Date(activity.timestamp).toLocaleString(),
       icon,
       iconBg,
@@ -204,7 +205,7 @@ export default function ClientAdminDashboard() {
                         <activity.icon className={`w-5 h-5 ${activity.iconColor}`} />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-gray-900 mb-1 truncate">
+                        <p className="text-sm font-medium text-gray-900 leading-snug mb-1 line-clamp-2" title={activity.title}>
                           {activity.title}
                         </p>
                         <p className="text-xs text-gray-500">{activity.time}</p>

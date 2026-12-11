@@ -402,7 +402,7 @@ export default function EmployeeList() {
                         <Eye className="w-4 h-4 text-gray-600" />
                       </button>
                       <button className="p-2 hover:bg-gray-100 rounded-lg transition-colors" onClick={() => handleTopUpVoucher(employee)} title="Top-up Vouchers">
-                        <img src={VoucherImage} className="w-5 h-5" alt="Voucher" />
+                        <img src={VoucherImage} className="w-5 h-5 dark:invert" alt="Voucher" />
                       </button>
                       <button aria-label="Edit Employee" className="p-2 hover:bg-gray-100 rounded-lg transition-colors" onClick={() => handleEdit(employee)} title="Edit Employee">
                         <Edit className="w-4 h-4 text-gray-600" />
@@ -464,7 +464,7 @@ export default function EmployeeList() {
                 <Eye className="w-3.5 h-3.5" /> Details
               </button>
               <button className="flex-1 min-w-[70px] flex items-center justify-center gap-1 py-2 hover:bg-gray-100 rounded-lg text-xs text-gray-700" onClick={() => handleTopUpVoucher(employee)}>
-                <img src={VoucherImage} className="w-4 h-4" alt="V" /> Top-up
+                <img src={VoucherImage} className="w-4 h-4 dark:invert" alt="" aria-hidden="true" /> Top-up
               </button>
               <button className="flex-1 min-w-[70px] flex items-center justify-center gap-1 py-2 hover:bg-gray-100 rounded-lg text-xs text-gray-700" onClick={() => handleEdit(employee)}>
                 <Edit className="w-3.5 h-3.5" /> Edit
@@ -485,11 +485,18 @@ export default function EmployeeList() {
       {/* Empty State */}
       {filteredEmployees.length === 0 && (
         <div className="bg-white rounded-lg border border-gray-200">
-          <EmptyState
-            mood="thinking"
-            title="No employees found"
-            description="Try a different search or filter, or add employees to start sending vouchers."
-          />
+          {searchQuery || departmentFilter !== 'All Department' || statusFilter !== 'All Status' ? (
+            <EmptyState
+              mood="thinking"
+              title="No employees match your filters"
+              description="Try a different search, department or status."
+            />
+          ) : (
+            <EmptyState
+              title="No employees yet"
+              description="Add your team from Employee Management, then BIGGY can help you send them vouchers."
+            />
+          )}
         </div>
       )}
 

@@ -14,7 +14,9 @@ router = APIRouter(prefix="/settings", tags=["ADMIN - SETTINGS"])
 @router.get("/", response_model=List[SystemSettingResponse])
 @require_permission("SETTINGS:VIEW")
 async def list_settings(
-    group: Optional[str] = None, db: AsyncSession = Depends(get_session)
+    group: Optional[str] = None,
+    db: AsyncSession = Depends(get_session),
+    current_user: User = Depends(get_current_user),
 ):
     """
     List all system settings, optionally filtered by group.
@@ -68,7 +70,11 @@ async def update_setting(
 
 @router.get("/groups/{group}", response_model=dict)
 @require_permission("SETTINGS:VIEW")
-async def get_group_values(group: str, db: AsyncSession = Depends(get_session)):
+async def get_group_values(
+    group: str,
+    db: AsyncSession = Depends(get_session),
+    current_user: User = Depends(get_current_user),
+):
     """
     Get all setting values for a specific group as a key-value dictionary.
     """

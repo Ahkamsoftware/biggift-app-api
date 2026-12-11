@@ -44,7 +44,7 @@ export const PendingTasksCard: React.FC<PendingTasksCardProps> = ({
     <Card className="shadow-md">
       <CardHeader>
         <CardTitle className="text-xl flex items-center font-semibold">
-          <img src={pendingTask} className="w-6 h-6 mr-2" alt="quick action" />
+          <img src={pendingTask} className="w-6 h-6 mr-2 dark:invert" alt="" aria-hidden="true" />
           Pending Tasks
         </CardTitle>
       </CardHeader>

@@ -1,3 +1,4 @@
+import { ThemeToggle } from "@/theme/ThemeToggle";
 import React, { useEffect } from "react";
 import ClientAdminSidebar from "./ClientAdminSidebar";
 import { SidebarProvider } from "@/components/ui/sidebar";
@@ -77,6 +78,7 @@ export default function ClientAdminLayout({ children }: ClientAdminLayoutProps) 
 
             {/* User Profile */}
             <div className="flex items-center space-x-3">
+              <ThemeToggle />
               <div className="hidden sm:block text-right">
                 <div className="text-sm font-semibold text-gray-900">{myAdminProfile?.display_name || "Admin"}</div>
                 <div className="text-xs text-gray-500">{myAdminProfile?.company_name || ""}</div>

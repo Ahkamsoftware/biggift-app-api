@@ -1,3 +1,4 @@
+import { ThemeToggle } from "@/theme/ThemeToggle";
 import React, { useState } from 'react'
 import { Eye, EyeOff, Users } from 'lucide-react'
 import { FaArrowLeft } from 'react-icons/fa'
@@ -143,16 +144,19 @@ export function AdminLogin() {
   return (
     <div className="min-h-screen bg-gray-50 py-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <button
-          onClick={() => {
-            goHome()
-            navigate('/')
-          }}
-          className="flex items-center gap-2 text-gray-600 hover:text-gray-800 font-medium"
-        >
-          <FaArrowLeft />
-          Back to Home
-        </button>
+        <div className="flex items-center justify-between gap-4">
+          <button
+            onClick={() => {
+              goHome()
+              navigate('/')
+            }}
+            className="flex items-center gap-2 text-gray-600 hover:text-gray-800 font-medium"
+          >
+            <FaArrowLeft />
+            Back to Home
+          </button>
+          <ThemeToggle />
+        </div>
 
         <section className="py-8">
           <div className="container mx-auto px-4">

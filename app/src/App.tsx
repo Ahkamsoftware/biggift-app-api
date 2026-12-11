@@ -1,3 +1,4 @@
+import { ThemeProvider } from "@/theme/ThemeProvider";
 import React, { Suspense, lazy, useEffect, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "./lib/store";
@@ -168,6 +169,7 @@ function App() {
             <Toaster />
             <ConfirmDialogHost />
             <BrowserRouter>
+            <ThemeProvider>
             <ScrollToTop />
             <RouteSeo />
             <SessionExpiryHandler />
@@ -276,6 +278,7 @@ function App() {
                 </Route>
               </Routes>
             </Suspense>
+            </ThemeProvider>
           </BrowserRouter>
         </MenuProvider>
       </HelmetProvider>

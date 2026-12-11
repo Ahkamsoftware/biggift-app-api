@@ -6,7 +6,8 @@ Ensures consistent error response formatting across all endpoints.
 """
 
 from fastapi import Request, status
-from fastapi.responses import JSONResponse
+# UTC-aware JSONResponse: zone-less timestamps are sent as explicit UTC.
+from app.core.utc import UTCJSONResponse as JSONResponse
 from fastapi.exceptions import RequestValidationError, ResponseValidationError
 from fastapi import HTTPException
 import logging

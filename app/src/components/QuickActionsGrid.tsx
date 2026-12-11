@@ -25,15 +25,15 @@ const defaultActions: QuickAction[] = [
     icon: Package,
     color: "bg-blue-50 border-blue-200",
     iconColor: "text-blue-600",
-    descriptionColor: "text-blue-400"
+    descriptionColor: "text-blue-600"
   },
   {
     title: "Review Brand Store Requests",
     description: "Approve pending brand store requests",
     icon: Store,
     color: "bg-green-50 border-green-200",
-    iconColor: "text-green-600",
-    descriptionColor: "text-green-400"
+    iconColor: "text-green-700",
+    descriptionColor: "text-green-700"
   },
   {
     title: "Manage Users",
@@ -41,15 +41,15 @@ const defaultActions: QuickAction[] = [
     icon: Users,
     color: "bg-purple-50 border-purple-200",
     iconColor: "text-purple-600",
-    descriptionColor: "text-purple-400"
+    descriptionColor: "text-purple-600"
   },
   {
     title: "Create Content",
     description: "Add blog posts or case studies",
     icon: FileText,
     color: "bg-orange-50 border-orange-200",
-    iconColor: "text-orange-600",
-    descriptionColor: "text-orange-400"
+    iconColor: "text-orange-700",
+    descriptionColor: "text-orange-700"
   }
 ];
 
@@ -60,7 +60,7 @@ export const QuickActionsGrid: React.FC<QuickActionsGridProps> = ({
     <Card className="shadow-md">
       <CardHeader>
         <CardTitle className="text-xl flex items-center font-semibold">
-           <img src={quickAction} className="w-6 h-6 mr-2" alt="quick action" />
+           <img src={quickAction} className="w-6 h-6 mr-2 dark:invert" alt="" aria-hidden="true" />
             Quick Actions
         </CardTitle>
       </CardHeader>

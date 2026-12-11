@@ -65,7 +65,7 @@
     --warning-foreground: 0 0% 100%;
     --info: 221 83% 53%;
     --info-foreground: 0 0% 100%;
-    --destructive: 0 84% 60%;
+    --destructive: 0 72% 45%;
     --destructive-foreground: 0 0% 100%;
 
     /* Borders & Inputs */
@@ -94,47 +94,70 @@
     --sidebar-ring: 217.2 91.2% 59.8%;
   }
 
+  /* Dark theme: login screens + admin portals only (html.dark is set by ThemeProvider on
+     those routes). Neutral charcoal surfaces, brand red stays the primary colour. Literal
+     Tailwind colours (bg-white, text-gray-900 …) are mapped by tailwind/darkRemapPlugin.ts
+     using the same palette. */
   .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
+    color-scheme: dark;
 
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
+    --background: 240 10% 6%;        /* #0e0e11 page */
+    --foreground: 240 5% 96%;
+    --card: 240 8% 10%;              /* #17171b surface */
+    --card-foreground: 240 5% 96%;
+    --card-hover: 240 8% 13%;
+    --popover: 240 8% 12%;
+    --popover-foreground: 240 5% 96%;
 
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
+    --brand-red: 3 77% 48%;
+    --brand-red-hover: 3 77% 42%;
+    --brand-red-light: 3 45% 14%;
 
-    --primary: 210 40% 98%;
-    --primary-foreground: 222.2 47.4% 11.2%;
+    --primary: 3 77% 48%;            /* BIGGIFT red, white text */
+    --primary-foreground: 0 0% 100%;
+    --primary-hover: 3 77% 42%;
 
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
+    --neutral-50: 240 10% 6%;
+    --neutral-100: 240 9% 14%;
+    --neutral-200: 240 8% 19%;
+    --neutral-300: 240 6% 26%;
+    --neutral-400: 240 5% 45%;
+    --neutral-500: 240 5% 62%;
+    --neutral-600: 240 5% 72%;
+    --neutral-700: 240 5% 83%;
+    --neutral-800: 240 5% 91%;
+    --neutral-900: 240 5% 96%;
 
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
+    --secondary: 240 9% 14%;
+    --secondary-foreground: 240 5% 96%;
+    --muted: 240 9% 14%;
+    --muted-foreground: 240 5% 64%;
+    --accent: 240 9% 14%;
+    --accent-foreground: 240 5% 96%;
 
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
+    --success: 142 69% 45%;
+    --warning: 41 90% 50%;
+    --info: 217 91% 60%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
 
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
+    --border: 240 8% 19%;            /* #2c2c33 */
+    --input: 240 8% 22%;
+    --ring: 3 80% 58%;
 
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 212.7 26.8% 83.9%;
-    --sidebar-background: 240 5.9% 10%;
-    --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 224.3 76.3% 48%;
+    --sidebar-background: 240 8% 10%;
+    --sidebar-foreground: 240 5% 88%;
+    --sidebar-primary: 3 77% 48%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 3.7% 15.9%;
-    --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 240 3.7% 15.9%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --sidebar-accent: 240 9% 14%;
+    --sidebar-accent-foreground: 240 5% 96%;
+    --sidebar-border: 240 8% 17%;
+    --sidebar-ring: 3 80% 58%;
 
     --corporate-red: 3 77% 48%;
-    --corporate-red-dark: 3 77% 40%;
-    --corporate-gray: 217.2 32.6% 17.5%;
-    --corporate-dark: 210 40% 98%;
+    --corporate-red-dark: 3 77% 42%;
+    --corporate-gray: 240 8% 19%;
+    --corporate-dark: 240 5% 96%;
   }
 }
 @layer base {
@@ -702,4 +725,16 @@
 @media (prefers-reduced-motion: reduce) {
   .reveal:not(.in-view) .reveal-child { opacity: 1; }
   .reveal.in-view .reveal-child { animation: none; }
+}
+
+/* Dark theme: error text sits on a 10% red wash (bg-destructive/10), so lift it to red-400
+   for readable contrast. Solid destructive buttons keep --destructive with white text. */
+.dark .text-destructive {
+  color: rgb(248 113 113);
+}
+
+/* Brand red as text (titles, links) is lifted on charcoal for contrast, matching
+   text-brand-600 in tailwind/darkRemapPlugin.ts. Red fills (bg-primary) are unchanged. */
+.dark .text-primary {
+  color: #f2675f;
 }

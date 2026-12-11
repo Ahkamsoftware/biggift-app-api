@@ -1,3 +1,4 @@
+import { ThemeToggle } from "@/theme/ThemeToggle";
 import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Eye, EyeOff } from "lucide-react";
@@ -49,7 +50,8 @@ const SetupPassword = () => {
   if (token.length < 32) {
     return (
       <div className="min-h-[calc(100dvh-4rem)] flex items-center justify-center bg-gray-50 px-4 py-12">
-        <Card className="w-full max-w-md text-center">
+        <Card className="w-full max-w-md text-center relative">
+          <ThemeToggle className="absolute right-3 top-3" />
           <CardHeader>
             <CardTitle className="text-2xl">Invite link not valid</CardTitle>
             <CardDescription>
@@ -69,7 +71,8 @@ const SetupPassword = () => {
 
   return (
     <div className="min-h-[calc(100dvh-4rem)] flex items-center justify-center bg-gray-50 px-4 py-12">
-      <Card className="w-full max-w-md">
+      <Card className="w-full max-w-md relative">
+        <ThemeToggle className="absolute right-3 top-3" />
         <CardHeader className="space-y-1">
           <CardTitle className="text-2xl font-bold text-center">Set your password</CardTitle>
           <CardDescription className="text-center">

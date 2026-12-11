@@ -22,7 +22,7 @@ const SOCIAL_LINKS = [
 export default function Footer() {
   const newsletter = useNewsletter("footer");
   return (
-    <footer className="bg-gray-800 text-gray-400 relative overflow-hidden">
+    <footer className="bg-gray-800 dark:bg-[#121215] dark:border-t dark:border-white/5 text-gray-400 relative overflow-hidden">
       {/* Background watermark - BIGGIFT text */}
     <div className="absolute inset-0 flex justify-end items-center opacity-5 pointer-events-none z-0">
     <img
@@ -45,7 +45,7 @@ export default function Footer() {
     alt="BigGift Logo"
     className="h-15 w-15 object-contain"
   />
-  <span className="text-brand-600 font-bold text-xl">MULTI MARKETING</span>
+  <span className="text-brand-400 font-bold text-xl">MULTI MARKETING</span>
 </div>
 
             
@@ -220,7 +220,7 @@ export default function Footer() {
         
         {/* Copyright */}
         <div className="mt-12 pt-6 border-t border-gray-700">
-          <div className="flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-gray-500">
+          <div className="flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-gray-400">
             <p>Copyright © {new Date().getFullYear()} BIGGIFT. A Brand of MULTI MARKETING Company. All Rights Reserved.</p>
             <p>
               Developed and maintained by{' '}
@@ -228,7 +228,7 @@ export default function Footer() {
                 href="https://www.ahkamintellectualsolutions.com/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-brand-600 hover:text-brand-600 transition-colors"
+                className="text-brand-400 hover:text-white underline-offset-2 hover:underline transition-colors"
               >
                 Ahkam
               </a>

@@ -1,3 +1,4 @@
+import { ThemeToggle } from "@/theme/ThemeToggle";
 import React, { useEffect } from "react";
 import AdminSidebar from "./AdminSidebar";
 import { SidebarProvider } from "@/components/ui/sidebar";
@@ -89,6 +90,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
             </div>
 
             <div className="flex items-center space-x-1 sm:space-x-2 md:space-x-4">
+              <ThemeToggle />
               <div className="flex items-center space-x-2 sm:space-x-3">
                 <div className="hidden sm:block text-xs md:text-sm">
                   <div className="font-medium">Super Admin</div>

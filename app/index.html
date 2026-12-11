@@ -3,6 +3,20 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <!-- Dark theme for the login screens and admin portals, applied before first paint so they
+         never flash white. Keep the path list in sync with src/theme/theme.ts (THEMED_PATH). -->
+    <script>
+      (function () {
+        try {
+          if (!/^\/(login|forgot-password|setup-password|admin|client-admin)(\/|$)/.test(location.pathname)) return;
+          var t = localStorage.getItem("biggift-theme");
+          if (t === "dark" || (t !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+            document.documentElement.classList.add("dark");
+            document.documentElement.style.colorScheme = "dark";
+          }
+        } catch (e) {}
+      })();
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>BIGGIFT - Premium Corporate Gifts & Business Solutions</title>
     <meta name="description" content="Professional corporate gifts, custom branded merchandise, and business gift solutions. Strengthen your business relationships with premium quality gifts." />

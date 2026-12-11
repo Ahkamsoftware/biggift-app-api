@@ -284,7 +284,7 @@ const OrdersManagementPage: React.FC = () => {
               <h2 className="text-lg font-semibold text-gray-900">
                 Order History{' '}
                 {pagination && (
-                  <span className="text-sm font-normal text-gray-400">({pagination.total} total)</span>
+                  <span className="text-sm font-normal text-gray-500">({pagination.total} total)</span>
                 )}
               </h2>
               {loading && <RefreshCw className="w-4 h-4 animate-spin text-gray-400" />}

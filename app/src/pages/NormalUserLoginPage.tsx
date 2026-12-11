@@ -1,3 +1,4 @@
+import { ThemeToggle } from "@/theme/ThemeToggle";
 import React, { useState } from 'react';
 import { RootState } from '@/lib/store';
 import { Navigate, useNavigate } from 'react-router-dom';
@@ -24,16 +25,19 @@ export function NormalUserLoginPage() {
   return (
     <div className="min-h-screen bg-background py-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <button
-          onClick={() => {
-            goHome();
-            navigate('/');
-          }}
-          className="flex items-center gap-2 text-gray-600 hover:text-gray-800 font-medium"
-        >
-          <FaArrowLeft />
-          Back to Home
-        </button>
+        <div className="flex items-center justify-between gap-4">
+          <button
+            onClick={() => {
+              goHome();
+              navigate('/');
+            }}
+            className="flex items-center gap-2 text-gray-600 hover:text-gray-800 font-medium"
+          >
+            <FaArrowLeft />
+            Back to Home
+          </button>
+          <ThemeToggle />
+        </div>
 
         {/* Hero Section */}
         <section className="py-8">

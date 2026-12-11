@@ -20,7 +20,7 @@ export const MetricCard: React.FC<MetricCardProps> = ({
   color,
   trendType = 'up'
 }) => {
-  const trendColor = trendType === 'up' ? 'text-success-600' : 'text-brand-600';
+  const trendColor = trendType === 'up' ? 'text-success-700' : 'text-brand-600';
   const TrendIcon = trendType === 'up' ? TrendingUp : TrendingDown;
 
   return (

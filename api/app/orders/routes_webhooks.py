@@ -85,6 +85,7 @@ async def get_webhook_audit_logs(
     limit: int = 50,
     offset: int = 0,
     db: AsyncSession = Depends(get_session),
+    current_user: User = Depends(get_current_active_user),
 ):
     """
     Admin: View raw webhook audit logs for troubleshooting.

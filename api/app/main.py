@@ -461,6 +461,7 @@ from app.core.middleware_setup import configure_middleware
 from app.core.exception_handlers import register_exception_handlers
 from app.core.router_config import register_routers
 from app.core.health_routes import router as health_router
+from app.core.utc import UTCJSONResponse
 
 
 # ============================================================================
@@ -473,6 +474,8 @@ app = FastAPI(
     description=OPENAPI_METADATA.get("description", ""),
     openapi_tags=OPENAPI_TAGS,
     lifespan=lifespan,
+    # Every JSON response marks zone-less (UTC) timestamps with "Z".
+    default_response_class=UTCJSONResponse,
     swagger_ui_parameters={"docExpansion": "none"},
     # Conditional Swagger UI (disabled in production for performance)
     # docs_url="/docs" if settings.ENV.value != "production" else None,

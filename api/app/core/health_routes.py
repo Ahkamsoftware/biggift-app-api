@@ -6,7 +6,8 @@ Separated from main.py for cleaner application bootstrap.
 """
 
 from fastapi import APIRouter, Depends
-from fastapi.responses import JSONResponse
+# UTC-aware JSONResponse: zone-less timestamps are sent as explicit UTC.
+from app.core.utc import UTCJSONResponse as JSONResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import text
 from datetime import datetime

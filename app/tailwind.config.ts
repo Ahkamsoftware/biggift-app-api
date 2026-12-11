@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss";
+import darkRemap from "./tailwind/darkRemapPlugin";
 import colors from "tailwindcss/colors";
 
 export default {
@@ -26,6 +27,8 @@ export default {
 				brand: {
 					50: '#FEF3F2',
 					100: '#FDE4E2',
+					// Brand red lifted for text on dark surfaces (footer, dark theme)
+					400: '#F2675F',
 					600: '#DA251C',
 					700: '#B51E17',
 					DEFAULT: '#DA251C'
@@ -158,5 +161,5 @@ export default {
 			}
 		}
 	},
-	plugins: [require("tailwindcss-animate")],
+	plugins: [require("tailwindcss-animate"), darkRemap],
 } satisfies Config;

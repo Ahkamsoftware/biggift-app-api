@@ -65,6 +65,13 @@ if settings.DATABASE_URL_READ_REPLICA:
         settings.DATABASE_URL_READ_REPLICA, **engine_kwargs
     )
 
+# Zone-less timestamp columns hold UTC: accept aware datetimes on write.
+from app.core.utc import install_utc_timestamp_codec
+
+install_utc_timestamp_codec(engine)
+if engine_replica is not None:
+    install_utc_timestamp_codec(engine_replica)
+
 from sqlalchemy.orm import Session
 
 

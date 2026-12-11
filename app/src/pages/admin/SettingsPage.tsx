@@ -11,6 +11,22 @@ import {
 } from '@/lib/features/settingsSlice';
 import { SystemSettingResponse } from '@/api/settingsApi';
 
+/**
+ * The API sends UTC timestamps. Older responses had no zone suffix, which
+ * browsers read as local time, so treat a bare timestamp as UTC too.
+ */
+function formatUpdatedAt(value: string | null | undefined, style: 'short' | 'full' = 'short'): string {
+  if (!value) return '—';
+  const hasZone = /([zZ]|[+-]\d{2}:?\d{2})$/.test(value);
+  const date = new Date(hasZone ? value : `${value}Z`);
+  if (Number.isNaN(date.getTime())) return '—';
+  if (style === 'full') return date.toLocaleString(undefined, { dateStyle: 'full', timeStyle: 'long' });
+  // Date and time formatted separately so every browser reads "11 Dec 2026, 12:53 pm".
+  const day = date.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+  const time = date.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+  return `${day}, ${time}`;
+}
+
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
 const GROUP_ICONS: Record<string, string> = {
@@ -208,7 +224,12 @@ const SettingRow: React.FC<SettingRowProps> = ({ setting, saving, onSave }) => {
       {/* Meta */}
       <div className="settings-meta">
         <span>ID: {setting.id}</span>
-        <span>Updated: {new Date(setting.updated_at).toLocaleString()}</span>
+        <span>
+          Updated:{' '}
+          <time dateTime={setting.updated_at} title={formatUpdatedAt(setting.updated_at, 'full')}>
+            {formatUpdatedAt(setting.updated_at)}
+          </time>
+        </span>
       </div>
     </div>
   );
@@ -469,7 +490,7 @@ const SettingsPage: React.FC = () => {
         .toast-error {
           background: #fef2f2;
           border: 1px solid #fecaca;
-          color: #dc2626;
+          color: #b91c1c;
         }
         @keyframes slideDown {
           from { opacity: 0; transform: translateY(-8px); }
@@ -564,7 +585,7 @@ const SettingsPage: React.FC = () => {
         .settings-empty {
           text-align: center;
           padding: 4rem 1rem;
-          color: #9ca3af;
+          color: #6b7280;
         }
         .spinner {
           width: 36px;
@@ -658,7 +679,7 @@ const SettingsPage: React.FC = () => {
         .settings-label {
           font-size: 0.75rem;
           font-weight: 600;
-          color: #9ca3af;
+          color: #6b7280;
           text-transform: uppercase;
           letter-spacing: 0.04em;
         }
@@ -770,7 +791,7 @@ const SettingsPage: React.FC = () => {
           gap: 1.25rem;
           margin-top: 0.75rem;
           font-size: 0.72rem;
-          color: #9ca3af;
+          color: #6b7280;
           border-top: 1px solid #f3f4f6;
           padding-top: 0.5rem;
         }
@@ -779,9 +800,47 @@ const SettingsPage: React.FC = () => {
         .settings-legend {
           margin-top: 1.5rem;
           font-size: 0.8rem;
-          color: #9ca3af;
+          color: #6b7280;
           text-align: right;
         }
+
+        /* ── Dark theme (html.dark on admin routes) — same palette as tailwind/darkRemapPlugin.ts ── */
+        .dark .settings-page-title { color: #f4f4f5; }
+        .dark .settings-page-subtitle,
+        .dark .settings-description { color: #a0a0a9; }
+        .dark .btn-refresh { background: #17171b; border-color: #3a3a43; color: #d1d1d6; }
+        .dark .btn-refresh:hover:not(:disabled) { background: #202026; border-color: #52525c; }
+        .dark .toast-success { background: rgb(34 197 94 / 0.12); border-color: rgb(34 197 94 / 0.35); color: #86efac; }
+        .dark .toast-error { background: rgb(239 68 68 / 0.12); border-color: rgb(239 68 68 / 0.35); color: #fca5a5; }
+        .dark .settings-search-input,
+        .dark .settings-input { background: #0e0e11; border-color: #2c2c33; color: #e7e7ea; }
+        .dark .settings-search-input:focus,
+        .dark .settings-input:focus { background: #17171b; border-color: #DA251C; }
+        .dark .settings-search-clear { color: #8e8e98; }
+        .dark .settings-search-clear:hover { color: #d1d1d6; }
+        .dark .settings-tabs { border-bottom-color: #222228; }
+        .dark .settings-tab { background: #17171b; border-color: #2c2c33; color: #b4b4bc; }
+        .dark .settings-tab:hover { background: #202026; border-color: #52525c; }
+        .dark .settings-tab-active,
+        .dark .settings-tab-active:hover { background: #DA251C; border-color: #DA251C; color: #fff; }
+        .dark .settings-tab-count { background: rgba(255,255,255,0.1); }
+        .dark .settings-empty,
+        .dark .settings-label,
+        .dark .settings-meta,
+        .dark .settings-legend { color: #8e8e98; }
+        .dark .settings-meta { border-top-color: #222228; }
+        .dark .spinner { border-color: #2c2c33; border-top-color: #DA251C; }
+        .dark .settings-row { background: #17171b; border-color: #2c2c33; }
+        .dark .settings-row:hover { border-color: rgb(218 37 28 / 0.5); box-shadow: 0 2px 12px rgba(0,0,0,0.4); }
+        .dark .settings-key { color: #f79a94; background: rgb(218 37 28 / 0.15); }
+        .dark .badge-secret { background: rgb(249 115 22 / 0.12); color: #fdba74; border-color: rgb(249 115 22 / 0.35); }
+        .dark .settings-reveal-btn { color: #f2675f; }
+        .dark .settings-toggle-text { color: #b4b4bc; }
+        .dark .btn-ghost-sm { background: #17171b; border-color: #2c2c33; color: #b4b4bc; }
+        .dark .btn-ghost-sm:hover { background: #202026; }
+        .dark .btn-save-sm { background: #202026; border-color: #2c2c33; color: #8e8e98; }
+        .dark .btn-save-active { background: #DA251C; border-color: #DA251C; color: #fff; }
+        .dark .btn-save-active:hover:not(:disabled) { background: #B51E17; border-color: #B51E17; }
       `}</style>
     </AdminLayout>
   );

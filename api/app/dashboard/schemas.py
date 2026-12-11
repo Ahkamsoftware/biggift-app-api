@@ -3,6 +3,7 @@ from decimal import Decimal
 from typing import Any, Optional, Dict, List
 from pydantic import BaseModel, Field
 from app.dashboard.enums import DashboardTrend, DashboardPriority
+from app.core.schemas import UTCDatetime
 
 
 class DashboardMetric(BaseModel):
@@ -39,7 +40,7 @@ class RecentActivity(BaseModel):
     title: str
     description: str
     icon: Optional[str] = None
-    timestamp: datetime
+    timestamp: UTCDatetime
     metadata: Optional[Dict[str, Any]] = None
 
 

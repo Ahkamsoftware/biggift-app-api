@@ -505,7 +505,7 @@ export default function ProductRequests() {
                 >
                   <Upload className="w-7 h-7 mb-2 text-gray-400" />
                   <p className="text-sm font-medium text-gray-700">Click to upload reference files</p>
-                  <p className="text-xs text-gray-400 mt-0.5">PNG, JPG, JPEG up to 10MB each</p>
+                  <p className="text-xs text-gray-500 mt-0.5">PNG, JPG, JPEG up to 10MB each</p>
                 </label>
 
                 {/* Previews Row */}

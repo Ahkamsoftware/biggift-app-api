@@ -1,6 +1,20 @@
-from typing import Any, Optional, Dict, List
-from pydantic import BaseModel, Field
-from datetime import datetime
+from typing import Annotated, Any, Optional, Dict, List
+from pydantic import AfterValidator, BaseModel, Field
+from datetime import datetime, timezone
+
+
+def _as_utc(value: datetime) -> datetime:
+    """DB timestamps are stored as naive UTC (server timezone is UTC).
+
+    Mark them as UTC so they serialize with a 'Z' / +00:00 suffix; otherwise
+    browsers parse them as local time and show them hours off.
+    """
+    if value is not None and value.tzinfo is None:
+        return value.replace(tzinfo=timezone.utc)
+    return value
+
+
+UTCDatetime = Annotated[datetime, AfterValidator(_as_utc)]
 
 
 class SystemSettingBase(BaseModel):
@@ -25,8 +39,8 @@ class SystemSettingUpdate(BaseModel):
 
 class SystemSettingResponse(SystemSettingBase):
     id: int
-    created_at: datetime
-    updated_at: datetime
+    created_at: UTCDatetime
+    updated_at: UTCDatetime
 
     class Config:
         from_attributes = True
