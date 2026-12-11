@@ -308,7 +308,7 @@ async def batch_aggregate_admin_task_metrics(db: AsyncSession) -> None:
 
     # 3. Product Review Queue
     product_query = select(func.count(Product.id)).where(
-        Product.status == ProductStatus.REVIEW
+        Product.status == ProductStatus.PENDING_REVIEW
     )
     product_count = (await db.execute(product_query)).scalar() or 0
 

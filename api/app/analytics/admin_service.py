@@ -225,7 +225,7 @@ class AdminAnalyticsService:
         product_reviews = (
             await self.db.execute(
                 select(func.count(Product.id)).where(
-                    Product.status == ProductStatus.REVIEW
+                    Product.status == ProductStatus.PENDING_REVIEW
                 )
             )
         ).scalar() or 0
