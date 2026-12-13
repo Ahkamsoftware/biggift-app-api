@@ -1,4 +1,3 @@
-import { ThemeToggle } from "@/theme/ThemeToggle";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
@@ -103,7 +102,6 @@ const ForgotPassword = () => {
         <meta name="robots" content="noindex" />
       </Helmet>
       <Card className="w-full max-w-md relative">
-        <ThemeToggle className="absolute right-3 top-3" />
         <CardHeader className="space-y-1">
           <CardTitle className="text-2xl font-bold text-center">{title}</CardTitle>
           <CardDescription className="text-center">

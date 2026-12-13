@@ -57,11 +57,18 @@ const customizationSlice = createSlice({
         newZones[key] = {
           ...initialZoneState(),
           backendId: area.id,
-          x: area.x_coordinate,
-          y: area.y_coordinate,
+          x: area.x ?? area.x_coordinate,
+          y: area.y ?? area.y_coordinate,
           width: area.width,
           height: area.height,
-          referenceImageUrl: area.reference_image?.image_url,
+          referenceImageUrl: area.reference_image_url ?? area.reference_image?.image_url,
+          referenceImageId: area.reference_image_id,
+          referenceImageWidth: area.reference_image_width ?? area.reference_image?.width ?? undefined,
+          referenceImageHeight: area.reference_image_height ?? area.reference_image?.height ?? undefined,
+          corners: area.corners ?? undefined,
+          surface: area.surface ?? undefined,
+          curvature: area.curvature ?? undefined,
+          printMethod: area.print_method ?? undefined,
           customizationPrice: Number(area.customization_price || 0),
         };
       });
@@ -131,6 +138,14 @@ const customizationSlice = createSlice({
         zone.logoY = action.payload.y;
       }
     },
+    setZonePreview: (state, action: PayloadAction<{ zone: string; dataUrl: string | undefined }>) => {
+      const zone = state.zones[action.payload.zone];
+      if (zone) zone.mockupPreview = action.payload.dataUrl;
+    },
+    setLogoScale: (state, action: PayloadAction<number>) => {
+      const zone = state.zones[state.activeZone];
+      if (zone) zone.logoScale = Math.max(0.15, Math.min(1, action.payload));
+    },
     updateTextPosition: (state, action: PayloadAction<{ x: number; y: number }>) => {
       const zone = state.zones[state.activeZone];
       if (zone) {
@@ -157,6 +172,8 @@ const customizationSlice = createSlice({
             logoY: zones[zoneKey].logoY || state.zones[zoneKey].logoY,
             textX: zones[zoneKey].textX || state.zones[zoneKey].textX,
             textY: zones[zoneKey].textY || state.zones[zoneKey].textY,
+            logoScale: zones[zoneKey].logoScale || state.zones[zoneKey].logoScale,
+            mockupPreview: zones[zoneKey].mockupPreview,
           };
         }
       });
@@ -180,6 +197,8 @@ export const {
   setProductId,
   setIsPreviewOpen,
   initBrandingAreas,
+  setLogoScale,
+  setZonePreview,
   setActiveZone,
   setLogo,
   setCustomText,

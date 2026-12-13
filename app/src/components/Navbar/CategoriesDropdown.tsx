@@ -55,10 +55,10 @@ const CategoriesDropdown: React.FC = () => {
 
   return (
     <div className="absolute top-full left-0 mt-3 z-50">
-      <LiquidGlass variant="prominent" borderRadius={16} className="flex overflow-hidden">
+      <LiquidGlass variant="menu" borderRadius={16} className="flex overflow-hidden">
         {/* Categories Panel */}
-        <div className="w-72 bg-white/30 border-r border-white/60">
-          <div className="p-4 bg-white/40 border-b border-white/60">
+        <div className="w-72 bg-white/20 border-r border-white/50 dark:bg-transparent dark:border-white/10">
+          <div className="p-4 bg-white/30 border-b border-white/50 dark:bg-white/[0.04] dark:border-white/10">
             <h3 className="font-bold text-gray-800 flex items-center gap-2">
               <FaTshirt className="text-brand-600" />
               All Categories
@@ -113,8 +113,8 @@ const CategoriesDropdown: React.FC = () => {
 
         {/* Subcategories Panel */}
         {activeCategoryObj && activeCategoryObj.subcategories && activeCategoryObj.subcategories.length > 0 && (
-          <div className="w-64 bg-white/40">
-            <div className="p-4 bg-brand-50/60 border-b border-white/60">
+          <div className="w-64 bg-white/30 dark:bg-white/[0.03]">
+            <div className="p-4 bg-brand-50/50 border-b border-white/50 dark:bg-brand-600/10 dark:border-white/10">
               <h4 className="font-bold text-gray-800">{activeCategoryObj.name}</h4>
               <p className="text-gray-600 text-sm mt-1">Choose from our collection</p>
             </div>

@@ -200,7 +200,7 @@ export default function Footer() {
         value={newsletter.email}
         onChange={(e) => newsletter.setEmail(e.target.value)}
         placeholder="Enter your email"
-        className="min-w-0 flex-1 px-4 py-3 bg-gray-700 text-white placeholder-gray-400 rounded-l-lg focus:outline-none focus:ring-2 focus:ring-brand-600 border-0"
+        className="min-w-0 flex-1 px-4 py-3 bg-gray-700 text-white placeholder-gray-400 rounded-l-lg focus:outline-none focus:ring-2 focus:ring-inset focus:ring-brand-600 border-0"
       />
       <button
         type="submit"

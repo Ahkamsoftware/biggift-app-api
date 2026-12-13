@@ -89,6 +89,8 @@ class ProductOptionValue(Base):
     )
     value: Mapped[str] = mapped_column(String(100), nullable=False)
     display_order: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    # Exact swatch colour (e.g. "#1F2A44") for colour options; null for others
+    hex_code: Mapped[Optional[str]] = mapped_column(String(9), nullable=True)
 
     # Timestamps
     created_at: Mapped[datetime] = mapped_column(

@@ -1,4 +1,3 @@
-import { ThemeToggle } from "@/theme/ThemeToggle";
 import React, { useState } from 'react'
 import { Eye, EyeOff, Users } from 'lucide-react'
 import { FaArrowLeft } from 'react-icons/fa'
@@ -155,7 +154,6 @@ export function AdminLogin() {
             <FaArrowLeft />
             Back to Home
           </button>
-          <ThemeToggle />
         </div>
 
         <section className="py-8">

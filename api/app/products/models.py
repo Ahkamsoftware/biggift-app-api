@@ -12,6 +12,7 @@ from sqlalchemy import (
     Enum as SAEnum,
     JSON,
     Index,
+    Float,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.sql import func
@@ -266,6 +267,76 @@ class Product(Base):
             return sum(v.stock for v in self.variants) if (hasattr(self, "variants") and self.variants) else 0
         except Exception:
             return 0
+
+    def _is_loaded(self, attr: str) -> bool:
+        from sqlalchemy import inspect as sa_inspect
+
+        return attr not in sa_inspect(self).unloaded
+
+    @property
+    def mockup_areas(self) -> List[dict]:
+        """Branding areas with what the storefront mockup renderer needs.
+
+        Empty unless product_branding_areas (and reference_image) were eager-loaded.
+        """
+        from sqlalchemy import inspect as sa_inspect
+
+        if not self._is_loaded("product_branding_areas"):
+            return []
+        out = []
+        for a in self.product_branding_areas or []:
+            ref = a.reference_image if "reference_image" not in sa_inspect(a).unloaded else None
+            out.append(
+                {
+                    "id": a.id,
+                    "name": a.name,
+                    "reference_image_id": a.reference_image_id,
+                    "reference_image_url": ref.image_url if ref else None,
+                    "reference_image_width": ref.width if ref else None,
+                    "reference_image_height": ref.height if ref else None,
+                    "x": a.x_coordinate,
+                    "y": a.y_coordinate,
+                    "width": a.width,
+                    "height": a.height,
+                    "corners": a.corners,
+                    "surface": a.surface,
+                    "curvature": a.curvature,
+                    "print_method": a.print_method,
+                    "customization_price": a.customization_price,
+                }
+            )
+        return out
+
+    @property
+    def color_swatches(self) -> List[dict]:
+        """Colours offered by the variants, each with an exact hex (when the
+        Color option value has one) and the ids of photos tagged to it."""
+        if not self._is_loaded("variants"):
+            return []
+        hex_map = getattr(self, "_color_hex_map", None) or {}
+        variant_color: dict = {}
+        order: List[str] = []
+        for v in self.variants or []:
+            color = (v.attributes or {}).get("color") or (v.attributes or {}).get("Color")
+            if not color:
+                continue
+            variant_color[v.id] = color
+            if color not in order:
+                order.append(color)
+        images_by_color: dict = {c: [] for c in order}
+        if self._is_loaded("images"):
+            for img in sorted(self.images or [], key=lambda i: i.display_order or 0):
+                c = variant_color.get(img.color_variant_id)
+                if c:
+                    images_by_color.setdefault(c, []).append(img.id)
+        return [
+            {
+                "name": c,
+                "hex": hex_map.get(c.strip().lower()),
+                "image_ids": images_by_color.get(c, []),
+            }
+            for c in order
+        ]
 
     def __repr__(self) -> str:
         return f"<Product id={self.id} name={self.name} sku={self.sku}>"
@@ -618,6 +689,13 @@ class ProductBrandingArea(Base):
     customization_price: Mapped[Decimal] = mapped_column(
         Numeric(12, 2), nullable=False, default=0
     )
+
+    # Mockup rendering (all optional; renderer falls back to the rect)
+    # corners: [[x,y] x4] in reference-image px, order TL, TR, BR, BL
+    corners: Mapped[Optional[list]] = mapped_column(JSON, nullable=True)
+    surface: Mapped[Optional[str]] = mapped_column(String(20), nullable=True)  # flat|cylinder|fabric
+    curvature: Mapped[Optional[float]] = mapped_column(Float, nullable=True)  # 0..1
+    print_method: Mapped[Optional[str]] = mapped_column(String(20), nullable=True)  # print|embroidery|engrave|emboss
 
     # Timestamps
     created_at: Mapped[datetime] = mapped_column(

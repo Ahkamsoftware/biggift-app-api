@@ -216,6 +216,17 @@ class CatalogService:
             if product.visibility != VisibilityType.PUBLIC:
                 return None
 
+        # Exact swatch hex per colour name, read by Product.color_swatches
+        from app.products.options_models import ProductOption, ProductOptionValue
+
+        hex_rows = await db.execute(
+            select(ProductOptionValue.value, ProductOptionValue.hex_code)
+            .join(ProductOption, ProductOption.id == ProductOptionValue.option_id)
+            .where(func.lower(ProductOption.name).in_(["color", "colour"]))
+            .where(ProductOptionValue.hex_code.isnot(None))
+        )
+        product._color_hex_map = {v.strip().lower(): h for v, h in hex_rows.all()}
+
         return product
 
     @staticmethod
@@ -496,8 +507,9 @@ class CatalogService:
             selectinload(Product.variants)
         )
 
-        # Pagination logic
-        count_query = select(func.count(Product.id)).select_from(query.subquery())
+        # Pagination logic. Count the subquery's own rows: count(Product.id) here would
+        # reference the outer products table and cross-join it (N x N total).
+        count_query = select(func.count()).select_from(query.order_by(None).subquery())
         total_result = await db.execute(count_query)
         total = total_result.scalar_one()
 

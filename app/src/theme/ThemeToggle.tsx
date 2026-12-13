@@ -2,7 +2,7 @@ import { Moon, Sun } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useTheme } from "./useTheme";
 
-/** Sun / moon button that switches the login screens and admin portals between light and dark. */
+/** Sun / moon button that switches the site between light and dark. */
 export function ThemeToggle({ className }: { className?: string }) {
   const { theme, toggleTheme } = useTheme();
   const dark = theme === "dark";

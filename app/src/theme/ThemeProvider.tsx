@@ -4,9 +4,9 @@ import { THEME_STORAGE_KEY, Theme, isThemedPath, readStoredTheme, systemTheme } 
 import { ThemeContext } from "./useTheme";
 
 /**
- * Light / dark theme for the login screens and admin portals.
- * Must sit inside the router: it only puts `.dark` on <html> while a themed route is open,
- * so leaving the portal for the storefront always returns to the light design.
+ * Light / dark theme for the whole site.
+ * Must sit inside the router: it only puts `.dark` on <html> while a themed route is open
+ * (every route, unless listed in LIGHT_ONLY_PATH in ./theme).
  */
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const { pathname } = useLocation();

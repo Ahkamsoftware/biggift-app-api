@@ -427,7 +427,25 @@ class Step3ProductResponse(BaseModel):
 # STEP 4: Customization (Branding Areas with Coordinates)
 # ============================================================================
 
-class ProductBrandingAreaCreate(BaseModel):
+class MockupAreaFields(BaseModel):
+    """Optional data the storefront mockup uses to warp artwork onto the photo."""
+
+    corners: Optional[List[List[float]]] = Field(
+        None, description="Four corners [[x,y]...] TL, TR, BR, BL in reference-image px (perspective)"
+    )
+    surface: Optional[str] = Field(None, pattern="^(flat|cylinder|fabric)$")
+    curvature: Optional[float] = Field(None, ge=0, le=1)
+    print_method: Optional[str] = Field(None, pattern="^(print|embroidery|engrave|emboss)$")
+
+    @field_validator("corners")
+    @classmethod
+    def _four_corners(cls, v):
+        if v is not None and (len(v) != 4 or any(len(p) != 2 for p in v)):
+            raise ValueError("corners must be four [x, y] points")
+        return v
+
+
+class ProductBrandingAreaCreate(MockupAreaFields):
     """
     Create a branding area with coordinate-based positioning.
     
@@ -500,7 +518,7 @@ class ProductBrandingAreaCreate(BaseModel):
     )
 
 
-class ProductBrandingAreaUpdate(BaseModel):
+class ProductBrandingAreaUpdate(MockupAreaFields):
     """Update existing branding area (includes ID)"""
     
     id: Optional[int] = Field(
@@ -572,7 +590,7 @@ class Step4CustomizationRequest(BaseModel):
         return self
 
 
-class ProductBrandingAreaResponse(BaseModel):
+class ProductBrandingAreaResponse(MockupAreaFields):
     """Response for a single branding area (used in PATCH response)"""
     
     id: int
@@ -597,7 +615,7 @@ class ReferenceImageInfo(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
-class ProductBrandingAreaDetailResponse(BaseModel):
+class ProductBrandingAreaDetailResponse(MockupAreaFields):
     """Detailed response for a single branding area with reference image"""
     
     id: int

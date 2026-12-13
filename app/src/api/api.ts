@@ -13,6 +13,7 @@ export interface Product {
   type: string;
   price: number;
   category: string;
+  subcategory?: string;
   brand: string;
   gender: string;
   sleeve: string;
@@ -54,6 +55,18 @@ export interface ZoneCustomization {
   height?: number;
   referenceImageUrl?: string;
   customizationPrice?: number;
+  /** Mockup renderer data (from the product's branding area) */
+  referenceImageId?: number;
+  referenceImageWidth?: number;
+  referenceImageHeight?: number;
+  corners?: number[][];
+  surface?: 'flat' | 'cylinder' | 'fabric';
+  curvature?: number;
+  printMethod?: 'print' | 'embroidery' | 'engrave' | 'emboss';
+  /** Logo size as a fraction of the zone (0.2 – 1) */
+  logoScale?: number;
+  /** Rendered photo-real mockup of this zone (JPEG data URL), for cart / saved designs / proofs */
+  mockupPreview?: string;
 }
 
 export interface CustomizationOptions {
@@ -78,7 +91,9 @@ export const apiService = {
   // Load products from backend API
   async getProducts(): Promise<Product[]> {
     try {
-      const response = await axiosClient.get('/api/v1/public/products/');
+      // The Products page filters/counts client-side, so fetch the whole catalogue in one
+      // page (backend default is 10, max 100). Needs server-side pagination past 100 products.
+      const response = await axiosClient.get('/api/v1/public/products/', { params: { page: 1, size: 100 } });
       const items = response.data.items || [];
       return items.map((item: any) => ({
         id: item.id,
@@ -86,6 +101,7 @@ export const apiService = {
         type: item.category?.name || 'Uncategorized',
         price: Number(item.pricing?.offer_price || item.pricing?.base_price || 0),
         category: item.category?.name || 'Uncategorized',
+        subcategory: item.subcategory?.name || '',
         brand: item.subcategory?.name || item.brand?.name || 'Unknown',
         gender: item.attributes?.gender || 'Unisex',
         sleeve: item.attributes?.sleeve || 'N/A',
@@ -111,7 +127,7 @@ export const apiService = {
   async getProductDetail(productId: string): Promise<any> {
     try {
       // First, fetch products to find the corresponding slug for this productId
-      const listResponse = await axiosClient.get('/api/v1/public/products/');
+      const listResponse = await axiosClient.get('/api/v1/public/products/', { params: { page: 1, size: 100 } });
       const items = listResponse.data.items || [];
       const product = items.find((item: any) => item.id === parseInt(productId));
       
@@ -146,7 +162,16 @@ export const apiService = {
       const colorsOption = productData.available_options?.find((opt: any) => opt.option_name.toLowerCase() === 'color');
       const sizesOption = productData.available_options?.find((opt: any) => opt.option_name.toLowerCase() === 'size');
       
-      const finalColors = (colorsOption && colorsOption.values?.length > 0) ? colorsOption.values : (parsedColors.length > 0 ? parsedColors : DEFAULT_COLORS);
+      const swatchNames: string[] = (productData.color_swatches || []).map((c: any) => c.name);
+      const variantColors: string[] = [];
+      (productData.variants || []).forEach((v: any) => {
+        const c = v.attributes?.color;
+        if (c && !variantColors.includes(c)) variantColors.push(c);
+      });
+      const finalColors = swatchNames.length > 0 ? swatchNames
+        : (colorsOption && colorsOption.values?.length > 0) ? colorsOption.values
+        : variantColors.length > 0 ? variantColors
+        : (parsedColors.length > 0 ? parsedColors : DEFAULT_COLORS);
       const finalSizes = (sizesOption && sizesOption.values?.length > 0) ? sizesOption.values : (parsedSizes.length > 0 ? parsedSizes : DEFAULT_SIZES);
       
       const price = Number(productData.offer_price || productData.base_price || 0);
@@ -163,9 +188,11 @@ export const apiService = {
         stock: productData.variants?.reduce((sum: number, v: any) => sum + (v.stock || 0), 0) || (productData.attributes?.in_stock ? 100 : 0),
         colors: finalColors,
         sizes: finalSizes,
-        images: productData.media?.images && productData.media.images.length > 0
-          ? productData.media.images
-          : [productData.thumbnail_url || FALLBACK_IMAGE_URL],
+        images: productData.images?.length > 0
+          ? productData.images.map((img: any) => img.image_url)
+          : productData.media?.images && productData.media.images.length > 0
+            ? productData.media.images
+            : [productData.thumbnail_url || FALLBACK_IMAGE_URL],
         description: {
           text: productData.description || 'Premium product with customizable options.',
           features: productData.features || productData.attributes?.features || [
@@ -182,7 +209,19 @@ export const apiService = {
           countryOfOrigin: productData.specifications?.countryOfOrigin || productData.attributes?.country_of_origin || 'India'
         },
         isCustomizable: productData.is_customizable ?? false,
-        brandingAreas: productData.branding_areas || []
+        brandingAreas: productData.mockup_areas || productData.branding_areas || [],
+        imageList: (productData.images || []).map((img: any) => ({
+          id: img.id,
+          url: img.image_url,
+          thumb: img.thumbnail_url || img.image_url,
+          width: img.width ?? null,
+          height: img.height ?? null,
+        })),
+        colorSwatches: (productData.color_swatches || []).map((c: any) => ({
+          name: c.name,
+          hex: c.hex ?? null,
+          imageIds: c.image_ids || [],
+        })),
       };
     } catch (error) {
       // Rethrow as-is so callers can tell "not found" from "server busy / offline".

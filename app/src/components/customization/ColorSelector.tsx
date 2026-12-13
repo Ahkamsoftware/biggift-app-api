@@ -2,6 +2,7 @@ import React from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { RootState } from '../../lib/store';
 import { setColor } from '../../lib/features/customizationSlice';
+import { colorHex } from './mockup/source';
 
 const PRESET_COLORS = [
   '#FFFFFF', // White
@@ -18,53 +19,33 @@ const PRESET_COLORS = [
   '#F1C40F', // Sun Flower
 ];
 
-const getColorHexFromName = (colorName: string): string => {
-  if (colorName.startsWith('#')) return colorName;
-  
-  const nameToHex: Record<string, string> = {
-    white: '#FFFFFF',
-    black: '#000000',
-    red: '#FF0000',
-    blue: '#0000FF',
-    green: '#00FF00',
-    yellow: '#FFFF00',
-    orange: '#FFA500',
-    purple: '#800080',
-    gray: '#808080',
-    navy: '#000080',
-    maroon: '#800000',
-    olive: '#808000',
-    teal: '#008080',
-    silver: '#C0C0C0',
-    pink: '#FFC0CB',
-  };
-  
-  const normalized = colorName.toLowerCase().trim();
-  return nameToHex[normalized] || normalized; // fallback to CSS color name
-};
-
 export const ColorSelector: React.FC = () => {
   const dispatch = useDispatch();
   const selectedColor = useSelector((s: RootState) => s.customization.color);
-  const productColors = useSelector((s: RootState) => s.productDetail.product?.colors || []);
+  const product = useSelector((s: RootState) => s.productDetail.product);
+  const productColors = product?.colors || [];
 
   const colorsToRender = productColors.length > 0 ? productColors : PRESET_COLORS;
   
-  // Default selection if not already set
+  // Start on the product's first colour (the store default '#FFFFFF' is not a product colour)
   React.useEffect(() => {
-    if (!selectedColor && colorsToRender.length > 0) {
-      dispatch(setColor(colorsToRender[0]));
-    }
+    if (!colorsToRender.length) return;
+    const valid = selectedColor && colorsToRender.some((c) => c.toLowerCase() === selectedColor.toLowerCase());
+    if (!valid) dispatch(setColor(colorsToRender[0]));
   }, [selectedColor, colorsToRender, dispatch]);
 
   return (
     <div className="space-y-3">
-      <div className="text-sm font-medium text-foreground">Choose Product Color</div>
+      <div className="flex items-baseline justify-between gap-2">
+        <div className="text-sm font-medium text-foreground">Choose Product Color</div>
+        {selectedColor && <div className="text-xs text-muted-foreground">{selectedColor}</div>}
+      </div>
 
       <div className="flex flex-wrap gap-2">
         {colorsToRender.map((c) => {
           const isSelected = selectedColor ? selectedColor.toLowerCase() === c.toLowerCase() : false;
-          const hexColor = getColorHexFromName(c);
+          const hexColor = colorHex(product, c) || c;
+          const hasPhoto = Boolean(product?.colorSwatches?.find((sw) => sw.name.toLowerCase() === c.toLowerCase())?.imageIds.length);
           return (
             <button
               key={c}
@@ -75,7 +56,9 @@ export const ColorSelector: React.FC = () => {
                   : 'border-gray-300 hover:border-gray-400'
               }`}
               style={{ backgroundColor: hexColor }}
-              title={c}
+              title={`${c}${hasPhoto ? ' (photo)' : ''}`}
+              aria-label={c}
+              aria-pressed={isSelected}
             />
           );
         })}

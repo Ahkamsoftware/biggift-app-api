@@ -86,7 +86,15 @@ export interface ImageDeleteResponse {
 }
 
 // --- Interfaces for Step 4 Customization ---
-export interface ProductBrandingAreaCreate {
+/** Optional data the storefront mockup uses to warp artwork onto the photo */
+export interface MockupAreaFields {
+  corners?: number[][] | null;
+  surface?: 'flat' | 'cylinder' | 'fabric' | null;
+  curvature?: number | null;
+  print_method?: 'print' | 'embroidery' | 'engrave' | 'emboss' | null;
+}
+
+export interface ProductBrandingAreaCreate extends MockupAreaFields {
   name: string;
   reference_image_id: number;
   x_coordinate: number;
@@ -101,7 +109,7 @@ export interface Step4CustomizationRequest {
   branding_areas?: ProductBrandingAreaCreate[];
 }
 
-export interface ProductBrandingAreaResponse {
+export interface ProductBrandingAreaResponse extends MockupAreaFields {
   id: number;
   name: string;
   reference_image_id: number;
@@ -123,7 +131,7 @@ export interface Step4CustomizationResponse {
   message: string;
 }
 
-export interface ProductBrandingAreaDetailResponse {
+export interface ProductBrandingAreaDetailResponse extends MockupAreaFields {
   id: number;
   name: string;
   reference_image: {

@@ -1,4 +1,3 @@
-import { ThemeToggle } from '@/theme/ThemeToggle';
 import React, { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { RootState, AppDispatch } from '../lib/store';
@@ -76,15 +75,12 @@ const ProfilePage: React.FC = () => {
   return (
     <div className="min-h-screen bg-background">
       <div className="container mx-auto px-4 py-8">
-        <div className="flex items-center justify-between gap-3">
-          <Breadcrumb 
-            items={[
-              { label: 'Home', path: '/' },
-              { label: 'My Profile' }
-            ]}
-          />
-          <ThemeToggle />
-        </div>
+        <Breadcrumb 
+          items={[
+            { label: 'Home', path: '/' },
+            { label: 'My Profile' }
+          ]}
+        />
         
         <div className="mt-6">
         

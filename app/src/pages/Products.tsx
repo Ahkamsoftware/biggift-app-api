@@ -56,6 +56,7 @@ export const ProductScreen: React.FC = () => {
       const initialFilters = {
         categoryFilters: {
           [lowerCategoryParam]: {
+            includeAll: !subCategoryParam,
             subcategories: subCategoryParam ? [subCategoryParam] : []
           }
         }

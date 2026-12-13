@@ -26,6 +26,10 @@ export interface ProductDetail {
   };
   isCustomizable?: boolean;
   brandingAreas?: any[]; // BrandingArea interface can be imported, using any[] for now to avoid circular deps if not needed here
+  /** All product photos with ids, for colour-tagged mockups */
+  imageList?: { id: number; url: string; thumb: string; width: number | null; height: number | null }[];
+  /** Variant colours with exact hex and the photo ids tagged to each */
+  colorSwatches?: { name: string; hex: string | null; imageIds: number[] }[];
 }
 
 interface ProductDetailState {

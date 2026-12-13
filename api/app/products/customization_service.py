@@ -162,6 +162,10 @@ class CustomizationService:
                     width=area_data.width,
                     height=area_data.height,
                     customization_price=area_data.customization_price,
+                    corners=area_data.corners,
+                    surface=area_data.surface,
+                    curvature=area_data.curvature,
+                    print_method=area_data.print_method,
                 )
                 db.add(branding_area)
                 created_areas.append(branding_area)

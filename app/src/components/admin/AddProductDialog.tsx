@@ -174,6 +174,10 @@ export default function AddProductDialog({
     width: number;
     height: number;
     customization_price: number | string;
+    corners?: number[][] | null;
+    surface?: 'flat' | 'cylinder' | 'fabric' | null;
+    curvature?: number | null;
+    print_method?: 'print' | 'embroidery' | 'engrave' | 'emboss' | null;
   }
 
   const [isCustomizable, setIsCustomizable] = React.useState<boolean>(false);
@@ -518,6 +522,10 @@ export default function AddProductDialog({
                 width: area.width,
                 height: area.height,
                 customization_price: area.customization_price,
+                corners: area.corners ?? null,
+                surface: area.surface ?? null,
+                curvature: area.curvature ?? null,
+                print_method: area.print_method ?? null,
               }))
             );
           } else {
@@ -1517,6 +1525,10 @@ export default function AddProductDialog({
             width: area.width,
             height: area.height,
             customization_price: Number(area.customization_price) || 0,
+            corners: area.corners ?? null,
+            surface: area.surface ?? null,
+            curvature: area.curvature ?? null,
+            print_method: area.print_method ?? null,
           })) : [],
         }
       );

@@ -16,6 +16,7 @@ import type { AppDispatch } from "@/lib/store";
 import { RootState } from "../../lib/store";
 import { fetchPublicCategories } from "../../lib/features/categoriesSlice";
 import CartSidebar from "../CartSidebar";
+import { ThemeToggle } from "@/theme/ThemeToggle";
 import { useLogout } from "@/hooks/useLogout";
 
 const Navbar: React.FC = () => {
@@ -215,7 +216,7 @@ const menuItems = isAuthenticated ? profileItems : loginItems;
           variant="liquid"
           refraction
           borderRadius={9999}
-          className="max-w-7xl mx-auto h-16 px-4 sm:px-6 lg:px-8"
+          className="lg-host max-w-7xl mx-auto h-16 px-4 sm:px-6 lg:px-8"
         >
           <div className="flex items-center justify-between h-full">
             {/* Logo */}
@@ -461,6 +462,8 @@ const menuItems = isAuthenticated ? profileItems : loginItems;
                     )}
                   </div>
                 )}
+
+                <ThemeToggle />
 
                 <CartSidebar />
 

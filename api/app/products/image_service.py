@@ -250,3 +250,72 @@ class ImageService:
         )
         images = result.scalars().all()
         return len(images)
+
+    # --- Colour tagging -----------------------------------------------------
+    # product_images.color_variant_id references product_variants, while the
+    # admin UI picks a Color option value. These translate between the two
+    # via the colour name stored in the variant's attributes.
+
+    @staticmethod
+    async def variant_for_color_option(
+        db: AsyncSession, product_id: int, option_value_id: Optional[int]
+    ) -> Optional[int]:
+        """First variant of the product whose colour matches the option value."""
+        if not option_value_id:
+            return None
+        from sqlalchemy import func
+        from app.products.models import ProductVariant
+        from app.products.options_models import ProductOptionValue
+
+        value = (
+            await db.execute(
+                select(ProductOptionValue.value).where(ProductOptionValue.id == option_value_id)
+            )
+        ).scalar_one_or_none()
+        if not value:
+            return None
+        variant_id = (
+            await db.execute(
+                select(ProductVariant.id)
+                .where(ProductVariant.product_id == product_id)
+                .where(
+                    func.lower(ProductVariant.attributes["color"].as_string())
+                    == value.strip().lower()
+                )
+                .order_by(ProductVariant.id)
+                .limit(1)
+            )
+        ).scalar_one_or_none()
+        if variant_id is None:
+            logger.warning(
+                "No variant of product %s has colour %r; image left untagged", product_id, value
+            )
+        return variant_id
+
+    @staticmethod
+    async def color_options_for_variants(db: AsyncSession, variant_ids) -> dict:
+        """Map variant id -> Color option value id (by colour name)."""
+        ids = {v for v in variant_ids if v}
+        if not ids:
+            return {}
+        from sqlalchemy import func
+        from app.products.models import ProductVariant
+        from app.products.options_models import ProductOption, ProductOptionValue
+
+        rows = (
+            await db.execute(
+                select(ProductVariant.id, ProductVariant.attributes["color"].as_string()).where(
+                    ProductVariant.id.in_(ids)
+                )
+            )
+        ).all()
+        names = {vid: (c or "").strip().lower() for vid, c in rows}
+        opts = (
+            await db.execute(
+                select(ProductOptionValue.id, ProductOptionValue.value)
+                .join(ProductOption, ProductOption.id == ProductOptionValue.option_id)
+                .where(func.lower(ProductOption.name).in_(["color", "colour"]))
+            )
+        ).all()
+        by_name = {v.strip().lower(): oid for oid, v in opts}
+        return {vid: by_name.get(n) for vid, n in names.items() if by_name.get(n)}

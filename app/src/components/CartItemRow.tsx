@@ -17,7 +17,10 @@ const CartItemRow = ({ item, onUpdateQuantity, onRemove }: CartItemRowProps) => 
     <div className="flex items-start space-x-4 p-4 border rounded-xl bg-card hover:shadow-md transition-shadow animate-in fade-in-0 slide-in-from-right-4 duration-300 motion-reduce:animate-none">
       <div className="relative">
         <img
-          src={item.product.image || item.product.images?.front || "/placeholder.svg"}
+          src={
+            Object.values(item.customization?.zones || {}).find((z) => z.mockupPreview)?.mockupPreview ||
+            item.product.image || item.product.images?.front || "/placeholder.svg"
+          }
           alt={item.product.name}
           className="w-16 h-16 object-cover rounded-lg border bg-muted"
         />

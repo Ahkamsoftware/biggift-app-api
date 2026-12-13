@@ -14,6 +14,7 @@ interface ProductsState {
 const initialFilters: FilterState = {
   priceRange: [0, 5000],
   searchQuery: '',
+  inStockOnly: false,
   categoryFilters: {},
 };
 
@@ -78,69 +79,25 @@ function applyFiltersAndSort(state: ProductsState) {
       product.price <= filters.priceRange[1]
   );
 
-  // Apply category-based filters
-  Object.entries(filters.categoryFilters).forEach(([categoryId, categoryFilters]) => {
-    // Skip if no filters applied for this category
-    if (!categoryFilters) return;
-
-    // Filter products that belong to this category
-    const categoryProducts = filtered.filter(product => 
-      product.category.toLowerCase() === categoryId.toLowerCase()
+  // Category / subcategory filter. Selections are OR-ed: a product is shown
+  // if it matches any selected category (whole) or any selected subcategory.
+  const active = Object.entries(filters.categoryFilters).filter(
+    ([, f]) => f && (f.includeAll || (f.subcategories?.length ?? 0) > 0)
+  );
+  if (active.length > 0) {
+    const lower = (v?: string) => (v || '').trim().toLowerCase();
+    filtered = filtered.filter((product) =>
+      active.some(([categoryId, f]) => {
+        if (lower(product.category) !== lower(categoryId)) return false;
+        if (f.includeAll) return true;
+        return f.subcategories!.some((sub) => lower(sub) === lower(product.subcategory));
+      })
     );
+  }
 
-    if (categoryProducts.length === 0) return;
-
-    // Apply subcategory filters
-    if (categoryFilters.subcategories && categoryFilters.subcategories.length > 0) {
-      filtered = filtered.filter(product => {
-        if (product.category.toLowerCase() !== categoryId.toLowerCase()) return true;
-        // For now, we'll use product name to match subcategories
-        return categoryFilters.subcategories!.some(sub => 
-          product.name.toLowerCase().includes(sub.toLowerCase())
-        );
-      });
-    }
-
-    // Apply brand filters
-    if (categoryFilters.brands && categoryFilters.brands.length > 0) {
-      filtered = filtered.filter(product => {
-        if (product.category.toLowerCase() !== categoryId.toLowerCase()) return true;
-        return categoryFilters.brands!.includes(product.brand);
-      });
-    }
-
-    // Apply sleeve type filters
-    if (categoryFilters.sleeveTypes && categoryFilters.sleeveTypes.length > 0) {
-      filtered = filtered.filter(product => {
-        if (product.category.toLowerCase() !== categoryId.toLowerCase()) return true;
-        return categoryFilters.sleeveTypes!.includes(product.sleeve);
-      });
-    }
-
-    // Apply gender filters
-    if (categoryFilters.genders && categoryFilters.genders.length > 0) {
-      filtered = filtered.filter(product => {
-        if (product.category.toLowerCase() !== categoryId.toLowerCase()) return true;
-        return categoryFilters.genders!.includes(product.gender);
-      });
-    }
-
-    // Apply color filters
-    if (categoryFilters.colors && categoryFilters.colors.length > 0) {
-      filtered = filtered.filter(product => {
-        if (product.category.toLowerCase() !== categoryId.toLowerCase()) return true;
-        return categoryFilters.colors!.includes(product.color);
-      });
-    }
-
-    // Apply stock filter
-    if (categoryFilters.inStock) {
-      filtered = filtered.filter(product => {
-        if (product.category.toLowerCase() !== categoryId.toLowerCase()) return true;
-        return product.stock;
-      });
-    }
-  });
+  if (filters.inStockOnly) {
+    filtered = filtered.filter((product) => product.stock);
+  }
 
   // Search filter
   if (filters.searchQuery) {
@@ -148,7 +105,8 @@ function applyFiltersAndSort(state: ProductsState) {
     filtered = filtered.filter((product) =>
       product.name.toLowerCase().includes(query) ||
       product.category.toLowerCase().includes(query) ||
-      product.brand.toLowerCase().includes(query)
+      product.brand.toLowerCase().includes(query) ||
+      (product.subcategory || '').toLowerCase().includes(query)
     );
   }
 

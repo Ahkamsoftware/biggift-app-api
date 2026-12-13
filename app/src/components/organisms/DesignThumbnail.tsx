@@ -41,6 +41,19 @@ export const DesignThumbnail: React.FC<DesignThumbnailProps> = ({ design }) => {
   const hasDynamicCoordinates = Boolean(activeZoneData?.referenceImageUrl && activeZoneData?.width && activeZoneData?.height);
   const shouldRenderVector = isApparel && !hasDynamicCoordinates;
 
+  // Photo-real render captured in the customiser: show it as-is
+  if (activeZoneData?.mockupPreview) {
+    return (
+      <div className="relative w-full h-full bg-white overflow-hidden flex items-center justify-center">
+        <img
+          src={activeZoneData.mockupPreview}
+          alt={design.product?.name || "Product"}
+          className="absolute inset-0 w-full h-full object-contain pointer-events-none"
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="relative w-full h-full bg-white overflow-hidden flex items-center justify-center">
       {shouldRenderVector ? (

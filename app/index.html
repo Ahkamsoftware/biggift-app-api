@@ -3,12 +3,11 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <!-- Dark theme for the login screens and admin portals, applied before first paint so they
-         never flash white. Keep the path list in sync with src/theme/theme.ts (THEMED_PATH). -->
+    <!-- Dark theme (whole site), applied before first paint so pages never flash white.
+         Keep in sync with src/theme/theme.ts (LIGHT_ONLY_PATH). -->
     <script>
       (function () {
         try {
-          if (!/^\/(login|forgot-password|setup-password|admin|client-admin|client-employee|profile)(\/|$)/.test(location.pathname)) return;
           var t = localStorage.getItem("biggift-theme");
           if (t === "dark" || (t !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
             document.documentElement.classList.add("dark");

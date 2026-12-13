@@ -1,7 +1,10 @@
-import React, { useState } from "react";
-import { useForm, FormProvider } from "react-hook-form";
+import React, { useMemo, useState } from "react";
+import { useForm, FormProvider, useFormContext } from "react-hook-form";
 import { ImageCanvas } from "./ImageCanvas";
 import { CoordinateFields } from "./CoordinateFields";
+import { MockupFields } from "./MockupFields";
+import { MockupCanvas } from "@/components/customization/mockup/MockupCanvas";
+import { rectToQuad, Quad } from "@/components/customization/mockup/homography";
 import { BrandingArea } from "./types";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -28,6 +31,10 @@ export const BrandingAreaEditor: React.FC<BrandingAreaEditorProps> = ({ images, 
       width: 100,
       height: 100,
       customization_price: 0,
+      corners: null,
+      surface: "flat",
+      curvature: 0.6,
+      print_method: "print",
     },
   });
 
@@ -44,6 +51,10 @@ export const BrandingAreaEditor: React.FC<BrandingAreaEditorProps> = ({ images, 
       width: 100,
       height: 100,
       customization_price: 0,
+      corners: null,
+      surface: "flat",
+      curvature: 0.6,
+      print_method: "print",
     });
   };
 
@@ -107,6 +118,7 @@ export const BrandingAreaEditor: React.FC<BrandingAreaEditorProps> = ({ images, 
     methods.setValue("width", 100);
     methods.setValue("height", 100);
     methods.setValue("customization_price", 0);
+    methods.setValue("corners", null);
 
     toast({
       title: "Area Saved",
@@ -156,6 +168,7 @@ export const BrandingAreaEditor: React.FC<BrandingAreaEditorProps> = ({ images, 
           {selectedImage ? (
             <>
               <CoordinateFields />
+              <MockupFields />
               <div className="flex gap-2 pt-2">
                 <Button
                   type="button"
@@ -223,7 +236,10 @@ export const BrandingAreaEditor: React.FC<BrandingAreaEditorProps> = ({ images, 
         {/* Right Visual Editor Panel (65% on Desktop) */}
         <div className="w-full md:w-[65%] min-h-[300px]">
           {selectedImage ? (
-            <ImageCanvas imageUrl={selectedImage.image_url} onScaleChange={setScaleHook} />
+            <>
+              <ImageCanvas imageUrl={selectedImage.image_url} onScaleChange={setScaleHook} />
+              <AreaPreview imageUrl={selectedImage.image_url} />
+            </>
           ) : (
             <div className="flex flex-col items-center justify-center border-2 border-dashed border-gray-200 rounded-lg p-10 h-[320px] text-gray-400 text-sm">
               <span className="text-center font-medium">Select a reference image to begin creating branding areas.</span>
@@ -232,5 +248,42 @@ export const BrandingAreaEditor: React.FC<BrandingAreaEditorProps> = ({ images, 
         </div>
       </div>
     </FormProvider>
+  );
+};
+
+
+/** Storefront mockup of the area being edited, with sample artwork */
+const AreaPreview: React.FC<{ imageUrl: string }> = ({ imageUrl }) => {
+  const { watch } = useFormContext<BrandingArea>();
+  const [x, y, w, h, corners, surface, curvature, method] = watch([
+    "x_coordinate", "y_coordinate", "width", "height", "corners", "surface", "curvature", "print_method",
+  ]);
+  const [failed, setFailed] = useState(false);
+  const quad = useMemo(
+    () =>
+      (Array.isArray(corners) && corners.length === 4
+        ? corners.map((c) => [Number(c[0]), Number(c[1])])
+        : rectToQuad(Number(x) || 0, Number(y) || 0, Math.max(1, Number(w) || 1), Math.max(1, Number(h) || 1))) as Quad,
+    [x, y, w, h, corners],
+  );
+  const art = useMemo(
+    () => ({ logoSrc: null, logoX: 50, logoY: 50, logoScale: 0.6, text: "YOUR LOGO", textX: 50, textY: 50, font: "Arial", textColor: "#1B1B1D" }),
+    [],
+  );
+  if (failed) return null;
+  return (
+    <div className="mt-3 rounded-lg border border-gray-200 bg-white p-3">
+      <div className="mb-2 text-xs font-semibold text-gray-700">Customer preview</div>
+      <MockupCanvas
+        photoUrl={imageUrl}
+        quad={quad}
+        surface={surface || "flat"}
+        curvature={curvature ?? 0.6}
+        method={method || "print"}
+        art={art}
+        className="mx-auto block max-h-[260px] w-auto max-w-full rounded"
+        onError={() => setFailed(true)}
+      />
+    </div>
   );
 };

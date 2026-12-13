@@ -178,6 +178,7 @@ const categoriesSlice = createSlice({
       })
       .addCase(fetchPublicCategories.fulfilled, (state, action: PayloadAction<Category[]>) => {
         state.loading = false;
+        state.publicCategories = action.payload;
         state.detailedCategories = action.payload;
         state.serverCategories = action.payload.map(cat => cat.name);
         // Also update static categories to reflect the public API data

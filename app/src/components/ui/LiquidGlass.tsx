@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
  * Place it over colourful / scrolling content — over solid white it looks flat.
  */
 
-export type LiquidGlassVariant = "regular" | "clear" | "prominent" | "liquid";
+export type LiquidGlassVariant = "regular" | "clear" | "prominent" | "liquid" | "menu";
 
 type LiquidGlassProps<T extends React.ElementType = "div"> = {
   as?: T;
@@ -42,6 +42,7 @@ const VARIANT_CLASS: Record<LiquidGlassVariant, string> = {
   clear: "lg-glass--clear",
   prominent: "lg-glass--prominent",
   liquid: "lg-glass--liquid",
+  menu: "lg-glass--menu",
 };
 
 /* ---------- tint contrast ---------- */

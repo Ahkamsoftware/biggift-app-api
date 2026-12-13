@@ -481,7 +481,10 @@ async def upload_product_image(
         thumbnail_url=upload_result.get("thumbnail_url"),
         public_id=upload_result.get("public_id"),  # Store Cloudinary public ID
         alt_text=None,  # TODO: Accept from request
-        color_variant_id=color_option_value_id,  # Maps to variant if color-specific
+        # The UI sends a Color option value; images reference a variant of that colour
+        color_variant_id=await ImageService.variant_for_color_option(
+            db, product_id, color_option_value_id
+        ),
         is_primary_for_variant=is_primary,
         display_order=0,  # TODO: Calculate based on existing images
         file_size=upload_result.get("size"),
@@ -506,7 +509,7 @@ async def upload_product_image(
         file_size=upload_result.get("size", 0),
         width=upload_result.get("width", 0),
         height=upload_result.get("height", 0),
-        color_option_value_id=image.color_variant_id,
+        color_option_value_id=color_option_value_id if image.color_variant_id else None,
     )
 
 
@@ -525,6 +528,9 @@ async def get_product_step3(
     Get product images for step 3.
     """
     product = await get_product_by_admin(db, product_id, load_relationships=["images"])
+    color_opts = await ImageService.color_options_for_variants(
+        db, [img.color_variant_id for img in product.images]
+    )
 
     # Convert images to response format
     images = [
@@ -537,7 +543,7 @@ async def get_product_step3(
             file_size=img.file_size or 0,
             width=img.width or 0,
             height=img.height or 0,
-            color_option_value_id=img.color_variant_id,
+            color_option_value_id=color_opts.get(img.color_variant_id),
         )
         for img in product.images
     ]
@@ -690,6 +696,10 @@ async def get_product_customization(
                     width=area.width,
                     height=area.height,
                     customization_price=area.customization_price,
+                    corners=area.corners,
+                    surface=area.surface,
+                    curvature=area.curvature,
+                    print_method=area.print_method,
                 )
             )
 
@@ -968,6 +978,9 @@ async def get_complete_product(
 
     # Get category from subcategory
     category_id = product.subcategory.category_id
+    color_opts = await ImageService.color_options_for_variants(
+        db, [img.color_variant_id for img in product.images]
+    )
 
     # Convert to response
     return CompleteProductResponse(
@@ -999,7 +1012,7 @@ async def get_complete_product(
                 height=img.height or 0,
                 is_primary=img.is_primary_for_variant,
                 display_order=img.display_order,
-                color_option_value_id=img.color_variant_id,
+                color_option_value_id=color_opts.get(img.color_variant_id),
             )
             for img in product.images
         ],

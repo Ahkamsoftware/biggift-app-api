@@ -1,4 +1,3 @@
-import { ThemeToggle } from "@/theme/ThemeToggle";
 import React, { useState } from 'react';
 import { RootState } from '@/lib/store';
 import { Navigate, useNavigate } from 'react-router-dom';
@@ -36,7 +35,6 @@ export function NormalUserLoginPage() {
             <FaArrowLeft />
             Back to Home
           </button>
-          <ThemeToggle />
         </div>
 
         {/* Hero Section */}

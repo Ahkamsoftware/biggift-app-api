@@ -219,6 +219,32 @@ class ProductImageRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+class MockupArea(BaseModel):
+    """Branding area as the storefront mockup renderer consumes it."""
+
+    id: int
+    name: str
+    reference_image_id: int
+    reference_image_url: Optional[str] = None
+    reference_image_width: Optional[int] = None
+    reference_image_height: Optional[int] = None
+    x: int
+    y: int
+    width: int
+    height: int
+    corners: Optional[List[List[float]]] = None
+    surface: Optional[str] = None
+    curvature: Optional[float] = None
+    print_method: Optional[str] = None
+    customization_price: Decimal = Decimal("0")
+
+
+class ColorSwatch(BaseModel):
+    name: str
+    hex: Optional[str] = None
+    image_ids: List[int] = []
+
+
 class ProductRead(ProductBase):
     id: int
     created_by_admin_id: Optional[int] = Field(
@@ -241,6 +267,14 @@ class ProductRead(ProductBase):
         description="Product images list"
     )
     stock: int = Field(0, description="Total stock across all variants")
+    mockup_areas: List[MockupArea] = Field(
+        default_factory=list,
+        description="Branding areas with reference photo and surface data for the live mockup",
+    )
+    color_swatches: List[ColorSwatch] = Field(
+        default_factory=list,
+        description="Variant colours with exact hex and the photos tagged to each",
+    )
     model_config = ConfigDict(from_attributes=True)
 
 

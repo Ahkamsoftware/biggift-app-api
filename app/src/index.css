@@ -385,11 +385,55 @@
       var(--lg-tint, transparent);
   }
 
+  /* menu: the header's glass for panels that open from it (dropdowns, mega menu).
+     Same bright rims and top highlight as --liquid, but a stronger blur so menu
+     text stays readable over busy pages. */
+  .lg-glass--menu {
+    --lg-bg: rgba(255, 255, 255, 0.55);
+    --lg-blur: 22px;
+    --lg-sat: 190%;
+    --lg-rim: 0.95;
+    --lg-glow: 0.4;
+    --lg-rim-br: 0.55;
+    --lg-depth: 0.18;
+  }
+  .lg-glass--menu::before {
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.4) 0, rgba(255, 255, 255, 0) 28px),
+      linear-gradient(0deg, rgba(255, 255, 255, 0.14) 0, rgba(255, 255, 255, 0) 18px),
+      var(--lg-tint, transparent);
+  }
+
+  /* host: for glass that contains other glass (the header holds the dropdowns).
+     An element with backdrop-filter becomes a "backdrop root", so glass inside it
+     could only blur the header itself, never the page. Moving the blur and tint to
+     ::before keeps the same look without making the header a backdrop root. */
+  .lg-glass.lg-host,
+  .lg-glass.lg-host[data-refract] {
+    background-color: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .lg-glass.lg-host::before {
+    background-color: var(--lg-bg);
+    -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-sat));
+    backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-sat));
+  }
+  .lg-glass.lg-host[data-refract]::before {
+    backdrop-filter: url(#liquid-glass-refraction) blur(var(--lg-blur)) saturate(var(--lg-sat));
+  }
+
   /* Dark mode (Tailwind `dark` class) */
   .dark .lg-glass { --lg-bg: rgba(28, 28, 30, 0.35); --lg-rim: 0.22; --lg-glow: 0.08; --lg-rim-br: 0.1; --lg-depth: 0.4; }
   .dark .lg-glass--clear { --lg-bg: rgba(28, 28, 30, 0.18); }
   .dark .lg-glass--prominent { --lg-bg: rgba(28, 28, 30, 0.7); --lg-rim: 0.3; }
   .dark .lg-glass--liquid { --lg-bg: rgba(28, 28, 30, 0.25); text-shadow: 0 0 10px rgba(0, 0, 0, 0.6); }
+  .dark .lg-glass--menu { --lg-bg: rgba(28, 28, 30, 0.55); --lg-rim: 0.3; --lg-glow: 0.1; --lg-rim-br: 0.14; --lg-depth: 0.45; }
+  .dark .lg-glass--menu::before {
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0, rgba(255, 255, 255, 0) 28px),
+      var(--lg-tint, transparent);
+  }
 
   /* Tint overlay + pointer sheen sit between the glass and its content */
   .lg-glass::before,
@@ -446,6 +490,8 @@
   @media (prefers-reduced-transparency: reduce) {
     .lg-glass { --lg-bg: rgba(255, 255, 255, 0.94); -webkit-backdrop-filter: none; backdrop-filter: none; }
     .dark .lg-glass { --lg-bg: rgba(28, 28, 30, 0.94); }
+    .lg-glass.lg-host::before,
+    .lg-glass.lg-host[data-refract]::before { -webkit-backdrop-filter: none; backdrop-filter: none; }
   }
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     .lg-glass { --lg-bg: rgba(255, 255, 255, 0.92); }
