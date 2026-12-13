@@ -19,6 +19,7 @@ import ConsultationBanner from '@/components/CaseStudy/ConsultationBanner';
 import Footer from '@/components/screens/Home/Footer';
 import { Input } from '@/components/ui/input';
 import { useNavigate } from 'react-router-dom';
+import FlipText from "@/motion/FlipText";
 
 const CaseStudyListPage: React.FC = () => {
   const navigate = useNavigate();
@@ -122,9 +123,7 @@ const CaseStudyListPage: React.FC = () => {
 
         <div className="container mx-auto px-4 relative z-10">
           <div className="text-center mb-16">
-            <h1 className="text-5xl font-bold text-foreground mb-6">
-              Success Stories
-            </h1>
+            <FlipText as="h1" onMount className="text-5xl font-bold text-foreground mb-6">Success Stories</FlipText>
             <p className="text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
               Discover how organizations across industries have transformed their business relationships 
               and achieved remarkable results through strategic corporate gifting initiatives.

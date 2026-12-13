@@ -1,24 +1,50 @@
-import React from "react";
+import React, { useState } from "react";
+import { m, useReducedMotion, type HTMLMotionProps } from "motion/react";
 import { cn } from "@/lib/utils";
-import { useInView } from "@/hooks/useInView";
+import { heroDelay, revealDelay, revealMargin, revealOffset, springReveal } from "@/motion/tokens";
 
-interface RevealProps extends React.HTMLAttributes<HTMLDivElement> {
+interface RevealProps extends Omit<HTMLMotionProps<"div">, "children"> {
   /** Extra delay in ms, for staggering neighbours. */
   delay?: number;
+  /** Above-the-fold content: animate on page load instead of on scroll. */
+  hero?: boolean;
+  children?: React.ReactNode;
 }
 
-/** Fades its content up the first time it scrolls into view (styles: .reveal in index.css). */
-export function Reveal({ delay = 0, className, style, children, ...rest }: RevealProps) {
-  const [ref, inView] = useInView<HTMLDivElement>();
+/**
+ * Slides content up 100px and fades it in the first time it scrolls into view:
+ * once its top edge passes 75% of the way down the screen. (A "50% visible"
+ * rule, as on the reference, never fires for sections taller than the screen,
+ * including ones that grow when their data loads.) `hero` plays on load.
+ * Reduced-motion users get a fade in place.
+ */
+export function Reveal({ delay = 0, hero = false, className, style, children, ...rest }: RevealProps) {
+  // drives the CSS cascade for children marked .reveal-child (see index.css)
+  const [inView, setInView] = useState(hero);
+  const reduce = useReducedMotion();
+
+  const transition = { ...springReveal, delay: (hero ? heroDelay : revealDelay) + delay / 1000 };
+  const trigger = hero
+    ? { animate: { opacity: 1, y: 0 } }
+    : {
+        whileInView: { opacity: 1, y: 0 },
+        viewport: { once: true, amount: 0, margin: revealMargin },
+        onViewportEnter: () => setInView(true),
+      };
+
   return (
-    <div
-      ref={ref}
-      className={cn("reveal", inView && "in-view", className)}
-      style={{ ...style, ["--reveal-delay" as string]: `${delay}ms` }}
+    <m.div
+      className={cn("reveal-motion", inView && "in-view", className)}
+      initial={{ opacity: 0, y: reduce ? 0 : revealOffset }}
+      transition={transition}
+      // no transformPerspective: a leftover transform would make the section the
+      // containing block for fixed children (modals); the slide needs no depth
+      style={style}
+      {...trigger}
       {...rest}
     >
       {children}
-    </div>
+    </m.div>
   );
 }
 

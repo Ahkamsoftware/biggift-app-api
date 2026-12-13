@@ -1,4 +1,5 @@
 import { ThemeToggle } from "@/theme/ThemeToggle";
+import { PortalContent } from "@/motion/PageTransition";
 import React, { useEffect } from "react";
 import ClientAdminSidebar from "./ClientAdminSidebar";
 import { SidebarProvider } from "@/components/ui/sidebar";
@@ -121,7 +122,7 @@ export default function ClientAdminLayout({ children }: ClientAdminLayoutProps) 
           {/* Main Content - With left margin for sidebar */}
           <main className="flex-1 min-w-0 lg:ml-64">
             <div className="container mx-auto px-3 sm:px-4 md:px-6 py-4 md:py-6 bg-gray-50 min-h-[calc(100dvh-65px)]">
-              {children}
+              <PortalContent>{children}</PortalContent>
             </div>
           </main>
         </div>

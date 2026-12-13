@@ -8,6 +8,7 @@ import { HeroDescription } from "@/components/ui/HeroDescription";
 import { HeroActions } from "@/components/ui/HeroActions";
 import { HeroImageCard } from "@/components/ui/HeroImageCard";
 import { StatsGrid } from "@/components/ui/StatsGrid";
+import { Reveal } from "@/components/ui/Reveal";
 
 interface Badge {
   text: string;
@@ -78,8 +79,12 @@ export function CorporateGiftingHero({
             {/* Divider */}
             <div className="h-[3px] w-full bg-gradient-to-r from-brand-600 via-brand-600 to-pink-50" />
 
-            <HeroDescription {...description} />
-            <HeroActions {...actions} />
+            <Reveal hero delay={300}>
+              <HeroDescription {...description} />
+            </Reveal>
+            <Reveal hero delay={400}>
+              <HeroActions {...actions} />
+            </Reveal>
             <StatsGrid
               stats={[
                 {
@@ -108,7 +113,9 @@ export function CorporateGiftingHero({
 
           {/* Right Content */}
           <div>
-            <HeroImageCard {...imageCard} />
+            <Reveal hero delay={200}>
+              <HeroImageCard {...imageCard} />
+            </Reveal>
           </div>
         </div>
       </div>

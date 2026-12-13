@@ -6,6 +6,7 @@ import { RootState, AppDispatch } from '@/lib/store';
 import { addToFavorites, removeFromFavorites } from '@/lib/features/favoritesSlice';
 import { useToast } from '@/hooks/use-toast';
 import { flyToCart, restartClass } from '@/lib/celebrate';
+import FlipText from "@/motion/FlipText";
 
 interface ProductInfoProps {
   productId: number;
@@ -80,7 +81,7 @@ export const ProductInfo = ({
     <div className="space-y-6">
       {/* Title & Code */}
       <div>
-        <h1 className="text-3xl font-bold text-foreground mb-2">{title}</h1>
+        <FlipText as="h1" onMount className="text-3xl font-bold text-foreground mb-2">{title}</FlipText>
         <p className="text-muted-foreground">{productCode}</p>
       </div>
 

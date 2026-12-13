@@ -1,6 +1,7 @@
 import React from 'react';
 import FeatureCard from './FeatureCard';
 import { Gift, Heart, Sparkles } from 'lucide-react';
+import FlipText from "@/motion/FlipText";
 
 const HeroSection: React.FC = () => {
   const heroFeatures = [
@@ -35,9 +36,7 @@ const HeroSection: React.FC = () => {
 
       <div className="container mx-auto px-4 relative z-10">
         <div className="text-center mb-16">
-          <h1 className="text-5xl font-bold text-foreground mb-6">
-            Create Your Official Biggy Brand Store
-          </h1>
+          <FlipText as="h1" onMount className="text-5xl font-bold text-foreground mb-6">Create Your Official Biggy Brand Store</FlipText>
           <p className="text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
             Empower your employees with a dedicated branded merchandise store.
             Streamline corporate gifting with custom catalogs, seamless ordering,

@@ -15,6 +15,7 @@ import {
 import { AppDispatch } from '../lib/store';
 import Footer from '@/components/screens/Home/Footer';
 import { safeHtml } from '@/utils/safeHtml';
+import FlipText from "@/motion/FlipText";
 
 
 const BlogViewPage: React.FC = () => {
@@ -128,9 +129,7 @@ const BlogViewPage: React.FC = () => {
             )}
 
             {/* Title */}
-            <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4 leading-tight">
-              {blogDetail.title}
-            </h1>
+            <FlipText as="h1" onMount className="text-3xl md:text-4xl font-bold text-gray-900 mb-4 leading-tight">{blogDetail.title}</FlipText>
 
             {/* Description */}
             {description && (

@@ -19,6 +19,7 @@ import ChatFloating from '@/components/Floating/ChatFloating';
 import ClearFilter from '@/components/molecules/ClearFilter';
 import Navbar from '@/components/Navbar/Navbar';
 import { useLocation } from 'react-router-dom';
+import FlipText from "@/motion/FlipText";
 
 export const ProductScreen: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -94,7 +95,7 @@ export const ProductScreen: React.FC = () => {
         <div className="container mx-auto px-4 py-4">
             <Breadcrumb items={breadcrumbItems} />
             
-          <h1 className="text-2xl font-bold text-gray-900 mb-1">Ultimate Corporate Gifting Hub</h1>
+          <FlipText as="h1" onMount className="text-2xl font-bold text-gray-900 mb-1">Ultimate Corporate Gifting Hub</FlipText>
           <p className="text-gray-600 text-md">Transform your corporate gifting strategy with our handpicked collection.</p>
      
  
@@ -114,7 +115,7 @@ export const ProductScreen: React.FC = () => {
         <div className="max-w-full mx-auto px-6 py-4 
                 sm:mx-2 md:mx-4 lg:mx-8">
           <Breadcrumb items={breadcrumbItems} />
-          <h1 className="text-2xl font-bold text-gray-900 mb-1">Ultimate Corporate Gifting Hub</h1>
+          <FlipText as="h1" onMount className="text-2xl font-bold text-gray-900 mb-1">Ultimate Corporate Gifting Hub</FlipText>
           <p className="text-gray-600 text-md">Transform your corporate gifting strategy with our handpicked collection.</p>
         </div>
       </div>

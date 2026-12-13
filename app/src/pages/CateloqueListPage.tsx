@@ -11,6 +11,7 @@ import Breadcrumb from '@/components/Blog/Breadcrub';
 import { Gift, Heart, Search, Sparkles } from 'lucide-react';
 import cataloguePublicApi from '@/api/cataloguePublicApi';
 import { Input } from '@/components/ui/input';
+import FlipText from "@/motion/FlipText";
 
 const bgIcons = [
   { Icon: Gift, className: "top-10 left-8 w-10 h-10 animate-bounce text-brand-600 opacity-60" },
@@ -89,9 +90,7 @@ const CatalogueListPage: React.FC = () => {
 
         <div className="container mx-auto px-4 relative z-10">
           <div className="text-center mb-16">
-            <h1 className="text-5xl font-bold text-foreground mb-6">
-              Product Catalogue
-            </h1>
+            <FlipText as="h1" onMount className="text-5xl font-bold text-foreground mb-6">Product Catalogue</FlipText>
             <div className="max-w-3xl mx-auto flex flex-col items-center gap-6">
               <p className="text-xl text-muted-foreground leading-relaxed">
                 Discover our collection of premium corporate gifts and branded merchandise. Find the perfect products to elevate your brand.

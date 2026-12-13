@@ -7,6 +7,8 @@ import { addToWishlist } from "./lib/features/wishlistSlice";
 import { clearAccountCart, syncCartAfterLogin } from "./lib/features/cartSlice";
 import { getRole } from "./lib/session";
 import ScrollToTop from "./components/ScrollToTop";
+import { MotionProvider } from "@/motion/MotionProvider";
+import { RouteTransition } from "@/motion/PageTransition";
 import { Provider } from "react-redux";
 import { store } from "./lib/store";
 import { MenuProvider } from "./contexts/MenuContext";
@@ -150,10 +152,9 @@ function AppLayout() {
       <div className="flex-1 bg-gray-50">
         <ErrorBoundary resetKey={location.pathname}>
           <Suspense fallback={<RouteProgress />}>
-            {/* Soft fade on every page change (opacity only; see .page-enter) */}
-            <div key={location.pathname} className="page-enter">
-              <Outlet />
-            </div>
+            {/* Page change: old page fades out, the new one builds itself in.
+                The employee portal gets the calm portal transition. */}
+            <RouteTransition tone={isAdminScreen ? "calm" : "storefront"} />
           </Suspense>
         </ErrorBoundary>
       </div>
@@ -169,6 +170,7 @@ function App() {
             <Toaster />
             <ConfirmDialogHost />
             <BrowserRouter>
+            <MotionProvider>
             <ThemeProvider>
             <ScrollToTop />
             <RouteSeo />
@@ -279,6 +281,7 @@ function App() {
               </Routes>
             </Suspense>
             </ThemeProvider>
+            </MotionProvider>
           </BrowserRouter>
         </MenuProvider>
       </HelmetProvider>

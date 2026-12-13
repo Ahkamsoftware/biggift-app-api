@@ -1,3 +1,4 @@
+import FlipText from '@/motion/FlipText'
 import React from 'react'
 import { LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -51,7 +52,7 @@ export function StatsGrid({ stats, className }: StatsGridProps) {
 
           {/* Value + Label */}
           <div className="text-left">
-            <h3 className="text-lg sm:text-xl font-bold text-foreground">{value}</h3>
+            <FlipText as="h3" startDelay={0.5 + i * 0.2} className="text-lg sm:text-xl font-bold text-foreground">{value}</FlipText>
             <p className="text-xs sm:text-sm font-medium text-muted-foreground leading-tight">{label}</p>
           </div>
         </div>

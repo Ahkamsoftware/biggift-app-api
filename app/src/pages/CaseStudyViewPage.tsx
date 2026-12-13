@@ -16,6 +16,7 @@ import Footer from '@/components/screens/Home/Footer';
 
 import { Building, Calendar, CheckCircle, Eye, User } from 'lucide-react';
 import { safeHtml } from '@/utils/safeHtml';
+import FlipText from "@/motion/FlipText";
 
 const ContentSection: React.FC<{ 
   title: string; 
@@ -144,9 +145,7 @@ const CaseStudyViewPage: React.FC = () => {
           </div>
 
           {/* Title */}
-          <h1 className="text-4xl font-bold text-gray-900 mb-2">
-            {caseStudyDetail.title}
-          </h1>
+          <FlipText as="h1" onMount className="text-4xl font-bold text-gray-900 mb-2">{caseStudyDetail.title}</FlipText>
 
           {/* Company Info */}
           <div className="flex items-center gap-2 mb-6">

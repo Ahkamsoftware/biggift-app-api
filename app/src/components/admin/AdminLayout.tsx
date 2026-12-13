@@ -1,4 +1,5 @@
 import { ThemeToggle } from "@/theme/ThemeToggle";
+import { PortalContent } from "@/motion/PageTransition";
 import React, { useEffect } from "react";
 import AdminSidebar from "./AdminSidebar";
 import { SidebarProvider } from "@/components/ui/sidebar";
@@ -136,7 +137,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
           {/* Main Content */}
           <main className="flex-1 min-w-0">
             <div className="container mx-auto px-3 sm:px-4 md:px-4 py-4 md:py-6 bg-gray-50">
-              {children}
+              <PortalContent>{children}</PortalContent>
             </div>
           </main>
         </div>

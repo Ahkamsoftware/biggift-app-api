@@ -109,7 +109,10 @@ const Navbar: React.FC = () => {
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (navRef.current && !navRef.current.contains(event.target as Node)) {
+      const target = event.target as Element;
+      // dropdown panels render on <body> (NavMenuPortal) but belong to the nav
+      if (target.closest?.("[data-nav-portal]")) return;
+      if (navRef.current && !navRef.current.contains(target)) {
         closeAll();
       }
     };

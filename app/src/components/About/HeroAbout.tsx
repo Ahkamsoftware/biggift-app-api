@@ -2,6 +2,7 @@ import { Gift, Heart, Sparkles } from "lucide-react";
 import React from "react";
 import { FaGift, FaHeart } from "react-icons/fa";
 import { TbConfetti } from "react-icons/tb"; // ✅ Confetti icon
+import FlipText from "@/motion/FlipText";
 
 const HeroAbout: React.FC = () => {
     const bgIcons = [
@@ -20,9 +21,7 @@ const HeroAbout: React.FC = () => {
 
       <div className="container mx-auto px-4 relative z-10">
         <div className="text-center mb-16">
-          <h1 className="text-5xl font-bold text-foreground mb-6">
-            About BIGGIFT
-          </h1>
+          <FlipText as="h1" onMount className="text-5xl font-bold text-foreground mb-6">About BIGGIFT</FlipText>
           <p className="text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
             Transforming corporate relationships through thoughtful, high-quality branded merchandise that
           creates lasting impressions and builds meaningful connections.

@@ -1,5 +1,7 @@
 import React from 'react'
 import { cn } from '@/lib/utils'
+import Ticker from '@/motion/Ticker'
+import FlipText from '@/motion/FlipText'
 
 // imports
 import oracle from '@/assets/company_images/oracle.png';
@@ -81,77 +83,46 @@ function logoSize(aspect: number) {
   return { width: Math.round(width), height: Math.round(height) }
 }
 
-// The track holds two identical copies; sliding it by -50% lands exactly on
-// the start of the second copy, so the loop is seamless. Items use a right
-// margin (not flex gap) so both halves are the same width.
-const scrollStyles = `
-  @keyframes logoScrollLeft {
-    from { transform: translateX(0); }
-    to { transform: translateX(-50%); }
-  }
-  @keyframes logoScrollRight {
-    from { transform: translateX(-50%); }
-    to { transform: translateX(0); }
-  }
-  .logo-track-left { animation: logoScrollLeft 45s linear infinite; }
-  .logo-track-right { animation: logoScrollRight 45s linear infinite; }
-  .logo-marquee:hover .logo-track-left,
-  .logo-marquee:hover .logo-track-right { animation-play-state: paused; }
-  .logo-marquee {
-    -webkit-mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
-    mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .logo-track-left, .logo-track-right { animation: none; }
-  }
-`
-
 function LogoRow({ logos, direction }: { logos: Logo[]; direction: 'left' | 'right' }) {
-  const items = [...logos, ...logos]
   return (
     // Vertical padding leaves room for the card shadow, which overflow-hidden would otherwise clip
-    <div className="logo-marquee overflow-hidden w-full py-4">
-      <ul className={cn('flex w-max', direction === 'left' ? 'logo-track-left' : 'logo-track-right')}>
-        {items.map((logo, index) => {
-          const size = logoSize(logo.aspect)
-          const isCopy = index >= logos.length
-          return (
-            <li
-              key={index}
-              aria-hidden={isCopy || undefined}
-              className="mr-6 md:mr-8 flex h-[104px] w-[168px] md:h-[120px] md:w-[190px] flex-shrink-0 items-center justify-center rounded-2xl border border-gray-100 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-md"
-            >
-              <img
-                src={logo.src}
-                alt={isCopy ? '' : logo.name}
-                width={size.width}
-                height={size.height}
-                loading="lazy"
-                decoding="async"
-                draggable={false}
-                style={{ width: size.width, height: size.height }}
-                className="object-contain select-none"
-              />
-            </li>
-          )
-        })}
-      </ul>
-    </div>
+    <Ticker direction={direction} speed={100} hoverFactor={0.2} fadeWidth={50} className="py-4">
+      {logos.map((logo) => {
+        const size = logoSize(logo.aspect)
+        return (
+          <li
+            key={logo.name}
+            className="mr-6 md:mr-8 flex h-[104px] w-[168px] md:h-[120px] md:w-[190px] flex-shrink-0 items-center justify-center rounded-2xl border border-gray-100 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-md"
+          >
+            <img
+              src={logo.src}
+              alt={logo.name}
+              width={size.width}
+              height={size.height}
+              loading="lazy"
+              decoding="async"
+              draggable={false}
+              style={{ width: size.width, height: size.height }}
+              className="object-contain select-none"
+            />
+          </li>
+        )
+      })}
+    </Ticker>
   )
 }
 
 export function TrustedCompaniesSection({ stats = defaultStats, className }: TrustedCompaniesSectionProps) {
   return (
     <>
-      <style>{scrollStyles}</style>
       <section className={cn('bg-gray-50 py-20', className)}>
         {/* Header and Stats - Keep centered */}
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           {/* Header */}
           <div className="text-center mb-16">
-            <h2 className="text-4xl font-bold text-gray-900 mb-4">
+            <FlipText as="h2" className="text-4xl font-bold text-gray-900 mb-4">
               Trusted By Leading Companies
-            </h2>
+            </FlipText>
             <p className="text-xl text-gray-600 max-w-2xl mx-auto">
               Over 500+ companies worldwide trust BIGGIFT for their corporate gifting needs
             </p>
@@ -161,9 +132,13 @@ export function TrustedCompaniesSection({ stats = defaultStats, className }: Tru
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-16">
             {stats.map((stat, index) => (
               <div key={index} className="text-center">
-                <div className="text-3xl md:text-4xl font-bold text-brand-600 mb-2">
+                <FlipText
+                  as="div"
+                  startDelay={0.1 + index * 0.2}
+                  className="text-3xl md:text-4xl font-bold text-brand-600 mb-2"
+                >
                   {stat.value}
-                </div>
+                </FlipText>
                 <div className="text-gray-600 font-medium">
                   {stat.label}
                 </div>

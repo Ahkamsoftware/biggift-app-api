@@ -16,6 +16,7 @@ import BlogCard from '@/components/Blog/BlogCard';
 import Footer from '@/components/screens/Home/Footer';
 import { Gift, Heart, Sparkles, Search } from 'lucide-react';
 import { Input } from '@/components/ui/input';
+import FlipText from "@/motion/FlipText";
 
 const BlogListPage: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -114,9 +115,7 @@ const BlogListPage: React.FC = () => {
 
         <div className="container mx-auto px-4 relative z-10">
           <div className="text-center mb-16">
-            <h1 className="text-5xl font-bold text-foreground mb-6">
-              BIGGIFT Blog
-            </h1>
+            <FlipText as="h1" onMount className="text-5xl font-bold text-foreground mb-6">BIGGIFT Blog</FlipText>
             <p className="text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
               Insights, trends, and expert advice on corporate gifting, business
               relationships, and building stronger connections through thoughtful giving.

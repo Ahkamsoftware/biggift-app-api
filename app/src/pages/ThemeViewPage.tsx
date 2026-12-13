@@ -145,9 +145,7 @@ const ThemeViewPage: React.FC = () => {
                   )}
                 </div>
 
-                <h1 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
-                  {themeDetail.title}
-                </h1>
+                <FlipText as="h1" onMount className="text-3xl md:text-4xl font-bold text-foreground mb-4">{themeDetail.title}</FlipText>
                 
                 <p className="text-lg text-muted-foreground leading-relaxed mb-8">
                   {themeDetail.description}
@@ -181,5 +179,6 @@ const ThemeViewPage: React.FC = () => {
 
 // Also needed for the Sparkles icon since it wasn't imported above
 import { Sparkles } from 'lucide-react';
+import FlipText from "@/motion/FlipText";
 
 export default ThemeViewPage;

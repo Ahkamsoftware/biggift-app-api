@@ -6,6 +6,7 @@ import { FaTshirt } from 'react-icons/fa'
 import { RootState } from '../../lib/store'
 import { useMenu } from '../../contexts/MenuContext'
 import { Category } from '../../api/categoryApi'
+import NavMenuPortal from './NavMenuPortal'
 
 const CategoriesDropdown: React.FC = () => {
   const navigate = useNavigate()
@@ -54,7 +55,7 @@ const CategoriesDropdown: React.FC = () => {
   const activeCategoryObj = publicCategories.find((c: Category) => c.name === shownCategory)
 
   return (
-    <div className="absolute top-full left-0 mt-3 z-50">
+    <NavMenuPortal align="left">
       <LiquidGlass variant="menu" borderRadius={16} className="flex overflow-hidden">
         {/* Categories Panel */}
         <div className="w-72 bg-white/20 border-r border-white/50 dark:bg-transparent dark:border-white/10">
@@ -136,7 +137,7 @@ const CategoriesDropdown: React.FC = () => {
           </div>
         )}
       </LiquidGlass>
-    </div>
+    </NavMenuPortal>
   )
 }
 

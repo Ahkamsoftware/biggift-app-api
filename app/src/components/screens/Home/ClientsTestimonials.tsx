@@ -6,6 +6,8 @@
 // }
 import React from "react"
 import { Star } from "lucide-react"
+import Ticker from "@/motion/Ticker"
+import FlipText from "@/motion/FlipText"
 import oracle from '@/assets/company_images/oracle.png';
 import tesco from '@/assets/company_images/tesco.png';
 import cgi from '@/assets/company_images/cgi.png';
@@ -59,9 +61,9 @@ export default function TestimonialsCarousel() {
     <section className="w-full py-16 bg-gray-50">
       {/* Header - Keep centered with padding */}
       <div className="text-center mb-12 px-6 lg:px-20">
-        <h2 className="text-2xl md:text-3xl font-bold text-gray-900">
+        <FlipText as="h2" className="text-2xl md:text-3xl font-bold text-gray-900">
           Clients Testimonials
-        </h2>
+        </FlipText>
         <p className="text-gray-600 mt-2">
           Over 500+ companies worldwide trust BIGGIFT for their corporate
           gifting needs
@@ -71,55 +73,51 @@ export default function TestimonialsCarousel() {
       {/* Carousel (2 rows, auto-scroll) - Full Width */}
       <div className="space-y-4">
         {[0, 1].map((row) => (
-          // py-4 gives the card shadow + rounded corners room so overflow-hidden doesn't clip them;
-          // the mask fades cards out at the screen edges instead of slicing them.
-          <div
+          // py-4 gives the card shadow + rounded corners room so overflow-hidden doesn't clip them
+          <Ticker
             key={row}
-            className="overflow-hidden w-full py-4 [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]"
+            direction={row % 2 === 0 ? "left" : "right"}
+            speed={40}
+            hoverFactor={0.2}
+            fadeWidth={50}
+            className="py-4"
           >
-            <div
-              // w-max: -50% must be half the track (one full set), not half the viewport
-              className={`flex w-max hover:[animation-play-state:paused] ${
-                row % 2 === 0 ? "animate-marquee" : "animate-marquee-reverse"
-              }`}
-            >
-              {[...testimonials, ...testimonials].map((t, idx) => (
-                <div
-                  key={idx}
-                  // mr-6 (not space-x/gap) so both halves are identical and the loop doesn't jump
-                  className="flex-shrink-0 w-80 sm:w-96 mr-6 flex flex-col bg-white rounded-xl shadow-md p-6"
-                >
-                  {/* Logo + Company */}
-                  <div className="flex items-center mb-4">
-                    <img
-                      src={t.logo}
-                      alt={t.company}
-                      className="w-10 h-10 object-contain mr-3"
-                    />
-                    <div>
-                      <h4 className="font-semibold text-gray-900">
-                        {t.company}
-                      </h4>
-                      <p className="text-gray-500 text-sm">{t.location}</p>
-                    </div>
-                  </div>
-
-                  {/* Feedback */}
-                  <p className="text-gray-600 text-sm mb-4">{t.feedback}</p>
-
-                  {/* Rating */}
-                  <div className="flex mt-auto">
-                    {[...Array(t.rating)].map((_, i) => (
-                      <Star
-                        key={i}
-                        className="w-4 h-4 text-orange-400 fill-orange-400"
-                      />
-                    ))}
+            {testimonials.map((t) => (
+              <li
+                key={t.company}
+                // mr-6 (not gap) so the repeated copy lines up seamlessly
+                className="flex-shrink-0 w-80 sm:w-96 mr-6 flex flex-col bg-white rounded-xl shadow-md p-6"
+              >
+                {/* Logo + Company */}
+                <div className="flex items-center mb-4">
+                  <img
+                    src={t.logo}
+                    alt={t.company}
+                    className="w-10 h-10 object-contain mr-3"
+                  />
+                  <div>
+                    <h4 className="font-semibold text-gray-900">
+                      {t.company}
+                    </h4>
+                    <p className="text-gray-500 text-sm">{t.location}</p>
                   </div>
                 </div>
-              ))}
-            </div>
-          </div>
+
+                {/* Feedback */}
+                <p className="text-gray-600 text-sm mb-4">{t.feedback}</p>
+
+                {/* Rating */}
+                <div className="flex mt-auto">
+                  {[...Array(t.rating)].map((_, i) => (
+                    <Star
+                      key={i}
+                      className="w-4 h-4 text-orange-400 fill-orange-400"
+                    />
+                  ))}
+                </div>
+              </li>
+            ))}
+          </Ticker>
         ))}
       </div>
     </section>

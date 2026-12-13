@@ -328,7 +328,9 @@
     position: relative;
     isolation: isolate;
     background-color: var(--lg-bg);
-    -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-sat));
+    /* Safari drops -webkit-backdrop-filter when it contains var(), so each
+       variant also writes its prefixed blur with literal values */
+    -webkit-backdrop-filter: blur(16px) saturate(180%);
     backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-sat));
     box-shadow:
       inset 1px 1px 0 rgba(255, 255, 255, var(--lg-rim)),
@@ -347,6 +349,7 @@
     --lg-bg: rgba(255, 255, 255, 0.06);
     --lg-blur: 6px;
     --lg-sat: 160%;
+    -webkit-backdrop-filter: blur(6px) saturate(160%);
     --lg-rim: 0.35;
     --lg-glow: 0.1;
     --lg-rim-br: 0.15;
@@ -358,6 +361,7 @@
     --lg-bg: rgba(255, 255, 255, 0.62);
     --lg-blur: 24px;
     --lg-sat: 200%;
+    -webkit-backdrop-filter: blur(24px) saturate(200%);
     --lg-rim: 0.75;
     --lg-glow: 0.3;
     --lg-rim-br: 0.35;
@@ -371,6 +375,7 @@
     --lg-bg: rgba(255, 255, 255, 0.22);
     --lg-blur: 5px;
     --lg-sat: 190%;
+    -webkit-backdrop-filter: blur(5px) saturate(190%);
     --lg-rim: 0.95;
     --lg-glow: 0.4;
     --lg-rim-br: 0.55;
@@ -392,6 +397,7 @@
     --lg-bg: rgba(255, 255, 255, 0.55);
     --lg-blur: 22px;
     --lg-sat: 190%;
+    -webkit-backdrop-filter: blur(22px) saturate(190%);
     --lg-rim: 0.95;
     --lg-glow: 0.4;
     --lg-rim-br: 0.55;
@@ -416,7 +422,7 @@
   }
   .lg-glass.lg-host::before {
     background-color: var(--lg-bg);
-    -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-sat));
+    -webkit-backdrop-filter: blur(5px) saturate(190%); /* host = the liquid header */
     backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-sat));
   }
   .lg-glass.lg-host[data-refract]::before {
@@ -664,17 +670,33 @@
 .stagger-in > *:nth-child(n+7) { animation-delay: 240ms; }
 @keyframes fade-up { from { opacity: 0; transform: translateY(12px); } }
 
-/* Interactive cards: lift + soft shadow, inner .card-zoom image zooms */
-.interactive-card { transition: transform 0.3s var(--ease-spring), box-shadow 0.3s ease, border-color 0.3s ease; }
+/* Interactive cards: the reference site's hover (grow 1%, lift 2px) on Motion's
+   spring { duration: 0.4, bounce: 0.2 }, sampled into a CSS linear() curve.
+   Inner .card-zoom images zoom gently. Browsers without linear() keep --ease-spring. */
+.interactive-card {
+  --hover-spring: var(--ease-spring);
+  transition: transform 0.4s var(--hover-spring), box-shadow 0.3s ease, border-color 0.3s ease;
+}
+@supports (transition-timing-function: linear(0, 1)) {
+  .interactive-card {
+    --hover-spring: linear(0, 0.079, 0.249, 0.438, 0.609, 0.748, 0.852, 0.923, 0.969, 0.995, 1.009,
+      1.014, 1.015, 1.013, 1.01, 1.008, 1.005, 1.003, 1.002, 1.001, 1);
+  }
+}
 .interactive-card .card-zoom { transition: transform 0.6s var(--ease-out-soft); }
 @media (hover: hover) {
   .interactive-card:hover {
-    transform: translateY(-4px);
+    transform: translateY(-2px) scale(1.01);
     box-shadow: 0 16px 32px -14px rgba(17, 24, 39, 0.22), 0 4px 10px -6px rgba(17, 24, 39, 0.08);
   }
-  .interactive-card:hover .card-zoom { transform: scale(1.06); }
+  .interactive-card:hover .card-zoom { transform: scale(1.04); }
 }
-.interactive-card:active { transform: translateY(-1px) scale(0.99); }
+.interactive-card:active { transform: scale(0.98); transition-duration: 0.12s; }
+
+/* In-page links (#faq, #contact...) glide to their section */
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
 
 /* Loading skeletons: a soft shine sweeps across instead of pulsing */
 .skeleton-shimmer { position: relative; overflow: hidden; }
@@ -756,11 +778,15 @@
 }
 
 /* Children of a revealed section cascade in: add .reveal-child and style --i (0, 1, 2...) */
-.reveal:not(.in-view) .reveal-child { opacity: 0; }
-.reveal.in-view .reveal-child { animation: fade-up 0.5s var(--ease-out-soft) backwards; animation-delay: calc(min(var(--i, 0), 8) * 70ms + 120ms); }
+.reveal:not(.in-view) .reveal-child,
+.reveal-motion:not(.in-view) .reveal-child { opacity: 0; }
+.reveal.in-view .reveal-child,
+.reveal-motion.in-view .reveal-child { animation: fade-up 0.5s var(--ease-out-soft) backwards; animation-delay: calc(min(var(--i, 0), 8) * 70ms + 120ms); }
 @media (prefers-reduced-motion: reduce) {
-  .reveal:not(.in-view) .reveal-child { opacity: 1; }
-  .reveal.in-view .reveal-child { animation: none; }
+  .reveal:not(.in-view) .reveal-child,
+  .reveal-motion:not(.in-view) .reveal-child { opacity: 1; }
+  .reveal.in-view .reveal-child,
+  .reveal-motion.in-view .reveal-child { animation: none; }
 }
 
 /* Dark theme: error text sits on a 10% red wash (bg-destructive/10), so lift it to red-400
