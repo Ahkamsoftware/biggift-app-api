@@ -51,6 +51,7 @@ const ROUTES: Array<[RegExp, RouteMeta]> = [
   [/^\/case-studies/, { title: "Case studies", description: "How companies use BIGGIFT for onboarding kits, events and employee rewards." }],
   [/^\/catalogue/, { title: "Catalogues", description: "Download BIGGIFT corporate gifting catalogues." }],
   [/^\/brand-store/, { title: "Brand store", description: "Your own branded merchandise store for employees and partners." }],
+  [/^\/our-journey/, { title: "A Journey of Giving", description: "The BIGGIFT story: from a weekend table in Bangalore to a world of giving. A journey built on people, relationships and resilience." }],
   [/^\/about-us/, { title: "About us", description: "BIGGIFT, a brand of MULTI MARKETING, has been delivering corporate gifting solutions from Bengaluru." }],
   [/^\/contact/, { title: "Contact us", description: "Talk to the BIGGIFT team about corporate gifts, bulk orders and brand stores." }],
   [/^\/login/, { title: "Sign in", noindex: true }],

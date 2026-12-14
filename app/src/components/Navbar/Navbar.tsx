@@ -234,13 +234,13 @@ const menuItems = isAuthenticated ? profileItems : loginItems;
               />
             </div>
             {/* Right Side Container */}
-            <div className="flex items-center space-x-8">
+            <div className="flex items-center space-x-4 xl:space-x-8">
               {/* Desktop Navigation */}
-              <div className="hidden lg:flex lg:items-center lg:space-x-8">
+              <div className="hidden lg:flex lg:items-center lg:space-x-4 xl:space-x-8">
                 <button
                   onClick={() => navigate("/")}
                   className={`
-                    font-bold text-lg 
+                    font-bold text-base xl:text-lg whitespace-nowrap 
                     transition-all duration-300 
                     relative overflow-hidden group
                     ${isActive("/") && location.pathname === "/" 
@@ -265,7 +265,7 @@ const menuItems = isAuthenticated ? profileItems : loginItems;
                   <button
                     {...triggerProps('category', showCategoryDropdown)}
                     className={`
-                      flex items-center gap-2 font-semibold text-lg 
+                      flex items-center gap-2 font-semibold text-base xl:text-lg whitespace-nowrap 
                       transition-all duration-300 
                       relative overflow-hidden group
                       ${productsActive
@@ -292,7 +292,7 @@ const menuItems = isAuthenticated ? profileItems : loginItems;
                   <button
                     {...triggerProps('sources', showSourcesDropdown)}
                     className={`
-                      flex items-center gap-2 font-semibold text-lg 
+                      flex items-center gap-2 font-semibold text-base xl:text-lg whitespace-nowrap 
                       transition-all duration-300 
                       relative overflow-hidden group
                       ${sourcesActive
@@ -322,7 +322,7 @@ const menuItems = isAuthenticated ? profileItems : loginItems;
                 <button
                   onClick={() => navigate("/brand-store")}
                   className={`
-                    font-semibold text-lg 
+                    font-semibold text-base xl:text-lg whitespace-nowrap 
                     transition-all duration-300 
                     relative overflow-hidden group
                     ${isActive("/brand-store") 
@@ -342,7 +342,7 @@ const menuItems = isAuthenticated ? profileItems : loginItems;
                 <button
                   onClick={() => navigate("/themes")}
                   className={`
-                    font-semibold text-lg 
+                    font-semibold text-base xl:text-lg whitespace-nowrap 
                     transition-all duration-300 
                     relative overflow-hidden group
                     ${isActive("/themes") 
@@ -362,7 +362,7 @@ const menuItems = isAuthenticated ? profileItems : loginItems;
                 <button
                   onClick={() => navigate("/about-us")}
                   className={`
-                    font-semibold text-lg 
+                    font-semibold text-base xl:text-lg whitespace-nowrap 
                     transition-all duration-300 
                     relative overflow-hidden group
                     ${isActive("/about-us") 
@@ -376,6 +376,26 @@ const menuItems = isAuthenticated ? profileItems : loginItems;
                     absolute bottom-0 left-0 w-full h-0.5 bg-brand-600
                     transform origin-left transition-transform duration-300
                     ${isActive("/about-us") ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'}
+                  `}></span>
+                </button>
+
+                <button
+                  onClick={() => navigate("/our-journey")}
+                  className={`
+                    font-semibold text-base xl:text-lg whitespace-nowrap 
+                    transition-all duration-300 
+                    relative overflow-hidden group
+                    ${isActive("/our-journey") 
+                      ? "text-brand-600" 
+                      : "text-gray-900 hover:text-brand-600"
+                    }
+                  `}
+                >
+                  Our Story
+                  <span className={`
+                    absolute bottom-0 left-0 w-full h-0.5 bg-brand-600
+                    transform origin-left transition-transform duration-300
+                    ${isActive("/our-journey") ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'}
                   `}></span>
                 </button>
               </div>
@@ -441,7 +461,7 @@ const menuItems = isAuthenticated ? profileItems : loginItems;
                     <button
                       {...triggerProps('login', showLoginDropdown)}
                       className={`
-                        flex items-center gap-2 font-semibold text-lg 
+                        flex items-center gap-2 font-semibold text-base xl:text-lg whitespace-nowrap 
                         transition-all duration-300 
                         relative overflow-hidden group
                         ${loginActive ? "text-brand-600" : "text-gray-900 hover:text-brand-600"}

@@ -53,6 +53,7 @@ const BrandStorePage = lazy(() => import("./pages/BrandStorePage"));
 const ThemesPage = lazy(() => import("./pages/ThemesPage"));
 const ThemeViewPage = lazy(() => import("./pages/ThemeViewPage"));
 const AboutUsPage = lazy(() => import("./pages/AboutUsPage"));
+const BrandJourneyPage = lazy(() => import("./pages/BrandJourneyPage"));
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
 const MyProfilePage = lazy(() => import("./pages/MyProfilePage"));
 const ProductDetailPage = lazy(() => import("./pages/ProductDetailPage"));
@@ -193,6 +194,7 @@ function App() {
                   <Route path="themes" element={<ThemesPage />} />
                   <Route path="themes/:id" element={<ThemeViewPage />} />
                   <Route path="about-us" element={<AboutUsPage />} />
+                  <Route path="our-journey" element={<BrandJourneyPage />} />
                   <Route path="contact" element={<ContactPage />} />
                   <Route path="about" element={<Navigate to="/about-us" replace />} />
 

@@ -1,4 +1,5 @@
-import { Gift, Heart, Sparkles } from "lucide-react";
+import { ArrowRight, Gift, Heart, Sparkles } from "lucide-react";
+import { Link } from "react-router-dom";
 import React from "react";
 import { FaGift, FaHeart } from "react-icons/fa";
 import { TbConfetti } from "react-icons/tb"; // ✅ Confetti icon
@@ -26,6 +27,12 @@ const HeroAbout: React.FC = () => {
             Transforming corporate relationships through thoughtful, high-quality branded merchandise that
           creates lasting impressions and builds meaningful connections.
           </p>
+          <Link
+            to="/our-journey"
+            className="mt-8 inline-flex h-12 items-center gap-2 rounded-full bg-brand-600 px-6 font-semibold text-white shadow-md transition-colors hover:bg-brand-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+          >
+            Our story: A Journey of Giving <ArrowRight size={18} aria-hidden />
+          </Link>
         </div>
 
       

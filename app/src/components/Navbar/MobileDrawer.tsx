@@ -4,7 +4,7 @@ import { useMenu } from '../../contexts/MenuContext'
 import { FaTimes, FaChevronDown, FaChevronRight, FaUser, FaBlog, FaBox, FaTshirt } from 'react-icons/fa'
 import { useSelector } from 'react-redux'
 import { RootState } from '../../lib/store'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { useLogout } from "@/hooks/useLogout";
 
 const MobileDrawer: React.FC = () => {
@@ -27,6 +27,7 @@ const MobileDrawer: React.FC = () => {
   const { normalUser } = useSelector((state: RootState) => state.authentication)
   const signOut = useLogout();
   const navigate = useNavigate()
+  const { pathname } = useLocation()
 
   if (!drawerOpen) return null
 
@@ -86,7 +87,7 @@ const MobileDrawer: React.FC = () => {
       />
       
       {/* Drawer */}
-      <div className={`fixed right-0 top-0 h-full w-80 bg-white shadow-xl z-50 lg:hidden transform transition-transform duration-300 ease-in-out ${
+      <div data-nav-portal className={`fixed right-0 top-0 h-full w-80 bg-white shadow-xl z-50 lg:hidden transform transition-transform duration-300 ease-in-out ${
         drawerOpen ? 'translate-x-0' : 'translate-x-full'
       }`}>
         {/* Drawer Header */}
@@ -181,6 +182,17 @@ const MobileDrawer: React.FC = () => {
                   }`}
                 >
                   About Us
+                </button>
+
+                <button 
+                  onClick={() => { navigate("/our-journey"); toggleDrawer(); }}
+                  className={`block w-full text-left p-3 rounded-md font-medium border transition-colors ${
+                    pathname.startsWith("/our-journey")
+                      ? 'text-brand-600 bg-brand-50 border-brand-100'
+                      : 'text-gray-700 bg-white border-gray-200 hover:bg-gray-50'
+                  }`}
+                >
+                  Our Story
                 </button>
               </div>
               

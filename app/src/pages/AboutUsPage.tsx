@@ -12,7 +12,11 @@ import Footer from '@/components/screens/Home/Footer';
 import Breadcrumb from '@/components/Blog/Breadcrub';
 import VisionMission from '@/components/screens/Home/VissionMission';
 import CoreValues from '@/components/screens/Home/CoreValue';
-import { Briefcase  } from "lucide-react";
+import { ArrowRight, Briefcase } from "lucide-react";
+import { Link } from "react-router-dom";
+import { sisterBrands } from "@/components/journey/data";
+import { hoverLiftProps } from "@/motion/tokens";
+import { m } from "motion/react";
 const AboutPage: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
   const { story, vision, mission, values, journey, leadership, loading, error } = useSelector(
@@ -32,34 +36,6 @@ const companyIcon = (
     <path d="M12 3v2m6.364 1.636l-1.415 1.415M21 12h-2M18.364 18.364l-1.415-1.415M12 21v-2M5.636 18.364l1.415-1.415M3 12h2M5.636 5.636l1.415 1.415" />
   </svg>
 );
-const sisterBrands = [
-  {
-    id: 4,
-    name: "Soul Greenie",
-    imageUrl:
-      "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=800&q=80",
-    description:
-      "A pioneering brand focused on purely eco-friendly gifting products, serving both B2B and B2C markets. Soul Greenie is committed to sustainability without compromising on quality or style, offering environmentally conscious alternatives for every gifting need.",
-    tags: ["Custom branding", "Custom branding", "Custom branding"],
-    button: "Explore Soulgreenie",
-    extra: [],
-  },
-  {
-    id: 4,
-    name: "LITTLE BIG",
-    imageUrl:
-      "https://images.unsplash.com/photo-1519125323398-675f0ddb6308?auto=format&fit=crop&w=800&q=80",
-    description:
-      "A pioneering brand focused on purely eco-friendly gifting products, serving both B2B and B2C markets. Soul Greenie is committed to sustainability without compromising on quality or style, offering environmentally conscious alternatives for every gifting need.",
-    tags: [],
-    button: null,
-    extra: [
-      "Make new joiners feel valued Blend utility with luxury",
-      "Blend utility with luxury",
-      "Turn Day 1 into celebration",
-    ],
-  },
-];
   if (loading) {
     return (
       <div className="min-h-screen">
@@ -144,52 +120,54 @@ const sisterBrands = [
       </div>
     </div>
     
-   <div className="bg-gray-50 w-full px-3 py-12">
-      <div className="max-w-3xl mx-auto text-center mb-6">
-        <h2 className="font-bold text-lg mb-1">Our Sister Brands</h2>
-        <p className="text-gray-600 text-sm">
-          Discover our other innovative brands that serve different market segments with excellence.
+    <section aria-labelledby="sister-brands-title" className="w-full bg-muted/40 px-4 py-14 md:py-20">
+      <div className="mx-auto mb-10 max-w-3xl text-center">
+        <h2 id="sister-brands-title" className="mb-2 text-2xl font-bold text-foreground md:text-3xl">Our Sister Brands</h2>
+        <p className="text-muted-foreground">
+          The joy of giving, in two more forms: sustainable gifts and premium employee kits.
         </p>
       </div>
-      <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-6">
-        {sisterBrands.map((brand, idx) => (
-          <div key={idx} className="bg-white rounded-xl shadow p-7 flex flex-col items-center min-h-[520px]">
-            {/* Network Image */}
-            <img
-              src={brand.imageUrl}
-              alt={brand.name}
-              className="w-full h-[210px] object-cover rounded-xl mb-[-32px]"
-              loading="lazy"
-            />
-            <div className="flex flex-col items-center w-full mt-6">
-              <div className="w-12 h-12 rounded-full bg-brand-600 text-white flex items-center justify-center font-bold text-lg mb-3">
-                {brand.id}
+      <div className="mx-auto grid max-w-5xl grid-cols-1 gap-6 md:grid-cols-2">
+        {sisterBrands.map((brand) => {
+          const dark = brand.name === "Little Big";
+          return (
+            <m.article
+              key={brand.name}
+              {...hoverLiftProps}
+              className={
+                dark
+                  ? "flex flex-col items-center rounded-2xl border border-[#C9A227]/50 bg-[#1c1c20] p-8 text-center text-white shadow-sm"
+                  : "flex flex-col items-center rounded-2xl border border-green-200 bg-green-50 p-8 text-center shadow-sm dark:border-green-900/60 dark:bg-green-950/30"
+              }
+            >
+              <h3 className="sr-only">{brand.name}</h3>
+              <div className="flex h-36 items-center justify-center">
+                {dark ? (
+                  <img src={brand.logo.onDark} alt={`${brand.name}: ${brand.tagline}`} width={91} height={60} loading="lazy" className="h-32 w-auto" />
+                ) : (
+                  <>
+                    <img src={brand.logo.onLight} alt={`${brand.name}: ${brand.tagline}`} width={323} height={214} loading="lazy" className="h-32 w-auto dark:hidden" />
+                    <img src={brand.logo.onDark} alt={`${brand.name}: ${brand.tagline}`} width={323} height={214} loading="lazy" className="hidden h-32 w-auto dark:block" />
+                  </>
+                )}
               </div>
-              <div className="font-bold text-base mb-2 text-center">{brand.name}</div>
-              <div className="text-gray-600 text-sm text-center mb-4">{brand.description}</div>
-              <div className="flex flex-wrap justify-center gap-2 mb-3">
-                {brand.tags.map((tag, i) => (
-                  <span key={i} className="bg-gray-100 text-xs px-3 py-1 rounded-full font-semibold text-gray-700">{tag}</span>
-                ))}
-              </div>
-              {brand.extra.length > 0 && (
-                <div className="flex flex-col items-center text-gray-700 text-sm mb-4">
-                  {brand.extra.map((line, j) => (
-                    <div key={j}>{line}</div>
-                  ))}
-                </div>
-              )}
-              {brand.button && (
-                <button className="px-6 py-2 rounded bg-brand-600 text-white text-sm font-semibold hover:bg-brand-700 transition">
-                  {brand.button}
-                </button>
-              )}
-            </div>
-          </div>
-        ))}
+              <p className={dark ? "mt-6 text-xs font-semibold uppercase tracking-[0.16em] text-[#E3C463]" : "mt-6 text-xs font-semibold uppercase tracking-[0.16em] text-green-700 dark:text-green-400"}>
+                {brand.positioning}
+              </p>
+              <p className={dark ? "mt-3 max-w-md leading-relaxed text-white/80" : "mt-3 max-w-md leading-relaxed text-green-950/80 dark:text-green-100/80"}>
+                {brand.body}
+              </p>
+            </m.article>
+          );
+        })}
       </div>
-    </div>
- 
+      <p className="mt-8 text-center">
+        <Link to="/our-journey#beyond" className="inline-flex items-center gap-1.5 font-semibold text-brand-600 hover:underline">
+          How the sister brands began <ArrowRight className="h-4 w-4" aria-hidden />
+        </Link>
+      </p>
+    </section>
+
         <JourneyTimeline journey={journey} />
         <LeadershipTeam leadership={leadership} />
         <PartnerSection />
