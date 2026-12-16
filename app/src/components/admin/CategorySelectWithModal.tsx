@@ -102,10 +102,12 @@ React.useEffect(() => {
         open={isModalOpen}
         onClose={() => setIsModalOpen(false)}
       onSave={async (categoryName) => {
-    // Refresh list after creation
+    // Refresh the list, then select the category that was just created
     const data = await productApi.getAllCategories();
     setCategories(data);
     setIsModalOpen(false);
+    const created = data.find((c) => c.name.trim().toLowerCase() === String(categoryName).trim().toLowerCase());
+    if (created) onChange(String(created.id));
   }}
    onCategoryUpdated={async () => {  // ← add this
     const data = await productApi.getAllCategories();

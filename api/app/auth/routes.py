@@ -403,55 +403,6 @@ register_common_routes(employee_router, "Vendor Employee")
 register_common_routes(customer_router, "Customer")
 
 
-@router.get("/temp-fix-user-8")
-async def temp_fix_user_8(session: AsyncSession = Depends(get_session)):
-    """Temporary endpoint to fix user 8 permissions."""
-    from app.rbac.models import Role, Permission, RolePermission, UserRole
-    from app.rbac.enums import RoleScope
-    from app.users.models import User
-
-    # 1. Ensure VENDOR_ADMIN role exists
-    result = await session.execute(select(Role).where(Role.code == "VENDOR_ADMIN"))
-    role = result.scalar_one_or_none()
-    if not role:
-        role = Role(
-            name="Vendor Admin",
-            code="VENDOR_ADMIN",
-            scope=RoleScope.VENDOR,
-            description="Default role for vendor store administrators"
-        )
-        session.add(role)
-        await session.flush()
-
-    # 2. Grant permissions
-    for code in ["EMPLOYEE_MANAGE", "EMPLOYEE_VIEW"]:
-        p_res = await session.execute(select(Permission).where(Permission.code == code))
-        perm = p_res.scalar_one_or_none()
-        if perm:
-            rp_res = await session.execute(
-                select(RolePermission).where(
-                    and_(RolePermission.role_id == role.id, RolePermission.permission_id == perm.id)
-                )
-            )
-            if not rp_res.scalar_one_or_none():
-                session.add(RolePermission(role_id=role.id, permission_id=perm.id))
-    
-    # 3. Assign to User 8
-    u_res = await session.execute(select(User).where(User.id == 8))
-    user = u_res.scalar_one_or_none()
-    if user:
-        ur_res = await session.execute(
-            select(UserRole).where(
-                and_(UserRole.user_id == user.id, UserRole.role_id == role.id)
-            )
-        )
-        if not ur_res.scalar_one_or_none():
-            session.add(UserRole(user_id=user.id, role_id=role.id))
-            user.permissions_version += 1
-    
-    await session.commit()
-    return {"message": "User 8 fixed successfully"}
-
 
 # # 2FA / TOTP Endpoints
 

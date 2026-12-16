@@ -145,9 +145,7 @@ async def update_content(
             if v is not None
         }
 
-        content = await ContentService.update_draft(
-            db=db, content=content, user=current_user, **updates
-        )
+        content = await ContentService.update_draft(db, content, current_user, **updates)
         return content
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
@@ -301,16 +299,19 @@ async def get_content_versions(
 
     Requires: CONTENT_VIEW_DRAFT permission
     """
-    stmt = select(Content).where(Content.id == content_id)
-    result = await db.execute(stmt)
-    content = result.scalar_one_or_none()
-    if not content:
-        raise HTTPException(status_code=404, detail="Content not found")
+    from app.cms.models import ContentVersion
 
-    # For versions, we might need to load them asynchronously if they are lazy-loaded
-    # But usually models have lazy="selectin" or similar.
-    # If not, we might need select(ContentVersion).where(...)
-    return content.versions
+    exists = await db.execute(select(Content.id).where(Content.id == content_id))
+    if exists.scalar_one_or_none() is None:
+        raise HTTPException(status_code=404, detail="Content not found")
+    # Query versions directly: lazy-loading content.versions in an async session raises
+    # "greenlet_spawn has not been called" (500).
+    result = await db.execute(
+        select(ContentVersion)
+        .where(ContentVersion.content_id == content_id)
+        .order_by(ContentVersion.version.desc())
+    )
+    return result.scalars().all()
 
 
 @router.post("/{content_id}/rollback/{version}", response_model=ContentResponse)

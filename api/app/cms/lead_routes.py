@@ -9,7 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 
 from app.core.db import get_session
-from app.auth.dependencies import get_current_user
+from app.auth.dependencies import get_optional_current_user, get_current_user
 from app.rbac.dependencies import require_permission
 from app.core import permissions
 from app.users.models import User
@@ -44,7 +44,7 @@ async def capture_lead(
     lead_data: LeadCapture,
     request: Request,
     db: AsyncSession = Depends(get_session),
-    current_user: Optional[User] = Depends(get_current_user),
+    current_user: Optional[User] = Depends(get_optional_current_user),
 ):
     """
     Capture a lead (public endpoint, no auth required).
@@ -162,27 +162,6 @@ async def export_leads(
         media_type="text/csv",
         headers={"Content-Disposition": "attachment; filename=leads_export.csv"},
     )
-
-
-@router.get("/{lead_id}", response_model=LeadResponse)
-@require_permission(permissions.LEAD_READ)
-async def get_lead(
-    lead_id: int,
-    db: AsyncSession = Depends(get_session),
-    current_user: User = Depends(get_current_user),
-):
-    """
-    Get lead by ID.
-
-    Requires: LEAD_READ permission
-    """
-    stmt = select(Lead).where(Lead.id == lead_id)
-    result = await db.execute(stmt)
-    lead = result.scalar_one_or_none()
-    if not lead:
-        raise HTTPException(status_code=404, detail="Lead not found")
-
-    return lead
 
 
 @router.post("/{lead_id}/assign", response_model=LeadResponse)
@@ -416,3 +395,25 @@ async def record_lead_enquiry_response(
 
     enquiry = await LeadService.record_lead_enquiry_response(db=db, lead_enquiry=enquiry)
     return enquiry
+
+
+# Declared last so GET /enquiries and /export are not captured as a lead_id (was a 422).
+@router.get("/{lead_id}", response_model=LeadResponse)
+@require_permission(permissions.LEAD_READ)
+async def get_lead(
+    lead_id: int,
+    db: AsyncSession = Depends(get_session),
+    current_user: User = Depends(get_current_user),
+):
+    """
+    Get lead by ID.
+
+    Requires: LEAD_READ permission
+    """
+    stmt = select(Lead).where(Lead.id == lead_id)
+    result = await db.execute(stmt)
+    lead = result.scalar_one_or_none()
+    if not lead:
+        raise HTTPException(status_code=404, detail="Lead not found")
+
+    return lead

@@ -25,12 +25,13 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import optionApi from "@/api/optionApi";
+import { OptionMultiSelect } from "./OptionMultiSelect";
 import productMultiStepApi from "@/api/productMultiStepApi";
 import vendorAdminApi, { VendorResponseSchema } from "@/api/vendorAdminApi";
 import { themeMultiStepApi } from "@/api/themeMultiStepApi";
 import { categoryApi } from "@/api/categoryApi";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { X, Upload, Eye, Plus } from "lucide-react";
+import { X, Upload, Eye, Plus, Search } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -128,29 +129,15 @@ export default function AddProductDialog({
   // Theme creation dialog
   const [isCreateThemeDialogOpen, setIsCreateThemeDialogOpen] =
     React.useState(false);
-  const [existingThemes, setExistingThemes] = React.useState<Theme[]>([
-    {
-      id: "1",
-      name: "Summer Collection",
-      description: "Bright and vibrant summer items",
-    },
-    {
-      id: "2",
-      name: "Corporate Essentials",
-      description: "Professional business items",
-    },
-    {
-      id: "3",
-      name: "Tech Gadgets",
-      description: "Modern technology accessories",
-    },
-  ]);
+  const [existingThemes, setExistingThemes] = React.useState<Theme[]>([]);
+  // status of the theme being edited (published themes must be unpublished first)
+  const [themeStatus, setThemeStatus] = React.useState("");
+  const [themeSelectOpen, setThemeSelectOpen] = React.useState(false);
+  const [themeQuery, setThemeQuery] = React.useState("");
   const { toast } = useToast();
   // Multi-select states
   const [selectedColors, setSelectedColors] = React.useState<string[]>([]);
   const [selectedSizes, setSelectedSizes] = React.useState<string[]>([]);
-  const [isColorDropdownOpen, setIsColorDropdownOpen] = React.useState(false);
-  const [isSizeDropdownOpen, setIsSizeDropdownOpen] = React.useState(false);
 
   const [specifications, setSpecifications] = React.useState<Specification[]>([
     { name: "", value: "" },
@@ -214,8 +201,14 @@ export default function AddProductDialog({
     if (productType === "themes" && activeTab === "products") {
       const fetchPublicProducts = async () => {
         try {
-          const res = await productMultiStepApi.listAdminProducts({ visibility: 'PUBLIC' });
-          const items = res.data || [];
+          // only live public products can go into a theme; fetch every page (the API caps a page at 100)
+          const items: Awaited<ReturnType<typeof productMultiStepApi.listAdminProducts>>["data"] = [];
+          for (let page = 1; page <= 50; page++) {
+            const res = await productMultiStepApi.listAdminProducts({ visibility: 'PUBLIC', status: 'PUBLISHED', page, page_size: 100 });
+            items.push(...(res.data || []));
+            const totalPages = (res as { meta?: { total_pages?: number } }).meta?.total_pages ?? 1;
+            if (page >= totalPages || (res.data || []).length === 0) break;
+          }
           
           const fetchedProducts = items.map((item: any) => ({
             id: String(item.id),
@@ -314,8 +307,6 @@ export default function AddProductDialog({
       setActiveTab("basic");
       setSelectedColors([]);
       setSelectedSizes([]);
-      setIsColorDropdownOpen(false);
-      setIsSizeDropdownOpen(false);
       setSpecifications([
         { name: "", value: "" },
       ]);
@@ -359,8 +350,8 @@ export default function AddProductDialog({
       if (productType === "themes" || initialProductType === "themes") {
         themeMultiStepApi.listThemes()
           .then((res) => {
-            const list = res.themes || [];
-            setExistingThemes(list.map((t: any) => ({
+            const list: { id: number | string; title: string; description?: string | null }[] = res.themes || [];
+            setExistingThemes(list.map((t) => ({
               id: String(t.id),
               name: t.title,
               description: t.description || "",
@@ -386,10 +377,11 @@ export default function AddProductDialog({
         if (tId) {
           themeMultiStepApi.getThemeDetails(tId)
             .then((theme) => {
+              setThemeStatus(theme.status || "");
               setThemeFormData({
-                themeName: theme.title,
+                themeName: theme.title || "",
                 themeId: `BG:Th-${String(theme.id).padStart(3, '0')}`,
-                themeDescription: theme.description,
+                themeDescription: theme.description || "",
                 themeMetaDescription: theme.meta_description || "",
                 keyFeatures: "",
               });
@@ -542,10 +534,11 @@ export default function AddProductDialog({
       if (!Number.isNaN(tId)) {
         themeMultiStepApi.getThemeDetails(tId)
           .then((theme) => {
+            setThemeStatus(theme.status || "");
             setThemeFormData({
-              themeName: theme.title,
+              themeName: theme.title || "",
               themeId: `BG:Th-${String(theme.id).padStart(3, '0')}`,
-              themeDescription: theme.description,
+              themeDescription: theme.description || "",
               themeMetaDescription: theme.meta_description || "",
               keyFeatures: "",
             });
@@ -653,6 +646,16 @@ export default function AddProductDialog({
       label: val.value,
     })) || [];
 
+  /** Add a value to a master option (Color / Size), creating the option if it is missing. */
+  const createMasterValue = async (kind: "Color" | "Size", name: string) => {
+    const existing = kind === "Color" ? colorOption : sizeOption;
+    const option = existing ?? (await optionApi.createOption(kind));
+    const created = await optionApi.createOptionValue(option.id, name, option.values?.length ?? 0);
+    await dispatch(fetchOptions());
+    toast({ title: `${kind === "Color" ? "Colour" : "Size"} added`, description: `“${name}” is now in the master list.` });
+    return String(created.id);
+  };
+
   const currentSubcategoryOptions = selectedSubCategory ? (subcategoryOptions?.[Number(selectedSubCategory)] || []) : [];
   const subcategoryHasColor = React.useMemo(() => {
     if (!currentSubcategoryOptions) return false;
@@ -673,9 +676,28 @@ export default function AddProductDialog({
     });
   }, [selectedColors, availableColors]);
 
+  // Load the real theme list whenever the dialog is in theme mode (also when chosen from "Add product to")
+  React.useEffect(() => {
+    if (!open || productType !== "themes") return;
+    let alive = true;
+    themeMultiStepApi
+      .listThemes()
+      .then((res) => {
+        if (!alive) return;
+        setExistingThemes(
+          (res.themes || []).map((t: any) => ({ id: String(t.id), name: t.title, description: t.description || "" })),
+        );
+      })
+      .catch((err) => console.error("Failed to load themes:", err));
+    return () => {
+      alive = false;
+    };
+  }, [open, productType]);
+
   // Handle theme type change
   const handleThemeTypeChange = (value: string) => {
     setThemeType(value);
+    setThemeStatus("");
     
     // Reset theme specific state when switching themes
     setThemeFormData({
@@ -703,8 +725,6 @@ export default function AddProductDialog({
     setActiveTab("basic");
     setSelectedColors([]);
     setSelectedSizes([]);
-    setIsColorDropdownOpen(false);
-    setIsSizeDropdownOpen(false);
     setSpecifications([{ name: "", value: "" }]);
     setUploadedImages([]);
     setBrandingAreas([]);
@@ -826,8 +846,20 @@ export default function AddProductDialog({
     }, 200);
   };
 
-  const handleRemoveImage = (id: string) => {
-    setUploadedImages(uploadedImages.filter((img) => img.id !== id));
+  const handleRemoveImage = async (id: string) => {
+    const img = uploadedImages.find((i) => i.id === id);
+    const prodId = createdProductId || productId;
+    // an image already saved on the server must be deleted there too, or it comes back on the next save
+    const isSaved = !!img?.url && !(img.file && img.file.size > 0) && /^\d+$/.test(id);
+    if (isSaved && prodId && productType !== "themes") {
+      try {
+        await productMultiStepApi.deleteStep3Image(prodId, Number(id));
+      } catch (error) {
+        toast({ variant: "destructive", title: "Error", description: apiErrorMessage(error, "Failed to remove the image") });
+        return;
+      }
+    }
+    setUploadedImages((prev) => prev.filter((i) => i.id !== id));
   };
 
   const formatFileSize = (bytes: number): string => {
@@ -1114,13 +1146,18 @@ export default function AddProductDialog({
         }
 
         await themeMultiStepApi.updateStep1(tId, {
-          theme_name: themeFormData.themeName,
+          theme_name: themeFormData.themeName.trim(),
           theme_description: themeFormData.themeDescription,
           theme_type: 'PLATFORM',
           meta_description: themeFormData.themeMetaDescription || null,
           key_features: keyFeatures,
           is_featured: false,
         });
+
+        // keep the theme selector's label in step with a rename
+        setExistingThemes((prev) =>
+          prev.map((t) => (t.id === String(tId) ? { ...t, name: themeFormData.themeName.trim() } : t)),
+        );
 
         toast({
           title: "Success",
@@ -1205,11 +1242,39 @@ export default function AddProductDialog({
     }
   };
 
+  // a published product can't be edited (the API refuses): say so up front and offer to unpublish
+  const isProductLive = !!productId && productType !== "themes" && completeProduct?.status === "PUBLISHED";
+  const selectedThemeId = productType === "themes" && themeType && themeType !== "new" ? Number(themeType) : null;
+  const isThemeLive = !!selectedThemeId && themeStatus === "PUBLISHED";
+  const isLivePublished = isProductLive || isThemeLive;
+  const [unpublishing, setUnpublishing] = React.useState(false);
+  const handleUnpublishToEdit = async () => {
+    setUnpublishing(true);
+    try {
+      if (isThemeLive && selectedThemeId) {
+        await themeMultiStepApi.unpublishTheme(selectedThemeId);
+        setThemeStatus("DRAFT");
+        toast({ title: "Theme unpublished", description: "Make your changes, then publish it again from Map Products." });
+        return;
+      }
+      if (!productId) return;
+      await productMultiStepApi.unpublishProduct(productId);
+      setCompleteProduct((prev: typeof completeProduct) => (prev ? { ...prev, status: "DRAFT" } : prev));
+      toast({ title: "Product unpublished", description: "Make your changes, then publish it again from Branding Areas." });
+    } catch (error) {
+      toast({ variant: "destructive", title: "Error", description: apiErrorMessage(error, "Failed to unpublish the product") });
+    } finally {
+      setUnpublishing(false);
+    }
+  };
+
   const getDialogTitle = () => {
-    if (productType === "normal") return "Add Product For Normal User Drawer";
+    if (productId) return productType === "brandstore" ? "Edit Brand Store Product" : "Edit Product";
+    if (themeId) return "Edit Theme";
+    if (productType === "normal") return "Add Product for Normal Users";
     if (productType === "brandstore")
-      return "Add Product For Brand Store Drawer";
-    if (productType === "themes") return "Add Themes Drawer";
+      return "Add Product to a Brand Store";
+    if (productType === "themes") return "Add Theme";
     return "Add New Product";
   };
   const colorOptionId = options.find(
@@ -1611,39 +1676,25 @@ export default function AddProductDialog({
                   {getDialogTitle()}
                 </DialogTitle>
                 <DialogDescription className="text-sm text-gray-600">
-                  Create a new product with complete details and branding options.
+                  {productId || themeId
+                    ? "Update the details below and save each step."
+                    : "Create a new product with complete details and branding options."}
                 </DialogDescription>
               </DialogHeader><div data-dialog-body="" className="flex-1 min-h-0 overflow-y-auto px-6 py-5">
 
               <div className="mt-4 space-y-4">
-                {/* Show initial dropdown when no product type selected */}
-                {!productType && (
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="space-y-1">
-                      <label className="text-sm text-gray-700 font-medium">
-                        Add product to
-                      </label>
-                      <Select value={productType} onValueChange={handleProductTypeChange}>
-                        <SelectTrigger className="bg-white">
-                          <SelectValue placeholder="Select add product" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="normal">
-                            Add Product for Normal User
-                          </SelectItem>
-                          <SelectItem value="brandstore">
-                            Add product to Brand Store
-                          </SelectItem>
-                          <SelectItem value="themes">Add Themes</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  </div>
-                )}
-
-                {/* Show tabs only when product type is selected */}
-                {productType && (
+                {/* The whole form shows from the start; it unlocks once "Add product to" is chosen */}
+                {(
                   <>
+                    {isLivePublished && (
+                      <div role="status" className="flex flex-col gap-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200 sm:flex-row sm:items-center sm:justify-between">
+                        <p>This {isThemeLive ? "theme" : "product"} is live. Unpublish it to make changes, then publish it again from the last step.</p>
+                        <Button type="button" size="sm" variant="outline" onClick={handleUnpublishToEdit} disabled={unpublishing} className="shrink-0">
+                          {unpublishing ? "Unpublishing…" : "Unpublish to edit"}
+                        </Button>
+                      </div>
+                    )}
+
                     {/* Product Type Selection - Show above tabs only when activeTab is basic */}
                     {activeTab === "basic" && (
                       <div className="grid grid-cols-2 gap-4">
@@ -1653,7 +1704,16 @@ export default function AddProductDialog({
                           </label>
                           <Select
                             value={productType}
-                            onValueChange={handleProductTypeChange}
+                            onValueChange={
+                              productId
+                                ? (v) => {
+                                    // editing: only switch visibility, keep everything already filled in
+                                    setProductType(v);
+                                    if (v !== "brandstore") setBrandStore("");
+                                  }
+                                : handleProductTypeChange
+                            }
+                            disabled={isProductLive}
                           >
                             <SelectTrigger className="bg-white">
                               <SelectValue placeholder="Select add product" />
@@ -1665,9 +1725,12 @@ export default function AddProductDialog({
                               <SelectItem value="brandstore">
                                 Add product to Brand Store
                               </SelectItem>
-                              <SelectItem value="themes">Add Themes</SelectItem>
+                              {!productId && <SelectItem value="themes">Add Themes</SelectItem>}
                             </SelectContent>
                           </Select>
+                          {!productType && (
+                            <p className="text-xs text-muted-foreground">Choose where to add the product to unlock the form.</p>
+                          )}
                         </div>
 
                         {/* Conditional Second Dropdown */}
@@ -1700,25 +1763,58 @@ export default function AddProductDialog({
                               Select Themes
                             </label>
                             <Select
-                              value={themeType}
+                              value={themeType === "new" ? "" : themeType}
                               onValueChange={handleThemeTypeChange}
+                              open={themeSelectOpen}
+                              onOpenChange={(o) => {
+                                setThemeSelectOpen(o);
+                                if (!o) setThemeQuery("");
+                              }}
                             >
                               <SelectTrigger className="bg-white">
-                                <SelectValue placeholder="Select or Create Theme" />
+                                <SelectValue placeholder="Select or create a theme" />
                               </SelectTrigger>
-                              <SelectContent>
-                                <SelectItem value="new">
-                                  <div className="flex items-center gap-2">
-                                    <Plus className="h-4 w-4" />
-                                    Create New Theme
+                              <SelectContent className="p-0">
+                                <div className="border-b p-2">
+                                  <div className="relative">
+                                    <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                                    <Input
+                                      placeholder="Search theme"
+                                      value={themeQuery}
+                                      onChange={(e) => setThemeQuery(e.target.value)}
+                                      onKeyDown={(e) => e.stopPropagation()}
+                                      className="h-9 bg-white pl-9"
+                                    />
                                   </div>
-                                </SelectItem>
-                                <div className="border-t my-1"></div>
-                                {existingThemes.map((theme) => (
-                                  <SelectItem key={theme.id} value={theme.id}>
-                                    {theme.name}
-                                  </SelectItem>
-                                ))}
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setThemeSelectOpen(false);
+                                    handleThemeTypeChange("new");
+                                  }}
+                                  className="flex w-full items-center gap-3 bg-brand-600 px-4 py-2.5 text-sm text-white transition-colors hover:bg-brand-700"
+                                >
+                                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white/20">
+                                    <Plus className="h-3.5 w-3.5" />
+                                  </span>
+                                  <span className="font-medium">Create new theme</span>
+                                </button>
+                                <div className="py-1">
+                                  {existingThemes.filter((t) => t.name.toLowerCase().includes(themeQuery.trim().toLowerCase())).length === 0 ? (
+                                    <p className="px-4 py-6 text-center text-sm text-gray-500">
+                                      {existingThemes.length === 0 ? "No themes yet. Create the first one above." : "No themes match your search."}
+                                    </p>
+                                  ) : (
+                                    existingThemes
+                                      .filter((t) => t.name.toLowerCase().includes(themeQuery.trim().toLowerCase()))
+                                      .map((theme) => (
+                                        <SelectItem key={theme.id} value={theme.id}>
+                                          {theme.name}
+                                        </SelectItem>
+                                      ))
+                                  )}
+                                </div>
                               </SelectContent>
                             </Select>
                           </div>
@@ -1727,7 +1823,12 @@ export default function AddProductDialog({
                     )}
 
                     {/* Tabs for Normal User & Brand Store Products */}
-                    {(productType === "normal" || productType === "brandstore") && (
+                    {productType !== "themes" && (
+                      <fieldset
+                        disabled={!productType || isLivePublished}
+                        aria-disabled={!productType || isLivePublished}
+                        className={!productType || isLivePublished ? "pointer-events-none select-none opacity-50 transition-opacity" : "transition-opacity"}
+                      >
                       <Tabs
                         value={activeTab}
                         onValueChange={setActiveTab}
@@ -1783,13 +1884,13 @@ export default function AddProductDialog({
                             </div>
 
                             <div className="space-y-1">
-                              <label className="text-sm text-gray-700">
-                                {productType === "brandstore"
-                                  ? "Brand Product Name"
-                                  : "Product ID"}
-                              </label>
+                              <label className="text-sm text-gray-700">Product ID</label>
                               <Input
-                                value="BG:P-001"
+                                value={
+                                  createdProductId || productId
+                                    ? `BG-P-${String(createdProductId || productId).padStart(3, "0")}`
+                                    : "Assigned when saved"
+                                }
                                 readOnly
                                 className="bg-surface"
                               />
@@ -1836,7 +1937,6 @@ export default function AddProductDialog({
                             <div className="space-y-1">
                               <label className="text-sm text-gray-700">GST %</label>
                               <Input
-                                defaultValue="18%"
                                 className="bg-surface"
                                 value={productForm.gstPercentage}
                                 onChange={(e) =>
@@ -1896,53 +1996,14 @@ export default function AddProductDialog({
                               <>
                                 {/* Multi-select Colors */}
                                 <div className="space-y-1">
-                                  <label className="text-sm text-gray-700">
-                                    Colours Available
-                                  </label>
-                                  <div className="relative">
-                                    <button
-                                      type="button"
-                                      onClick={() =>
-                                        setIsColorDropdownOpen(!isColorDropdownOpen)
-                                      }
-                                      className="w-full flex items-center justify-between px-3 py-2 text-sm bg-surface border border-gray-200 rounded-md"
-                                    >
-                                      <span className="text-gray-500">
-                                        {selectedColors.length > 0
-                                          ? `${selectedColors.length} selected`
-                                          : "Select Colors"}
-                                      </span>
-                                      <span className="text-gray-400">▼</span>
-                                    </button>
-                                    {isColorDropdownOpen && (
-                                      <div className="absolute z-50 w-full mt-1 bg-white border border-gray-200 rounded-md shadow-lg max-h-60 overflow-auto">
-                                        {availableColors.length === 0 && (
-                                          <p className="px-3 py-3 text-sm text-gray-500">
-                                            No colours set up yet. Ask an admin to add them.
-                                          </p>
-                                        )}
-                                        {availableColors.map((color) => (
-                                          <div
-                                            key={color.value}
-                                            className="flex items-center px-3 py-2 hover:bg-gray-50 cursor-pointer"
-                                            onClick={() =>
-                                              handleColorToggle(color.value)
-                                            }
-                                          >
-                                            <Checkbox
-                                              checked={selectedColors.includes(
-                                                color.value,
-                                              )}
-                                              className="mr-2"
-                                            />
-                                            <span className="text-sm">
-                                              {color.label}
-                                            </span>
-                                          </div>
-                                        ))}
-                                      </div>
-                                    )}
-                                  </div>
+                                  <OptionMultiSelect
+                                    label="Colours Available"
+                                    noun="colour"
+                                    items={availableColors}
+                                    selected={selectedColors}
+                                    onToggle={handleColorToggle}
+                                    onCreate={(name) => createMasterValue("Color", name)}
+                                  />
                                   {selectedColors.length > 0 && (
                                     <div className="flex flex-wrap gap-1 mt-2">
                                       {selectedColors.map((color) => (
@@ -1969,51 +2030,14 @@ export default function AddProductDialog({
 
                                 {/* Multi-select Sizes */}
                                 <div className="space-y-1">
-                                  <label className="text-sm text-gray-700">
-                                    Size Available
-                                  </label>
-                                  <div className="relative">
-                                    <button
-                                      type="button"
-                                      onClick={() =>
-                                        setIsSizeDropdownOpen(!isSizeDropdownOpen)
-                                      }
-                                      className="w-full flex items-center justify-between px-3 py-2 text-sm bg-surface border border-gray-200 rounded-md"
-                                    >
-                                      <span className="text-gray-500">
-                                        {selectedSizes.length > 0
-                                          ? `${selectedSizes.length} selected`
-                                          : "Select Sizes"}
-                                      </span>
-                                      <span className="text-gray-400">▼</span>
-                                    </button>
-                                    {isSizeDropdownOpen && (
-                                      <div className="absolute z-50 w-full mt-1 bg-white border border-gray-200 rounded-md shadow-lg max-h-60 overflow-auto">
-                                        {availableSizes.length === 0 && (
-                                          <p className="px-3 py-3 text-sm text-gray-500">
-                                            No sizes set up yet. Ask an admin to add them.
-                                          </p>
-                                        )}
-                                        {availableSizes.map((size) => (
-                                          <div
-                                            key={size.value}
-                                            className="flex items-center px-3 py-2 hover:bg-gray-50 cursor-pointer"
-                                            onClick={() => handleSizeToggle(size.value)}
-                                          >
-                                            <Checkbox
-                                              checked={selectedSizes.includes(
-                                                size.value,
-                                              )}
-                                              className="mr-2"
-                                            />
-                                            <span className="text-sm">
-                                              {size.label}
-                                            </span>
-                                          </div>
-                                        ))}
-                                      </div>
-                                    )}
-                                  </div>
+                                  <OptionMultiSelect
+                                    label="Sizes Available"
+                                    noun="size"
+                                    items={availableSizes}
+                                    selected={selectedSizes}
+                                    onToggle={handleSizeToggle}
+                                    onCreate={(name) => createMasterValue("Size", name)}
+                                  />
                                   {selectedSizes.length > 0 && (
                                     <div className="flex flex-wrap gap-1 mt-2">
                                       {selectedSizes.map((size) => (
@@ -2123,10 +2147,10 @@ export default function AddProductDialog({
                         <TabsContent value="description" className="mt-4 space-y-4">
                           <div className="space-y-2">
                             <label className="text-sm text-gray-700">
-                              Description
+                              Description*
                             </label>
                             <Textarea className="min-h-[120px] p-3 bg-surface resize-none"
-                              placeholder="Type your description here..."
+                              placeholder="Describe the product: material, use, what makes it a good gift (at least 50 characters)"
                               value={productForm.fullDescription}
                               onChange={(e) =>
                                 setProductForm({
@@ -2135,6 +2159,13 @@ export default function AddProductDialog({
                                 })
                               }
                             />
+                            <p
+                              className={`text-xs ${
+                                productForm.fullDescription.trim().length >= 50 ? "text-muted-foreground" : "text-amber-600"
+                              }`}
+                            >
+                              {productForm.fullDescription.trim().length}/50 characters minimum
+                            </p>
                           </div>
 
                           <div className="space-y-2">
@@ -2299,7 +2330,7 @@ export default function AddProductDialog({
                                   or drag and drop
                                 </p>
                                 <p className="text-xs text-gray-500 mt-1">
-                                  Only JPEG max size 2MB
+                                  JPEG, PNG or WebP, max size 2MB
                                 </p>
                               </div>
                             </div>
@@ -2408,12 +2439,16 @@ export default function AddProductDialog({
                           )}
                         </TabsContent>
                       </Tabs>
+                      </fieldset>
                     )}
 
                     {/* Themes Form */}
-                    {productType === "themes" &&
-                      themeType &&
-                      themeType !== "new" && (
+                    {productType === "themes" && (
+                        <fieldset
+                          disabled={!themeType || themeType === "new" || isThemeLive}
+                          aria-disabled={!themeType || themeType === "new" || isThemeLive}
+                          className={!themeType || themeType === "new" || isThemeLive ? "pointer-events-none select-none opacity-50 transition-opacity" : "transition-opacity"}
+                        >
                         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
                           <TabsList className="grid w-full grid-cols-3 bg-brand-100 sticky -top-5 z-20 shadow-[0_0_0_8px_hsl(var(--background))]">
                             <TabsTrigger
@@ -2450,12 +2485,8 @@ export default function AddProductDialog({
                                 </label>
                                 <Input
                                   placeholder="Enter Theme Name"
-                                  readOnly={true}
                                   className="bg-surface"
-                                  value={
-                                    existingThemes.find((t) => t.id === themeType)
-                                      ?.name
-                                  }
+                                  value={themeFormData.themeName}
                                   onChange={(e) =>
                                     setThemeFormData({
                                       ...themeFormData,
@@ -2625,7 +2656,7 @@ export default function AddProductDialog({
                                         or drag and drop
                                       </p>
                                       <p className="text-xs text-gray-500 mt-1">
-                                        Only JPEG/PNG max size 2MB
+                                        JPEG, PNG or WebP, max size 2MB
                                       </p>
                                     </div>
                                   </div>
@@ -2858,24 +2889,27 @@ export default function AddProductDialog({
                       </div>
                     </TabsContent> */}
                         </Tabs>
+                        </fieldset>
                       )}
                   </>
                 )}
               </div>
             </div>
 
-              {productType && (
+              {(
                 <div data-dialog-footer="" className="flex justify-between gap-3">
                   <Button
                     variant="outline"
                     className="text-brand-600 border-brand-600 hover:bg-brand-50"
                     onClick={handleMarkAsDraft}
+                    disabled={!productType || isLivePublished || (productType === "themes" && (!themeType || themeType === "new"))}
                   >
                     {activeTab === "branding" ? "Save Draft" : "Mark As Draft"}
                   </Button>
                   <Button
                     className="bg-brand-600 hover:bg-brand-700 text-white px-8"
                     onClick={handleSaveAndContinue}
+                    disabled={!productType || isLivePublished || (productType === "themes" && (!themeType || themeType === "new"))}
                   >
                     {activeTab === "branding" ? "Publish Product" : "Save & Continue"}
                   </Button>

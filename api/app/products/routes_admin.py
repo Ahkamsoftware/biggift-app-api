@@ -105,7 +105,7 @@ async def publish_vendor_product(
 
 
 @router.get(
-    "/products",
+    "/",
     response_model=PaginatedResponse[ProductRead],
     summary="List all products (admin view)",
     dependencies=[Depends(rate_limit(60, 60))],

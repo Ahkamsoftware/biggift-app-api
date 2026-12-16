@@ -11,7 +11,8 @@ from typing import Optional
 
 from app.core.db import get_session
 from app.users.models import User
-from app.auth.dependencies import get_current_superuser
+from app.rbac.dependencies import PlatformPermissionChecker
+from app.core.permissions import VENDOR_APPROVE
 from app.vendors.approval_service import (
     vendor_approval_service,
     get_vendor_approval_service,
@@ -74,7 +75,7 @@ async def approve_vendor(
     vendor_id: int,
     # approval_data: Optional[VendorApprovalRequest] = Body(None),
     db: AsyncSession = Depends(get_session),
-    current_user: User = Depends(get_current_superuser),
+    current_user: User = Depends(PlatformPermissionChecker(VENDOR_APPROVE)),
 ):
     """Approve a vendor and automate complete onboarding."""
     # Handle optional body by defaulting to a new request instance
@@ -100,7 +101,7 @@ async def reject_vendor(
     vendor_id: int,
     rejection_data: VendorRejectionRequest,
     db: AsyncSession = Depends(get_session),
-    current_user: User = Depends(get_current_superuser),
+    current_user: User = Depends(PlatformPermissionChecker(VENDOR_APPROVE)),
 ):
     """Reject a vendor application with reason and notification."""
     result = await vendor_approval_service.reject_vendor(

@@ -32,6 +32,12 @@ from app.auth.dependencies import get_current_active_user
 
 router = APIRouter(tags=["VENDOR - PROFILE"])
 
+def _require_vendor_admin(tenant_context: TenantContext) -> None:
+    """Employees share the client's tenant context; only the client admin may change the store."""
+    if tenant_context.user_type != UserType.VENDOR_ADMIN:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only client admins can do this.")
+
+
 
 # ============================================================================
 # VENDOR SELF-SERVICE ENDPOINTS
@@ -143,6 +149,7 @@ async def get_my_vendor_stats(
 
     Returns statistics for the authenticated vendor including user counts.
     """
+    _require_vendor_admin(tenant_context)  # wallet and spend figures are for the client admin
     stats = await service.get_vendor_stats(db, tenant_context.vendor_id)
     return VendorStatsResponseSchema(**stats)
 
@@ -169,12 +176,16 @@ async def add_curated_products(
 
     Curated products are the product catalog visible to the vendor's employees.
     """
-    return await curation_service.curate_products(
-        db=db,
-        vendor_id=tenant_context.vendor_id,
-        product_ids=curation_data.product_ids,
-        created_by_id=current_user.id,
-    )
+    _require_vendor_admin(tenant_context)
+    try:
+        return await curation_service.curate_products(
+            db=db,
+            vendor_id=tenant_context.vendor_id,
+            product_ids=curation_data.product_ids,
+            created_by_id=current_user.id,
+        )
+    except ValueError as e:  # unknown or unpublished product ids (was an unhandled 500)
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
 @router.get("/me/curation", summary="Get my curated products")
@@ -204,9 +215,10 @@ async def remove_curated_product(
     """
     Remove a product from the current vendor's curated list.
 
-    **Permissions**: VENDOR_ADMIN only (enforced by tenant_context)
+    **Permissions**: VENDOR_ADMIN only
     **Requires**: Vendor must be ACTIVE
     """
+    _require_vendor_admin(tenant_context)
     success = await curation_service.remove_curation(
         db=db, vendor_id=tenant_context.vendor_id, product_id=product_id
     )

@@ -126,7 +126,7 @@ export const AddCategoryModal: React.FC<AddCategoryModalProps> = ({
                   className="flex items-center gap-2 text-brand-600 hover:text-brand-700 font-medium"
                 >
                   <Edit className="w-4 h-4" />
-                  <span>Edit Exist Category</span>
+                  <span>Edit Existing Category</span>
                 </button>
               </div>
             </div>

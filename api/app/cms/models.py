@@ -419,7 +419,7 @@ class LeadEnquiry(Base):
 
     # Enquiry Details
     enquiry_type: Mapped[LeadEnquiryType] = mapped_column(
-        SAEnum(LeadEnquiryType), nullable=False, index=True
+        SAEnum(LeadEnquiryType, name="enquirytype"), nullable=False, index=True
     )
     subject: Mapped[str] = mapped_column(String(255), nullable=False)
     message: Mapped[str] = mapped_column(Text, nullable=False)
@@ -435,7 +435,7 @@ class LeadEnquiry(Base):
 
     # Lifecycle
     status: Mapped[LeadEnquiryStatus] = mapped_column(
-        SAEnum(LeadEnquiryStatus), nullable=False, default=LeadEnquiryStatus.NEW, index=True
+        SAEnum(LeadEnquiryStatus, name="enquirystatus"), nullable=False, default=LeadEnquiryStatus.NEW, index=True
     )
 
     # Assignment

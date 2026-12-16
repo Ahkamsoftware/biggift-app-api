@@ -45,7 +45,8 @@ class MediaService:
             "image/jpeg",
             "image/png",
             "image/webp",
-            "image/svg+xml",
+            # image/svg+xml intentionally not allowed: SVG can carry <script>/onload handlers
+            # and would execute when the file URL is opened directly.
         ],
         MediaType.PDF: ["application/pdf"],
         MediaType.VIDEO: ["video/mp4", "video/webm"],
@@ -97,16 +98,25 @@ class MediaService:
                 f"(max {max_size} bytes for {media_type})"
             )
 
+        # The declared MIME type comes from the browser; check the bytes match it.
+        if media_type == MediaType.IMAGE:
+            width_px, height_px = MediaService._get_image_dimensions(file_data)
+            if not width_px:
+                raise ValueError("File is not a valid image")
+        elif media_type == MediaType.PDF and not file_data.lstrip()[:5] == b"%PDF-":
+            raise ValueError("File is not a valid PDF")
+
         # Generate unique filename
         unique_filename = MediaService._generate_unique_filename(filename)
+        folder_name = {MediaType.IMAGE: "images", MediaType.PDF: "pdfs", MediaType.VIDEO: "videos"}.get(media_type, "other")
 
         # Provider Upload
         try:
             from app.core.media_service import MediaUploadService
             upload_result = await MediaUploadService._get_provider().upload_raw_bytes(
                 file_bytes=file_data,
-                folder=f"bigwish/{media_type.value}s",
-                public_id=unique_filename.rsplit(".", 1)[0],
+                folder=f"bigwish/{folder_name}",
+                public_id=unique_filename,  # keep the extension so the file is served with its type
                 resource_type="auto",
             )
             file_path = upload_result.get("url")
@@ -117,6 +127,8 @@ class MediaService:
         # Extract image dimensions if image
         width = upload_result.get("width")
         height = upload_result.get("height")
+        if media_type == MediaType.IMAGE and not width:
+            width, height = MediaService._get_image_dimensions(file_data)
         file_size = upload_result.get("size")
 
         # Create media record

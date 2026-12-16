@@ -1,5 +1,6 @@
 import os
 import shutil
+import uuid
 from typing import List
 from fastapi import (
     APIRouter,
@@ -10,6 +11,7 @@ from fastapi import (
     BackgroundTasks,
     status,
 )
+from app.auth.dependencies import require_user_types
 from sqlalchemy.ext.asyncio import AsyncSession
 from pydantic import BaseModel
 from app.core.db import get_session
@@ -37,6 +39,7 @@ class BulkImportResponse(BaseModel):
     "/employees/upload",
     response_model=BulkImportResponse,
     status_code=status.HTTP_202_ACCEPTED,
+    dependencies=[Depends(require_user_types("VENDOR_ADMIN", "ADMIN"))],
 )
 async def upload_employees_csv(
     background_tasks: BackgroundTasks,
@@ -53,7 +56,8 @@ async def upload_employees_csv(
 
     # 1. Save file to temporary location
     os.makedirs("tmp/bulk_uploads", exist_ok=True)
-    file_path = f"tmp/bulk_uploads/{current_user.id}_{file.filename}"
+    # Server-chosen name: the client's filename could collide with another upload.
+    file_path = f"tmp/bulk_uploads/{current_user.id}_{uuid.uuid4().hex}.csv"
     with open(file_path, "wb") as buffer:
         shutil.copyfileobj(file.file, buffer)
 
@@ -104,5 +108,12 @@ async def get_import_status(
 
     if not bulk_import:
         raise HTTPException(status_code=404, detail="Import not found")
+
+    # Platform admins see every import; a client admin only their own company's.
+    # Before this, any signed-in user could read any import (rows hold employee data).
+    if current_user.user_type not in (UserType.SUPER_ADMIN, UserType.ADMIN):
+        profile = current_user.profile if current_user.user_type == UserType.VENDOR_ADMIN else None
+        if profile is None or profile.vendor_id != bulk_import.vendor_id:
+            raise HTTPException(status_code=404, detail="Import not found")
 
     return bulk_import

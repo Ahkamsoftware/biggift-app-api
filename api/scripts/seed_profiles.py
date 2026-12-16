@@ -230,7 +230,38 @@ async def create_sample_users_and_profiles(db: AsyncSession):
     await db.commit()
     print("\n✅ All sample users and profiles created/verified!")
 
+    await assign_default_roles(db)
     await verify_mapping(db)
+
+
+# Demo accounts need a role: without one every permission-checked admin or
+# client-admin action returns 403 (only SUPER_ADMIN bypasses RBAC).
+DEFAULT_ROLES = {
+    "admin@biggift.com": "PLATFORM_ADMIN",
+    "vendor@acmegifts.com": "VENDOR_ADMIN",
+}
+
+
+async def assign_default_roles(db: AsyncSession):
+    from app.rbac.models import Role, UserRole
+
+    print("\n🔑 Assigning default roles...")
+    for email, code in DEFAULT_ROLES.items():
+        user = (await db.execute(select(User).where(User.email == email))).scalar_one_or_none()
+        role = (await db.execute(select(Role).where(Role.code == code))).scalar_one_or_none()
+        if not user or not role:
+            print(f"   ⚠️  Skipping {email} → {code} (user or role missing; run seed_rbac.py first)")
+            continue
+        exists = (await db.execute(
+            select(UserRole).where(UserRole.user_id == user.id, UserRole.role_id == role.id)
+        )).scalar_one_or_none()
+        if exists:
+            print(f"   ⚠️  {email} already has {code}")
+            continue
+        db.add(UserRole(user_id=user.id, role_id=role.id))
+        user.permissions_version = (user.permissions_version or 0) + 1
+        print(f"   ✅ {email} → {code}")
+    await db.commit()
 
 
 async def verify_mapping(db: AsyncSession):

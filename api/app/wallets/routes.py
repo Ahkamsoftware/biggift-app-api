@@ -7,6 +7,7 @@ Endpoints for wallet operations:
 - Admin: View audit trails
 """
 
+from app.auth.dependencies import require_user_types
 from typing import List
 from typing import Optional
 from datetime import datetime
@@ -64,7 +65,9 @@ class AllocateToEmployeeRequest(BaseModel):
 
 
 class BulkAllocateRequest(BaseModel):
-    employee_ids: list[int] = Field(..., description="List of employee profile IDs")
+    employee_ids: list[int] = Field(
+        ..., min_length=1, max_length=1000, description="List of employee profile IDs"
+    )
     amount_per_employee: Decimal = Field(
         ..., gt=0, description="Amount to give each employee"
     )
@@ -144,7 +147,7 @@ class EmployeeAllocationRequest(BaseModel):
 
 
 class BulkEmployeeAllocationRequest(BaseModel):
-    employee_user_ids: List[int]
+    employee_user_ids: List[int] = Field(..., min_length=1, max_length=1000)
     amount_per_employee: Decimal = Field(..., gt=0)
     campaign_id: Optional[str] = None
     expiry_date: Optional[datetime] = None
@@ -158,8 +161,15 @@ class VoucherGenerateRequest(BaseModel):
 
 
 class VoucherTrackerMetrics(BaseModel):
+    vendor_id: Optional[int] = None  # None = all clients (platform admin view)
+    # Points (from employee wallet ledgers)
+    total_issued: Decimal
+    total_redeemed: Decimal
+    remaining: Decimal
+    active_employees: int
+    # Voucher codes
     total_generated: int
-    total_redeemed: int
+    vouchers_redeemed: int
     usage_rate: float
     expiring_soon_count: int
 
@@ -219,7 +229,7 @@ async def get_vendor_balance(
 @router.post(
     "/purchase",
     status_code=status.HTTP_201_CREATED,
-    dependencies=[Depends(rate_limit(10, 60))],
+    dependencies=[Depends(require_user_types("SUPER_ADMIN", "ADMIN")), Depends(rate_limit(10, 60))],
 )
 async def purchase_vouchers(
     request: PurchaseVouchersRequest,
@@ -228,26 +238,29 @@ async def purchase_vouchers(
     profile: ProfileType = Depends(get_current_user_profile),
     idempotency_key: str = Depends(get_idempotency_key),
 ):
-    """Purchase vouchers (Vendor Admin only)."""
+    """
+    Record an offline payment and credit a client's wallet (platform admins only).
+
+    This endpoint credits the wallet without verifying any payment, so it must never be
+    open to client admins: they could mint balance with a made-up payment_reference.
+    Clients top up through /top-up/initiate + /top-up/confirm (Razorpay-verified) or
+    raise a /requests entry for an admin to approve.
+    """
     if idempotency_manager.is_processed(idempotency_key):
         return {"status": "already_processed", "message": "Transaction already handled"}
 
-    if current_user.user_type not in [UserType.ADMIN, UserType.VENDOR_ADMIN]:
+    if current_user.user_type not in [UserType.SUPER_ADMIN, UserType.ADMIN]:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Only Admins or Vendor Admins can purchase vouchers",
+            detail="Only platform admins can record a wallet purchase. Use top-up or a purchase request.",
         )
 
-    # Determine vendor_id
-    if current_user.user_type == UserType.ADMIN:
-        vendor_id = request.metadata.get("vendor_id") if request.metadata else None
-        if not vendor_id:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Platform admin must specify vendor_id in metadata",
-            )
-    else:
-        vendor_id = getattr(profile, "vendor_id", None)
+    vendor_id = request.metadata.get("vendor_id") if request.metadata else None
+    if not vendor_id:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Platform admin must specify vendor_id in metadata",
+        )
 
     if not vendor_id:
         raise HTTPException(
@@ -279,7 +292,7 @@ async def purchase_vouchers(
 @router.post(
     "/allocate",
     status_code=status.HTTP_201_CREATED,
-    dependencies=[Depends(rate_limit(10, 60))],
+    dependencies=[Depends(require_user_types("ADMIN", "VENDOR_ADMIN")), Depends(rate_limit(10, 60))],
 )
 async def allocate_to_employee_old(
     request: AllocateToEmployeeRequest,
@@ -337,7 +350,7 @@ async def allocate_to_employee_old(
 @router.post(
     "/allocate/bulk",
     status_code=status.HTTP_201_CREATED,
-    dependencies=[Depends(rate_limit(5, 60))],
+    dependencies=[Depends(require_user_types("ADMIN", "VENDOR_ADMIN")), Depends(rate_limit(5, 60))],
 )
 async def bulk_allocate(
     request: BulkAllocateRequest,
@@ -407,6 +420,9 @@ async def get_balance(
         )
 
     try:
+        # Employees onboarded without a wallet get one on first view (was a 404).
+        await WalletService.get_or_create_employee_wallet(db, profile.id)
+        await db.commit()
         result = await SpendService.get_employee_balance(
             db=db,
             employee_id=profile.id,
@@ -425,7 +441,7 @@ async def get_balance(
 @router.post(
     "/checkout",
     status_code=status.HTTP_201_CREATED,
-    dependencies=[Depends(rate_limit(10, 60))],
+    dependencies=[Depends(require_user_types("VENDOR_EMPLOYEE")), Depends(rate_limit(10, 60))],
 )
 async def checkout(
     request: CheckoutRequest,
@@ -475,7 +491,7 @@ async def checkout(
         )
 
 
-@router.post("/refund", status_code=status.HTTP_201_CREATED)
+@router.post("/refund", status_code=status.HTTP_201_CREATED, dependencies=[Depends(require_user_types("ADMIN", "VENDOR_ADMIN"))])
 async def refund_order(
     request: RefundRequest,
     db: AsyncSession = Depends(get_session),
@@ -542,55 +558,73 @@ async def refund_order(
 async def get_transactions(
     start_date: Optional[datetime] = None,
     end_date: Optional[datetime] = None,
+    vendor_id: Optional[int] = Query(None, description="Platform admins: limit to one client"),
     limit: int = Query(50, ge=1, le=100),
     offset: int = Query(0, ge=0),
     db: AsyncSession = Depends(get_session),
     current_user: User = Depends(get_current_user),
     profile: ProfileType = Depends(get_current_user_profile),
 ):
-    """Get transaction history for employee."""
-    if current_user.user_type != UserType.VENDOR_EMPLOYEE:
+    """
+    Ledger entries, scoped by role:
+      * employee      - their own wallet
+      * client admin  - every wallet of their company (company + employees)
+      * platform admin - every client, or one with ?vendor_id=
+    (Only employees were allowed before, so the admin Voucher Transactions
+    screen and the client wallet view got 403.)
+    """
+    from app.wallets.ledger import LedgerEntry
+    from app.wallets.models import Wallet
+
+    query = select(LedgerEntry, Wallet).join(Wallet, Wallet.id == LedgerEntry.wallet_id)
+    if current_user.user_type == UserType.VENDOR_EMPLOYEE:
+        try:
+            own = await WalletService.get_or_create_employee_wallet(db, profile.id)
+        except WalletNotFoundError as e:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+        query = query.where(LedgerEntry.wallet_id == own.id)
+    elif current_user.user_type == UserType.VENDOR_ADMIN:
+        own_vendor_id = getattr(profile, "vendor_id", None)
+        if not own_vendor_id:
+            raise HTTPException(status_code=400, detail="Vendor context not found")
+        query = query.where(Wallet.vendor_id == own_vendor_id)
+    elif current_user.user_type in (UserType.SUPER_ADMIN, UserType.ADMIN):
+        if vendor_id is not None:
+            query = query.where(Wallet.vendor_id == vendor_id)
+    else:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Only Employees can access their transaction history",
+            detail="Not allowed to view wallet transactions",
         )
 
-    try:
-        employee_wallet = await WalletService.get_employee_wallet(
-            db, employee_id=profile.id
+    if start_date:
+        query = query.where(LedgerEntry.created_at >= start_date)
+    if end_date:
+        query = query.where(LedgerEntry.created_at <= end_date)
+    rows = (
+        await db.execute(
+            query.order_by(LedgerEntry.created_at.desc(), LedgerEntry.id.desc())
+            .limit(limit)
+            .offset(offset)
         )
+    ).all()
 
-        transactions = await LedgerService.get_transaction_history(
-            db=db,
-            wallet_id=employee_wallet.id,
-            start_date=start_date,
-            end_date=end_date,
-            limit=limit,
-            offset=offset,
-        )
-
-        return {
-            "transactions": [
-                {
-                    "id": t.id,
-                    "transaction_id": t.transaction_id,
-                    "type": t.type,
-                    "amount": t.amount,
-                    "reason": t.reason,
-                    "reference": t.reference,
-                    "created_at": t.created_at,
-                }
-                for t in transactions
-            ],
-            "count": len(transactions),
+    transactions = [
+        {
+            "id": t.id,
+            "transaction_id": t.transaction_id,
+            "type": t.type,
+            "amount": t.amount,
+            "reason": t.reason,
+            "reference": t.reference,
+            "created_at": t.created_at,
+            "wallet_type": w.wallet_type,
+            "vendor_id": w.vendor_id,
+            "employee_id": w.employee_id,
         }
-
-    except WalletNotFoundError as e:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
-    except Exception as e:
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(e)
-        )
+        for t, w in rows
+    ]
+    return {"transactions": transactions, "count": len(transactions)}
 
 
 @router.get("/vendors/employees/{employee_id}/history")
@@ -601,7 +635,11 @@ async def get_vendor_employee_history(
     profile: ProfileType = Depends(get_current_user_profile),
 ):
     """Get detailed history for a specific employee (Vendor Admin only)."""
-    if current_user.user_type not in [UserType.ADMIN, UserType.VENDOR_ADMIN]:
+    if current_user.user_type not in [
+        UserType.SUPER_ADMIN,
+        UserType.ADMIN,
+        UserType.VENDOR_ADMIN,
+    ]:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Insufficient permissions to view employee history",
@@ -682,7 +720,7 @@ async def trace_transaction(
         )
 
 
-@router.post("/requests", status_code=status.HTTP_201_CREATED)
+@router.post("/requests", status_code=status.HTTP_201_CREATED, dependencies=[Depends(require_user_types("VENDOR_ADMIN"))])
 async def create_purchase_request(
     request_data: VoucherPurchaseRequestCreate,
     db: AsyncSession = Depends(get_session),
@@ -732,13 +770,13 @@ async def get_pending_purchase_requests(
     current_user: User = Depends(get_current_user),
 ):
     """Platform Admin views all pending requests."""
-    if current_user.user_type != UserType.ADMIN:
+    if current_user.user_type not in (UserType.ADMIN, UserType.SUPER_ADMIN):
         raise HTTPException(status_code=403, detail="Platform Admin access required")
 
     return await wallet_request_service.get_all_pending_requests(db)
 
 
-@router.patch("/requests/{request_id}/process")
+@router.patch("/requests/{request_id}/process", dependencies=[Depends(require_user_types("SUPER_ADMIN", "ADMIN"))])
 async def process_purchase_request(
     request_id: int,
     process_data: VoucherPurchaseRequestProcess,
@@ -746,7 +784,7 @@ async def process_purchase_request(
     current_user: User = Depends(get_current_user),
 ):
     """Platform Admin approves/rejects a purchase request."""
-    if current_user.user_type != UserType.ADMIN:
+    if current_user.user_type not in (UserType.ADMIN, UserType.SUPER_ADMIN):
         raise HTTPException(status_code=403, detail="Platform Admin access required")
 
     try:
@@ -767,7 +805,7 @@ async def process_purchase_request(
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@router.post("/admin/credit", status_code=status.HTTP_201_CREATED)
+@router.post("/admin/credit", status_code=status.HTTP_201_CREATED, dependencies=[Depends(require_user_types("SUPER_ADMIN", "ADMIN"))])
 async def admin_direct_credit(
     request: AdminDirectCreditRequest,
     db: AsyncSession = Depends(get_session),
@@ -796,7 +834,7 @@ async def admin_direct_credit(
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@router.post("/top-up/initiate")
+@router.post("/top-up/initiate", dependencies=[Depends(require_user_types("VENDOR_ADMIN", "VENDOR_EMPLOYEE"))])
 async def initiate_top_up(
     request: TopUpInitiateRequest,
     db: AsyncSession = Depends(get_session),
@@ -823,7 +861,7 @@ async def initiate_top_up(
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@router.post("/top-up/confirm")
+@router.post("/top-up/confirm", dependencies=[Depends(require_user_types("VENDOR_ADMIN", "VENDOR_EMPLOYEE"))])
 async def confirm_top_up(
     confirm_data: TopUpConfirm,
     db: AsyncSession = Depends(get_session),
@@ -1008,7 +1046,7 @@ async def confirm_top_up(
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@router.post("/vouchers/generate", status_code=status.HTTP_201_CREATED)
+@router.post("/vouchers/generate", status_code=status.HTTP_201_CREATED, dependencies=[Depends(require_user_types("ADMIN", "VENDOR_ADMIN"))])
 async def generate_vouchers(
     request_data: VoucherGenerateRequest,
     db: AsyncSession = Depends(get_session),
@@ -1045,7 +1083,7 @@ async def generate_vouchers(
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@router.post("/vouchers/redeem", status_code=status.HTTP_200_OK)
+@router.post("/vouchers/redeem", status_code=status.HTTP_200_OK, dependencies=[Depends(require_user_types("VENDOR_EMPLOYEE"))])
 async def redeem_voucher(
     request_data: VoucherRedeemRequest,
     db: AsyncSession = Depends(get_session),
@@ -1093,26 +1131,30 @@ async def redeem_voucher(
     summary="Get voucher tracker metrics",
 )
 async def get_voucher_tracker_metrics(
+    vendor_id: Optional[int] = Query(None, description="Platform admins: limit to one client"),
     db: AsyncSession = Depends(get_session),
     current_user: User = Depends(get_current_user),
     profile: ProfileType = Depends(get_current_user_profile),
 ):
-    """Get voucher tracker metrics for the current vendor."""
+    """
+    Voucher and points metrics. A client admin gets their own company; platform
+    admins get every client, or one with ?vendor_id= (the admin Voucher
+    Transactions screen used to get 403 here).
+    """
+    if current_user.user_type in (UserType.SUPER_ADMIN, UserType.ADMIN):
+        return await WalletService.get_voucher_tracker_metrics(db, vendor_id)
     if current_user.user_type != UserType.VENDOR_ADMIN:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Only Vendor Admins can access tracker metrics",
+            detail="Only client admins and platform admins can access tracker metrics",
         )
-
-    # Resolve vendor_id
-    vendor_id = getattr(profile, "vendor_id", None)
-    if not vendor_id:
+    own_vendor_id = getattr(profile, "vendor_id", None)
+    if not own_vendor_id:
         raise HTTPException(status_code=400, detail="Vendor context not found")
+    return await WalletService.get_voucher_tracker_metrics(db, own_vendor_id)
 
-    return await WalletService.get_voucher_tracker_metrics(db, vendor_id)
 
-
-@router.post("/vendor/allocate", tags=["VENDOR - WALLET"])
+@router.post("/vendor/allocate", tags=["VENDOR - WALLET"], dependencies=[Depends(require_user_types("VENDOR_ADMIN"))])
 async def allocate_to_employee(
     request: EmployeeAllocationRequest,
     db: AsyncSession = Depends(get_session),
@@ -1166,7 +1208,7 @@ async def allocate_to_employee(
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@router.post("/vendor/bulk-allocate", tags=["VENDOR - WALLET"])
+@router.post("/vendor/bulk-allocate", tags=["VENDOR - WALLET"], dependencies=[Depends(require_user_types("VENDOR_ADMIN"))])
 async def bulk_allocate_to_employees(
     request: BulkEmployeeAllocationRequest,
     db: AsyncSession = Depends(get_session),
@@ -1193,6 +1235,11 @@ async def bulk_allocate_to_employees(
         )
     )
     employee_profile_ids = res.scalars().all()
+    if not employee_profile_ids:
+        raise HTTPException(
+            status_code=400,
+            detail="None of the given users are employees of your organization",
+        )
 
     try:
         result = await FundingService.bulk_allocate_to_employees(

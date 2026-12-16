@@ -41,6 +41,18 @@ router = APIRouter(prefix="/rbac", tags=["ADMIN - RBAC"])
 # ============================================================================
 
 
+
+async def get_platform_admin(
+    current_user: User = Depends(get_current_active_user),
+) -> User:
+    """Role/permission catalog reads are for BigGift platform admins only.
+    Before this, any signed-in customer, employee or client admin could list
+    every role, permission and the full permission matrix."""
+    user_type = getattr(current_user.user_type, "value", current_user.user_type)
+    if current_user.is_superuser or user_type in ("SUPER_ADMIN", "ADMIN"):
+        return current_user
+    raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Insufficient permissions")
+
 @router.post("/roles", response_model=RoleResponse, status_code=status.HTTP_201_CREATED)
 async def create_role(
     role_data: RoleCreate,
@@ -58,7 +70,7 @@ async def list_roles(
     is_active: bool | None = None,
     skip: int = 0,
     limit: int = 100,
-    current_user: User = Depends(get_current_active_user),
+    current_user: User = Depends(get_platform_admin),
     db: AsyncSession = Depends(get_session),
 ):
     """List all roles with optional filters (Authenticated users)."""
@@ -71,7 +83,7 @@ async def list_roles(
 @router.get("/roles/{role_id}", response_model=RoleWithPermissions)
 async def get_role(
     role_id: int,
-    current_user: User = Depends(get_current_active_user),
+    current_user: User = Depends(get_platform_admin),
     db: AsyncSession = Depends(get_session),
 ):
     """Get role details including permissions (Authenticated users)."""
@@ -134,7 +146,7 @@ async def list_permissions(
     is_active: bool | None = None,
     skip: int = 0,
     limit: int = 100,
-    current_user: User = Depends(get_current_active_user),
+    current_user: User = Depends(get_platform_admin),
     db: AsyncSession = Depends(get_session),
 ):
     """
@@ -150,7 +162,7 @@ async def list_permissions(
 
 @router.get("/permissions/matrix", response_model=PermissionMatrixResponse)
 async def get_permission_matrix(
-    current_user: User = Depends(get_current_active_user),
+    current_user: User = Depends(get_platform_admin),
     db: AsyncSession = Depends(get_session),
 ):
     """
@@ -166,7 +178,7 @@ async def get_permission_matrix(
 @router.get("/permissions/{permission_id}", response_model=PermissionResponse)
 async def get_permission(
     permission_id: int,
-    current_user: User = Depends(get_current_active_user),
+    current_user: User = Depends(get_platform_admin),
     db: AsyncSession = Depends(get_session),
 ):
     """

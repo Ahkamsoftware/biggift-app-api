@@ -10,15 +10,16 @@ from pydantic import BaseModel, Field, ConfigDict, computed_field, field_validat
 
 from app.banners.enums import BannerStatus, TargetPage
 from app.core.pagination import PaginatedResponse
+from app.core.url_safety import NonBlankTitle, SafeLink
 
 
 class BannerBase(BaseModel):
     """Base schema for banner attributes"""
-    title: str = Field(..., max_length=200, description="Banner title (required)")
+    title: NonBlankTitle = Field(..., max_length=200, description="Banner title (required)")
     target_page: TargetPage = Field(..., description="Enum: home, product, category, etc.")
     description: Optional[str] = Field(None, description="Detailed banner description")
     meta_description: Optional[str] = Field(None, max_length=500, description="SEO meta description snippet")
-    redirect_url: Optional[str] = Field(None, max_length=500, description="CTA or link URL")
+    redirect_url: SafeLink = Field(None, max_length=500, description="CTA or link URL")
 
 
 class BannerCreateStep1(BannerBase):
@@ -28,11 +29,11 @@ class BannerCreateStep1(BannerBase):
 
 class BannerUpdateStep1(BaseModel):
     """Schema for Step 1: Content & Targeting updates (autosave)"""
-    title: Optional[str] = None
+    title: Optional[NonBlankTitle] = Field(None, max_length=200)
     target_page: Optional[TargetPage] = None
     description: Optional[str] = None
     meta_description: Optional[str] = None
-    redirect_url: Optional[str] = None
+    redirect_url: SafeLink = Field(None, max_length=500)
 
 
 class BannerUpdateStep2(BaseModel):

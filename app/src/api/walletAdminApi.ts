@@ -111,7 +111,24 @@ const walletAdminApi = {
     const response = await axiosClient.get('/api/v1/vendor/wallet/transactions', {
       params,
     });
-    return response.data;
+    // The API returns { transactions: [...], count } with ledger field names;
+    // the screens expect a WalletTransaction[].
+    const rows: Record<string, unknown>[] = Array.isArray(response.data)
+      ? response.data
+      : response.data?.transactions ?? [];
+    return rows.map((t) => ({
+      ...t,
+      id: Number(t.id),
+      transaction_ref: String(t.transaction_ref ?? t.transaction_id ?? ''),
+      employee_id: (t.employee_id as number | null) ?? null,
+      vendor_id: (t.vendor_id as number | null) ?? null,
+      amount: String(t.amount ?? '0'),
+      transaction_type: String(t.transaction_type ?? t.type ?? ''),
+      status: String(t.status ?? 'completed'),
+      description: (t.description ?? t.reason ?? t.reference ?? null) as string | null,
+      created_at: String(t.created_at ?? ''),
+      updated_at: String(t.updated_at ?? t.created_at ?? ''),
+    }));
   },
 
   /**

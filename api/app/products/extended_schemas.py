@@ -4,7 +4,7 @@ Variant management schemas for product variants.
 
 from decimal import Decimal
 from typing import Optional, Dict
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class VariantUpdateRequest(BaseModel):
@@ -42,6 +42,9 @@ class BulkStockUpdateRequest(BaseModel):
 
 
 class CategoryCreateRequest(BaseModel):
+    # Strip so a name of only spaces fails min_length instead of saving an empty slug.
+    model_config = ConfigDict(str_strip_whitespace=True)
+
     """Schema for creating category"""
 
     name: str = Field(..., min_length=1, max_length=100)
@@ -51,6 +54,9 @@ class CategoryCreateRequest(BaseModel):
 
 
 class CategoryUpdateRequest(BaseModel):
+    # Strip so a name of only spaces fails min_length instead of saving an empty slug.
+    model_config = ConfigDict(str_strip_whitespace=True)
+
     """Schema for updating category"""
 
     name: Optional[str] = Field(None, min_length=1, max_length=100)
@@ -60,6 +66,9 @@ class CategoryUpdateRequest(BaseModel):
 
 
 class SubcategoryCreateRequest(BaseModel):
+    # Strip so a name of only spaces fails min_length instead of saving an empty slug.
+    model_config = ConfigDict(str_strip_whitespace=True)
+
     """Schema for creating subcategory"""
 
     category_id: int = Field(..., gt=0)
@@ -70,6 +79,9 @@ class SubcategoryCreateRequest(BaseModel):
 
 
 class SubcategoryUpdateRequest(BaseModel):
+    # Strip so a name of only spaces fails min_length instead of saving an empty slug.
+    model_config = ConfigDict(str_strip_whitespace=True)
+
     """Schema for updating subcategory"""
 
     name: Optional[str] = Field(None, min_length=1, max_length=100)

@@ -15,6 +15,9 @@ from app.users.models import User
 from app.users.enums import UserType
 
 
+# platform admins (SUPER_ADMIN included) see every theme, drafts too
+_ADMIN_TYPES = (UserType.ADMIN, UserType.SUPER_ADMIN)
+
 class ThemeVisibilityService:
     """
     Service for determining theme visibility based on user role and theme settings.
@@ -70,7 +73,7 @@ class ThemeVisibilityService:
                 )
             )
 
-        if user.user_type == UserType.ADMIN:
+        if user.user_type in _ADMIN_TYPES:
             # Admins see everything
             return base_stmt
 
@@ -166,7 +169,7 @@ class ThemeVisibilityService:
             return True
 
         # PRIORITY 2: Regular admins can view everything
-        if user.user_type == UserType.ADMIN:
+        if user.user_type in _ADMIN_TYPES:
             return True
 
         # Check publication status for non-admins
@@ -223,7 +226,7 @@ class ThemeVisibilityService:
             return True
 
         # PRIORITY 2: Regular admins can edit everything
-        if user.user_type == UserType.ADMIN:
+        if user.user_type in _ADMIN_TYPES:
             return True
 
         # Vendor admins can edit their own vendor themes
@@ -255,11 +258,11 @@ class ThemeVisibilityService:
 
         # PRIORITY 2: Only admins can publish platform and campaign themes
         if theme.theme_type in [ThemeType.PLATFORM, ThemeType.CAMPAIGN]:
-            return user.user_type == UserType.ADMIN
+            return user.user_type in _ADMIN_TYPES
 
         # Vendor admins can publish their own vendor themes
         if theme.theme_type == ThemeType.VENDOR:
-            if user.user_type == UserType.ADMIN:
+            if user.user_type in _ADMIN_TYPES:
                 return True
             if user.user_type == UserType.VENDOR_ADMIN:
                 vendor_id = user.profile.vendor_id if user.profile else None
@@ -290,11 +293,11 @@ class ThemeVisibilityService:
 
         # PRIORITY 2: Only admins can delete platform and campaign themes
         if theme.theme_type in [ThemeType.PLATFORM, ThemeType.CAMPAIGN]:
-            return user.user_type == UserType.ADMIN
+            return user.user_type in _ADMIN_TYPES
 
         # Vendor admins can delete their own vendor themes
         if theme.theme_type == ThemeType.VENDOR:
-            if user.user_type == UserType.ADMIN:
+            if user.user_type in _ADMIN_TYPES:
                 return True
             if user.user_type == UserType.VENDOR_ADMIN:
                 vendor_id = user.profile.vendor_id if user.profile else None

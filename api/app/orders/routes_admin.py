@@ -161,11 +161,8 @@ async def approve_order_customization(
     """Approve order customization and move to PROCESSING."""
     order_service = OrderService(db)
 
-    order = await order_service.approve_customization(
-        order_id=order_id,
-        approved_by_user_id=current_user.id,
-        approval_notes=approval_notes,
-    )
+    # approval_notes are recorded in the audit log below; the service takes no notes.
+    order = await order_service.approve_customization(order_id=order_id, user_id=current_user.id)
 
     # P0 FIX: Audit Log for Customization Approval
     from app.audit.service import audit_service
@@ -200,9 +197,7 @@ async def reject_order_customization(
     order_service = OrderService(db)
 
     order = await order_service.reject_customization(
-        order_id=order_id,
-        rejected_by_user_id=current_user.id,
-        rejection_reason=rejection_reason,
+        order_id=order_id, user_id=current_user.id, reason=rejection_reason
     )
 
     # P0 FIX: Audit Log for Customization Rejection
@@ -237,14 +232,14 @@ async def request_customization_clarification(
     """Request better artwork/clarification without rejecting order."""
     order_service = OrderService(db)
     order = await order_service.request_customization_clarification(
-        order_id=order_id,
-        vendor_user_id=current_user.id,
-        clarification_note=clarification_note,
+        order_id=order_id, user_id=current_user.id, note=clarification_note
     )
+    if order is None:
+        raise HTTPException(status_code=404, detail="Order not found")
     return order
 
 
-@router.post("/orders/{order_id}/clarify-customization", response_model=OrderRead)
+@router.post("/{order_id}/clarify-customization", response_model=OrderRead)
 async def submit_customization_clarification(
     order_id: int,
     update_data: List[dict],
@@ -325,7 +320,7 @@ async def mark_order_shipped(
 
     order = await order_service.ship_order(
         order_id=order_id,
-        shipped_by_user_id=current_user.id,
+        user_id=current_user.id,
         courier_name=courier_name,
         tracking_number=tracking_number,
         tracking_url=tracking_url,
@@ -348,11 +343,8 @@ async def mark_order_delivered(
     """Mark order as delivered to customer."""
     order_service = OrderService(db)
 
-    order = await order_service.deliver_order(
-        order_id=order_id,
-        delivered_by_user_id=current_user.id,
-        reason=delivery_notes,
-    )
+    # The service records the status change; delivery_notes is accepted but not stored yet.
+    order = await order_service.deliver_order(order_id=order_id, user_id=current_user.id)
 
     # Invalidate order cache
     await invalidate_cache("orders")
@@ -371,10 +363,7 @@ async def mark_order_completed(
     """Mark order as completed (final closure)."""
     order_service = OrderService(db)
 
-    order = await order_service.complete_order(
-        order_id=order_id,
-        completed_by_user_id=current_user.id,
-    )
+    order = await order_service.complete_order(order_id=order_id, user_id=current_user.id)
 
     # Invalidate order cache
     await invalidate_cache("orders")

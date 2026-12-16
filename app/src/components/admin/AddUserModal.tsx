@@ -15,8 +15,11 @@ interface AddUserModalProps {
     role: string;
     status: string;
     password: string;
-  }) => void;
+  }) => Promise<void> | void;
 }
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+type Field = "userName" | "companyEmail" | "role" | "password";
 
 const AddUserModal: React.FC<AddUserModalProps> = ({
   open,
@@ -32,23 +35,49 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
     password: '',
   });
 
-  const handleSubmit = () => {
-    if (!formData.userName || !formData.companyEmail || !formData.role || !formData.password) {
-      return;
-    }
-    onSubmit(formData);
-    setFormData({
-      userName: '',
-      companyEmail: '',
-      role: '',
-      status: 'Active',
-      password: '',
-    });
-    onClose();
+  const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
+  const [submitting, setSubmitting] = useState(false);
+
+  const validate = () => {
+    const e: Partial<Record<Field, string>> = {};
+    if (!formData.userName.trim()) e.userName = "Enter the user's name.";
+    if (!formData.companyEmail.trim()) e.companyEmail = "Enter a company email.";
+    else if (!EMAIL_RE.test(formData.companyEmail.trim())) e.companyEmail = "Enter a valid email address.";
+    if (!formData.role) e.role = "Choose a role.";
+    if (!formData.password) e.password = "Create a password.";
+    else if (formData.password.length < 8) e.password = "Use at least 8 characters.";
+    setErrors(e);
+    return Object.keys(e).length === 0;
   };
 
+  const reset = () => {
+    setFormData({ userName: '', companyEmail: '', role: '', status: 'Active', password: '' });
+    setErrors({});
+  };
+
+  const handleSubmit = async () => {
+    if (!validate()) return;
+    setSubmitting(true);
+    try {
+      await onSubmit({ ...formData, userName: formData.userName.trim(), companyEmail: formData.companyEmail.trim() });
+      reset();
+      onClose();
+    } catch {
+      // the page shows the reason; keep the form open so nothing typed is lost
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const set = (field: keyof typeof formData, value: string) => {
+    setFormData((f) => ({ ...f, [field]: value }));
+    if (errors[field as Field]) setErrors((e) => ({ ...e, [field]: undefined }));
+  };
+  const err = (field: Field) =>
+    errors[field] ? <p className="mt-1 text-xs text-destructive">{errors[field]}</p> : null;
+
   return (
-    <Dialog open={open} onOpenChange={onClose}>
+    <Dialog open={open} onOpenChange={(o) => { if (!o && !submitting) { reset(); onClose(); } }}>
       <DialogContent layout="sections" className="max-w-lg">
         <DialogHeader className="flex flex-row items-center justify-between border-b pb-4 shrink-0 pr-12 px-6 pt-6">
           <div>
@@ -72,11 +101,11 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
                 id="userName"
                 placeholder="Enter User Name"
                 value={formData.userName}
-                onChange={(e) =>
-                  setFormData({ ...formData, userName: e.target.value })
-                }
-                className="w-full"
+                onChange={(e) => set("userName", e.target.value)}
+                aria-invalid={!!errors.userName}
+                className={errors.userName ? "w-full border-destructive" : "w-full"}
               />
+              {err("userName")}
             </div>
             <div>
               <Label htmlFor="companyEmail" className="text-sm font-medium mb-1.5 block">
@@ -87,42 +116,34 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
                 type="email"
                 placeholder="Enter Company email ID"
                 value={formData.companyEmail}
-                onChange={(e) =>
-                  setFormData({ ...formData, companyEmail: e.target.value })
-                }
-                className="w-full"
+                onChange={(e) => set("companyEmail", e.target.value)}
+                aria-invalid={!!errors.companyEmail}
+                className={errors.companyEmail ? "w-full border-destructive" : "w-full"}
               />
+              {err("companyEmail")}
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div>
               <Label htmlFor="role" className="text-sm font-medium mb-1.5 block">
-                Map Role
+                Map Role*
               </Label>
-              <Select
-                value={formData.role}
-                onValueChange={(value) =>
-                  setFormData({ ...formData, role: value })
-                }
-              >
-                <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Client Management" />
+              <Select value={formData.role} onValueChange={(value) => set("role", value)}>
+                <SelectTrigger id="role" className={errors.role ? "w-full border-destructive" : "w-full"} aria-invalid={!!errors.role}>
+                  <SelectValue placeholder="Select a role" />
                 </SelectTrigger>
                 <SelectContent>
                   {roles.length > 0 ? (
                     roles.map((r) => (
-                      <SelectItem key={r.id} value={r.code || r.name}>{r.name}</SelectItem>
+                      <SelectItem key={r.id} value={String(r.id)}>{r.name}</SelectItem>
                     ))
                   ) : (
-                    <>
-                      <SelectItem value="SUPER_ADMIN">Super Admin</SelectItem>
-                      <SelectItem value="CLIENT_MANAGEMENT">Client Management</SelectItem>
-                      <SelectItem value="CONTENT_MANAGEMENT">Content Management</SelectItem>
-                    </>
+                    <div className="px-3 py-4 text-center text-sm text-muted-foreground">No roles yet. Create a role first.</div>
                   )}
                 </SelectContent>
               </Select>
+              {err("role")}
             </div>
             <div>
               <Label htmlFor="status" className="text-sm font-medium mb-1.5 block">
@@ -130,9 +151,7 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
               </Label>
               <Select
                 value={formData.status}
-                onValueChange={(value) =>
-                  setFormData({ ...formData, status: value })
-                }
+                onValueChange={(value) => set("status", value)}
               >
                 <SelectTrigger className="w-full">
                   <SelectValue />
@@ -147,20 +166,21 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
 
           <div>
             <Label htmlFor="password" className="text-sm font-medium mb-1.5 block">
-              Create Password
+              Create Password*
             </Label>
             <Input
               id="password"
               type="password"
               placeholder="Enter Password"
               value={formData.password}
-              onChange={(e) =>
-                setFormData({ ...formData, password: e.target.value })
-              }
-              className="w-full"
+              onChange={(e) => set("password", e.target.value)}
+              aria-invalid={!!errors.password}
+              autoComplete="new-password"
+              className={errors.password ? "w-full border-destructive" : "w-full"}
             />
+            {err("password")}
             <p className="text-xs text-gray-500 mt-2">
-              Automatic mail will sent to user for onboarding to BIGGIFT Admin Portal with password
+              At least 8 characters. The user gets an email to sign in to the BIGGIFT Admin Portal with this password.
             </p>
           </div>
 
@@ -168,10 +188,12 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
         </div>
       </div>
 <div className="shrink-0 flex flex-wrap items-center justify-end gap-3 px-6 py-4 border-t bg-gray-50/70"><button
-            onClick={handleSubmit}
-            className="w-full bg-brand-600 hover:bg-brand-700 text-white py-2.5 rounded-md font-medium mt-4"
+            type="button"
+            onClick={() => void handleSubmit()}
+            disabled={submitting}
+            className="w-full bg-brand-600 hover:bg-brand-700 disabled:opacity-60 text-white py-2.5 rounded-md font-medium"
           >
-            Add User
+            {submitting ? "Adding user…" : "Add User"}
           </button></div></DialogContent>
     </Dialog>
   );

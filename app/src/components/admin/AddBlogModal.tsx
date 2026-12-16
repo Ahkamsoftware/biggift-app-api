@@ -44,6 +44,10 @@ export interface BlogFormData {
   desktopImage: File | null;
   mobileImage: File | null;
   thumbnail: File | null;
+  /** current images when editing */
+  desktopImageUrl?: string | null;
+  mobileImageUrl?: string | null;
+  thumbnailUrl?: string | null;
   status: boolean;
   alwaysActive: boolean;
   startDate: string;
@@ -56,7 +60,7 @@ export const AddBlogModal: React.FC<AddBlogModalProps> = ({ open, onClose, onSuc
   const { toast } = useToast();
   const [formData, setFormData] = React.useState<BlogFormData>({
     title: '',
-    targetPage: '',
+    targetPage: 'landing',
     description: '',
     content: '',
     metaDescription: '',
@@ -77,7 +81,7 @@ export const AddBlogModal: React.FC<AddBlogModalProps> = ({ open, onClose, onSuc
       } else {
         setFormData({
           title: '',
-          targetPage: '',
+          targetPage: 'landing',
           description: '',
           content: '',
           metaDescription: '',
@@ -103,6 +107,14 @@ export const AddBlogModal: React.FC<AddBlogModalProps> = ({ open, onClose, onSuc
   ];
 
   const handleSaveStep1 = async (closeOnSuccess = false) => {
+    if (!formData.title.trim()) {
+      toast({ variant: "destructive", title: "Blog title is required", description: "Add a title before saving." });
+      return;
+    }
+    if (!formData.content.replace(/<[^>]*>/g, "").trim()) {
+      toast({ variant: "destructive", title: "Blog content is required", description: "Write the blog content before saving." });
+      return;
+    }
     try {
       let blogId = isEdit ? initialData?.id : createdBlogId;
       const contentBlocks = formData.content ? [{ type: 'paragraph', value: formData.content, order: 1 }] : [];
@@ -110,7 +122,7 @@ export const AddBlogModal: React.FC<AddBlogModalProps> = ({ open, onClose, onSuc
       if (blogId) {
         await cmsAdminApi.updateBlogStep1(blogId, {
           title: formData.title,
-          target_page: formData.targetPage || 'blog',
+          target_page: formData.targetPage || 'landing',
           description: formData.description,
           meta_description: formData.metaDescription,
           redirect_url: formData.triggerLink,
@@ -119,7 +131,7 @@ export const AddBlogModal: React.FC<AddBlogModalProps> = ({ open, onClose, onSuc
       } else {
         const blog = await cmsAdminApi.createBlogStep1({
           title: formData.title,
-          target_page: formData.targetPage || 'blog',
+          target_page: formData.targetPage || 'landing',
           description: formData.description,
           meta_description: formData.metaDescription,
           redirect_url: formData.triggerLink,
@@ -189,8 +201,14 @@ export const AddBlogModal: React.FC<AddBlogModalProps> = ({ open, onClose, onSuc
         return;
       }
 
-      const startDateTime = formData.startDate ? new Date(formData.startDate).toISOString() : null;
-      const endDateTime = formData.endDate ? new Date(formData.endDate).toISOString() : null;
+      // "Always active" hides the dates, so don't send stale ones
+      const useDates = !formData.alwaysActive;
+      if (useDates && formData.startDate && formData.endDate && formData.endDate < formData.startDate) {
+        toast({ variant: "destructive", title: "Check the dates", description: "The end date must be on or after the start date." });
+        return;
+      }
+      const startDateTime = useDates && formData.startDate ? new Date(formData.startDate).toISOString() : null;
+      const endDateTime = useDates && formData.endDate ? new Date(formData.endDate).toISOString() : null;
 
       await cmsAdminApi.updateBlogStep3(blogId, {
         is_active: formData.status,
@@ -241,7 +259,7 @@ export const AddBlogModal: React.FC<AddBlogModalProps> = ({ open, onClose, onSuc
                     Blog Title*
                   </label>
                   <Input
-                    placeholder="Enter Product Name"
+                    placeholder="Enter Blog Title"
                     value={formData.title}
                     onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                   />
@@ -259,8 +277,9 @@ export const AddBlogModal: React.FC<AddBlogModalProps> = ({ open, onClose, onSuc
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="landing">Landing Page</SelectItem>
-                      <SelectItem value="blog">Blog Page</SelectItem>
                       <SelectItem value="home">Home Page</SelectItem>
+                      <SelectItem value="category">Category Pages</SelectItem>
+                      <SelectItem value="product">Product Pages</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -325,7 +344,7 @@ export const AddBlogModal: React.FC<AddBlogModalProps> = ({ open, onClose, onSuc
                 title="Desktop Banner (1200 X 400 Px)"
                 dimension="1200X400px"
                 recommendedSize="JPG/PNG up to 2MB"
-                value={formData.desktopImage}
+                value={formData.desktopImage || formData.desktopImageUrl}
                 onChange={(file) => setFormData({ ...formData, desktopImage: file })}
               />
 
@@ -333,7 +352,7 @@ export const AddBlogModal: React.FC<AddBlogModalProps> = ({ open, onClose, onSuc
                 title="Mobile Banner (800 X 600 Px)"
                 dimension="800X600px"
                 recommendedSize="JPG/PNG up to 2MB"
-                value={formData.mobileImage}
+                value={formData.mobileImage || formData.mobileImageUrl}
                 onChange={(file) => setFormData({ ...formData, mobileImage: file })}
               />
 
@@ -341,7 +360,7 @@ export const AddBlogModal: React.FC<AddBlogModalProps> = ({ open, onClose, onSuc
                 title="Thumbnail (400 X 260 Px)"
                 dimension="400X260px"
                 recommendedSize="JPG/PNG up to 2MB"
-                value={formData.thumbnail}
+                value={formData.thumbnail || formData.thumbnailUrl}
                 onChange={(file) => setFormData({ ...formData, thumbnail: file })}
               />
 
@@ -363,10 +382,14 @@ export const AddBlogModal: React.FC<AddBlogModalProps> = ({ open, onClose, onSuc
     <div className="bg-gray-50 rounded-lg p-5">
       <div className="flex items-start justify-between">
         <div className="flex-1">
-          <h3 className="text-base font-semibold text-gray-900 mb-1">Banner Status</h3>
-          <p className="text-sm text-gray-500">Enable Or Disable Banner Visibility</p>
+          <h3 className="text-base font-semibold text-gray-900 mb-1">Blog Status</h3>
+          <p className="text-sm text-gray-500">Show or hide this blog on the site</p>
         </div>
         <button
+          type="button"
+          role="switch"
+          aria-checked={formData.status}
+          aria-label="Blog status"
           onClick={() => setFormData({ ...formData, status: !formData.status })}
           className={`relative inline-flex h-7 w-12 flex-shrink-0 items-center rounded-full transition-colors ${
             formData.status ? 'bg-brand-600' : 'bg-gray-300'
@@ -386,9 +409,13 @@ export const AddBlogModal: React.FC<AddBlogModalProps> = ({ open, onClose, onSuc
       <div className="flex items-start justify-between">
         <div className="flex-1">
           <h3 className="text-base font-semibold text-gray-900 mb-1">Always Active</h3>
-          <p className="text-sm text-gray-500">Banner Remains Active Without End Date</p>
+          <p className="text-sm text-gray-500">Blog stays live with no end date</p>
         </div>
         <button
+          type="button"
+          role="switch"
+          aria-checked={formData.alwaysActive}
+          aria-label="Always active"
           onClick={() =>
             setFormData({ ...formData, alwaysActive: !formData.alwaysActive })
           }

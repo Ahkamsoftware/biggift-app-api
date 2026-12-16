@@ -99,6 +99,9 @@ class MediaUploadService:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Only PDF files allowed")
         original_filename = Path(file.filename or "unknown").stem
         contents = await file.read()
+        # The browser-supplied content type is not proof: check the PDF signature.
+        if not contents.lstrip()[:5] == b"%PDF-":
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="File is not a valid PDF")
         return await MediaUploadService._get_provider().upload_raw_bytes(
             file_bytes=contents, folder="biggift/catalogues/pdfs", 
             public_id=f"catalogue_{catalogue_id}_{original_filename}.pdf", resource_type="auto"

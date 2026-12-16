@@ -19,6 +19,8 @@ import ViewRolePermissionsModal, { RolePermission } from '@/components/admin/Vie
 import AddUserModal from '@/components/admin/AddUserModal';
 import { rbacApi, PermissionMatrixResponse } from '@/api/rbacApi';
 import { userAdminApi } from '@/api/userAdminApi';
+import { useToast } from '@/hooks/use-toast';
+import { apiErrorMessage } from '@/lib/apiError';
 
 
 // Updated Role interface to match modal requirements
@@ -33,6 +35,7 @@ type AdminUser = {
 };
 
 const RoleManagementPage: React.FC = () => {
+  const { toast } = useToast();
   const [searchQuery, setSearchQuery] = React.useState('');
   const [activeRoleTab, setActiveRoleTab] = React.useState<string>('SUPER_ADMIN');
 
@@ -212,30 +215,31 @@ const RoleManagementPage: React.FC = () => {
   };
 
   const handleCreateUser = async (userData: any) => {
+    const selectedRoleObj = roles.find(r => String(r.id) === userData.role || r.name === userData.role);
+    const requestData = {
+      email: userData.companyEmail,
+      full_name: userData.userName,
+      password: userData.password,
+      is_superuser: false,
+      role_ids: selectedRoleObj ? [Number(selectedRoleObj.id)] : [],
+    };
     try {
-      const selectedRoleObj = roles.find(r => r.name === userData.role || r.id === userData.role);
-      const requestData = {
-        email: userData.companyEmail,
-        full_name: userData.userName,
-        password: userData.password,
-        is_superuser: userData.role === 'SUPER_ADMIN' || userData.role === 'Super Admin',
-        role_ids: selectedRoleObj ? [Number(selectedRoleObj.id)] : []
-      };
-
       const newUser = await userAdminApi.createSubAdminUser(requestData);
-      // Wait for it and dynamically reload or push to array
-      if (newUser) {
-        setAdminUsers(prev => [...prev, {
-          id: newUser.id || Date.now(),
-          name: requestData.full_name,
-          email: requestData.email,
-          role: selectedRoleObj ? selectedRoleObj.name : userData.role,
-          status: 'Active',
-          lastLogin: 'Never'
-        }]);
+      if (newUser?.id && userData.status === 'Inactive') {
+        await userAdminApi.updateUser(newUser.id, { status: 'INACTIVE' });
       }
+      setAdminUsers(prev => [...prev, {
+        id: newUser?.id || Date.now(),
+        name: requestData.full_name,
+        email: requestData.email,
+        role: selectedRoleObj ? selectedRoleObj.name : userData.role,
+        status: userData.status,
+        lastLogin: 'Never'
+      }]);
+      toast({ title: 'User added', description: `${requestData.full_name} can now sign in to the admin portal.` });
     } catch (err) {
-      console.error('Failed to create user', err);
+      toast({ variant: 'destructive', title: 'Could not add user', description: apiErrorMessage(err, 'Failed to create the user. Please try again.') });
+      throw err;
     }
   };
 

@@ -10,7 +10,7 @@ from fastapi import UploadFile, HTTPException, status
 import io
 import asyncio
 from concurrent.futures import ThreadPoolExecutor
-from PIL import Image, ImageOps
+from PIL import Image, ImageOps, UnidentifiedImageError
 import base64
 from pathlib import Path
 
@@ -35,12 +35,61 @@ def get_s3_client():
         region_name=settings.AWS_REGION,
     )
 
+# ---------------------------------------------------------------------------
+# Local development fallback
+# ---------------------------------------------------------------------------
+# With no AWS credentials and APP_ENV=local, uploads are written to ./media and
+# served by the API at /media (see app/main.py). Staging/production always use S3.
+LOCAL_MEDIA_DIR = Path(__file__).resolve().parents[2] / "media"
+LOCAL_MEDIA_URL = os.getenv("LOCAL_MEDIA_BASE_URL", "http://localhost:8001").rstrip("/") + "/media"
+
+
+def local_media_enabled() -> bool:
+    env = getattr(settings.ENV, "value", settings.ENV)
+    return (
+        env == "local"
+        and not settings.AWS_ACCESS_KEY_ID
+        and not os.getenv("AWS_PROFILE")
+        and not settings.AWS_S3_ENDPOINT_URL
+    )
+
+
+def _local_path(key: str) -> Path:
+    path = (LOCAL_MEDIA_DIR / key.lstrip("/")).resolve()
+    if LOCAL_MEDIA_DIR.resolve() not in path.parents:
+        raise ValueError("Invalid media key")
+    return path
+
+
+def save_local_media(file_bytes: bytes, key: str) -> str:
+    path = _local_path(key)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(file_bytes)
+    return f"{LOCAL_MEDIA_URL}/{key.lstrip('/')}"
+
+
+def delete_local_media(key_or_url: str) -> bool:
+    key = key_or_url.split("/media/", 1)[-1] if "/media/" in key_or_url else key_or_url
+    try:
+        _local_path(key).unlink(missing_ok=True)
+        return True
+    except Exception as e:
+        print(f"Error deleting local media: {e}")
+        return False
+
+
+class InvalidImageError(ValueError):
+    """The uploaded bytes are not a readable image (client error, not a server fault)."""
+
+
 class S3Service:
     """Service for handling file uploads to AWS S3"""
 
     @staticmethod
     def _upload_to_s3(file_bytes: bytes, key: str, content_type: str) -> dict:
-        """Synchronous method to upload to S3."""
+        """Synchronous method to upload to S3 (local disk in development without AWS)."""
+        if local_media_enabled():
+            return {"url": save_local_media(file_bytes, key), "public_id": key, "size": len(file_bytes)}
         s3 = get_s3_client()
         s3.put_object(
             Bucket=settings.AWS_S3_BUCKET,
@@ -62,6 +111,8 @@ class S3Service:
     @staticmethod
     def _delete_from_s3(key: str) -> bool:
         """Synchronous method to delete from S3."""
+        if local_media_enabled():
+            return delete_local_media(key)
         try:
             s3 = get_s3_client()
             s3.delete_object(Bucket=settings.AWS_S3_BUCKET, Key=key)
@@ -75,6 +126,10 @@ class S3Service:
         """Synchronous method to process images using Pillow."""
         try:
             image = Image.open(io.BytesIO(file_bytes))
+            image.load()
+        except (UnidentifiedImageError, Image.DecompressionBombError, OSError, SyntaxError) as e:
+            raise InvalidImageError("The file is not a valid image or is corrupted.") from e
+        try:
             # Convert to RGB if needed (e.g. for WebP or JPEG saving from RGBA)
             if image.mode in ("RGBA", "P"):
                 image = image.convert("RGB")
@@ -147,6 +202,8 @@ class S3Service:
                 "format": output_format.lower(),
                 "size": result["size"],
             }
+        except InvalidImageError as e:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
         except Exception as e:
             raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=f"S3 generic upload failed: {str(e)}")
 
@@ -186,7 +243,10 @@ class S3Service:
         try:
             if "," in base64_data:
                 base64_data = base64_data.split(",")[1]
-            raw_bytes = base64.b64decode(base64_data)
+            try:
+                raw_bytes = base64.b64decode(base64_data, validate=True)
+            except (ValueError, TypeError) as e:
+                raise InvalidImageError("Image data is not valid base64.") from e
             
             do_crop = crop == "fill"
             do_pad = crop == "pad"
@@ -205,6 +265,8 @@ class S3Service:
                 "url": result["url"],
                 "public_id": result["public_id"],
             }
+        except InvalidImageError as e:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
         except Exception as e:
             raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=f"S3 base64 upload failed: {str(e)}")
 

@@ -1,6 +1,6 @@
 // components/admin/AddCatalogueModal.tsx
 import React, { useEffect } from 'react';
-import { FileText, ChevronDown } from 'lucide-react';
+import { FileText, ChevronDown, X } from 'lucide-react';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
 import {
@@ -26,11 +26,16 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ImageUpload } from './ImageUpload';
+import { useToast } from '@/hooks/use-toast';
+import { apiErrorMessage } from '@/lib/apiError';
+
+const MAX_PDF_BYTES = 20 * 1024 * 1024; // matches the API's PDF limit
 
 interface AddCatalogueModalProps {
   open: boolean;
   onClose: () => void;
-  onSave: (data: CatalogueFormData) => void;
+  /** resolves { ok: false } to keep the modal open; id is the catalogue created before a later step failed */
+  onSave: (data: CatalogueFormData) => Promise<{ ok: boolean; id?: number } | void> | void;
   isEdit?: boolean;
   initialData?: CatalogueFormData | null;
   themesList: Array<{ id: number; title: string }>;
@@ -53,6 +58,9 @@ export interface CatalogueFormData {
   metaDescription: string;
   catalogueFile: File | null;
   thumbnail: File | null;
+  /** current files when editing */
+  fileUrl?: string | null;
+  thumbnailUrl?: string | null;
 }
 
 // File Upload Component for PDF
@@ -60,10 +68,13 @@ interface FileUploadProps {
   title: string;
   accept: string;
   value?: File | null;
+  existingUrl?: string | null;
+  invalid?: boolean;
   onChange: (file: File | null) => void;
 }
 
-const FileUpload: React.FC<FileUploadProps> = ({ title, accept, value, onChange }) => {
+const FileUpload: React.FC<FileUploadProps> = ({ title, accept, value, existingUrl, invalid, onChange }) => {
+  const inputId = `upload-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
     const file = e.dataTransfer.files[0];
@@ -81,20 +92,43 @@ const FileUpload: React.FC<FileUploadProps> = ({ title, accept, value, onChange 
       <div
         onDrop={handleDrop}
         onDragOver={(e) => e.preventDefault()}
-        className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center hover:border-brand-600 transition-colors cursor-pointer"
+        className={`border-2 border-dashed rounded-lg p-8 text-center hover:border-brand-600 transition-colors cursor-pointer ${invalid ? 'border-destructive' : 'border-gray-300'}`}
       >
         <input
           type="file"
           accept={accept}
-          onChange={handleChange}
+          onChange={(e) => {
+            handleChange(e);
+            e.target.value = ''; // allow picking the same file again after removing it
+          }}
           className="hidden"
-          id={`upload-${title}`}
+          id={inputId}
         />
-        <label htmlFor={`upload-${title}`} className="cursor-pointer">
+        <label htmlFor={inputId} className="cursor-pointer">
           {value ? (
             <div className="flex items-center justify-center gap-2">
               <FileText className="w-10 h-10 text-brand-600" />
               <span className="text-sm text-gray-700">{value.name}</span>
+              <button
+                type="button"
+                aria-label="Remove file"
+                className="rounded p-1 text-gray-500 hover:bg-gray-100 hover:text-destructive"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onChange(null);
+                }}
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          ) : existingUrl ? (
+            <div className="flex flex-col items-center gap-1">
+              <FileText className="w-10 h-10 text-brand-600" />
+              <span className="text-sm text-gray-700">{decodeURIComponent(existingUrl.split('/').pop() || 'Current file')}</span>
+              <span className="text-xs text-gray-500">
+                <a href={existingUrl} target="_blank" rel="noreferrer" className="text-brand-600 underline" onClick={(e) => e.stopPropagation()}>View current file</a>
+                {' · click to replace'}
+              </span>
             </div>
           ) : (
             <>
@@ -103,7 +137,7 @@ const FileUpload: React.FC<FileUploadProps> = ({ title, accept, value, onChange 
                 <span className="text-brand-600 font-medium">Click to upload</span>
                 <span className="text-gray-500"> or drag and drop</span>
               </p>
-              <p className="text-xs text-gray-500 mt-1">Recommended: PDF</p>
+              <p className="text-xs text-gray-500 mt-1">PDF only, up to 20 MB</p>
             </>
           )}
         </label>
@@ -129,6 +163,9 @@ export const AddCatalogueModal: React.FC<AddCatalogueModalProps> = ({ open, onCl
     thumbnail: null,
   });
 
+  const { toast } = useToast();
+  const [errors, setErrors] = React.useState<Record<string, string>>({});
+  const [saving, setSaving] = React.useState(false);
   const [isAddCategoryModalOpen, setIsAddCategoryModalOpen] = React.useState(false);
   const [newCategoryName, setNewCategoryName] = React.useState('');
   const [isAddingCategory, setIsAddingCategory] = React.useState(false);
@@ -154,36 +191,91 @@ export const AddCatalogueModal: React.FC<AddCatalogueModalProps> = ({ open, onCl
           thumbnail: null,
         });
       }
+      setErrors({});
     }
   }, [open, isEdit, initialData]);
 
+  /** A draft needs a title and category (the API requires them); saving needs every starred field. */
+  const validate = (draft: boolean) => {
+    const e: Record<string, string> = {};
+    if (!formData.title.trim()) e.title = 'Enter a catalogue title.';
+    if (!formData.category || formData.category === 'none') e.category = 'Choose a category.';
+    if (!draft) {
+      if (!formData.priceRange.trim()) e.priceRange = 'Enter a price range.';
+      if (!formData.pages || formData.pages < 1) e.pages = 'Enter the number of pages.';
+      if (formData.productCount < 0) e.productCount = 'Product count cannot be negative.';
+      if (!formData.publishDate) e.publishDate = 'Choose a publish date.';
+      if (!formData.metaDescription.trim()) e.metaDescription = 'Enter a meta description.';
+      if (!formData.catalogueFile && !formData.fileUrl) e.catalogueFile = 'Upload the catalogue PDF.';
+    }
+    setErrors(e);
+    if (Object.keys(e).length) {
+      toast({ variant: 'destructive', title: 'Some details are missing', description: Object.values(e)[0] });
+      return false;
+    }
+    return true;
+  };
+
+  const submit = async (data: CatalogueFormData) => {
+    setSaving(true);
+    try {
+      const result = await onSave(data);
+      if (result && !result.ok) {
+        // keep what was typed; if the catalogue was already created, further saves update it
+        if (result.id) setFormData((prev) => ({ ...prev, id: result.id }));
+        return;
+      }
+      onClose();
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const handleSave = () => {
-    onSave(formData);
-    onClose();
+    if (!validate(false)) return;
+    submit(formData);
   };
 
   // Save with status 'draft' instead of discarding what was typed.
   const handleMarkAsDraft = () => {
-    onSave({ ...formData, status: 'draft' });
-    onClose();
+    if (!validate(true)) return;
+    submit({ ...formData, status: 'draft' });
+  };
+
+  const clearError = (key: string) => setErrors((prev) => (prev[key] ? { ...prev, [key]: '' } : prev));
+  const fieldError = (key: string) =>
+    errors[key] ? <p className="mt-1 text-xs text-destructive">{errors[key]}</p> : null;
+
+  const handlePdfChange = (file: File | null) => {
+    if (file) {
+      const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+      if (!isPdf) {
+        toast({ variant: 'destructive', title: 'Not a PDF', description: 'The catalogue must be a PDF file.' });
+        return;
+      }
+      if (file.size > MAX_PDF_BYTES) {
+        toast({ variant: 'destructive', title: 'File too large', description: 'The catalogue PDF must be 20 MB or smaller.' });
+        return;
+      }
+      clearError('catalogueFile');
+    }
+    setFormData((prev) => ({ ...prev, catalogueFile: file }));
   };
 
   const handleAddNewCategory = async () => {
     if (!newCategoryName.trim()) return;
     setIsAddingCategory(true);
     try {
-      // Create it via API
-      import('@/api/cmsAdminApi').then(async (module) => {
-        const newCat = await module.default.createCatalogueCategory(newCategoryName);
-        if (onCategoryAdded) onCategoryAdded(newCat);
-        setFormData({ ...formData, category: newCat.id.toString() });
-        setIsAddCategoryModalOpen(false);
-        setNewCategoryName('');
-      }).catch(err => {
-        console.error('Failed to import cmsAdminApi', err);
-      });
+      const { default: cmsAdminApi } = await import('@/api/cmsAdminApi');
+      const newCat = await cmsAdminApi.createCatalogueCategory(newCategoryName.trim());
+      if (onCategoryAdded) onCategoryAdded(newCat);
+      setFormData((prev) => ({ ...prev, category: newCat.id.toString() }));
+      clearError('category');
+      setIsAddCategoryModalOpen(false);
+      setNewCategoryName('');
+      toast({ title: 'Category added', description: `“${newCat.name ?? newCategoryName.trim()}” is selected.` });
     } catch (error) {
-      console.error('Failed to add category', error);
+      toast({ variant: 'destructive', title: 'Could not add category', description: apiErrorMessage(error, 'Failed to add category') });
     } finally {
       setIsAddingCategory(false);
     }
@@ -213,9 +305,11 @@ export const AddCatalogueModal: React.FC<AddCatalogueModalProps> = ({ open, onCl
               <Input
                 placeholder="Enter Catalogue Title"
                 value={formData.title}
-                onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                onChange={(e) => { setFormData({ ...formData, title: e.target.value }); clearError('title'); }}
+                aria-invalid={!!errors.title}
                 className="bg-gray-50"
               />
+              {fieldError('title')}
             </div>
             <div>
               <label className="text-sm font-medium text-gray-900 mb-2 block">
@@ -228,10 +322,11 @@ export const AddCatalogueModal: React.FC<AddCatalogueModalProps> = ({ open, onCl
                     setIsAddCategoryModalOpen(true);
                   } else {
                     setFormData({ ...formData, category: value });
+                    clearError('category');
                   }
                 }}
               >
-                <SelectTrigger className="bg-gray-50">
+                <SelectTrigger className="bg-gray-50" aria-invalid={!!errors.category}>
                   <SelectValue placeholder="Select Category" />
                 </SelectTrigger>
                 <SelectContent>
@@ -244,6 +339,7 @@ export const AddCatalogueModal: React.FC<AddCatalogueModalProps> = ({ open, onCl
                   </SelectItem>
                 </SelectContent>
               </Select>
+              {fieldError('category')}
             </div>
           </div>
 
@@ -266,7 +362,7 @@ export const AddCatalogueModal: React.FC<AddCatalogueModalProps> = ({ open, onCl
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="text-sm font-medium text-gray-900 mb-2 block">
-                Select Themes*
+                Select Themes
               </label>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
@@ -305,9 +401,11 @@ export const AddCatalogueModal: React.FC<AddCatalogueModalProps> = ({ open, onCl
                 type="number"
                 placeholder="0"
                 value={formData.productCount || ''}
-                onChange={(e) => setFormData({ ...formData, productCount: parseInt(e.target.value) || 0 })}
+                min={0}
+                onChange={(e) => { setFormData({ ...formData, productCount: parseInt(e.target.value) || 0 }); clearError('productCount'); }}
                 className="bg-gray-50"
               />
+              {fieldError('productCount')}
             </div>
           </div>
 
@@ -320,9 +418,11 @@ export const AddCatalogueModal: React.FC<AddCatalogueModalProps> = ({ open, onCl
               <Input
                 placeholder="Eg $50 - $500"
                 value={formData.priceRange}
-                onChange={(e) => setFormData({ ...formData, priceRange: e.target.value })}
+                onChange={(e) => { setFormData({ ...formData, priceRange: e.target.value }); clearError('priceRange'); }}
+                aria-invalid={!!errors.priceRange}
                 className="bg-gray-50"
               />
+              {fieldError('priceRange')}
             </div>
             <div>
               <label className="text-sm font-medium text-gray-900 mb-2 block">
@@ -332,9 +432,12 @@ export const AddCatalogueModal: React.FC<AddCatalogueModalProps> = ({ open, onCl
                 type="number"
                 placeholder="Eg: 200"
                 value={formData.pages || ''}
-                onChange={(e) => setFormData({ ...formData, pages: parseInt(e.target.value) || 0 })}
+                min={1}
+                onChange={(e) => { setFormData({ ...formData, pages: parseInt(e.target.value) || 0 }); clearError('pages'); }}
+                aria-invalid={!!errors.pages}
                 className="bg-gray-50"
               />
+              {fieldError('pages')}
             </div>
           </div>
 
@@ -342,15 +445,16 @@ export const AddCatalogueModal: React.FC<AddCatalogueModalProps> = ({ open, onCl
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="text-sm font-medium text-gray-900 mb-2 block">
-                Publish Date & Time*
+                Publish Date*
               </label>
               <Input
                 type="date"
                 value={formData.publishDate}
-                onChange={(e) => setFormData({ ...formData, publishDate: e.target.value })}
+                onChange={(e) => { setFormData({ ...formData, publishDate: e.target.value }); clearError('publishDate'); }}
+                aria-invalid={!!errors.publishDate}
                 className="bg-gray-50"
-                placeholder="Enter Client Industry"
               />
+              {fieldError('publishDate')}
             </div>
             <div>
               <label className="text-sm font-medium text-gray-900 mb-2 block">
@@ -364,7 +468,7 @@ export const AddCatalogueModal: React.FC<AddCatalogueModalProps> = ({ open, onCl
                   <SelectValue placeholder="draft" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="draft">draft</SelectItem>
+                  <SelectItem value="draft">Draft</SelectItem>
                   <SelectItem value="published">Published</SelectItem>
                   <SelectItem value="scheduled">Scheduled</SelectItem>
                 </SelectContent>
@@ -379,6 +483,10 @@ export const AddCatalogueModal: React.FC<AddCatalogueModalProps> = ({ open, onCl
                 Featured Catalogue
               </label>
               <button
+                type="button"
+                role="switch"
+                aria-checked={formData.featuredCatalogue}
+                aria-label="Featured Catalogue"
                 onClick={() => setFormData({ ...formData, featuredCatalogue: !formData.featuredCatalogue })}
                 className={`relative inline-flex h-7 w-12 items-center rounded-full transition-colors ${
                   formData.featuredCatalogue ? 'bg-brand-600' : 'bg-gray-300'
@@ -401,26 +509,33 @@ export const AddCatalogueModal: React.FC<AddCatalogueModalProps> = ({ open, onCl
             <Textarea
               placeholder="Enter Meta Description for SEO"
               value={formData.metaDescription}
-              onChange={(e) => setFormData({ ...formData, metaDescription: e.target.value })}
+              onChange={(e) => { setFormData({ ...formData, metaDescription: e.target.value }); clearError('metaDescription'); }}
+              aria-invalid={!!errors.metaDescription}
               rows={5}
               className="resize-none bg-gray-50"
             />
+            {fieldError('metaDescription')}
           </div>
 
           {/* Upload Catalogue PDF */}
-          <FileUpload
-            title="Upload Catalogue"
-            accept=".pdf"
-            value={formData.catalogueFile}
-            onChange={(file) => setFormData({ ...formData, catalogueFile: file })}
-          />
+          <div>
+            <FileUpload
+              title="Upload Catalogue*"
+              accept=".pdf,application/pdf"
+              value={formData.catalogueFile}
+              existingUrl={formData.fileUrl}
+              invalid={!!errors.catalogueFile}
+              onChange={handlePdfChange}
+            />
+            {fieldError('catalogueFile')}
+          </div>
 
           {/* Thumbnail Image */}
           <ImageUpload
             title="Thumbnail (400 X 260 Px)"
             dimension="400X260px"
             recommendedSize="800×600px, JPG/PNG up to 2MB"
-            value={formData.thumbnail}
+            value={formData.thumbnail || formData.thumbnailUrl}
             onChange={(file) => setFormData({ ...formData, thumbnail: file })}
           />
         </div>
@@ -431,14 +546,16 @@ export const AddCatalogueModal: React.FC<AddCatalogueModalProps> = ({ open, onCl
             variant="outline"
             className="flex-1 border-brand-600 text-brand-600 hover:bg-brand-50"
             onClick={handleMarkAsDraft}
+            disabled={saving}
           >
             Mark As Draft
           </Button>
           <Button
             className="flex-1 bg-brand-600 hover:bg-brand-700 text-white"
             onClick={handleSave}
+            disabled={saving}
           >
-            Save
+            {saving ? 'Saving…' : 'Save'}
           </Button>
         </div>
       </DialogContent>

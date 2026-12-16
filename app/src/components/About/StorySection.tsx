@@ -27,7 +27,7 @@ const StorySection: React.FC<StorySectionProps> = ({ story }) => {
         <div>
             <h2 className="text-3xl font-bold text-gray-900">Our Story</h2>
           <p className="text-gray-800 text-lg leading-relaxed mb-6">
-            Founded in 2015, BIGGIFT emerged from a simple yet powerful vision: 
+            Founded in 2004, BIGGIFT emerged from a simple yet powerful vision: 
             to make corporate gifting meaningful, accessible, and impactful. 
             What started as a small team with big dreams has evolved into a trusted partner 
             for over 500 organizations worldwide.

@@ -27,7 +27,7 @@ from app.banners.schemas import (
 )
 from app.core.pagination import PaginatedParams
 
-router = APIRouter(prefix="/admin/banners", tags=["Admin Banners"])
+router = APIRouter(prefix="/banners", tags=["Admin Banners"])  # mounted under /admin
 
 
 @router.post("/step-1", response_model=BannerResponse, status_code=status.HTTP_201_CREATED)

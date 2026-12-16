@@ -14,7 +14,8 @@ Step 4: Publish (with validation)
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, status, UploadFile, File, Request
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, and_
+from sqlalchemy import select, and_, delete, update
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import selectinload
 from datetime import datetime
 
@@ -28,6 +29,8 @@ from app.products.models import (
     ProductVariant,
     ProductImage,
     ProductBrandingArea,
+    ProductStock,
+    StockReservation,
     Category,
     Subcategory,
 )
@@ -116,6 +119,38 @@ async def get_product_by_admin(
         )
 
     return product
+
+
+async def _retire_variant(db: AsyncSession, variant: ProductVariant) -> None:
+    """
+    Remove a variant that is no longer selected in step 1.
+
+    Its stock row, reservations and image links are removed first. If something we must
+    not touch still references it (an order, cart, wishlist or theme item), it is kept but
+    taken off sale and its combination hash cleared, so it can't clash with the new one.
+    """
+    try:
+        async with db.begin_nested():
+            await db.execute(
+                delete(StockReservation).where(StockReservation.variant_id == variant.id)
+            )
+            await db.execute(delete(ProductStock).where(ProductStock.variant_id == variant.id))
+            await db.execute(
+                update(ProductImage)
+                .where(ProductImage.color_variant_id == variant.id)
+                .values(color_variant_id=None)
+            )
+            await db.execute(delete(ProductVariant).where(ProductVariant.id == variant.id))
+    except IntegrityError:
+        # still referenced elsewhere: keep the row, take it off sale
+        await db.execute(
+            update(ProductVariant)
+            .where(ProductVariant.id == variant.id)
+            .values(is_available=False, stock=0, combination_hash=None)
+        )
+        await db.execute(
+            update(ProductStock).where(ProductStock.variant_id == variant.id).values(quantity=0)
+        )
 
 
 async def validate_category_subcategory(
@@ -314,17 +349,37 @@ async def update_product_step1(
         admin_id=current_user.id,
     )
 
-    # 6. Re-generate variants from option values
-    # Delete old variants
-    from sqlalchemy import delete
-    await db.execute(
-        delete(ProductVariant).where(ProductVariant.product_id == product_id)
+    # 6. Sync the variant with the selected option values.
+    # Variants are referenced by stock rows (and possibly carts, orders, themes), so a
+    # bulk delete fails with a foreign-key error: keep the matching variant and update it,
+    # and only retire variants whose combination was deselected.
+    new_hash = VariantGenerationService.generate_combination_hash(
+        product_data.selected_option_value_ids
     )
+    existing_variants = (
+        await db.execute(
+            select(ProductVariant).where(ProductVariant.product_id == product_id)
+        )
+    ).scalars().all()
+    kept = next((v for v in existing_variants if v.combination_hash == new_hash), None)
+    for old in existing_variants:
+        if old is not kept:
+            await _retire_variant(db, old)
 
-    # Generate variants
-    variants = await VariantGenerationService.generate_variants(
-        db, product, product_data.selected_option_value_ids, product_data.stock
-    )
+    if kept is not None:
+        kept.price = product.base_price
+        kept.stock = product_data.stock
+        kept.is_available = product_data.stock > 0
+        await db.execute(
+            update(ProductStock)
+            .where(ProductStock.variant_id == kept.id)
+            .values(quantity=product_data.stock)
+        )
+        variants = [kept]
+    else:
+        variants = await VariantGenerationService.generate_variants(
+            db, product, product_data.selected_option_value_ids, product_data.stock
+        )
 
     await db.commit()
     await db.refresh(product)

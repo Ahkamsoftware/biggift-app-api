@@ -1,3 +1,16 @@
+/** Pages a banner can target: must match the API's TargetPage enum. */
+export const BANNER_TARGET_PAGES = [
+  { value: "home", label: "Home Page" },
+  { value: "product", label: "Product Pages" },
+  { value: "category", label: "Category Pages" },
+  { value: "offers", label: "Offers" },
+  { value: "search", label: "Search Results" },
+  { value: "all", label: "All Pages" },
+] as const;
+
+export const bannerTargetLabel = (v?: string | null) =>
+  BANNER_TARGET_PAGES.find((p) => p.value === v)?.label ?? (v || "—");
+
 import axiosClient from './axiosClient';
 
 export interface BannerResponse {
@@ -64,7 +77,7 @@ export const bannerAdminApi = {
     sort_order?: 'asc' | 'desc';
   }): Promise<BannerPaginationResponse> => {
     try {
-      const response = await axiosClient.get('/api/v1/admin/admin/banners/', { params });
+      const response = await axiosClient.get('/api/v1/admin/banners/', { params });
       return response.data;
     } catch (error) {
       console.error('Failed to list banners:', error);
@@ -74,7 +87,7 @@ export const bannerAdminApi = {
 
   getBanner: async (id: number): Promise<BannerResponse> => {
     try {
-      const response = await axiosClient.get(`/api/v1/admin/admin/banners/${id}`);
+      const response = await axiosClient.get(`/api/v1/admin/banners/${id}`);
       return response.data.data || response.data;
     } catch (error) {
       console.error(`Failed to get banner ${id}:`, error);
@@ -84,7 +97,7 @@ export const bannerAdminApi = {
 
   createBannerStep1: async (data: BannerCreateStep1): Promise<BannerResponse> => {
     try {
-      const response = await axiosClient.post('/api/v1/admin/admin/banners/step-1', data);
+      const response = await axiosClient.post('/api/v1/admin/banners/step-1', data);
       return response.data.data || response.data;
     } catch (error) {
       console.error('Failed to create banner step-1:', error);
@@ -94,7 +107,7 @@ export const bannerAdminApi = {
 
   updateBannerStep1: async (id: number, data: BannerUpdateStep1): Promise<BannerResponse> => {
     try {
-      const response = await axiosClient.put(`/api/v1/admin/admin/banners/${id}/step-1`, data);
+      const response = await axiosClient.put(`/api/v1/admin/banners/${id}/step-1`, data);
       return response.data.data || response.data;
     } catch (error) {
       console.error(`Failed to update banner step-1 for ${id}:`, error);
@@ -115,7 +128,7 @@ export const bannerAdminApi = {
       if (mobileImage) {
         formData.append('mobile_image', mobileImage);
       }
-      const response = await axiosClient.put(`/api/v1/admin/admin/banners/${id}/step-2`, formData, {
+      const response = await axiosClient.put(`/api/v1/admin/banners/${id}/step-2`, formData, {
         headers: { 'Content-Type': 'multipart/form-data' },
       });
       return response.data.data || response.data;
@@ -127,7 +140,7 @@ export const bannerAdminApi = {
 
   updateBannerStep3: async (id: number, data: BannerUpdateStep3): Promise<BannerResponse> => {
     try {
-      const response = await axiosClient.put(`/api/v1/admin/admin/banners/${id}/step-3`, data);
+      const response = await axiosClient.put(`/api/v1/admin/banners/${id}/step-3`, data);
       return response.data.data || response.data;
     } catch (error) {
       console.error(`Failed to complete banner step-3 for ${id}:`, error);
@@ -137,7 +150,7 @@ export const bannerAdminApi = {
 
   deleteBanner: async (id: number): Promise<void> => {
     try {
-      await axiosClient.delete(`/api/v1/admin/admin/banners/${id}`);
+      await axiosClient.delete(`/api/v1/admin/banners/${id}`);
     } catch (error) {
       console.error(`Failed to delete banner ${id}:`, error);
       throw error;

@@ -34,24 +34,26 @@ class LoginRequest(BaseModel):
     # device_id: Optional[str] = "web"  # Default to "web" if not provided
 
 
+# Credentials are required: these used to default to the demo accounts, so an
+# empty body ({}) logged in as the super admin and /openapi.json published the passwords.
 class AdminLoginRequest(LoginRequest):
-    email: EmailStr = Field(default="superadmin@biggift.com", examples=["superadmin@biggift.com"])
-    password: str = Field(default="admin123", examples=["admin123"])
+    email: EmailStr = Field(..., examples=["superadmin@biggift.com"])
+    password: str = Field(..., min_length=1, examples=["your-password"])
 
 
 class VendorLoginRequest(LoginRequest):
-    email: EmailStr = Field(default="vendor@acmegifts.com", examples=["vendor@acmegifts.com"])
-    password: str = Field(default="vendor123", examples=["vendor123"])
+    email: EmailStr = Field(..., examples=["vendor@acmegifts.com"])
+    password: str = Field(..., min_length=1, examples=["your-password"])
 
 
 class EmployeeLoginRequest(LoginRequest):
-    email: EmailStr = Field(default="john.doe@acmegifts.com", examples=["john.doe@acmegifts.com"])
-    password: str = Field(default="employee123", examples=["employee123"])
+    email: EmailStr = Field(..., examples=["john.doe@acmegifts.com"])
+    password: str = Field(..., min_length=1, examples=["your-password"])
 
 
 class CustomerLoginRequest(LoginRequest):
-    email: EmailStr = Field(default="customer@example.com", examples=["customer@example.com"])
-    password: str = Field(default="user123", examples=["user123"])
+    email: EmailStr = Field(..., examples=["customer@example.com"])
+    password: str = Field(..., min_length=1, examples=["your-password"])
 
 
 class UserBasicInfo(BaseModel):

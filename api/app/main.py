@@ -513,6 +513,19 @@ app.include_router(health_router)
 register_routers(app)
 
 
+# Local development only: serve uploads saved to ./media when AWS is not configured
+from app.core.s3_service import LOCAL_MEDIA_DIR, local_media_enabled  # noqa: E402
+
+if local_media_enabled():
+    import mimetypes
+
+    from fastapi.staticfiles import StaticFiles
+
+    mimetypes.add_type("image/webp", ".webp")
+    LOCAL_MEDIA_DIR.mkdir(parents=True, exist_ok=True)
+    app.mount("/media", StaticFiles(directory=str(LOCAL_MEDIA_DIR)), name="local-media")
+
+
 # ============================================================================
 # Custom OpenAPI Schema
 # ============================================================================

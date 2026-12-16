@@ -64,7 +64,7 @@ export const blogPublicApi = {
     sort_order?: 'asc' | 'desc';
   }): Promise<BlogPublicPaginationResponse> => {
     try {
-      const response = await axiosClient.get('/api/v1/public/public/blogs/', { params });
+      const response = await axiosClient.get('/api/v1/public/blogs/', { params });
       return response.data;
     } catch (error) {
       console.error('Failed to list public blogs:', error);
@@ -77,7 +77,7 @@ export const blogPublicApi = {
    */
   getBlog: async (slug: string): Promise<BlogPublicResponse> => {
     try {
-      const response = await axiosClient.get(`/api/v1/public/public/blogs/${slug}`);
+      const response = await axiosClient.get(`/api/v1/public/blogs/${slug}`);
       return response.data.data || response.data;
     } catch (error) {
       console.error(`Failed to get public blog "${slug}":`, error);

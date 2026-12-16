@@ -8,6 +8,7 @@ Accessible to users with ADMIN or VENDOR_ADMIN roles.
 
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, status
+from app.auth.dependencies import require_user_types
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 
@@ -238,7 +239,11 @@ async def update_theme(
     return theme
 
 
-@router.post("/{theme_id}/transition", response_model=ThemeResponse)
+@router.post(
+    "/{theme_id}/transition",
+    response_model=ThemeResponse,
+    dependencies=[Depends(require_user_types("SUPER_ADMIN", "ADMIN", "VENDOR_ADMIN"))],
+)
 async def transition_theme_state(
     theme_id: int,
     transition: ThemeStateTransition,

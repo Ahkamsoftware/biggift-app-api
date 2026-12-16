@@ -73,6 +73,35 @@ async def create_catalogue(
     return await CatalogueService.create_catalogue(db, catalogue_in)
 
 
+# Bulk routes must be declared before /{id} routes, or "bulk" is parsed as an id (422).
+@router.delete("/bulk", status_code=status.HTTP_200_OK)
+async def bulk_delete_catalogues(
+    request: BulkDeleteRequest,
+    db: AsyncSession = Depends(get_session),
+    current_user = Depends(get_current_active_user),
+    _ = Depends(PermissionChecker(CATALOGUE_DELETE))
+):
+    """Bulk delete catalogues."""
+    count = await CatalogueService.bulk_delete_catalogues(db, request.ids)
+    return {"message": f"Successfully deleted {count} catalogues.", "count": count}
+
+
+@router.patch("/bulk-status", status_code=status.HTTP_200_OK)
+async def bulk_status_update(
+    request: BulkStatusUpdateRequest,
+    db: AsyncSession = Depends(get_session),
+    current_user = Depends(get_current_active_user),
+    _ = Depends(PermissionChecker(CATALOGUE_UPDATE))
+):
+    """Bulk update catalogues status."""
+    count = await CatalogueService.bulk_update_status(
+        db, request.ids, request.status
+    )
+    return {"message": f"Successfully updated {count} catalogues.", "count": count}
+
+# --- Catalogue Categories ---
+
+
 @router.patch(
     "/{catalogue_id}",
     response_model=CatalogueRead,
@@ -172,32 +201,6 @@ async def upload_thumbnail(
         thumbnail_public_id=upload_result["public_id"]
     )
 
-
-@router.delete("/bulk", status_code=status.HTTP_200_OK)
-async def bulk_delete_catalogues(
-    request: BulkDeleteRequest,
-    db: AsyncSession = Depends(get_session),
-    current_user = Depends(get_current_active_user),
-    _ = Depends(PermissionChecker(CATALOGUE_DELETE))
-):
-    """Bulk delete catalogues."""
-    count = await CatalogueService.bulk_delete_catalogues(db, request.ids)
-    return {"message": f"Successfully deleted {count} catalogues.", "count": count}
-
-@router.patch("/bulk-status", status_code=status.HTTP_200_OK)
-async def bulk_status_update(
-    request: BulkStatusUpdateRequest,
-    db: AsyncSession = Depends(get_session),
-    current_user = Depends(get_current_active_user),
-    _ = Depends(PermissionChecker(CATALOGUE_UPDATE))
-):
-    """Bulk update catalogues status."""
-    count = await CatalogueService.bulk_update_status(
-        db, request.ids, request.status
-    )
-    return {"message": f"Successfully updated {count} catalogues.", "count": count}
-
-# --- Catalogue Categories ---
 
 @router.get("/categories", response_model=List[CatalogueCategoryRead])
 async def list_catalogue_categories(

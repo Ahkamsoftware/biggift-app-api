@@ -53,6 +53,13 @@ async def create_admin(
     db: AsyncSession = Depends(get_session),
 ):
     """Create a new sub-admin user."""
+    # Same complexity rule as customer sign-up and password change.
+    from app.auth.services import AuthService
+    if not await AuthService(db).validate_password_complexity(user_in.password):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Password must be at least 8 characters and include upper and lower case letters, a number and a symbol.",
+        )
     user = await UserService.create_admin_user(
         db=db, user_in=user_in, creator_id=current_user.id
     )
@@ -120,6 +127,7 @@ async def list_bulk_upload_history(
 
 
 @router.get("/employees", response_model=PaginatedResponse[UserResponse])
+@require_permission("EMPLOYEE_VIEW")  # without it any signed-in user (employees too) could list a client's staff
 async def list_vendor_employees(
     vendor_id: Optional[int] = Query(
         None, description="Required for Super Admin/Admin only"
@@ -156,7 +164,7 @@ async def list_vendor_employees(
 
 
 @router.get("/template")
-async def get_employee_import_template():
+async def get_employee_import_template(current_user: User = Depends(get_current_active_user)):
     """Download CSV template for bulk employee upload."""
     output = io.StringIO()
     writer = csv.writer(output)
@@ -194,6 +202,7 @@ async def get_employee_import_template():
 
 
 @router.get("/export")
+@require_permission("EMPLOYEE_VIEW")  # employees could otherwise download every colleague's email
 async def export_employees(
     vendor_id: Optional[int] = Query(
         None, description="Required for Super Admin/Admin only"
@@ -265,6 +274,8 @@ async def update_user(
     db: AsyncSession = Depends(get_session),
 ):
     """Update a user."""
+    if user_id == current_user.id and user_in.status is not None and getattr(user_in.status, "value", user_in.status) != "ACTIVE":
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="You cannot deactivate your own account.")
     user = await UserService.update_user(
         db=db, user_id=user_id, user_in=user_in, updater_id=current_user.id
     )
@@ -291,6 +302,9 @@ async def delete_user(
     db: AsyncSession = Depends(get_session),
 ):
     """Soft delete a user."""
+    if user_id == current_user.id:
+        # Deleting yourself locks the account out immediately (and may remove the last super admin).
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="You cannot delete your own account.")
     await UserService.delete_user(db=db, user_id=user_id)
 
     # Audit Log
@@ -471,11 +485,19 @@ async def bulk_upload_employees(
         select(Vendor).where(Vendor.id == resolved_vendor_id)
     )
     vendor = vendor_result.scalar_one_or_none()
-    vendor_name = vendor.company_name if vendor else "Your Company"
+    if not vendor:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Client not found")
+    vendor_name = vendor.company_name
 
-    # Read content to check size
+    # Only CSV is parsed below; anything else used to be decoded as text (or crash with a 500).
+    if not (file.filename or "").lower().endswith(".csv"):
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST,
+                            detail="Upload a .csv file (download the template from /admin/users/template).")
     content = await file.read()
-    decoded_content = content.decode("utf-8")
+    try:
+        decoded_content = content.decode("utf-8-sig")  # -sig: tolerate Excel's BOM
+    except UnicodeDecodeError:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="CSV file must be UTF-8 encoded.")
 
     # Simple row count (approx)
     row_count = decoded_content.count("\n")
@@ -569,6 +591,7 @@ async def bulk_upload_employees(
 
 
 @router.get("/employees/{employee_id}", response_model=EmployeeDetailedResponse)
+@require_permission("EMPLOYEE_VIEW")
 async def get_employee_detail_view(
     employee_id: int,
     vendor_id: Optional[int] = Query(

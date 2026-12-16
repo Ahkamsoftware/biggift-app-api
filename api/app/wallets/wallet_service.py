@@ -9,7 +9,7 @@ CRITICAL: Balance is NEVER stored, always calculated from ledger entries.
 from datetime import datetime
 from decimal import Decimal
 from typing import Optional, List
-from sqlalchemy import select, func, update
+from sqlalchemy import select, func, update, and_
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.wallets.models import Wallet, Voucher
 from app.wallets.ledger import LedgerEntry
@@ -278,6 +278,27 @@ class WalletService:
         return wallet
 
     @staticmethod
+    async def get_or_create_employee_wallet(db: AsyncSession, employee_id: int) -> Wallet:
+        """
+        Get the employee's wallet, creating it under the employee's own vendor
+        if onboarding skipped it. Without this, allocating to or redeeming for
+        such an employee was an unhandled 500. Raises WalletNotFoundError when
+        the employee profile itself does not exist.
+        """
+        try:
+            return await WalletService.get_employee_wallet(db, employee_id)
+        except WalletNotFoundError:
+            profile = await db.get(EmployeeProfile, employee_id)
+            if profile is None:
+                raise WalletNotFoundError(f"Employee {employee_id} not found")
+            return await WalletService.create_wallet(
+                db=db,
+                wallet_type=WalletType.EMPLOYEE,
+                vendor_id=profile.vendor_id,
+                employee_id=employee_id,
+            )
+
+    @staticmethod
     async def create_vouchers(
         db: AsyncSession,
         vendor_id: int,
@@ -341,7 +362,7 @@ class WalletService:
             raise ValueError("Voucher expired")
 
         # 2. Get employee wallet
-        wallet = await WalletService.get_employee_wallet(db, employee_id)
+        wallet = await WalletService.get_or_create_employee_wallet(db, employee_id)
 
         # 3. Ensure employee belongs to the voucher's vendor
         if wallet.vendor_id != voucher.vendor_id:
@@ -368,48 +389,100 @@ class WalletService:
         await db.flush()
         return wallet
     @staticmethod
-    async def get_voucher_tracker_metrics(db: AsyncSession, vendor_id: int) -> dict:
+    async def get_voucher_tracker_metrics(
+        db: AsyncSession, vendor_id: Optional[int] = None
+    ) -> dict:
         """
-        Get metrics for the voucher tracker.
-        """
-        from datetime import datetime, timedelta
+        Points and voucher metrics for one client (vendor_id) or, when vendor_id
+        is None, across all clients (platform admin view).
 
-        # 1. Total Generated vs Redeemed
-        generated_result = await db.execute(
-            select(func.count(Voucher.id)).where(Voucher.vendor_id == vendor_id)
+        Point amounts come from the ledger on employee wallets:
+          total_issued    credits from allocations and voucher redemptions
+          total_redeemed  points spent on orders, net of order refunds
+          remaining       current employee wallet balances
+        Voucher counts are kept under total_generated / vouchers_redeemed /
+        usage_rate / expiring_soon_count. (total_redeemed used to be a voucher
+        count while the screens showed it as points.)
+        """
+        from datetime import timedelta
+        from sqlalchemy import case
+
+        def scoped(query, model):
+            return query.where(model.vendor_id == vendor_id) if vendor_id is not None else query
+
+        # --- Points, from employee wallets
+        employee_wallets = scoped(
+            select(Wallet.id).where(Wallet.wallet_type == WalletType.EMPLOYEE), Wallet
+        ).subquery()
+        issued_reasons = (
+            TransactionReason.ALLOCATION_FROM_VENDOR,
+            TransactionReason.VOUCHER_REDEMPTION,
         )
-        total_generated = generated_result.scalar() or 0
-
-        redeemed_result = await db.execute(
-            select(func.count(Voucher.id)).where(
-                Voucher.vendor_id == vendor_id, Voucher.is_redeemed == True
+        totals = (
+            await db.execute(
+                select(
+                    func.coalesce(func.sum(case(
+                        (and_(LedgerEntry.type == TransactionType.CREDIT,
+                              LedgerEntry.reason.in_(issued_reasons)), LedgerEntry.amount),
+                        else_=0)), 0),
+                    func.coalesce(func.sum(case(
+                        (and_(LedgerEntry.type == TransactionType.DEBIT,
+                              LedgerEntry.reason == TransactionReason.ORDER_PAYMENT), LedgerEntry.amount),
+                        (and_(LedgerEntry.type == TransactionType.CREDIT,
+                              LedgerEntry.reason == TransactionReason.ORDER_REFUND), -LedgerEntry.amount),
+                        else_=0)), 0),
+                ).where(LedgerEntry.wallet_id.in_(select(employee_wallets.c.id)))
             )
-        )
-        total_redeemed = redeemed_result.scalar() or 0
+        ).one()
+        total_issued, total_redeemed = Decimal(totals[0]), Decimal(totals[1])
 
-        # 2. Calculate Usage Rate
+        wallet_stats = (
+            await db.execute(
+                scoped(
+                    select(
+                        func.coalesce(func.sum(Wallet.balance), 0),
+                        func.count(Wallet.id).filter(Wallet.status == WalletStatus.ACTIVE),
+                    ).where(Wallet.wallet_type == WalletType.EMPLOYEE),
+                    Wallet,
+                )
+            )
+        ).one()
+        remaining, active_employees = Decimal(wallet_stats[0]), int(wallet_stats[1])
+
+        # --- Voucher counts
+        total_generated = (
+            await db.execute(scoped(select(func.count(Voucher.id)), Voucher))
+        ).scalar() or 0
+        vouchers_redeemed = (
+            await db.execute(
+                scoped(select(func.count(Voucher.id)).where(Voucher.is_redeemed == True), Voucher)  # noqa: E712
+            )
+        ).scalar() or 0
         usage_rate = (
-            round((total_redeemed / total_generated) * 100, 2)
-            if total_generated > 0
-            else 0.0
+            round((vouchers_redeemed / total_generated) * 100, 2) if total_generated else 0.0
         )
-
-        # 3. Expiring Soon (not redeemed, within 7 days)
         now = datetime.utcnow()
-        soon = now + timedelta(days=7)
-        expiring_result = await db.execute(
-            select(func.count(Voucher.id)).where(
-                Voucher.vendor_id == vendor_id,
-                Voucher.is_redeemed == False,
-                Voucher.expiry_date >= now,
-                Voucher.expiry_date <= soon,
+        expiring_soon_count = (
+            await db.execute(
+                scoped(
+                    select(func.count(Voucher.id)).where(
+                        Voucher.is_redeemed == False,  # noqa: E712
+                        Voucher.expiry_date >= now,
+                        Voucher.expiry_date <= now + timedelta(days=7),
+                    ),
+                    Voucher,
+                )
             )
-        )
-        expiring_soon_count = expiring_result.scalar() or 0
+        ).scalar() or 0
 
         return {
-            "total_generated": total_generated,
+            "vendor_id": vendor_id,
+            "total_issued": total_issued,
             "total_redeemed": total_redeemed,
+            "remaining": remaining,
+            "active_employees": active_employees,
+            "total_generated": total_generated,
+            "vouchers_redeemed": vouchers_redeemed,
             "usage_rate": usage_rate,
             "expiring_soon_count": expiring_soon_count,
         }

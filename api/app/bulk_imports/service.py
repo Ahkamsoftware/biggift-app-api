@@ -1,5 +1,6 @@
 import csv
 import io
+import os
 import logging
 import secrets
 from datetime import datetime
@@ -151,3 +152,10 @@ class EmployeeBulkService:
                         "fatal_error": f"Unexpected system error: {str(e)}"
                     }
                     await db.commit()
+            finally:
+                # The upload holds employee names and emails: never keep it after processing.
+                if bulk_import and bulk_import.file_path and os.path.exists(bulk_import.file_path):
+                    try:
+                        os.remove(bulk_import.file_path)
+                    except OSError as e:
+                        logger.warning(f"Could not remove {bulk_import.file_path}: {e}")

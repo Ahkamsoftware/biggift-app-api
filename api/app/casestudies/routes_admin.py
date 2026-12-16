@@ -19,7 +19,7 @@ from app.casestudies.schemas import (
 )
 from app.core.pagination import PaginatedParams
 
-router = APIRouter(prefix="/admin/case-studies", tags=["Admin Case Studies"])
+router = APIRouter(prefix="/case-studies", tags=["Admin Case Studies"])  # mounted under /admin
 
 
 @router.post("/", response_model=CaseStudyResponse, status_code=status.HTTP_201_CREATED)
@@ -46,6 +46,33 @@ async def list_admin_case_studies(
     return await CaseStudyService.get_case_studies(
         db, params, industry, is_featured, status_filter, include_deleted=True
     )
+
+
+# Bulk routes must be declared before /{id} routes, or "bulk" is parsed as an id (422).
+@router.delete("/bulk", status_code=status.HTTP_200_OK)
+async def bulk_delete_case_studies(
+    request: BulkDeleteRequest,
+    db: AsyncSession = Depends(get_session),
+    current_user = Depends(get_current_user),
+    _ = Depends(PermissionChecker(permissions.CASESTUDY_DELETE))
+):
+    """Bulk delete case studies."""
+    count = await CaseStudyService.bulk_delete_case_studies(db, request.ids, current_user.id)
+    return {"message": f"Successfully deleted {count} case studies.", "count": count}
+
+
+@router.patch("/bulk-status", status_code=status.HTTP_200_OK)
+async def bulk_status_update(
+    request: BulkStatusUpdateRequest,
+    db: AsyncSession = Depends(get_session),
+    current_user = Depends(get_current_user),
+    _ = Depends(PermissionChecker(permissions.CASESTUDY_UPDATE))
+):
+    """Bulk update case studies status."""
+    count = await CaseStudyService.bulk_update_status(
+        db, request.ids, request.status, current_user.id
+    )
+    return {"message": f"Successfully updated {count} case studies.", "count": count}
 
 
 @router.get("/{id}", response_model=CaseStudyResponse)
@@ -118,27 +145,3 @@ async def upload_case_study_media(
         db, id, desktop_url, mobile_url, thumb_url
     )
     return study
-
-@router.delete("/bulk", status_code=status.HTTP_200_OK)
-async def bulk_delete_case_studies(
-    request: BulkDeleteRequest,
-    db: AsyncSession = Depends(get_session),
-    current_user = Depends(get_current_user),
-    _ = Depends(PermissionChecker(permissions.CASESTUDY_DELETE))
-):
-    """Bulk delete case studies."""
-    count = await CaseStudyService.bulk_delete_case_studies(db, request.ids, current_user.id)
-    return {"message": f"Successfully deleted {count} case studies.", "count": count}
-
-@router.patch("/bulk-status", status_code=status.HTTP_200_OK)
-async def bulk_status_update(
-    request: BulkStatusUpdateRequest,
-    db: AsyncSession = Depends(get_session),
-    current_user = Depends(get_current_user),
-    _ = Depends(PermissionChecker(permissions.CASESTUDY_UPDATE))
-):
-    """Bulk update case studies status."""
-    count = await CaseStudyService.bulk_update_status(
-        db, request.ids, request.status, current_user.id
-    )
-    return {"message": f"Successfully updated {count} case studies.", "count": count}

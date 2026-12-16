@@ -64,6 +64,7 @@ class User(Base):
         back_populates="user",
         uselist=False,
         cascade="all, delete-orphan",
+        lazy="joined",  # read in async request paths (themes, tenancy); lazy load raised MissingGreenlet
     )
 
     employee_profile: Mapped["EmployeeProfile"] = relationship(
@@ -94,6 +95,21 @@ class User(Base):
         viewonly=True,
         lazy="selectin",
     )
+
+    @property
+    def profile(self):
+        """
+        The tenant-bound profile (client admin or employee) carrying vendor_id,
+        or None for platform admins and customers. Themes code relied on this
+        attribute, which did not exist, so client admins got a 500 on theme lists.
+        """
+        from sqlalchemy import inspect as sa_inspect
+
+        unloaded = sa_inspect(self).unloaded
+        for name in ("vendor_profile", "employee_profile"):
+            if name not in unloaded and getattr(self, name) is not None:
+                return getattr(self, name)
+        return None
 
     @property
     def full_name(self) -> str:

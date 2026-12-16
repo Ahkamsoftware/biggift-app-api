@@ -121,6 +121,11 @@ VENDOR_UPDATE = f"{MODULE_VENDOR}:{ACTION_UPDATE}"
 VENDOR_APPROVE = f"{MODULE_VENDOR}:{ACTION_APPROVE}"
 VENDOR_SUSPEND = f"{MODULE_VENDOR}:SUSPEND"
 
+# Product requests raised by clients (reviewed by platform admins)
+MODULE_PRODUCT_REQUEST = "PRODUCT_REQUEST"
+PRODUCT_REQUEST_READ = f"{MODULE_PRODUCT_REQUEST}:{ACTION_READ}"
+PRODUCT_REQUEST_UPDATE = f"{MODULE_PRODUCT_REQUEST}:{ACTION_UPDATE}"
+
 # ============================================================================
 # Content Permissions
 # ============================================================================
@@ -369,6 +374,9 @@ def get_all_permissions() -> list[str]:
         VENDOR_UPDATE,
         VENDOR_APPROVE,
         VENDOR_SUSPEND,
+        # Product requests
+        PRODUCT_REQUEST_READ,
+        PRODUCT_REQUEST_UPDATE,
         # Content
         CONTENT_CREATE,
         CONTENT_READ,

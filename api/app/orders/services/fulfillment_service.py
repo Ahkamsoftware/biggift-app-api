@@ -59,7 +59,9 @@ class OrderFulfillmentService(BaseOrderService):
 
     async def cancel_order(self, order_id: int, user_id: int, reason: str) -> Order:
         order = await self.db.get(Order, order_id, options=[joinedload(Order.items)])
-        if not order or not self.state_machine.can_cancel(order):
+        if not order:
+            raise BusinessRuleViolation("Order not found")
+        if not self.state_machine.can_cancel(order):
             raise BusinessRuleViolation("Cancellation not allowed")
         await self._restore_stock(order)
         await self.state_machine.transition(order_id=order_id, to_status=OrderStatus.CANCELLED, changed_by_user_id=user_id, reason=f"Cancelled: {reason}")

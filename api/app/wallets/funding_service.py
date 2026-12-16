@@ -174,7 +174,7 @@ class FundingService:
         vendor_wallet = await WalletService.get_wallet_with_lock(
             db, vendor_wallet_basic.id
         )
-        employee_wallet = await WalletService.get_employee_wallet(db, employee_id)
+        employee_wallet = await WalletService.get_or_create_employee_wallet(db, employee_id)
 
         # Verify employee belongs to vendor
         if employee_wallet.vendor_id != vendor_id:

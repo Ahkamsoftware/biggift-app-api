@@ -225,3 +225,27 @@ async def get_current_user_from_token(
             detail=f"Invalid or expired {expected_type} token",
         )
     return payload
+
+
+def require_user_types(*user_types: str):
+    """
+    Route dependency: only these account types may call the endpoint.
+
+        @router.post("/requests", dependencies=[Depends(require_user_types("VENDOR_ADMIN"))])
+
+    Put it in the decorator's dependencies so it runs before the request body
+    is validated: callers of the wrong type get 403, not a 422 describing the
+    expected fields.
+    """
+    allowed = {getattr(t, "value", t) for t in user_types}
+
+    async def checker(current_user=Depends(get_current_user)):
+        user_type = getattr(current_user.user_type, "value", current_user.user_type)
+        if user_type not in allowed:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Not allowed for this account type",
+            )
+        return current_user
+
+    return checker

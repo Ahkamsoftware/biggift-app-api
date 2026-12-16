@@ -10,7 +10,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.db import get_session
 from app.users.models import User
-from app.auth.dependencies import get_current_superuser
+from app.rbac.dependencies import PlatformPermissionChecker
+from app.core.permissions import PRODUCT_REQUEST_READ, PRODUCT_REQUEST_UPDATE
 from app.product_requests.schemas import (
     ProductRequestResponse,
     RequestStatusUpdate,
@@ -29,7 +30,7 @@ async def list_all_requests(
     page: int = Query(1, ge=1),
     limit: int = Query(20, ge=1, le=100),
     db: AsyncSession = Depends(get_session),
-    current_user: User = Depends(get_current_superuser),
+    current_user: User = Depends(PlatformPermissionChecker(PRODUCT_REQUEST_READ)),
     service: ProductRequestService = Depends(lambda: product_request_service),
 ):
     """
@@ -49,7 +50,7 @@ async def update_request_status(
     request_id: int,
     status_update: RequestStatusUpdate,
     db: AsyncSession = Depends(get_session),
-    current_user: User = Depends(get_current_superuser),
+    current_user: User = Depends(PlatformPermissionChecker(PRODUCT_REQUEST_UPDATE)),
     service: ProductRequestService = Depends(lambda: product_request_service),
 ):
     """

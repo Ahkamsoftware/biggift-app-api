@@ -42,6 +42,7 @@ import {
 } from "lucide-react";
 import axios from "axios";
 import * as XLSX from "xlsx";
+import { useToast } from "@/hooks/use-toast";
 import SearchFilterBar from "@/components/admin/SearchFilterBar";
 import TabGroup from "@/components/admin/TabGroup";
 import Trash from "../../assets/images/trash.svg"
@@ -206,19 +207,87 @@ export default function UserManagementPage() {
     return matchesSearch && matchesStatus;
   });
 
-  // Download Excel functionality
+  // Download Excel: every user on the platform (all pages), or the inquiries of the open tab
+  const [exporting, setExporting] = useState(false);
+  const { toast } = useToast();
   const handleDownloadExcel = async () => {
+    setExporting(true);
     try {
-      const blob = await userAdminApi.exportEmployees();
-      const url = window.URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.setAttribute('download', 'users_export.csv');
-      document.body.appendChild(link);
-      link.click();
-      link.parentNode?.removeChild(link);
+      const stamp = new Date().toISOString().slice(0, 10);
+      let rows: Record<string, string | number>[] = [];
+      let sheet = "Users";
+      let file = `biggift-users-${stamp}.xlsx`;
+
+      if (activeTab === "users") {
+        type ListedUser = Awaited<ReturnType<typeof userAdminApi.listUsers>>["data"][number] & {
+          created_at?: string;
+          company_name?: string;
+        };
+        const all: ListedUser[] = [];
+        for (let p = 1; ; p++) {
+          const res = await userAdminApi.listUsers({ page: p, page_size: 100 });
+          all.push(...(res.data || []));
+          if (p >= (res.meta?.total_pages || 1)) break;
+        }
+        rows = all.map((user) => {
+          const profile = (user.admin_profile || user.employee_profile) as
+            | { display_name?: string; full_name?: string }
+            | null
+            | undefined;
+          return {
+            ID: user.id,
+            Name: profile?.display_name || profile?.full_name || "",
+            Email: user.email,
+            Company: user.company_name || (user.employee_profile?.vendor_id ? `Vendor #${user.employee_profile.vendor_id}` : "BigGift"),
+            Role: user.roles?.map((r: { name: string }) => r.name).join(", ") || user.user_type || "",
+            Status: user.status === "ACTIVE" ? "Active" : user.status === "SUSPENDED" ? "Suspended" : "Pending",
+            "Joined on": user.created_at ? user.created_at.split("T")[0] : "",
+          };
+        });
+      } else {
+        sheet = activeInquiryTab === "catalogue" ? "Catalogue downloads" : "Get in touch";
+        file = `biggift-inquiries-${activeInquiryTab}-${stamp}.xlsx`;
+        type Loose = Record<string, string | number | null | undefined>;
+        const all: Loose[] = [];
+        for (let offset = 0; ; offset += 100) {
+          const res: unknown =
+            activeInquiryTab === "catalogue"
+              ? await cmsAdminApi.getLeads({ source: "catalogue_download", limit: 100, offset })
+              : await enquiryAdminApi.listEnquiries({ limit: 100, offset });
+          const wrapped = res as { items?: Loose[]; data?: Loose[] };
+          const items: Loose[] = Array.isArray(res) ? res : wrapped.items || wrapped.data || [];
+          all.push(...items);
+          if (items.length < 100) break;
+        }
+        rows = all.map((x) => ({
+          ID: x.id,
+          Name: x.name || x.full_name || "",
+          Email: x.email || "",
+          Phone: x.phone || x.phone_number || "",
+          Company: x.company || x.company_name || "",
+          Status: x.status || "",
+          Message: x.message || x.subject || "",
+          Date: x.created_at ? String(x.created_at).split("T")[0] : "",
+        }));
+      }
+
+      if (rows.length === 0) {
+        toast({ title: "Nothing to export", description: "There are no records in this list yet." });
+        return;
+      }
+      const ws = XLSX.utils.json_to_sheet(rows);
+      ws["!cols"] = Object.keys(rows[0]).map((k) => ({
+        wch: Math.min(48, Math.max(k.length, ...rows.map((r) => String(r[k] ?? "").length)) + 2),
+      }));
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, sheet);
+      XLSX.writeFile(wb, file);
+      toast({ title: "Excel downloaded", description: `${rows.length} records saved to ${file}.` });
     } catch (error) {
       console.error("Failed to download excel", error);
+      toast({ title: "Download failed", description: "Could not export the list. Please try again.", variant: "destructive" });
+    } finally {
+      setExporting(false);
     }
   };
 
@@ -308,10 +377,11 @@ export default function UserManagementPage() {
             variant="outline"
             size="sm"
             onClick={handleDownloadExcel}
+            disabled={exporting}
             className="flex items-center gap-2"
           >
             <Download className="h-4 w-4" />
-            Download Excel
+            {exporting ? "Preparing…" : "Download Excel"}
           </Button>
         </div>
 

@@ -10,7 +10,7 @@ import asyncio
 from typing import Optional, Any
 from app.core.config import settings, StorageProvider
 from functools import partial
-from app.core.s3_service import get_s3_client
+from app.core.s3_service import get_s3_client, local_media_enabled, save_local_media, delete_local_media
 import boto3
 
 # Configure Cloudinary
@@ -41,6 +41,9 @@ class StorageService:
         """
         loop = asyncio.get_event_loop()
         try:
+            if settings.STORAGE_PROVIDER == StorageProvider.S3 and local_media_enabled():
+                contents = file_obj.read() if hasattr(file_obj, "read") else file_obj
+                return await loop.run_in_executor(None, save_local_media, contents, destination_path)
             if settings.STORAGE_PROVIDER == StorageProvider.S3:
                 s3 = get_s3_client()
                 if hasattr(file_obj, "read"):
@@ -95,6 +98,8 @@ class StorageService:
         """
         loop = asyncio.get_event_loop()
         try:
+            if settings.STORAGE_PROVIDER == StorageProvider.S3 and local_media_enabled():
+                return await loop.run_in_executor(None, delete_local_media, path)
             if settings.STORAGE_PROVIDER == StorageProvider.S3:
                 s3 = get_s3_client()
                 

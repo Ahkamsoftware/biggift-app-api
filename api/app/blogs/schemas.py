@@ -9,6 +9,7 @@ from typing import Optional, List, Dict, Any
 from pydantic import BaseModel, HttpUrl, Field, computed_field, ConfigDict
 from app.blogs.enums import BlogTargetPage, BlogStatus
 from app.core.pagination import PaginatedResponse
+from app.core.url_safety import NonBlankTitle, SafeLink
 
 
 class ContentBlockFull(BaseModel):
@@ -27,12 +28,12 @@ class ContentBlockStructure(BaseModel):
 class BlogBase(BaseModel):
     """Base blog schema"""
 
-    title: str = Field(..., max_length=255)
+    title: NonBlankTitle = Field(..., max_length=255)
     target_page: BlogTargetPage
     description: Optional[str] = None
     content_blocks: Optional[List[ContentBlockFull]] = None
     meta_description: Optional[str] = Field(None, max_length=160)
-    redirect_url: Optional[str] = None
+    redirect_url: SafeLink = None
 
 
 class BlogCreateStep1(BlogBase):
@@ -43,12 +44,12 @@ class BlogCreateStep1(BlogBase):
 class BlogUpdateStep1(BaseModel):
     """Schema for Step 1 updates (Autosave)"""
 
-    title: Optional[str] = Field(None, max_length=255)
+    title: Optional[NonBlankTitle] = Field(None, max_length=255)
     target_page: Optional[BlogTargetPage] = None
     description: Optional[str] = None
     content_blocks: Optional[List[ContentBlockFull]] = None
     meta_description: Optional[str] = Field(None, max_length=160)
-    redirect_url: Optional[str] = None
+    redirect_url: SafeLink = None
 
 
 class BlogUpdateStep2(BaseModel):

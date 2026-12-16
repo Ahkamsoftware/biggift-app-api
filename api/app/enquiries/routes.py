@@ -27,6 +27,12 @@ public_router = APIRouter(prefix="/enquiries", tags=["PUBLIC - ENQUIRIES"])
 admin_router = APIRouter(prefix="/enquiries", tags=["ADMIN - ENQUIRIES"])
 
 
+def _is_platform_admin(user: User) -> bool:
+    """BigGift staff (super admin and platform admins) see enquiries across all clients."""
+    from app.users.enums import UserType
+    return bool(user.is_superuser) or user.user_type in (UserType.SUPER_ADMIN, UserType.ADMIN)
+
+
 # ============================================================================
 # PUBLIC ENDPOINTS
 # ============================================================================
@@ -79,7 +85,7 @@ async def list_enquiries(
     allow_all = False
     effective_vendor_id = None
 
-    if current_user.is_superuser:
+    if _is_platform_admin(current_user):
         if vendor_id is not None:
             effective_vendor_id = vendor_id
         else:
@@ -122,7 +128,7 @@ async def get_enquiry_details(
     """
     vendor_id = tenant_context.vendor_id if tenant_context else None
     enquiry = await service.get_enquiry(
-        db, enquiry_id, vendor_id, is_superuser=current_user.is_superuser
+        db, enquiry_id, vendor_id, is_superuser=_is_platform_admin(current_user)
     )
     if not enquiry:
         raise HTTPException(status_code=404, detail="Enquiry not found")
@@ -153,7 +159,7 @@ async def update_enquiry_meta(
         vendor_id,
         schema,
         current_user.id,
-        is_superuser=current_user.is_superuser,
+        is_superuser=_is_platform_admin(current_user),
     )
     if not enquiry:
         raise HTTPException(status_code=404, detail="Enquiry not found")
@@ -184,7 +190,7 @@ async def reply_to_enquiry(
         vendor_id,
         schema,
         current_user.id,
-        is_superuser=current_user.is_superuser,
+        is_superuser=_is_platform_admin(current_user),
     )
     if not reply:
         raise HTTPException(status_code=404, detail="Enquiry not found")

@@ -7,6 +7,7 @@ Product mapping, kit creation, and workflow endpoints.
 from typing import List, Optional
 from decimal import Decimal
 from fastapi import APIRouter, Depends, HTTPException, status
+from app.auth.dependencies import require_user_types
 from app.core.db import get_session
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
@@ -47,7 +48,11 @@ class ExcludeProductRequest(BaseModel):
 # Product Mapping Endpoints
 
 
-@router.post("/{theme_id}/products", status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/{theme_id}/products",
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_user_types("SUPER_ADMIN", "ADMIN", "VENDOR_ADMIN"))],
+)
 async def add_product_to_theme(
     theme_id: int,
     request: AddProductRequest,
@@ -87,7 +92,9 @@ async def add_product_to_theme(
 
 
 @router.delete(
-    "/{theme_id}/products/{product_id}", status_code=status.HTTP_204_NO_CONTENT
+    "/{theme_id}/products/{product_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    dependencies=[Depends(require_user_types("SUPER_ADMIN", "ADMIN", "VENDOR_ADMIN"))],
 )
 async def remove_product_from_theme(
     theme_id: int,
@@ -122,7 +129,10 @@ async def remove_product_from_theme(
         )
 
 
-@router.post("/{theme_id}/products/reorder")
+@router.post(
+    "/{theme_id}/products/reorder",
+    dependencies=[Depends(require_user_types("SUPER_ADMIN", "ADMIN", "VENDOR_ADMIN"))],
+)
 async def reorder_theme_products(
     theme_id: int,
     request: ReorderProductsRequest,
@@ -153,7 +163,10 @@ async def reorder_theme_products(
     return {"message": "Products reordered successfully"}
 
 
-@router.post("/{theme_id}/products/exclude")
+@router.post(
+    "/{theme_id}/products/exclude",
+    dependencies=[Depends(require_user_types("SUPER_ADMIN", "ADMIN", "VENDOR_ADMIN"))],
+)
 async def exclude_product_from_theme(
     theme_id: int,
     request: ExcludeProductRequest,

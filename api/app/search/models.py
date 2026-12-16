@@ -58,7 +58,7 @@ DOMAIN_CONFIGS = {
     SearchableEntity.PRODUCTS: SearchDomainConfig(
         domain=SearchableEntity.PRODUCTS,
         tenant_scope=TenantScope.MULTI,
-        tenant_field="vendor_id",
+        tenant_field=None,  # products are a shared catalogue; client links live in vendor_curations
         filterable_fields=[
             "subcategory_id",
             "vendor_id",

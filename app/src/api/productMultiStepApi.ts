@@ -458,7 +458,7 @@ export const productMultiStepApi = {
     search?: string;
   }): Promise<PaginatedAdminProductsResponse> => {
     try {
-      const response = await axiosClient.get('/api/v1/admin/products/products', { params });
+      const response = await axiosClient.get('/api/v1/admin/products/', { params });
       return response.data;
     } catch (error) {
       console.error('Failed to list admin products:', error);

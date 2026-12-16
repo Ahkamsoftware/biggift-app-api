@@ -1,3 +1,4 @@
+import inspect
 from functools import wraps
 from typing import Callable, Optional, Any
 from fastapi import Depends, HTTPException, status, Request
@@ -37,111 +38,132 @@ def validate_permissions_version(token_version: int, user_version: int) -> None:
         )
 
 
+_GUARD_PARAM = "_rbac_guard"
+
+
+async def _authorize(
+    request: Optional[Request],
+    db: AsyncSession,
+    user: User,
+    permission_codes: tuple[str, ...],
+    mode: str,
+) -> None:
+    """
+    Shared permission check for the decorators below. mode is "one", "any" or
+    "all". SUPER_ADMIN passes (PermissionResolver returns ["*"]). Every decision
+    is written to the audit log; a refusal raises 403.
+    """
+    request_id = str(uuid.uuid4())
+    ip_address = request.client.host if request and request.client else None
+    user_agent = request.headers.get("user-agent") if request else None
+    endpoint = f"{request.method} {request.url.path}" if request else None
+
+    user_permissions = await PermissionResolver.resolve_user_permissions(db, user)
+    checks = [
+        PermissionResolver.check_permission(user, user_permissions, code)
+        for code in permission_codes
+    ]
+    allowed = all(checks) if mode == "all" else any(checks)
+    if mode == "one":
+        label = permission_codes[0]
+    else:
+        label = f"{mode.upper()}({', '.join(permission_codes)})"
+
+    await audit_service.log_authorization_event(
+        db=db,
+        user_id=user.id,
+        user_email=user.email,
+        action=AuditAction.AUTHORIZATION_SUCCESS if allowed else AuditAction.AUTHORIZATION_FAILURE,
+        required_permission=label,
+        user_permissions=user_permissions,
+        endpoint=endpoint,
+        ip_address=ip_address,
+        user_agent=user_agent,
+        request_id=request_id,
+    )
+    if not allowed:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Insufficient permissions",
+        )
+
+
+class _RbacGuard:
+    """Dependency form of the decorators: resolved before the request body is validated."""
+
+    def __init__(self, permission_codes: tuple[str, ...], mode: str):
+        self.permission_codes = permission_codes
+        self.mode = mode
+
+    async def __call__(
+        self,
+        request: Request,
+        db: AsyncSession = Depends(get_session),
+        user: User = Depends(get_current_user),
+    ) -> None:
+        await _authorize(request, db, user, self.permission_codes, self.mode)
+
+
+def _permission_decorator(permission_codes: tuple[str, ...], mode: str):
+    """
+    Build a route decorator that enforces permissions.
+
+    The decorator adds a hidden keyword-only parameter to the handler's
+    signature whose default is Depends(_RbacGuard(...)). FastAPI resolves
+    dependencies before it validates the body, so a caller without the
+    permission gets 403 instead of a 422 that lists the expected fields.
+    (Checking inside the handler, as this used to do, only ran after
+    validation.) When the handler is called directly rather than through
+    FastAPI, the check runs inside the wrapper from its user/db arguments.
+    """
+
+    def decorator(func: Callable):
+        sig = inspect.signature(func)
+
+        @wraps(func)
+        async def wrapper(*args, **kwargs):
+            if _GUARD_PARAM in kwargs:
+                kwargs.pop(_GUARD_PARAM)  # FastAPI already ran the guard
+            else:
+                user: Optional[User] = kwargs.get("user") or kwargs.get("current_user")
+                db: Optional[AsyncSession] = kwargs.get("db") or kwargs.get("session")
+                if not user or not db:
+                    raise HTTPException(
+                        status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                        detail="Permission check failed: missing user or db dependency",
+                    )
+                await _authorize(kwargs.get("request"), db, user, permission_codes, mode)
+            return await func(*args, **kwargs)
+
+        params = list(sig.parameters.values())
+        guard = inspect.Parameter(
+            _GUARD_PARAM,
+            inspect.Parameter.KEYWORD_ONLY,
+            default=Depends(_RbacGuard(permission_codes, mode)),
+        )
+        if params and params[-1].kind == inspect.Parameter.VAR_KEYWORD:
+            params.insert(len(params) - 1, guard)
+        else:
+            params.append(guard)
+        wrapper.__signature__ = sig.replace(parameters=params)
+        return wrapper
+
+    return decorator
+
+
 def require_permission(permission_code: str):
     """
-    Decorator to enforce permission requirements on route handlers.
+    Decorator to enforce a permission on a route handler.
 
-    Permission Check Flow:
-    1. SUPER_ADMIN: Bypass all checks (unrestricted access to anything)
-    2. Other users: Verify required permission exists in their roles
-
-    Usage:
         @router.post("/products")
         @require_permission("PRODUCT:CREATE")
         async def create_product(...):
             ...
 
-    Args:
-        permission_code: Required permission code (e.g., "PRODUCT:CREATE")
-
-    Raises:
-        HTTPException 401: If token is invalid or permissions version mismatch
-        HTTPException 403: If user lacks required permission
-
-    Note: Super admins (is_superuser=True or user_type='SUPER_ADMIN') automatically
-    pass all permission checks without querying roles/permissions.
+    SUPER_ADMIN passes every check. Raises 401 without a valid token and 403
+    without the permission, both before the request body is validated.
     """
-
-    def decorator(func: Callable):
-        @wraps(func)
-        async def wrapper(*args, **kwargs):
-            # Extract dependencies from kwargs
-            request: Optional[Request] = kwargs.get("request")
-            user: Optional[User] = kwargs.get("user") or kwargs.get("current_user")
-            db: Optional[AsyncSession] = kwargs.get("db") or kwargs.get("session")
-
-            if not user or not db:
-                raise HTTPException(
-                    status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                    detail="Permission check failed: missing user or db dependency",
-                )
-
-            # Generate request ID for audit trail
-            request_id = str(uuid.uuid4())
-
-            # Get request metadata
-            ip_address = None
-            if request and request.client:
-                ip_address = request.client.host
-            user_agent = request.headers.get("user-agent") if request else None
-            endpoint = f"{request.method} {request.url.path}" if request else None
-
-            # STEP 1: Resolve user permissions
-            # Note: PermissionResolver automatically returns ["*"] for super admins
-            user_permissions = await PermissionResolver.resolve_user_permissions(
-                db, user
-            )
-
-            # STEP 2: Check permission
-            # Note: PermissionResolver.check_permission() returns True for super admins
-            has_permission = PermissionResolver.check_permission(
-                user, user_permissions, permission_code
-            )
-
-            if not has_permission:
-                # Log access denied
-                await audit_service.log_authorization_event(
-                    db=db,
-                    user_id=user.id,
-                    user_email=user.email,
-                    action=AuditAction.AUTHORIZATION_FAILURE,
-                    required_permission=permission_code,
-                    user_permissions=user_permissions,
-                    endpoint=endpoint,
-                    ip_address=ip_address,
-                    user_agent=user_agent,
-                    request_id=request_id,
-                )
-
-                raise HTTPException(
-                    status_code=status.HTTP_403_FORBIDDEN,
-                    detail="Insufficient permissions",
-                )
-
-            # Log access granted
-            await audit_service.log_authorization_event(
-                db=db,
-                user_id=user.id,
-                user_email=user.email,
-                action=AuditAction.AUTHORIZATION_SUCCESS,
-                required_permission=permission_code,
-                user_permissions=user_permissions,
-                endpoint=endpoint,
-                ip_address=ip_address,
-                user_agent=user_agent,
-                request_id=request_id,
-            )
-
-            # Execute the route handler
-            return await func(*args, **kwargs)
-
-        return wrapper
-
-    def simple_wrapper(func: Callable):
-        # This is a dummy wrapper for sync contexts if needed, but we focus on async
-        return func
-
-    return decorator
+    return _permission_decorator((permission_code,), "one")
 
 
 class PermissionChecker:
@@ -223,149 +245,39 @@ class PermissionChecker:
         return user
 
 
+class PlatformPermissionChecker(PermissionChecker):
+    """
+    PermissionChecker for platform-wide screens (all clients, product requests).
+
+    Requires a platform account (SUPER_ADMIN or ADMIN) as well as the permission.
+    Tenant roles reuse some codes for their own company (VENDOR_ADMIN holds
+    VENDOR:UPDATE to edit its own profile), so the code alone must not open
+    another client's records.
+    """
+
+    async def __call__(
+        self,
+        request: Request,
+        db: AsyncSession = Depends(get_session),
+        user: User = Depends(get_current_user),
+    ) -> User:
+        user_type = getattr(user.user_type, "value", user.user_type)
+        if not (user.is_superuser or user_type in ("SUPER_ADMIN", "ADMIN")):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Insufficient permissions",
+            )
+        return await super().__call__(request=request, db=db, user=user)
+
+
 def require_any_permission(*permission_codes: str):
-    """
-    Decorator to enforce that user has at least one of the specified permissions.
-    """
-
-    def decorator(func: Callable):
-        @wraps(func)
-        async def wrapper(*args, **kwargs):
-            request: Optional[Request] = kwargs.get("request")
-            user: Optional[User] = kwargs.get("user") or kwargs.get("current_user")
-            db: Optional[AsyncSession] = kwargs.get("db") or kwargs.get("session")
-
-            if not user or not db:
-                raise HTTPException(
-                    status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                    detail="Permission check failed: missing user or db dependency",
-                )
-
-            request_id = str(uuid.uuid4())
-            ip_address = request.client.host if request and request.client else None
-            user_agent = request.headers.get("user-agent") if request else None
-            endpoint = f"{request.method} {request.url.path}" if request else None
-
-            user_permissions = await PermissionResolver.resolve_user_permissions(
-                db, user
-            )
-
-            has_permission = False
-            for permission_code in permission_codes:
-                if PermissionResolver.check_permission(
-                    user, user_permissions, permission_code
-                ):
-                    has_permission = True
-                    break
-
-            if not has_permission:
-                await audit_service.log_authorization_event(
-                    db=db,
-                    user_id=user.id,
-                    user_email=user.email,
-                    action=AuditAction.AUTHORIZATION_FAILURE,
-                    required_permission=f"ANY({', '.join(permission_codes)})",
-                    user_permissions=user_permissions,
-                    endpoint=endpoint,
-                    ip_address=ip_address,
-                    user_agent=user_agent,
-                    request_id=request_id,
-                )
-
-                raise HTTPException(
-                    status_code=status.HTTP_403_FORBIDDEN,
-                    detail="Insufficient permissions",
-                )
-
-            await audit_service.log_authorization_event(
-                db=db,
-                user_id=user.id,
-                user_email=user.email,
-                action=AuditAction.AUTHORIZATION_SUCCESS,
-                required_permission=f"ANY({', '.join(permission_codes)})",
-                user_permissions=user_permissions,
-                endpoint=endpoint,
-                ip_address=ip_address,
-                user_agent=user_agent,
-                request_id=request_id,
-            )
-
-            return await func(*args, **kwargs)
-
-        return wrapper
-
-    return decorator
+    """Decorator: the user needs at least one of the permissions."""
+    return _permission_decorator(tuple(permission_codes), "any")
 
 
 def require_all_permissions(*permission_codes: str):
-    """
-    Decorator to enforce that user has all of the specified permissions.
-    """
-
-    def decorator(func: Callable):
-        @wraps(func)
-        async def wrapper(*args, **kwargs):
-            request: Optional[Request] = kwargs.get("request")
-            user: Optional[User] = kwargs.get("user") or kwargs.get("current_user")
-            db: Optional[AsyncSession] = kwargs.get("db") or kwargs.get("session")
-
-            if not user or not db:
-                raise HTTPException(
-                    status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                    detail="Permission check failed: missing user or db dependency",
-                )
-
-            request_id = str(uuid.uuid4())
-            ip_address = request.client.host if request and request.client else None
-            user_agent = request.headers.get("user-agent") if request else None
-            endpoint = f"{request.method} {request.url.path}" if request else None
-
-            user_permissions = await PermissionResolver.resolve_user_permissions(
-                db, user
-            )
-
-            has_all_permissions = all(
-                PermissionResolver.check_permission(user, user_permissions, perm)
-                for perm in permission_codes
-            )
-
-            if not has_all_permissions:
-                await audit_service.log_authorization_event(
-                    db=db,
-                    user_id=user.id,
-                    user_email=user.email,
-                    action=AuditAction.AUTHORIZATION_FAILURE,
-                    required_permission=f"ALL({', '.join(permission_codes)})",
-                    user_permissions=user_permissions,
-                    endpoint=endpoint,
-                    ip_address=ip_address,
-                    user_agent=user_agent,
-                    request_id=request_id,
-                )
-
-                raise HTTPException(
-                    status_code=status.HTTP_403_FORBIDDEN,
-                    detail="Insufficient permissions",
-                )
-
-            await audit_service.log_authorization_event(
-                db=db,
-                user_id=user.id,
-                user_email=user.email,
-                action=AuditAction.AUTHORIZATION_SUCCESS,
-                required_permission=f"ALL({', '.join(permission_codes)})",
-                user_permissions=user_permissions,
-                endpoint=endpoint,
-                ip_address=ip_address,
-                user_agent=user_agent,
-                request_id=request_id,
-            )
-
-            return await func(*args, **kwargs)
-
-        return wrapper
-
-    return decorator
+    """Decorator: the user needs every one of the permissions."""
+    return _permission_decorator(tuple(permission_codes), "all")
 
 
 def require_ownership(model: Any, path_param_name: str, user_id_field: str = "user_id"):

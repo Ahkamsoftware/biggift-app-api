@@ -7,7 +7,7 @@ RESTful API for querying pre-aggregated metrics.
 import logging
 from datetime import date, timedelta
 from typing import Optional
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.db import get_session
@@ -29,7 +29,27 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/analytics", tags=["ADMIN - ANALYTICS"])
 
 
-@router.get("/products")
+async def _metrics_reader(
+    current_user: User = Depends(get_current_user),
+    tenant_context: Optional[TenantContext] = Depends(get_tenant_context),
+) -> None:
+    """
+    Platform metrics are for platform admins, or for a client admin (scoped by
+    their tenant context). Before this guard any signed-in customer or employee
+    could read platform-wide order, revenue, user and wallet figures.
+    """
+    user_type = getattr(current_user.user_type, "value", current_user.user_type)
+    if user_type in ("SUPER_ADMIN", "ADMIN"):
+        return
+    if user_type == "VENDOR_ADMIN" and tenant_context is not None:
+        return
+    raise HTTPException(
+        status_code=status.HTTP_403_FORBIDDEN,
+        detail="Not allowed to view analytics",
+    )
+
+
+@router.get("/products", dependencies=[Depends(_metrics_reader)])
 async def get_product_metrics(
     days: int = Query(default=30, ge=1, le=365, description="Number of days"),
     db: AsyncSession = Depends(get_session),
@@ -59,7 +79,7 @@ async def get_product_metrics(
     }
 
 
-@router.get("/orders")
+@router.get("/orders", dependencies=[Depends(_metrics_reader)])
 async def get_order_metrics(
     days: int = Query(default=30, ge=1, le=365, description="Number of days"),
     db: AsyncSession = Depends(get_session),
@@ -97,7 +117,7 @@ async def get_order_metrics(
     }
 
 
-@router.get("/wallets")
+@router.get("/wallets", dependencies=[Depends(_metrics_reader)])
 async def get_wallet_metrics(
     days: int = Query(default=30, ge=1, le=365, description="Number of days"),
     db: AsyncSession = Depends(get_session),
@@ -133,7 +153,7 @@ async def get_wallet_metrics(
     }
 
 
-@router.get("/users")
+@router.get("/users", dependencies=[Depends(_metrics_reader)])
 async def get_user_metrics(
     days: int = Query(default=30, ge=1, le=365, description="Number of days"),
     db: AsyncSession = Depends(get_session),

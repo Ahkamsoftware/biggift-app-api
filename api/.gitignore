@@ -1,3 +1,7 @@
 
 # local DB dumps (contain user data)
 backups/
+
+# local dev uploads (when AWS is not configured)
+media/
+tmp/

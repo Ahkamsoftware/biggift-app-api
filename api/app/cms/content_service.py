@@ -73,7 +73,7 @@ class ContentService:
 
     @staticmethod
     async def update_draft(
-        db: AsyncSession, content: Content, user: User, **updates
+        db: AsyncSession, content: Content, user: User, /, **updates
     ) -> Content:
         """
         Update content draft.
@@ -82,7 +82,8 @@ class ContentService:
             db: Database session
             content: Content to update
             user: User updating content
-            **updates: Fields to update
+            **updates: Fields to update. db/content/user are positional-only because
+                "content" is also an updatable field (the page body).
 
         Returns:
             Updated Content instance

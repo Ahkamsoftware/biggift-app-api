@@ -88,11 +88,30 @@ const BrandStoresPage: React.FC = () => {
       address: '',
       message: client.message,
     });
+    setClientErrors({});
     setIsAddClientDialogOpen(true);
+    // the list only carries a summary: load the full record so saving doesn't blank Industry/Address
+    vendorAdminApi
+      .getVendor(Number(client.id))
+      .then((v) =>
+        setNewClient((prev) => ({
+          ...prev,
+          companyName: v.company_name ?? prev.companyName,
+          adminEmail: v.contact_email ?? prev.adminEmail,
+          industry: v.industry ?? "",
+          employeeCount: v.number_of_employees != null ? String(v.number_of_employees) : prev.employeeCount,
+          contactPerson: v.contact_name ?? prev.contactPerson,
+          mobileNumber: v.contact_phone ?? prev.mobileNumber,
+          address: v.business_address ?? "",
+          message: v.application_message ?? prev.message,
+        })),
+      )
+      .catch((err) => console.error("Failed to load client details:", err));
   };
 
   // NEW: Handle add new client
   const handleAddNewClient = () => {
+    setClientErrors({});
     setIsEditMode(false);
     setSelectedClient(null);
     setNewClient({
@@ -150,9 +169,10 @@ const BrandStoresPage: React.FC = () => {
       } else {
         const res = await vendorAdminApi.listBrandStores({ tab: 'active' });
         const items = res.items.map((v: any) => ({
-          id: v.id.replace('BS', ''),
+          // API ids look like "V-12": keep the number for API calls
+          id: String(v.id).replace(/\D/g, ''),
           company: v.company_name,
-          clientId: `ID: ${v.id}`,
+          clientId: `ID: BS${String(v.id).replace(/\D/g, '').padStart(3, '0')}`,
           contact: v.contact?.name || 'N/A',
           email: v.contact?.email || 'N/A',
           phone: v.contact?.phone || 'N/A',
@@ -177,7 +197,29 @@ const BrandStoresPage: React.FC = () => {
     fetchData();
   }, [activeTab]);
 
+  const [clientErrors, setClientErrors] = React.useState<Record<string, string>>({});
+  const validateClient = () => {
+    const e: Record<string, string> = {};
+    if (!newClient.companyName.trim()) e.companyName = "Enter the company name.";
+    if (!isEditMode) {
+      if (!newClient.adminEmail.trim()) e.adminEmail = "Enter the company admin's email.";
+      else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newClient.adminEmail.trim())) e.adminEmail = "Enter a valid email address.";
+    }
+    if (!newClient.industry.trim()) e.industry = "Enter the industry.";
+    if (!newClient.contactPerson.trim()) e.contactPerson = "Enter a contact person.";
+    const digits = newClient.mobileNumber.replace(/\D/g, "");
+    if (!digits) e.mobileNumber = "Enter a mobile number.";
+    else if (digits.length < 10 || digits.length > 13) e.mobileNumber = "Enter a valid mobile number (10 digits).";
+    if (newClient.employeeCount && Number(newClient.employeeCount) < 0) e.employeeCount = "Employee count can't be negative.";
+    setClientErrors(e);
+    return Object.keys(e).length === 0;
+  };
+  const fieldError = (k: string) =>
+    clientErrors[k] ? <p className="text-xs text-destructive">{clientErrors[k]}</p> : null;
+  const clearError = (k: string) => clientErrors[k] && setClientErrors((e) => ({ ...e, [k]: "" }));
+
   const handleSaveClient = async () => {
+    if (!validateClient()) return;
     try {
       let savedVendorId: number;
       if (isEditMode && selectedClient) {
@@ -587,18 +629,22 @@ const BrandStoresPage: React.FC = () => {
                   placeholder="Enter Company Name"
                   className="bg-surface-light"
                   value={newClient.companyName}
-                  onChange={(e) => setNewClient({ ...newClient, companyName: e.target.value })}
+                  onChange={(e) => { setNewClient({ ...newClient, companyName: e.target.value }); clearError("companyName"); }}
+                  aria-invalid={!!clientErrors.companyName}
                 />
+                {fieldError("companyName")}
               </div>
               <div className="space-y-1.5">
-                <label className="text-sm font-medium text-gray-700">Company admin Email ID</label>
+                <label className="text-sm font-medium text-gray-700">Company admin Email ID{!isEditMode && "*"}</label>
                 <Input
                   placeholder="Enter email id"
                   type="email"
                   className="bg-surface-light"
                   value={newClient.adminEmail}
-                  onChange={(e) => setNewClient({ ...newClient, adminEmail: e.target.value })}
+                  onChange={(e) => { setNewClient({ ...newClient, adminEmail: e.target.value }); clearError("adminEmail"); }}
+                  aria-invalid={!!clientErrors.adminEmail}
                 />
+                {fieldError("adminEmail")}
               </div>
             </div>
 
@@ -609,8 +655,10 @@ const BrandStoresPage: React.FC = () => {
                   placeholder="Enter Industry Name"
                   className="bg-surface-light"
                   value={newClient.industry}
-                  onChange={(e) => setNewClient({ ...newClient, industry: e.target.value })}
+                  onChange={(e) => { setNewClient({ ...newClient, industry: e.target.value }); clearError("industry"); }}
+                  aria-invalid={!!clientErrors.industry}
                 />
+                {fieldError("industry")}
               </div>
               <div className="space-y-1.5">
                 <label className="text-sm font-medium text-gray-700">Employee Count</label>
@@ -619,8 +667,10 @@ const BrandStoresPage: React.FC = () => {
                   type="number"
                   className="bg-surface-light"
                   value={newClient.employeeCount}
-                  onChange={(e) => setNewClient({ ...newClient, employeeCount: e.target.value })}
+                  onChange={(e) => { setNewClient({ ...newClient, employeeCount: e.target.value }); clearError("employeeCount"); }}
+                  aria-invalid={!!clientErrors.employeeCount}
                 />
+                {fieldError("employeeCount")}
               </div>
             </div>
 
@@ -631,17 +681,22 @@ const BrandStoresPage: React.FC = () => {
                   placeholder="Enter Contact Person Name"
                   className="bg-surface-light"
                   value={newClient.contactPerson}
-                  onChange={(e) => setNewClient({ ...newClient, contactPerson: e.target.value })}
+                  onChange={(e) => { setNewClient({ ...newClient, contactPerson: e.target.value }); clearError("contactPerson"); }}
+                  aria-invalid={!!clientErrors.contactPerson}
                 />
+                {fieldError("contactPerson")}
               </div>
               <div className="space-y-1.5">
                 <label className="text-sm font-medium text-gray-700">Mobile Number *</label>
                 <Input
                   placeholder="Enter Mobile Number"
+                  inputMode="tel"
                   className="bg-surface-light"
                   value={newClient.mobileNumber}
-                  onChange={(e) => setNewClient({ ...newClient, mobileNumber: e.target.value })}
+                  onChange={(e) => { setNewClient({ ...newClient, mobileNumber: e.target.value }); clearError("mobileNumber"); }}
+                  aria-invalid={!!clientErrors.mobileNumber}
                 />
+                {fieldError("mobileNumber")}
               </div>
             </div>
 

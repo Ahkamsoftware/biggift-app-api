@@ -95,7 +95,62 @@ async def general_exception_handler(request: Request, exc: Exception) -> JSONRes
             "status_code": 500,
             "path": str(request.url.path),
         },
+        headers=_cors_headers(request),
     )
+
+
+def _cors_headers(request: Request) -> dict:
+    """
+    Unhandled exceptions are answered by Starlette's outermost error middleware, which
+    sits outside CORSMiddleware, so the 500 would go out without CORS headers and the
+    browser would report a network error instead of the server error. Add them here,
+    for allowed origins only.
+    """
+    from app.core.config import settings
+
+    origin = request.headers.get("origin")
+    allowed = {str(o).rstrip("/") for o in settings.BACKEND_CORS_ORIGINS}
+    if not origin or origin.rstrip("/") not in allowed:
+        return {}
+    return {
+        "Access-Control-Allow-Origin": origin,
+        "Access-Control-Allow-Credentials": "true",
+        "Vary": "Origin",
+    }
+
+
+def _domain_status(exc: Exception) -> int:
+    """HTTP status for a domain (business-rule) exception."""
+    from app.core import exceptions as ex
+
+    if isinstance(exc, (ex.ResourceNotFoundError, ex.StockNotFoundError, ex.ReservationNotFoundError)):
+        return status.HTTP_404_NOT_FOUND
+    if isinstance(exc, ex.TenantIsolationViolation):
+        return status.HTTP_403_FORBIDDEN
+    if isinstance(exc, (ex.StockLockTimeoutError, ex.StockDeadlockError)):
+        return status.HTTP_503_SERVICE_UNAVAILABLE  # transient: client may retry
+    if isinstance(exc, (ex.InvalidStateTransition, ex.CustomizationFrozenError, ex.InsufficientStockError,
+                        ex.ReservationExpiredError)):
+        return status.HTTP_409_CONFLICT
+    if "not found" in str(exc).lower():
+        return status.HTTP_404_NOT_FOUND
+    return status.HTTP_400_BAD_REQUEST
+
+
+async def business_rule_exception_handler(request: Request, exc: Exception) -> JSONResponse:
+    """
+    Domain exceptions (BusinessRuleViolation and subclasses) are expected outcomes such
+    as "order not found", "insufficient balance" or "cannot cancel a delivered order".
+    Without this handler they fell through to the catch-all and every one became a 500.
+    """
+    code = _domain_status(exc)
+    if code >= 500:
+        logger.warning(f"Transient domain error on {request.method} {request.url.path}: {exc}")
+    content = {"error": str(exc) or exc.__class__.__name__, "status_code": code, "path": str(request.url.path)}
+    details = getattr(exc, "details", None)
+    if details:
+        content["details"] = details
+    return JSONResponse(status_code=code, content=content)
 
 
 def register_exception_handlers(app):
@@ -107,4 +162,6 @@ def register_exception_handlers(app):
     app.add_exception_handler(HTTPException, http_exception_handler)
     app.add_exception_handler(RequestValidationError, validation_exception_handler)
     app.add_exception_handler(ResponseValidationError, response_validation_exception_handler)
+    from app.core.exceptions import BusinessRuleViolation
+    app.add_exception_handler(BusinessRuleViolation, business_rule_exception_handler)
     app.add_exception_handler(Exception, general_exception_handler)

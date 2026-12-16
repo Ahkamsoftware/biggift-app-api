@@ -83,6 +83,24 @@ class CatalogueService:
         return result.scalar_one_or_none()
 
     @staticmethod
+    async def _require_category(db: AsyncSession, category_id: Optional[int]) -> None:
+        """A missing category would otherwise surface as a foreign-key 500."""
+        if category_id is None:
+            return
+        found = await db.execute(select(CatalogueCategory.id).where(CatalogueCategory.id == category_id))
+        if found.scalar_one_or_none() is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Catalogue category {category_id} not found.")
+
+    @staticmethod
+    async def _themes_or_404(db: AsyncSession, theme_ids: List[int]) -> list:
+        from app.themes.models import Theme
+        themes = list((await db.execute(select(Theme).where(Theme.id.in_(theme_ids)))).scalars().all())
+        unknown = sorted(set(theme_ids) - {t.id for t in themes})
+        if unknown:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Themes not found: {unknown}")
+        return themes
+
+    @staticmethod
     async def create_catalogue(db: AsyncSession, data: CatalogueCreate) -> Catalogue:
         """Create a new catalogue and associate with themes."""
         # 1. Check for slug uniqueness
@@ -93,13 +111,12 @@ class CatalogueService:
                 detail=f"Catalogue with slug '{data.slug}' already exists."
             )
 
+        await CatalogueService._require_category(db, data.category_id)
+
         # 2. Fetch Themes early to avoid lazy loading after flush
         themes = []
         if data.theme_ids:
-            from app.themes.models import Theme
-            stmt = select(Theme).where(Theme.id.in_(data.theme_ids))
-            result = await db.execute(stmt)
-            themes = list(result.scalars().all())
+            themes = await CatalogueService._themes_or_404(db, data.theme_ids)
 
         # 3. Create base entity
         published_at = data.published_at
@@ -151,6 +168,9 @@ class CatalogueService:
                     detail=f"Catalogue with slug '{data.slug}' already exists."
                 )
 
+        if "category_id" in data.model_fields_set:
+            await CatalogueService._require_category(db, data.category_id)
+
         # 2. Handle Status Transition (Publishing timestamp)
         published_at = data.published_at
         if published_at and published_at.tzinfo:
@@ -173,11 +193,7 @@ class CatalogueService:
         if data.theme_ids is not None:
             # Clear existing associations for this catalogue
             # (In async, reassigning the collection triggers automatic mapping)
-            from app.themes.models import Theme
-            stmt = select(Theme).where(Theme.id.in_(data.theme_ids))
-            result = await db.execute(stmt)
-            themes = result.scalars().all()
-            catalogue.themes = list(themes)
+            catalogue.themes = await CatalogueService._themes_or_404(db, data.theme_ids)
 
         await db.commit()
         await db.refresh(catalogue)

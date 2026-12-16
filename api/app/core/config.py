@@ -1,7 +1,7 @@
 from enum import Enum
 import json
 from typing import Optional, List, Any, Annotated
-from pydantic import PostgresDsn, Field, SecretStr, AliasChoices, field_validator
+from pydantic import PostgresDsn, Field, SecretStr, AliasChoices, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict, NoDecode
 
 
@@ -279,6 +279,19 @@ class Settings(
     @property
     def is_local(self) -> bool:
         return self.ENV == Environment.LOCAL
+
+    @model_validator(mode="after")
+    def _refuse_default_secrets_in_production(self):
+        """Never boot production with the well-known development secrets."""
+        if self.ENV == Environment.PRODUCTION:
+            weak = []
+            if self.SECRET_KEY in ("changeme_in_production", "") or len(self.SECRET_KEY) < 32:
+                weak.append("SECURITY_SECRET_KEY (set a random value of 32+ characters)")
+            if self.SUPERADMIN_PASSWORD in ("admin123", ""):
+                weak.append("SECURITY_SUPERADMIN_PASSWORD")
+            if weak:
+                raise ValueError("Refusing to start in production with default secrets: " + ", ".join(weak))
+        return self
 
     model_config = SettingsConfigDict(
         case_sensitive=True,

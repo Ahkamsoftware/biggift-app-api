@@ -130,7 +130,7 @@ const CompanyEmployeesPage: React.FC = () => {
   };
 
   const handleSaveEmployee = async (employeeData: EmployeeFormData) => {
-    if (!companyId) return;
+    if (!companyId) return false;
     try {
       const result = await dispatch(createVendorEmployee({
         data: {
@@ -147,13 +147,14 @@ const CompanyEmployeesPage: React.FC = () => {
       if (createVendorEmployee.fulfilled.match(result)) {
         notify.success('An invite email has been sent so they can set their password.', 'Employee added');
         dispatch(fetchEmployeesList({ vendor_id: Number(companyId) }));
-      } else {
-        notify.error((result.payload as string) || 'Failed to add employee');
+        return true;
       }
+      notify.error((result.payload as string) || 'Failed to add employee');
+      return false; // keep the form open so nothing typed is lost
     } catch (err) {
       notify.error('Error adding employee');
+      return false;
     }
-    setIsAddEmployeeOpen(false);
   };
 
   const handleDeleteEmployeeClick = (employeeId: string) => {

@@ -1,7 +1,7 @@
 // components/admin/AddEmployeeModal.tsx
 import React, { useState } from 'react';
 import { X, Info, Download, Upload } from 'lucide-react';
-import { Dialog, DialogContent } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { notify } from '@/lib/notify';
@@ -11,7 +11,8 @@ interface AddEmployeeModalProps {
   open: boolean;
   onClose: () => void;
   companyName: string;
-  onSave: (employeeData: EmployeeFormData) => void;
+  /** Resolve false to keep the modal open (e.g. the API rejected it). */
+  onSave: (employeeData: EmployeeFormData) => void | boolean | Promise<void | boolean>;
   /** Upload a CSV of employees; resolve true on success to close the modal. */
   onBulkUpload?: (file: File) => Promise<boolean>;
 }
@@ -40,6 +41,22 @@ export const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({
     department: '',
   });
 
+  const [errors, setErrors] = useState<Partial<Record<keyof EmployeeFormData, string>>>({});
+  const [saving, setSaving] = useState(false);
+  const validate = () => {
+    const e: Partial<Record<keyof EmployeeFormData, string>> = {};
+    if (!formData.fullName.trim()) e.fullName = "Enter the employee's full name.";
+    if (!formData.email.trim()) e.email = "Enter the company email.";
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) e.email = "Enter a valid email address.";
+    const digits = formData.mobileNumber.replace(/\D/g, "");
+    if (!digits) e.mobileNumber = "Enter a mobile number.";
+    else if (digits.length < 10 || digits.length > 13) e.mobileNumber = "Enter a valid mobile number (10 digits).";
+    setErrors(e);
+    return Object.keys(e).length === 0;
+  };
+  const fieldError = (k: keyof EmployeeFormData) =>
+    errors[k] ? <p className="text-sm text-destructive">{errors[k]}</p> : null;
+
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       setCSVFile(e.target.files[0]);
@@ -63,8 +80,14 @@ export const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({
 
   const handleSave = async () => {
     if (activeTab === 'single') {
-      onSave(formData);
-      handleClose();
+      if (!validate()) return;
+      setSaving(true);
+      try {
+        const ok = await onSave({ ...formData, fullName: formData.fullName.trim(), email: formData.email.trim() });
+        if (ok !== false) handleClose();
+      } finally {
+        setSaving(false);
+      }
       return;
     }
     if (!csvFile) {
@@ -91,6 +114,7 @@ export const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({
       department: '',
     });
     setCSVFile(null);
+    setErrors({});
     setActiveTab('single');
     onClose();
   };
@@ -102,12 +126,12 @@ export const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({
         <div className="px-8 py-6 border-b shrink-0 pr-12">
           <div className="flex items-start justify-between">
             <div>
-              <h2 className="text-2xl font-bold text-gray-900">
+              <DialogTitle className="text-2xl font-bold text-gray-900">
                 Add New Employee For {companyName}
-              </h2>
-              <p className="text-base text-gray-600 mt-1">
+              </DialogTitle>
+              <DialogDescription className="text-base text-gray-600 mt-1">
                 Add new Employee for {companyName} with complete details.
-              </p>
+              </DialogDescription>
             </div>
           
           </div>
@@ -151,13 +175,15 @@ export const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({
                     Full Name*
                   </label>
                   <Input
+                    aria-invalid={!!errors.fullName}
                     placeholder="Enter Full Name"
                     className="bg-surface border-gray-200 h-12"
                     value={formData.fullName}
                     onChange={(e) =>
-                      setFormData({ ...formData, fullName: e.target.value })
+                      (setFormData({ ...formData, fullName: e.target.value }), setErrors((er) => ({ ...er, fullName: undefined })))
                     }
                   />
+                  {fieldError("fullName")}
                 </div>
 
                 {/* Company Email ID */}
@@ -166,14 +192,16 @@ export const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({
                     Company Email ID*
                   </label>
                   <Input
+                    aria-invalid={!!errors.email}
                     type="email"
                     placeholder="Enter email id"
                     className="bg-surface border-gray-200 h-12"
                     value={formData.email}
                     onChange={(e) =>
-                      setFormData({ ...formData, email: e.target.value })
+                      (setFormData({ ...formData, email: e.target.value }), setErrors((er) => ({ ...er, email: undefined })))
                     }
                   />
+                  {fieldError("email")}
                 </div>
               </div>
 
@@ -184,13 +212,15 @@ export const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({
                     Mobile Number*
                   </label>
                   <Input
+                    aria-invalid={!!errors.mobileNumber}
                     placeholder="Enter Mobile Number"
                     className="bg-surface border-gray-200 h-12"
                     value={formData.mobileNumber}
                     onChange={(e) =>
-                      setFormData({ ...formData, mobileNumber: e.target.value })
+                      (setFormData({ ...formData, mobileNumber: e.target.value }), setErrors((er) => ({ ...er, mobileNumber: undefined })))
                     }
                   />
+                  {fieldError("mobileNumber")}
                 </div>
 
                 {/* Department */}
@@ -306,10 +336,10 @@ export const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({
             </Button>
             <Button
               onClick={handleSave}
-              disabled={uploading || (activeTab === 'bulk' && !csvFile)}
+              disabled={uploading || saving || (activeTab === 'bulk' && !csvFile)}
               className="w-full bg-brand-600 hover:bg-brand-700 text-white h-14 text-base font-semibold disabled:bg-gray-300 disabled:cursor-not-allowed"
             >
-              {activeTab === 'single' ? 'Add Employee' : 'Add Employees'}
+              {activeTab === 'single' ? (saving ? 'Adding…' : 'Add Employee') : 'Add Employees'}
             </Button>
           </div></DialogContent>
     </Dialog>

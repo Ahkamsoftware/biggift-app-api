@@ -49,11 +49,18 @@ const filteredSubCategories = subCategories
     setIsDropdownOpen(false);
     setIsModalOpen(true);
   };
-const handleSubCategoryCreated = async (categoryId: string, subCategoryName: string) => {
+const handleSubCategoryCreated = async (categoryIdArg: string, subCategoryName: string) => {
   setIsModalOpen(false);
   // Refetch immediately after creation
   const data = await productApi.getAllSubcategories();
   setSubCategories(data);
+  // select the sub-category that was just created (when it belongs to the chosen category)
+  const created = data.find(
+    (s: { name?: string; category_id?: number | string; categoryId?: number | string }) =>
+      s.name?.trim().toLowerCase() === subCategoryName.trim().toLowerCase() &&
+      String(s.category_id ?? s.categoryId ?? categoryId) === String(categoryId || categoryIdArg),
+  );
+  if (created && String(categoryIdArg) === String(categoryId)) onChange(String(created.id));
 };
   return (
     <>

@@ -46,9 +46,27 @@ from app.auth.dependencies import (
     get_current_active_user,
 )
 from app.profiles.models import VendorProfile
+from app.rbac.dependencies import PlatformPermissionChecker
+from app.rbac.services import PermissionResolver
+from app.core.permissions import (
+    VENDOR_CREATE,
+    VENDOR_READ,
+    VENDOR_UPDATE,
+    VENDOR_SUSPEND,
+)
 from app.core.media_service import MediaUploadService
 
 router = APIRouter(prefix="/vendors", tags=["ADMIN - VENDORS"])
+
+
+async def _can_read_any_vendor(db: AsyncSession, user: User) -> bool:
+    """Super admins, and platform admins whose role grants VENDOR:READ."""
+    if user.user_type == UserType.SUPER_ADMIN:
+        return True
+    if user.user_type != UserType.ADMIN:
+        return False
+    perms = await PermissionResolver.resolve_user_permissions(db, user)
+    return PermissionResolver.check_permission(user, perms, VENDOR_READ)
 
 
 # ============================================================================
@@ -99,7 +117,7 @@ async def submit_vendor_application(
 async def create_vendor(
     vendor_data: VendorCreateSchema,
     db: AsyncSession = Depends(get_session),
-    current_user: User = Depends(get_current_superuser),
+    current_user: User = Depends(PlatformPermissionChecker(VENDOR_CREATE)),
     service: VendorService = Depends(get_vendor_service),
 ):
     """Create a new vendor directly as ACTIVE."""
@@ -133,7 +151,7 @@ async def upload_vendor_logo(
     vendor_id: int,
     file: UploadFile = File(...),
     db: AsyncSession = Depends(get_session),
-    current_user: User = Depends(get_current_superuser),
+    current_user: User = Depends(PlatformPermissionChecker(VENDOR_UPDATE)),
     service: VendorService = Depends(get_vendor_service),
 ):
     """
@@ -166,7 +184,7 @@ async def list_vendors(
     status_list: Optional[List[VendorStatus]] = Query(None, alias="status"),
     industry: Optional[str] = Query(None),
     db: AsyncSession = Depends(get_session),
-    current_user: User = Depends(get_current_superuser),
+    current_user: User = Depends(PlatformPermissionChecker(VENDOR_READ)),
     service: VendorService = Depends(get_vendor_service),
 ):
     """
@@ -187,7 +205,7 @@ async def list_vendors(
 async def get_vendor(
     vendor_id: int,
     db: AsyncSession = Depends(get_session),
-    current_user: User = Depends(get_current_superuser),
+    current_user: User = Depends(PlatformPermissionChecker(VENDOR_READ)),
     service: VendorService = Depends(get_vendor_service),
 ):
     """
@@ -212,7 +230,7 @@ async def update_vendor(
     vendor_id: int,
     vendor_data: VendorUpdateSchema,
     db: AsyncSession = Depends(get_session),
-    current_user: User = Depends(get_current_superuser),
+    current_user: User = Depends(PlatformPermissionChecker(VENDOR_UPDATE)),
     service: VendorService = Depends(get_vendor_service),
 ):
     """
@@ -236,36 +254,6 @@ async def update_vendor(
 
 
 @router.post(
-    "/{vendor_id}/upload-logo",
-    response_model=VendorResponseSchema,
-    summary="Upload vendor logo",
-)
-async def upload_vendor_logo_route(
-    vendor_id: int,
-    file: UploadFile = File(...),
-    db: AsyncSession = Depends(get_session),
-    current_user: User = Depends(get_current_superuser),
-    service: VendorService = Depends(get_vendor_service),
-):
-    """
-    Upload a logo for a vendor.
-    """
-    # 1. Upload to Cloudinary
-    upload_result = await CloudinaryService.upload_vendor_logo(file, vendor_id)
-    
-    # 2. Update Vendor in DB
-    vendor = await service.update_vendor(
-        db, vendor_id, company_logo_url=upload_result["url"]
-    )
-    if not vendor:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Vendor not found"
-        )
-        
-    return vendor
-
-
-@router.post(
     "/{vendor_id}/suspend",
     response_model=VendorResponseSchema,
     summary="Suspend vendor",
@@ -274,7 +262,7 @@ async def suspend_vendor(
     vendor_id: int,
     suspend_data: VendorSuspendSchema,
     db: AsyncSession = Depends(get_session),
-    current_user: User = Depends(get_current_superuser),
+    current_user: User = Depends(PlatformPermissionChecker(VENDOR_SUSPEND)),
     service: VendorService = Depends(get_vendor_service),
 ):
     """
@@ -309,7 +297,7 @@ async def suspend_vendor(
 async def activate_vendor(
     vendor_id: int,
     db: AsyncSession = Depends(get_session),
-    current_user: User = Depends(get_current_superuser),
+    current_user: User = Depends(PlatformPermissionChecker(VENDOR_SUSPEND)),
     service: VendorService = Depends(get_vendor_service),
 ):
     """
@@ -338,7 +326,7 @@ async def activate_vendor(
 async def get_vendor_stats(
     vendor_id: int,
     db: AsyncSession = Depends(get_session),
-    current_user: User = Depends(get_current_superuser),
+    current_user: User = Depends(PlatformPermissionChecker(VENDOR_READ)),
     service: VendorService = Depends(get_vendor_service),
 ):
     """
@@ -363,7 +351,7 @@ async def get_vendor_tasks(
 ):
     """Get actionable tasks/to-do list for the vendor admin."""
     # Ensure user is restricted to their own vendor unless super admin
-    if current_user.user_type != UserType.SUPER_ADMIN:
+    if not await _can_read_any_vendor(db, current_user):
         profile_res = await db.execute(select(VendorProfile).where(VendorProfile.user_id == current_user.id))
         profile = profile_res.scalar_one_or_none()
         if not profile or profile.vendor_id != vendor_id:
@@ -384,7 +372,7 @@ async def get_vendor_analytics(
 ):
     """Get rich dashboard analytics for the vendor."""
     # Ensure user is restricted to their own vendor unless super admin
-    if current_user.user_type != UserType.SUPER_ADMIN:
+    if not await _can_read_any_vendor(db, current_user):
         profile_res = await db.execute(select(VendorProfile).where(VendorProfile.user_id == current_user.id))
         profile = profile_res.scalar_one_or_none()
         if not profile or profile.vendor_id != vendor_id:

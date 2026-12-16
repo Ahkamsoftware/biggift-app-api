@@ -14,7 +14,7 @@ from app.blogs.enums import BlogTargetPage
 from app.blogs.schemas import BlogResponseFull, BlogPaginationResponse
 from app.core.pagination import PaginatedParams
 
-router = APIRouter(prefix="/public/blogs", tags=["Blog Content"])
+router = APIRouter(prefix="/blogs", tags=["Blog Content"])  # mounted under /public
 
 
 @router.get("/", response_model=BlogPaginationResponse)

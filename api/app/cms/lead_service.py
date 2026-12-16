@@ -554,7 +554,7 @@ class LeadService:
             user_id=user.id,
             full_name=lead.name,
             phone_number=lead.phone,
-            company_name=lead.company,
+            corporate_affiliation=lead.company,  # UserProfile has no company_name column
             # Add other relevant fields if available in UserProfile model
         )
         db.add(profile)

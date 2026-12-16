@@ -34,7 +34,7 @@ const SetupPassword = () => {
     setError(null);
     setLoading(true);
     try {
-      await axiosClient.post("/api/v1/users/employees/setup-password", { token, password });
+      await axiosClient.post("/api/v1/admin/users/employees/setup-password", { token, password });
       notify.success("Your account is ready. Sign in with your email and new password.", "Password set");
       navigate(LOGIN_PATHS.employee, { replace: true });
     } catch (err) {

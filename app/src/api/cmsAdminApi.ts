@@ -10,14 +10,14 @@ export interface BlogResponse {
   created_at: string;
   updated_at: string;
   content?: Record<string, any> | null;
+  /** shape the API returns (app/blogs/schemas.py) */
   media?: {
-    desktop_image_url?: string | null;
-    mobile_image_url?: string | null;
-    thumbnail_image_url?: string | null;
+    desktop_banner?: string | null;
+    mobile_banner?: string | null;
+    thumbnail?: string | null;
   } | null;
   target?: {
-    target_page?: string | null;
-    redirect_url?: string | null;
+    page?: string | null;
   } | null;
   seo?: {
     meta_description?: string | null;
@@ -370,7 +370,7 @@ export const cmsAdminApi = {
     sort_order?: 'asc' | 'desc';
   }): Promise<CaseStudyPaginationResponse> => {
     try {
-      const response = await axiosClient.get('/api/v1/admin/admin/case-studies/', { params });
+      const response = await axiosClient.get('/api/v1/admin/case-studies/', { params });
       return response.data;
     } catch (error) {
       console.error('Failed to list case studies:', error);
@@ -380,7 +380,7 @@ export const cmsAdminApi = {
 
   getCaseStudy: async (id: number): Promise<CaseStudyResponse> => {
     try {
-      const response = await axiosClient.get(`/api/v1/admin/admin/case-studies/${id}`);
+      const response = await axiosClient.get(`/api/v1/admin/case-studies/${id}`);
       return response.data.data || response.data;
     } catch (error) {
       console.error(`Failed to get case study ${id}:`, error);
@@ -390,7 +390,7 @@ export const cmsAdminApi = {
 
   createCaseStudy: async (data: CaseStudyCreate): Promise<CaseStudyResponse> => {
     try {
-      const response = await axiosClient.post('/api/v1/admin/admin/case-studies/', data);
+      const response = await axiosClient.post('/api/v1/admin/case-studies/', data);
       return response.data.data || response.data;
     } catch (error) {
       console.error('Failed to create case study:', error);
@@ -400,7 +400,7 @@ export const cmsAdminApi = {
 
   updateCaseStudy: async (id: number, data: CaseStudyUpdate): Promise<CaseStudyResponse> => {
     try {
-      const response = await axiosClient.patch(`/api/v1/admin/admin/case-studies/${id}`, data);
+      const response = await axiosClient.patch(`/api/v1/admin/case-studies/${id}`, data);
       return response.data.data || response.data;
     } catch (error) {
       console.error(`Failed to update case study ${id}:`, error);
@@ -427,7 +427,7 @@ export const cmsAdminApi = {
       if (thumbnail) {
         formData.append('thumbnail', thumbnail);
       }
-      const response = await axiosClient.post(`/api/v1/admin/admin/case-studies/${id}/upload-media`, formData, {
+      const response = await axiosClient.post(`/api/v1/admin/case-studies/${id}/upload-media`, formData, {
         headers: { 'Content-Type': 'multipart/form-data' },
       });
       return response.data.data || response.data;
@@ -439,7 +439,7 @@ export const cmsAdminApi = {
 
   deleteCaseStudy: async (id: number): Promise<void> => {
     try {
-      await axiosClient.delete(`/api/v1/admin/admin/case-studies/${id}`);
+      await axiosClient.delete(`/api/v1/admin/case-studies/${id}`);
     } catch (error) {
       console.error(`Failed to delete case study ${id}:`, error);
       throw error;
@@ -448,7 +448,7 @@ export const cmsAdminApi = {
 
   bulkDeleteCaseStudies: async (ids: number[]): Promise<void> => {
     try {
-      await axiosClient.delete(`/api/v1/admin/admin/case-studies/bulk`, { data: { ids } });
+      await axiosClient.delete(`/api/v1/admin/case-studies/bulk`, { data: { ids } });
     } catch (error) {
       console.error(`Failed to bulk delete case studies:`, error);
       throw error;
@@ -457,7 +457,7 @@ export const cmsAdminApi = {
 
   bulkUpdateCaseStudyStatus: async (ids: number[], status: string): Promise<void> => {
     try {
-      await axiosClient.patch(`/api/v1/admin/admin/case-studies/bulk-status`, { ids, status });
+      await axiosClient.patch(`/api/v1/admin/case-studies/bulk-status`, { ids, status });
     } catch (error) {
       console.error(`Failed to bulk update case study status:`, error);
       throw error;

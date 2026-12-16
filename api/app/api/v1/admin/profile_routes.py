@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Depends, status, UploadFile, File
+from app.auth.dependencies import require_user_types
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.db import get_session
 from app.core.dependencies import get_current_active_user
@@ -6,7 +7,12 @@ from app.users.models import User
 from app.profiles.admin_schemas import AdminProfileResponse, AdminProfileUpdate
 from app.profiles.admin_service import AdminProfileService
 
-router = APIRouter(prefix="/profile", tags=["Admin Profile"])
+# Admin-only: other account types got a 422/404 after body validation before this.
+router = APIRouter(
+    prefix="/profile",
+    tags=["Admin Profile"],
+    dependencies=[Depends(require_user_types("SUPER_ADMIN", "ADMIN"))],
+)
 
 
 @router.get("", response_model=AdminProfileResponse)

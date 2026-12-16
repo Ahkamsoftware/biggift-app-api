@@ -180,7 +180,7 @@ export const AddCaseStudyModal: React.FC<AddCaseStudyModalProps> = ({ open, onCl
                 Employee Count*
               </label>
               <Input
-                placeholder="Enter Budget in Rs."
+                placeholder="Enter number of employees"
                 value={formData.employeeCount}
                 onChange={(e) => setFormData({ ...formData, employeeCount: e.target.value })}
                 className="bg-gray-50"
@@ -195,7 +195,7 @@ export const AddCaseStudyModal: React.FC<AddCaseStudyModalProps> = ({ open, onCl
                 Duration*
               </label>
               <Input
-                placeholder="Enter Client Industry"
+                placeholder="e.g. 3 months"
                 value={formData.duration}
                 onChange={(e) => setFormData({ ...formData, duration: e.target.value })}
                 className="bg-gray-50"
@@ -227,7 +227,6 @@ export const AddCaseStudyModal: React.FC<AddCaseStudyModalProps> = ({ open, onCl
                 value={formData.publishDate}
                 onChange={(e) => setFormData({ ...formData, publishDate: e.target.value })}
                 className="bg-gray-50"
-                placeholder="Enter Client Industry"
               />
             </div>
             <div>
@@ -257,7 +256,7 @@ export const AddCaseStudyModal: React.FC<AddCaseStudyModalProps> = ({ open, onCl
                 Author Name*
               </label>
               <Input
-                placeholder="Enter Case Studies Title"
+                placeholder="Enter Author Name"
                 value={formData.authorName}
                 onChange={(e) => setFormData({ ...formData, authorName: e.target.value })}
                 className="bg-gray-50"
@@ -268,7 +267,7 @@ export const AddCaseStudyModal: React.FC<AddCaseStudyModalProps> = ({ open, onCl
                 Position/Title*
               </label>
               <Input
-                placeholder="Enter Client Name"
+                placeholder="Enter Position / Title"
                 value={formData.positionTitle}
                 onChange={(e) => setFormData({ ...formData, positionTitle: e.target.value })}
                 className="bg-gray-50"

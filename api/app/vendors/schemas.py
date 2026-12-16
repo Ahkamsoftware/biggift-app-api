@@ -11,6 +11,7 @@ from pydantic import BaseModel, Field, EmailStr, field_validator
 from app.vendors.models import VendorStatus, SubscriptionTier
 import re
 from decimal import Decimal
+from app.core.url_safety import SafeLink
 
 
 # ============================================================================
@@ -85,7 +86,7 @@ class VendorCreateSchema(BaseModel):
     business_registration_number: Optional[str] = Field(None, max_length=100, description="Legal registration number")
     tax_id: Optional[str] = Field(None, max_length=100, description="Tax identification number")
     business_address: Optional[str] = Field(None, max_length=500, description="Business address")
-    company_logo_url: Optional[str] = Field(None, max_length=500, description="Logo URL")
+    company_logo_url: SafeLink = Field(None, max_length=500, description="Logo URL")
     
     # Optional contact info (can be added later)
     contact_name: Optional[str] = Field(None, max_length=200, description="Contact person")
@@ -133,7 +134,7 @@ class VendorUpdateSchema(BaseModel):
     business_registration_number: Optional[str] = Field(None, max_length=100)
     tax_id: Optional[str] = Field(None, max_length=100)
     business_address: Optional[str] = Field(None, max_length=500)
-    company_logo_url: Optional[str] = Field(None, max_length=500)
+    company_logo_url: SafeLink = Field(None, max_length=500)
     contact_name: Optional[str] = Field(None, max_length=200)
     contact_email: Optional[EmailStr] = Field(None, max_length=255)
     contact_phone: Optional[str] = Field(None, max_length=20)
@@ -152,10 +153,10 @@ class VendorSelfUpdateSchema(BaseModel):
     """
     
     business_address: Optional[str] = Field(None, max_length=500)
-    company_logo_url: Optional[str] = Field(None, max_length=500)
+    company_logo_url: SafeLink = Field(None, max_length=500)
     company_description: Optional[str] = Field(None, max_length=2000)
     industry: Optional[str] = Field(None, max_length=100)
-    website: Optional[str] = Field(None, max_length=255)
+    website: SafeLink = Field(None, max_length=255)
     number_of_employees: Optional[str] = Field(None, max_length=50)
     contact_phone: Optional[str] = Field(None, max_length=20)
     

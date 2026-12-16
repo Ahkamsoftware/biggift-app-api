@@ -39,7 +39,7 @@ import { AddCaseStudyModal } from '@/components/admin/AddCaseStudyModal';
 import { AddCatalogueModal } from '@/components/admin/AddCatalogueModal';
 import cmsAdminApi, { BlogResponse, CaseStudyResponse, CatalogueResponse } from '@/api/cmsAdminApi';
 import themeMultiStepApi from '@/api/themeMultiStepApi';
-import bannerAdminApi, { BannerResponse } from '@/api/bannerAdminApi';
+import bannerAdminApi, { BannerResponse, BANNER_TARGET_PAGES, bannerTargetLabel } from '@/api/bannerAdminApi';
 import { AddBannerModal } from '@/components/admin/AddBannerModal';
 import { useToast } from '@/hooks/use-toast';
 
@@ -299,14 +299,13 @@ const ContentManagementPage: React.FC = () => {
     }
   };
 
-  const handleSaveCatalogue = async (data: any) => {
+  const handleSaveCatalogue = async (data: any): Promise<{ ok: boolean; id?: number }> => {
+    let catalogueId = data.id;
     toast({
       title: data.id ? 'Updating catalogue' : 'Saving catalogue',
       description: 'Step 1 of 2: Saving metadata...',
     });
     try {
-      let catalogueId = data.id;
-
       const catalogueData = {
         title: data.title,
         slug: data.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, ''),
@@ -351,12 +350,16 @@ const ContentManagementPage: React.FC = () => {
         description: data.id ? 'Catalogue updated successfully!' : 'Catalogue created successfully!',
       });
       loadData();
+      return { ok: true, id: catalogueId };
     } catch (error) {
       toast({
-        title: data.id ? 'Failed to update catalogue' : 'Failed to create catalogue',
+        title: data.id ? 'Failed to update catalogue' : catalogueId ? 'Catalogue saved, but an upload failed' : 'Failed to create catalogue',
         description: apiErrorMessage(error, 'An error occurred during creation'),
         variant: 'destructive',
       });
+      if (catalogueId) loadData();
+      // the modal stays open; if the record was created, its id is passed back so a retry updates it
+      return { ok: false, id: catalogueId };
     }
   };
 
@@ -640,10 +643,11 @@ const ContentManagementPage: React.FC = () => {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All Target Pages</SelectItem>
-                  <SelectItem value="landing">Landing Page</SelectItem>
-                  <SelectItem value="home">Home Page</SelectItem>
-                  <SelectItem value="products">Products</SelectItem>
-                  <SelectItem value="about">About Us</SelectItem>
+                  {BANNER_TARGET_PAGES.filter((pg) => pg.value !== "all").map((pg) => (
+                    <SelectItem key={pg.value} value={pg.value}>
+                      {pg.label}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             )}
@@ -726,9 +730,9 @@ const ContentManagementPage: React.FC = () => {
                             </td>
                             <td className="px-4 py-4">
                               <div className="flex items-center gap-3">
-                                {post.media?.thumbnail_image_url ? (
+                                {post.media?.thumbnail ? (
                                   <img
-                                    src={post.media.thumbnail_image_url}
+                                    src={post.media.thumbnail}
                                     alt=""
                                     className="w-12 h-12 rounded object-cover border"
                                   />
@@ -745,7 +749,7 @@ const ContentManagementPage: React.FC = () => {
                             </td>
                             <td className="px-4 py-4">
                               <Badge variant="outline" className="capitalize">
-                                {post.target?.target_page || 'blog'}
+                                {post.target?.page || 'landing'}
                               </Badge>
                             </td>
                             <td className="px-4 py-4">
@@ -769,7 +773,7 @@ const ContentManagementPage: React.FC = () => {
                                   setSelectedBlogData({
                                     id: post.id,
                                     title: post.title,
-                                    targetPage: post.target?.target_page || 'blog',
+                                    targetPage: post.target?.page || 'landing',
                                     description: post.content?.description || '',
                                     content: c,
                                     metaDescription: post.seo?.meta_description || '',
@@ -778,9 +782,12 @@ const ContentManagementPage: React.FC = () => {
                                     alwaysActive: post.schedule?.always_active || false,
                                     startDate: post.schedule?.start_date ? post.schedule.start_date.split('T')[0] : '',
                                     endDate: post.schedule?.end_date ? post.schedule.end_date.split('T')[0] : '',
-                                    desktopImage: null, // Edit doesn't prefill files
+                                    desktopImage: null, // new files only; current images are shown from the URLs
                                     mobileImage: null,
                                     thumbnail: null,
+                                    desktopImageUrl: post.media?.desktop_banner || null,
+                                    mobileImageUrl: post.media?.mobile_banner || null,
+                                    thumbnailUrl: post.media?.thumbnail || null,
                                   });
                                   setIsBlogModalOpen(true);
                                 }}
@@ -1055,6 +1062,8 @@ const ContentManagementPage: React.FC = () => {
                                     metaDescription: cat.meta_description || '',
                                     catalogueFile: null,
                                     thumbnail: null,
+                                    fileUrl: cat.file_url || null,
+                                    thumbnailUrl: cat.thumbnail_url || null,
                                   });
                                   setIsCatalogueModalOpen(true);
                                 }}
@@ -1122,7 +1131,7 @@ const ContentManagementPage: React.FC = () => {
                                   {banner.is_active ? 'Active' : 'Inactive'}
                                 </span>
                                 <Badge variant="outline" className="capitalize text-gray-700 bg-white shadow-sm">
-                                  {banner.target_page.replace('_', ' ')}
+                                  {bannerTargetLabel(banner.target_page)}
                                 </Badge>
                                 <span className="text-sm text-gray-500">Position: {banner.position || 1}</span>
                               </div>

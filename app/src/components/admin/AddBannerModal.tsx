@@ -19,8 +19,9 @@ import {
 } from "@/components/ui/select";
 import { ContentTabs } from './ContentTabs';
 import { ImageUpload } from './ImageUpload';
-import bannerAdminApi from '@/api/bannerAdminApi';
+import bannerAdminApi, { BANNER_TARGET_PAGES } from '@/api/bannerAdminApi';
 import { useToast } from '@/hooks/use-toast';
+import { apiErrorMessage } from '@/lib/apiError';
 
 interface AddBannerModalProps {
   open: boolean;
@@ -125,10 +126,10 @@ export const AddBannerModal: React.FC<AddBannerModalProps> = ({
     }
   }, [open, isEdit, initialData]);
 
-  const handleNextStep1 = async (moveToNext: boolean = true) => {
-    if (!formData.title || !formData.targetPage) {
+  const handleNextStep1 = async (moveToNext: boolean = true): Promise<boolean> => {
+    if (!formData.title.trim() || !formData.targetPage) {
       toast({ title: 'Validation Error', description: 'Title and Target Page are required.', variant: 'destructive' });
-      return;
+      return false;
     }
     
     setIsSaving(true);
@@ -151,9 +152,10 @@ export const AddBannerModal: React.FC<AddBannerModalProps> = ({
       }
       
       if (moveToNext) setActiveTab('media');
+      return true;
     } catch (error: unknown) {
-      const errMsg = error instanceof Error ? error.message : 'Failed to save content.';
-      toast({ title: 'Error saving step 1', description: errMsg, variant: 'destructive' });
+      toast({ title: 'Error saving step 1', description: apiErrorMessage(error, 'Failed to save content.'), variant: 'destructive' });
+      return false;
     } finally {
       setIsSaving(false);
     }
@@ -172,8 +174,7 @@ export const AddBannerModal: React.FC<AddBannerModalProps> = ({
           formData.mobileImage || undefined
         );
       } catch (error: unknown) {
-        const errMsg = error instanceof Error ? error.message : 'Failed to upload images.';
-        toast({ title: 'Error saving images', description: errMsg, variant: 'destructive' });
+        toast({ title: 'Error saving images', description: apiErrorMessage(error, 'Failed to upload images.'), variant: 'destructive' });
         setIsSaving(false);
         return false;
       }
@@ -195,8 +196,14 @@ export const AddBannerModal: React.FC<AddBannerModalProps> = ({
 
     setIsSaving(true);
     try {
-      const startDateTime = formData.startDate ? new Date(formData.startDate).toISOString() : null;
-      const endDateTime = formData.endDate ? new Date(formData.endDate).toISOString() : null;
+      // "Always active" hides the dates, so don't send stale ones
+      const useDates = !formData.alwaysActive;
+      if (useDates && formData.startDate && formData.endDate && formData.endDate < formData.startDate) {
+        toast({ variant: "destructive", title: "Check the dates", description: "The end date must be on or after the start date." });
+        return;
+      }
+      const startDateTime = useDates && formData.startDate ? new Date(formData.startDate).toISOString() : null;
+      const endDateTime = useDates && formData.endDate ? new Date(formData.endDate).toISOString() : null;
 
       await bannerAdminApi.updateBannerStep3(currentBannerId, {
         is_active: formData.isActive,
@@ -209,21 +216,21 @@ export const AddBannerModal: React.FC<AddBannerModalProps> = ({
       if (onSuccess) onSuccess();
       onClose();
     } catch (error: unknown) {
-      const errMsg = error instanceof Error ? error.message : 'Failed to save schedule settings.';
-      toast({ title: 'Error saving schedule', description: errMsg, variant: 'destructive' });
+      toast({ title: 'Error saving schedule', description: apiErrorMessage(error, 'Failed to save schedule settings.'), variant: 'destructive' });
     } finally {
       setIsSaving(false);
     }
   };
 
   const handleMarkAsDraft = async () => {
+    // only report "saved" (and close) when the save actually worked
+    let saved = true;
     if (activeTab === 'content') {
-      if (formData.title && formData.targetPage) {
-        await handleNextStep1(false);
-      }
+      saved = await handleNextStep1(false);
     } else if (activeTab === 'media') {
-      await saveStep2();
+      saved = await saveStep2();
     }
+    if (!saved) return;
     toast({ title: 'Draft Saved', description: 'Your progress has been saved as a draft.' });
     if (onSuccess) onSuccess();
     onClose();
@@ -280,10 +287,11 @@ export const AddBannerModal: React.FC<AddBannerModalProps> = ({
                       <SelectValue placeholder="Select Page" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="landing">Landing Page</SelectItem>
-                      <SelectItem value="home">Home Page</SelectItem>
-                      <SelectItem value="products">Products</SelectItem>
-                      <SelectItem value="about">About Us</SelectItem>
+                      {BANNER_TARGET_PAGES.map((pg) => (
+                        <SelectItem key={pg.value} value={pg.value}>
+                          {pg.label}
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 </div>
@@ -370,6 +378,10 @@ export const AddBannerModal: React.FC<AddBannerModalProps> = ({
                 <div className="flex items-center justify-between p-4 border rounded-lg">
                   <span className="text-sm font-medium">Enable Banner</span>
                   <button
+                    type="button"
+                    role="switch"
+                    aria-checked={formData.isActive}
+                    aria-label="Enable Banner"
                     onClick={() => setFormData({ ...formData, isActive: !formData.isActive })}
                     className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
                       formData.isActive ? 'bg-brand-600' : 'bg-gray-300'
@@ -392,6 +404,10 @@ export const AddBannerModal: React.FC<AddBannerModalProps> = ({
                 <div className="flex items-center justify-between p-4 border rounded-lg">
                   <span className="text-sm font-medium">Keep Always Active</span>
                   <button
+                    type="button"
+                    role="switch"
+                    aria-checked={formData.alwaysActive}
+                    aria-label="Keep Always Active"
                     onClick={() =>
                       setFormData({ ...formData, alwaysActive: !formData.alwaysActive })
                     }
