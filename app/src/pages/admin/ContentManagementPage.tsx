@@ -761,7 +761,7 @@ const ContentManagementPage: React.FC = () => {
                               {post.schedule?.always_active ? 'Always Active' : 'Date Schedule'}
                             </td>
                             <td className="px-4 py-4 text-right">
-                              <Button
+                              <Button aria-label="Edit"
                                 variant="ghost"
                                 size="sm"
                                 className="text-brand-600 hover:text-brand-700 mr-2"

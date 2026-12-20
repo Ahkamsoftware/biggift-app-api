@@ -23,3 +23,8 @@ node_modules/
 app/dist/
 npm-debug.log*
 *.local
+
+# Playwright e2e output and saved sign-ins
+app/e2e/.auth/
+app/e2e/.results/
+app/e2e/.report/
