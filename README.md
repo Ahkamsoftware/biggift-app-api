@@ -141,8 +141,8 @@ railway run python scripts/seed_all.py
 2. Open **Settings**:
    - **Service Name:** `biggift-app`
    - **Root Directory:** `app`
-   - Railway automatically picks up `app/railway.toml`:
-     - Build: `npm install && npm run build`
+   - Railway automatically picks up `app/railway.toml` and `app/Dockerfile`:
+     - Build: `npm ci --include=dev && npm run build` (via Node 20 Dockerfile, bypassing Railpack)
      - Start: `npm run start` (runs `node server.mjs`, serving `dist/` with SPA fallback and `.br`/`.gz` compression on `$PORT`)
 3. Open **Variables** and add:
 
