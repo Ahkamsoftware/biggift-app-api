@@ -210,9 +210,10 @@ If you prefer hosting the **frontend (`app/`)** on **Netlify** while keeping the
    | `VITE_API_BASE_URL` | `https://biggift-app-api-production.up.railway.app` |
 
 4. Trigger a deploy to get your Netlify URL (e.g. `https://your-site.netlify.app`).
-5. On **Railway (`biggift-api`) → Variables**, add your Netlify domain to CORS and redeploy:
+5. On **Railway (`biggift-api`) → Variables**, update CORS and email link base URL to match your Netlify site, then redeploy:
    ```text
    SECURITY_BACKEND_CORS_ORIGINS=["https://your-site.netlify.app"]
+   FRONTEND_BASE_URL=https://your-site.netlify.app
    ```
 
 > **Note:** `app/bun.lockb` is an older unused lockfile alongside `app/package-lock.json`. If Netlify's build step tries `bun install` instead of `npm` and fails on missing dependencies, remove the stale lockfile with `git rm app/bun.lockb` and push.
