@@ -118,7 +118,7 @@ This monorepo deploys cleanly on **Railway** as **1 Project with 4 Services**:
    - **Razorpay:** `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`
    - **Email:** `EMAIL_EMAILS_FROM_EMAIL`, `EMAIL_EMAILS_FROM_NAME`
 
-4. Go to **Settings → Networking → Generate Domain** to get your backend URL (for example, `https://biggift-api-production.up.railway.app`).
+4. Go to **Settings → Networking → Generate Domain** (target port **`8080`** when Railway uses `PORT=8080`) to get your backend URL (e.g. `https://biggift-app-api-production.up.railway.app`).
 5. Verify `/health/live` returns HTTP `200`.
 
 ---
@@ -149,7 +149,7 @@ railway run python scripts/seed_all.py
    | Variable | Value | Notes |
    | --- | --- | --- |
    | `VITE_API_ENV` | `production` | Marks frontend build as production |
-   | `VITE_API_BASE_URL` | `https://<your-api-domain>.up.railway.app` | **No trailing slash** (must be set before build!) |
+   | `VITE_API_BASE_URL` | `https://biggift-app-api-production.up.railway.app` | **No `:8080` and no trailing slash** (must be set before build!) |
 
    > **Important:** Vite embeds `VITE_API_BASE_URL` at **build time**. Whenever you change `VITE_API_BASE_URL`, trigger a **Redeploy** on the `app` service.
 
@@ -189,3 +189,30 @@ Once both public Railway domains exist:
   - `GET https://<api-domain>/health/live` (process alive)
   - `GET https://<api-domain>/health/ready` (database reachable)
   - `GET https://<api-domain>/health` (database + cache + Cloudinary status)
+
+---
+
+## Deploy Frontend (`app/`) to Netlify
+
+If you prefer hosting the **frontend (`app/`)** on **Netlify** while keeping the **backend (`api/`)** on **Railway**:
+
+1. In Netlify, click **Add new site → Import an existing project** and select this GitHub repository.
+2. Netlify will pick up `netlify.toml` (at repo root) or `app/netlify.toml` (if **Base directory** is set to `app`):
+   - **Base directory:** `app`
+   - **Build command:** `npm ci --include=dev && npm run build`
+   - **Publish directory:** `dist` (resolved inside `app/` as `app/dist`)
+   - SPA routing (`/* -> /index.html 200`) is configured via `netlify.toml`, `app/netlify.toml`, and `app/public/_redirects`.
+3. Under **Site configuration → Environment variables**, add:
+
+   | Variable | Value |
+   | --- | --- |
+   | `VITE_API_ENV` | `production` |
+   | `VITE_API_BASE_URL` | `https://biggift-app-api-production.up.railway.app` |
+
+4. Trigger a deploy to get your Netlify URL (e.g. `https://your-site.netlify.app`).
+5. On **Railway (`biggift-api`) → Variables**, add your Netlify domain to CORS and redeploy:
+   ```text
+   SECURITY_BACKEND_CORS_ORIGINS=["https://your-site.netlify.app"]
+   ```
+
+> **Note:** `app/bun.lockb` is an older unused lockfile alongside `app/package-lock.json`. If Netlify's build step tries `bun install` instead of `npm` and fails on missing dependencies, remove the stale lockfile with `git rm app/bun.lockb` and push.

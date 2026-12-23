@@ -12,7 +12,7 @@ COPY . .
 # Vite embeds VITE_* variables at build time.
 # Railway passes service Variables as Docker build args when declared with ARG.
 ARG VITE_API_ENV=production
-ARG VITE_API_BASE_URL
+ARG VITE_API_BASE_URL=https://biggift-app-api-production.up.railway.app
 ENV VITE_API_ENV=$VITE_API_ENV
 ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
 

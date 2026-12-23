@@ -1,6 +1,6 @@
 const API_URLS = {
   local: "http://localhost:8001",
-  production: "https://api.biggift.in",
+  production: "https://biggift-app-api-production.up.railway.app",
 };
 
 const apiEnv = import.meta.env.VITE_API_ENV as keyof typeof API_URLS | undefined;

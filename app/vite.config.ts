@@ -17,7 +17,7 @@ const productionGuards = (mode: string): Plugin => ({
     const env = loadEnv(mode, process.cwd(), "VITE_");
     const url = env.VITE_API_BASE_URL;
     if (!url && !env.VITE_API_ENV) {
-      console.warn("\n[biggift] VITE_API_BASE_URL is not set; the build will use https://api.biggift.in.\n");
+      console.warn("\n[biggift] VITE_API_BASE_URL is not set; the build will use https://biggift-app-api-production.up.railway.app.\n");
     } else if (url && /localhost|127\.0\.0\.1/.test(url)) {
       console.warn(`\n[biggift] WARNING: production build is pointing at ${url}. Set VITE_API_BASE_URL for deployment.\n`);
     }
