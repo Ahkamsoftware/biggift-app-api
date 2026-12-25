@@ -16,6 +16,7 @@ import { AppDispatch } from '../lib/store';
 import Footer from '@/components/screens/Home/Footer';
 import { safeHtml } from '@/utils/safeHtml';
 import FlipText from "@/motion/FlipText";
+import { Reveal } from "@/components/ui/Reveal";
 
 
 const BlogViewPage: React.FC = () => {
@@ -91,6 +92,7 @@ const BlogViewPage: React.FC = () => {
 
       <main className="max-w-7xl container mx-auto px-4 py-6">
         {/* Breadcrumb Navigation */}
+        <Reveal hero>
         <nav className="flex items-center space-x-2 text-sm text-gray-600 mb-6">
           <Link to="/" className="hover:text-gray-900">Home</Link>
           <ChevronLeft className="w-4 h-4 rotate-180" />
@@ -115,7 +117,9 @@ const BlogViewPage: React.FC = () => {
             <span>Back To Blog</span>
           </Link>
         </div>
+        </Reveal>
 
+        <Reveal>
         <div className="max-w-7xl mx-auto bg-white rounded-lg shadow-sm overflow-hidden">
           {/* Article Header */}
           <div className="p-8">
@@ -231,6 +235,7 @@ const BlogViewPage: React.FC = () => {
             </div>
           </div>
         </div>
+        </Reveal>
       </main>
 
       <Footer />

@@ -17,6 +17,7 @@ import Footer from '@/components/screens/Home/Footer';
 import { Building, Calendar, CheckCircle, Eye, User } from 'lucide-react';
 import { safeHtml } from '@/utils/safeHtml';
 import FlipText from "@/motion/FlipText";
+import { Reveal } from "@/components/ui/Reveal";
 
 const ContentSection: React.FC<{ 
   title: string; 
@@ -114,11 +115,12 @@ const CaseStudyViewPage: React.FC = () => {
 
       <main className="container mx-auto px-4 py-8">
         {/* Breadcrumb */}
+        <Reveal hero>
         <Breadcrumb items={breadcrumbItems} />
-        
+
         {/* Back to Case Studies Link */}
         <div className="mb-6">
-          <Link 
+          <Link
             to="/case-studies"
             className="inline-flex items-center space-x-2 text-brand-600 hover:text-brand-700 transition-colors"
           >
@@ -128,7 +130,9 @@ const CaseStudyViewPage: React.FC = () => {
             <span>Back To Case Studies</span>
           </Link>
         </div>
+        </Reveal>
 
+        <Reveal>
         <div className="max-w-7xl mx-auto">
           {/* Tags */}
           <div className="flex gap-2 mb-4">
@@ -228,7 +232,11 @@ const CaseStudyViewPage: React.FC = () => {
             </div>
           )}
 
+          </div>
+          </Reveal>
+
           {/* Consultation Banner */}
+          <Reveal>
           <ConsultationBanner
             title="Ready to Transform Your Corporate Gifting?"
             description="Let's discuss how we can help you achieve similar results for your organization."
@@ -237,7 +245,7 @@ const CaseStudyViewPage: React.FC = () => {
             secondaryButton="More Case Studies"
             onSecondaryClick={handleMoreCaseStudies}
           />
-        </div>
+          </Reveal>
       </main>
 
       <Footer />

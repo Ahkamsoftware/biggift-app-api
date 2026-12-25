@@ -2,6 +2,7 @@ import { Helmet } from "react-helmet-async";
 import GetInTouch from "@/components/screens/Home/GetInTouch";
 import Footer from "@/components/screens/Home/Footer";
 import OfficeLocation from "@/components/screens/Home/OfficeLocation";
+import { Reveal } from "@/components/ui/Reveal";
 
 /** /contact: the same enquiry form as the home page, on its own page. */
 const Contact = () => (
@@ -13,8 +14,12 @@ const Contact = () => (
         content="Talk to the BIG GIFT team about corporate gifting, bulk orders and branded merchandise."
       />
     </Helmet>
+    <Reveal hero>
     <GetInTouch />
+    </Reveal>
+    <Reveal>
     <OfficeLocation />
+    </Reveal>
     <Footer />
   </div>
 );

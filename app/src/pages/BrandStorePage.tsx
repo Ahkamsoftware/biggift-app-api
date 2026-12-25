@@ -16,6 +16,7 @@ import RequestBrandStoreForm from '@/components/BrandStore/RequestBrandStoreForm
 import WhyChooseCard from '@/components/BrandStore/WhyChooseCard';
 import ConsultationBanner from '@/components/BrandStore/ConsulationBanner';
 import { Clock, Star, Zap } from 'lucide-react';
+import { Reveal } from "@/components/ui/Reveal";
 
 const BrandStorePage: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -101,9 +102,12 @@ const BrandStorePage: React.FC = () => {
     <div className="min-h-screen bg-background">
       <main>
         {/* Hero Section */}
+        <Reveal hero>
         <HeroSection />
+        </Reveal>
 
         {/* Brand Store Glimpses */}
+        <Reveal>
         <section className="py-16 bg-background">
           <div className="container mx-auto px-4">
             <div className="text-center mb-12">
@@ -121,11 +125,15 @@ const BrandStorePage: React.FC = () => {
             </section>
           </div>
         </section>
+        </Reveal>
 
         {/* Stats Section */}
+        <Reveal>
         <StatsSection />
+        </Reveal>
 
         {/* Consultation Banner */}
+        <Reveal>
         <div className="container mx-auto px-4">
           <ConsultationBanner
             title="Ready to Create Your Brand Store?"
@@ -133,8 +141,10 @@ const BrandStorePage: React.FC = () => {
             buttonText="Request Brand Store Demo"
           />
         </div>
+        </Reveal>
 
         {/* How It Works */}
+        <Reveal>
         <section className="py-16 bg-secondary">
           <div className="container mx-auto px-4">
             <div className="text-center mb-12">
@@ -157,8 +167,10 @@ const BrandStorePage: React.FC = () => {
             </div>
           </div>
         </section>
+        </Reveal>
 
         {/* Features */}
+        <Reveal>
         <section className="py-16 bg-gray-50">
           <div className="container mx-auto px-4">
             <div className="text-center mb-12">
@@ -179,14 +191,17 @@ const BrandStorePage: React.FC = () => {
             </div>
           </div>
         </section>
+        </Reveal>
 
         {/* Request Form */}
+        <Reveal>
         <div id="brand-store-form">
           <RequestBrandStoreForm />
         </div>
-
+        </Reveal>
 
         {/* Why Choose Us */}
+        <Reveal>
         <section className="py-16 bg-brand-600 text-primary-foreground">
           <div className="container mx-auto px-4">
             <div className="text-center mb-12">
@@ -207,6 +222,7 @@ const BrandStorePage: React.FC = () => {
     </div>
           </div>
         </section>
+        </Reveal>
       </main>
 
       <Footer />

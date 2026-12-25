@@ -17,6 +17,7 @@ import Footer from '@/components/screens/Home/Footer';
 import { Gift, Heart, Sparkles, Search } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import FlipText from "@/motion/FlipText";
+import { Reveal } from "@/components/ui/Reveal";
 
 const BlogListPage: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -107,6 +108,7 @@ const BlogListPage: React.FC = () => {
     <div className="min-h-screen bg-background">
       <ChatFloating />
 
+      <Reveal hero>
       <section className="relative bg-brand-100 py-20 overflow-hidden">
         {/* Floating background icons */}
         {bgIcons.map(({ Icon, className }, idx) => (
@@ -123,6 +125,7 @@ const BlogListPage: React.FC = () => {
           </div>
         </div>
       </section>
+      </Reveal>
 
       <main className="container mx-auto px-4 py-8">
         {/* Breadcrumb */}
@@ -166,14 +169,17 @@ const BlogListPage: React.FC = () => {
             </div>
 
             {/* Blog Cards Grid */}
+            <Reveal>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
               {blogs.map((blog) => (
                 <BlogCard key={blog.id} blog={blog} />
               ))}
             </div>
+            </Reveal>
 
             {/* Load More Button */}
             {hasMore && (
+              <Reveal>
               <div className="text-center mb-8">
                 <button
                   onClick={handleLoadMore}
@@ -183,6 +189,7 @@ const BlogListPage: React.FC = () => {
                   {loading ? 'Loading...' : 'Load More Articles'}
                 </button>
               </div>
+              </Reveal>
             )}
           </>
         ) : (

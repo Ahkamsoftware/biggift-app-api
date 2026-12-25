@@ -100,16 +100,19 @@ const ThemeViewPage: React.FC = () => {
       <ChatFloating />
       <main className="flex-1">
         <div className="container mx-auto px-4 py-8">
-          <button 
+          <Reveal hero>
+          <button
             onClick={() => navigate('/themes')}
             className="flex items-center text-muted-foreground hover:text-primary transition-colors mb-6 group"
           >
             <ArrowLeft className="w-4 h-4 mr-2 transform group-hover:-translate-x-1 transition-transform" />
             Back to Themes
           </button>
-          
-          <Breadcrumb items={breadcrumbItems} />
 
+          <Breadcrumb items={breadcrumbItems} />
+          </Reveal>
+
+          <Reveal>
           <div className="bg-card rounded-2xl shadow-sm border border-border overflow-hidden mt-8">
             <div className="md:flex">
               {/* Theme Image */}
@@ -170,6 +173,7 @@ const ThemeViewPage: React.FC = () => {
               </div>
             </div>
           </div>
+          </Reveal>
         </div>
       </main>
       <Footer />
@@ -180,5 +184,6 @@ const ThemeViewPage: React.FC = () => {
 // Also needed for the Sparkles icon since it wasn't imported above
 import { Sparkles } from 'lucide-react';
 import FlipText from "@/motion/FlipText";
+import { Reveal } from "@/components/ui/Reveal";
 
 export default ThemeViewPage;

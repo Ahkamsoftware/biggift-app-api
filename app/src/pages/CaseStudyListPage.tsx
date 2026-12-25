@@ -20,6 +20,7 @@ import Footer from '@/components/screens/Home/Footer';
 import { Input } from '@/components/ui/input';
 import { useNavigate } from 'react-router-dom';
 import FlipText from "@/motion/FlipText";
+import { Reveal } from "@/components/ui/Reveal";
 
 const CaseStudyListPage: React.FC = () => {
   const navigate = useNavigate();
@@ -116,6 +117,7 @@ const CaseStudyListPage: React.FC = () => {
     <div className="min-h-screen bg-background">
       <ChatFloating />
 
+      <Reveal hero>
       <section className="relative bg-brand-100 py-20 overflow-hidden">
         {bgIcons.map(({ Icon, className }, idx) => (
           <Icon key={idx} className={`absolute ${className}`} />
@@ -125,12 +127,13 @@ const CaseStudyListPage: React.FC = () => {
           <div className="text-center mb-16">
             <FlipText as="h1" onMount className="text-5xl font-bold text-foreground mb-6">Success Stories</FlipText>
             <p className="text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
-              Discover how organizations across industries have transformed their business relationships 
+              Discover how organizations across industries have transformed their business relationships
               and achieved remarkable results through strategic corporate gifting initiatives.
             </p>
           </div>
         </div>
       </section>
+      </Reveal>
 
       <main className="container mx-auto px-4 py-8">
         {caseStudies.length > 0 ? (
@@ -172,13 +175,16 @@ const CaseStudyListPage: React.FC = () => {
               </div>
             </div>
 
+            <Reveal>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
               {caseStudies.map((caseStudy) => (
                 <CaseStudyCard key={caseStudy.id} caseStudy={caseStudy} />
               ))}
             </div>
+            </Reveal>
 
             {hasMore && (
+              <Reveal>
               <div className="text-center mb-12">
                 <button
                   onClick={handleLoadMore}
@@ -188,6 +194,7 @@ const CaseStudyListPage: React.FC = () => {
                   {loading ? 'Loading...' : 'Load More Case Studies'}
                 </button>
               </div>
+              </Reveal>
             )}
           </>
         ) : (
@@ -204,10 +211,12 @@ const CaseStudyListPage: React.FC = () => {
           />
         )}
 
-        <ConsultationBanner 
+        <Reveal>
+        <ConsultationBanner
           onPrimaryClick={handleConsultationClick}
           onSecondaryClick={handleBrowseCatalogue}
         />
+        </Reveal>
       </main>
 
       <Footer />

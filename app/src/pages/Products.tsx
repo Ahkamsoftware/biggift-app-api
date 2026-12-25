@@ -20,6 +20,7 @@ import ClearFilter from '@/components/molecules/ClearFilter';
 import Navbar from '@/components/Navbar/Navbar';
 import { useLocation } from 'react-router-dom';
 import FlipText from "@/motion/FlipText";
+import { Reveal } from "@/components/ui/Reveal";
 
 export const ProductScreen: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -111,15 +112,18 @@ export const ProductScreen: React.FC = () => {
         </div>
       </div> */}
       {/* Main Content Section */}
+      <Reveal hero>
       <div className=" border-b border-gray-200">
-        <div className="max-w-full mx-auto px-6 py-4 
+        <div className="max-w-full mx-auto px-6 py-4
                 sm:mx-2 md:mx-4 lg:mx-8">
           <Breadcrumb items={breadcrumbItems} />
           <FlipText as="h1" onMount className="text-2xl font-bold text-gray-900 mb-1">Ultimate Corporate Gifting Hub</FlipText>
           <p className="text-gray-600 text-md">Transform your corporate gifting strategy with our handpicked collection.</p>
         </div>
       </div>
-      <div className="max-w-full mx-auto px-4 sm:px-6 py-4 
+      </Reveal>
+      <Reveal>
+      <div className="max-w-full mx-auto px-4 sm:px-6 py-4
                 sm:mx-2 md:mx-4 lg:mx-8 flex flex-col lg:flex-row lg:items-start gap-3 lg:gap-0">
         {/* Sidebar */}
         <div className="hidden lg:block w-80 p-4 shadow-sm">
@@ -155,9 +159,10 @@ export const ProductScreen: React.FC = () => {
           </div>
         </div>
       </div>
+      </Reveal>
 
-
-      <div className="max-w-full mx-auto px-4 sm:px-6 py-4 
+      <Reveal>
+      <div className="max-w-full mx-auto px-4 sm:px-6 py-4
                 sm:mx-2 md:mx-4 lg:mx-8 flex">
 
         <FilterSidebar className="hidden lg:block sticky top-[120px] h-[calc(100vh-120px)] overflow-y-auto" />
@@ -212,6 +217,7 @@ export const ProductScreen: React.FC = () => {
           )}
         </div>
       </div>
+      </Reveal>
     </div>
   );
 };

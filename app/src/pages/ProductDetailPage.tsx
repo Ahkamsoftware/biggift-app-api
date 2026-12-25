@@ -22,6 +22,7 @@ import { notify } from "@/lib/notify";
 
 import Footer from '@/components/screens/Home/Footer';
 import ChatFloating from '@/components/Floating/ChatFloating';
+import { Reveal } from "@/components/ui/Reveal";
 
 export default function ProductDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -142,8 +143,11 @@ export default function ProductDetailPage() {
       <Seo title={product.title} description={product.description?.text} image={product.images?.[0]} />
       <ChatFloating />
       <main className="container mx-auto px-4 py-6">
+        <Reveal hero>
         <ProductBreadcrumb productTitle={product.title} category={product.category} />
-        
+        </Reveal>
+
+        <Reveal>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
           {/* Product Gallery */}
           <ProductGallery
@@ -177,7 +181,9 @@ export default function ProductDetailPage() {
             {/* <FeatureBadges /> */}
           </div>
         </div>
+   </Reveal>
    {/* Thumbnail Gallery + FeatureBadges Row */}
+    <Reveal>
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
       {/* Thumbnail Gallery */}
       <div className="w-full">
@@ -210,8 +216,10 @@ export default function ProductDetailPage() {
         <FeatureBadges />
       </div>
     </div>
+    </Reveal>
 
         {/* Product Tabs */}
+        <Reveal>
         <ProductTabs
           
           description={product.description}
@@ -219,6 +227,7 @@ export default function ProductDetailPage() {
           activeTab={activeTab}
           onTabChange={setActiveTab}
         />
+        </Reveal>
       </main>
 
      <Footer/>

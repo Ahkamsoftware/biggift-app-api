@@ -17,6 +17,7 @@ import { Link } from "react-router-dom";
 import { sisterBrands } from "@/components/journey/data";
 import { hoverLiftProps } from "@/motion/tokens";
 import { m } from "motion/react";
+import { Reveal } from "@/components/ui/Reveal";
 const AboutPage: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
   const { story, vision, mission, values, journey, leadership, loading, error } = useSelector(
@@ -80,13 +81,22 @@ const companyIcon = (
       </div>
       
       <main>
+        <Reveal hero>
         <HeroAbout />
-        
-        
+        </Reveal>
 
+
+
+        <Reveal>
         <StorySection story={story} />
+        </Reveal>
+        <Reveal>
         <VisionMission  />
+        </Reveal>
+        <Reveal>
         <CoreValues  />
+        </Reveal>
+        <Reveal>
         <div className="bg-gray-50 py-10 px-2">
       {/* Header */}
       <div className="max-w-3xl mx-auto text-center mb-10">
@@ -119,7 +129,9 @@ const companyIcon = (
         </div>
       </div>
     </div>
-    
+    </Reveal>
+
+    <Reveal>
     <section aria-labelledby="sister-brands-title" className="w-full bg-muted/40 px-4 py-14 md:py-20">
       <div className="mx-auto mb-10 max-w-3xl text-center">
         <h2 id="sister-brands-title" className="mb-2 text-2xl font-bold text-foreground md:text-3xl">Our Sister Brands</h2>
@@ -167,10 +179,17 @@ const companyIcon = (
         </Link>
       </p>
     </section>
+    </Reveal>
 
+        <Reveal>
         <JourneyTimeline journey={journey} />
+        </Reveal>
+        <Reveal>
         <LeadershipTeam leadership={leadership} />
+        </Reveal>
+        <Reveal>
         <PartnerSection />
+        </Reveal>
       </main>
 
       <Footer />

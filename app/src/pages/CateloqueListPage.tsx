@@ -12,6 +12,7 @@ import { Gift, Heart, Search, Sparkles } from 'lucide-react';
 import cataloguePublicApi from '@/api/cataloguePublicApi';
 import { Input } from '@/components/ui/input';
 import FlipText from "@/motion/FlipText";
+import { Reveal } from "@/components/ui/Reveal";
 
 const bgIcons = [
   { Icon: Gift, className: "top-10 left-8 w-10 h-10 animate-bounce text-brand-600 opacity-60" },
@@ -83,6 +84,7 @@ const CatalogueListPage: React.FC = () => {
   return (
     <div className="relative bg-gray-50 min-h-screen">
       <ChatFloating />
+      <Reveal hero>
       <section className="relative bg-brand-100 py-20 overflow-hidden">
         {bgIcons.map(({ Icon, className }, idx) => (
           <Icon key={idx} className={`absolute ${className}`} />
@@ -106,6 +108,7 @@ const CatalogueListPage: React.FC = () => {
           </div>
         </div>
       </section>
+      </Reveal>
 
       <main className="max-w-7xl mx-auto px-4 py-8">
         <Breadcrumb items={[
@@ -180,6 +183,7 @@ const CatalogueListPage: React.FC = () => {
         )}
 
         {/* Catalogue Grid */}
+        <Reveal>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
           {items.map(catalogue => (
             <CatalogueCard
@@ -188,6 +192,7 @@ const CatalogueListPage: React.FC = () => {
             />
           ))}
         </div>
+        </Reveal>
 
         {loading && items.length === 0 && (
           <div className="text-center py-12">
@@ -228,7 +233,9 @@ const CatalogueListPage: React.FC = () => {
         )}
 
         {/* Consultation Banner CTA */}
+        <Reveal>
         <ConsultationBanner />
+        </Reveal>
       </main>
 
       <Footer />

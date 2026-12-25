@@ -10,6 +10,7 @@ import HeroSection from '@/components/Themes/HeroSection';
 import Breadcrumb from '@/components/Blog/Breadcrub';
 import ThemeCard from '@/components/Themes/ThemeCard';
 import NeedCustomCatalogue from '@/components/Themes/NeedCustomCatalogue';
+import { Reveal } from "@/components/ui/Reveal";
 
 const ThemesPage: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -74,16 +75,19 @@ const ThemesPage: React.FC = () => {
           
           {/* Floating Components */}
           <ChatFloating />
+      <Reveal hero>
       <HeroSection />
+      </Reveal>
 
           <div className="container mx-auto px-4 py-6">
          {/* Hero Section */}
-     
+
+      <Reveal>
       <section className="container mx-auto px-4 pb-16">
         <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-8">
           All Themes
        </h2>
-        
+
         {/* Theme Cards Grid */}
        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {themes.map((theme) => (
@@ -95,9 +99,12 @@ const ThemesPage: React.FC = () => {
            ))}
          </div>
        </section>
-      
+      </Reveal>
+
        {/* Need Custom Catalogue Section */}
+       <Reveal>
        <NeedCustomCatalogue />
+       </Reveal>
       
        {/* Footer */}
        
