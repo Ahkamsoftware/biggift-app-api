@@ -471,6 +471,17 @@ const ProductManagementPage: React.FC = () => {
                             size="icon"
                             className="h-9 w-9 text-brand-600 hover:bg-brand-50 hover:text-brand-700 border-gray-300 hover:border-brand-100"
                             title="Delete Product"
+                            onClick={async () => {
+                              if (await confirmAction({ description: "Are you sure you want to delete this product?", confirmLabel: "Delete", destructive: true })) {
+                                try {
+                                  await productMultiStepApi.deleteProduct(Number(product.id));
+                                  notify.success("Product deleted successfully");
+                                  fetchProductsList();
+                                } catch (err) {
+                                  notify.error(apiErrorMessage(err, "Failed to delete product"));
+                                }
+                              }
+                            }}
                           >
                             <Trash2 className="w-4 h-4" />
                           </Button>

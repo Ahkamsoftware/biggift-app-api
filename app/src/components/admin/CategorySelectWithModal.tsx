@@ -29,8 +29,11 @@ export const CategorySelectWithModal: React.FC<CategorySelectWithModalProps> = (
   const [searchQuery, setSearchQuery] = React.useState('');
   const [isDropdownOpen, setIsDropdownOpen] = React.useState(false);
 const [categories, setCategories] = React.useState<Category[]>([]);
-  const filteredCategories = categories.filter((cat) =>
-    cat.name.toLowerCase().includes(searchQuery.toLowerCase())
+  const filteredCategories = categories.filter(
+    (cat) =>
+      cat.is_active !== false &&
+      cat.name.trim().length > 0 &&
+      cat.name.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
   const handleCreateCategory = () => {

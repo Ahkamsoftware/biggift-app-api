@@ -464,6 +464,17 @@ export const productMultiStepApi = {
       console.error('Failed to list admin products:', error);
       throw error;
     }
+  },
+
+  // --- Delete (archive) Product ---
+  deleteProduct: async (productId: number): Promise<{ message: string }> => {
+    try {
+      const response = await axiosClient.delete(`/api/v1/admin/products/${productId}`);
+      return response.data.data || response.data;
+    } catch (error) {
+      console.error(`Failed to delete product ${productId}:`, error);
+      throw error;
+    }
   }
 };
 

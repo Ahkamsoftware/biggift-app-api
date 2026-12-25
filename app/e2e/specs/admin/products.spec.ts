@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { test, expect, signedInAs, lastToast, apiResponse } from "../../fixtures";
-import { ensureFixtureProduct, getProduct, FIXTURE_PRODUCT_NAME } from "../../data";
+import { ensureFixtureProduct, getProduct, productTaxonomy, FIXTURE_PRODUCT_NAME } from "../../data";
 
 test.use(signedInAs("admin"));
 
@@ -60,5 +60,47 @@ test.describe("product management", () => {
     expect(after.stock).toBe(37);
     // the variant was kept and updated, not recreated
     expect(after.variants.map((v) => v.id)).toEqual(product.variants.map((v) => v.id));
+  });
+
+  test("deleting a product archives it and removes it from the list", async ({ page, api }) => {
+    const { categoryId, subcategoryId, optionValueId } = await productTaxonomy(api);
+    const name = `E2E Delete ${Date.now().toString(36)}`;
+
+    const created = await api.post("/api/v1/admin/products/multi-step/step-1", {
+      data: {
+        product_name: name,
+        brand: null,
+        category_id: categoryId,
+        subcategory_id: subcategoryId,
+        base_price: 100,
+        compare_price: 150,
+        gst_percentage: 18,
+        stock: 5,
+        selected_option_value_ids: [optionValueId],
+        product_visibility: "PUBLIC",
+        vendor_ids: [],
+      },
+    });
+    expect(created.ok(), `create product: HTTP ${created.status()}`).toBeTruthy();
+    const createdBody = await created.json();
+    const id = (createdBody as { data?: { id: number } }).data?.id ?? (createdBody as { id: number }).id;
+
+    await page.goto("/admin/product-management");
+    await page.getByPlaceholder(/^Search/).fill(name);
+    const card = productCard(page, name);
+    await card.getByRole("button", { name: "Delete Product" }).click();
+
+    const confirm = page.getByRole("alertdialog");
+    await expect(confirm).toBeVisible();
+    await confirm.getByRole("button", { name: "Delete", exact: true }).click();
+
+    await expect(lastToast(page)).toContainText("Product deleted successfully");
+
+    // the archived product no longer shows up in the (still-filtered) list
+    await expect(page.getByText("No products found")).toBeVisible();
+
+    // the product is soft-deleted: status is ARCHIVED, not hard-removed
+    const after = await getProduct(api, id);
+    expect(after.status).toBe("ARCHIVED");
   });
 });

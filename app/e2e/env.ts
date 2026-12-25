@@ -31,7 +31,7 @@ function loadDotEnv(file: string): Record<string, string> {
 const fileEnv = loadDotEnv(path.join(here, ".env"));
 const get = (key: string, fallback = "") => process.env[key] ?? fileEnv[key] ?? fallback;
 
-export type Role = "admin" | "vendor";
+export type Role = "admin" | "vendor" | "customer" | "employee";
 
 export const E2E = {
   /** the web app under test */
@@ -43,6 +43,8 @@ export const E2E = {
   accounts: {
     admin: { email: get("E2E_ADMIN_EMAIL"), password: get("E2E_ADMIN_PASSWORD") },
     vendor: { email: get("E2E_VENDOR_EMAIL"), password: get("E2E_VENDOR_PASSWORD") },
+    customer: { email: get("E2E_CUSTOMER_EMAIL"), password: get("E2E_CUSTOMER_PASSWORD") },
+    employee: { email: get("E2E_EMPLOYEE_EMAIL"), password: get("E2E_EMPLOYEE_PASSWORD") },
   } satisfies Record<Role, { email: string; password: string }>,
   /**
    * API paths (regex, comma-separated) whose 5xx is expected in this environment,
@@ -61,6 +63,8 @@ export const E2E = {
 export const LOGIN_ENDPOINTS: Record<Role, string> = {
   admin: "/api/v1/auth/admin/login",
   vendor: "/api/v1/auth/vendor/login",
+  employee: "/api/v1/auth/employee/login",
+  customer: "/api/v1/auth/login",
 };
 
 export const authFile = (role: Role) => path.join(E2E.authDir, `${role}.json`);

@@ -43,6 +43,7 @@ export const SubCategorySelectWithModal: React.FC<SubCategorySelectWithModalProp
   }, [categoryId]);
 const filteredSubCategories = subCategories
   .filter((sub) => String(sub.category_id) === String(categoryId))
+  .filter((sub) => sub.is_active !== false && sub.name.trim().length > 0)
   .filter((sub) => sub.name.toLowerCase().includes(searchQuery.toLowerCase()));
 
   const handleCreateSubCategory = () => {

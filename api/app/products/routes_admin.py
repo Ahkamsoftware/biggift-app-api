@@ -141,6 +141,33 @@ async def list_admin_products(
     }
 
 
+@router.delete(
+    "/{product_id}",
+    summary="Delete (archive) product",
+    description="Soft delete by setting status to ARCHIVED. Archived products are hidden from all listings.",
+)
+@require_permission(PRODUCT_UPDATE)
+async def delete_product(
+    product_id: int,
+    request: Request,
+    current_user: User = Depends(get_current_active_user),
+    db: AsyncSession = Depends(get_session),
+):
+    """
+    Delete product (Admin only).
+
+    Performs a soft delete by setting status to ARCHIVED, so the product
+    disappears from admin and public listings without breaking referential
+    integrity (orders, themes and reviews keep their links).
+    """
+    await ProductAdminService.delete_product(db, product_id)
+
+    # Invalidate affected caches
+    await invalidate_cache("products")
+
+    return {"message": "Product deleted successfully."}
+
+
 # ============================================================================
 # PRODUCT CRUD OPERATIONS
 # ============================================================================

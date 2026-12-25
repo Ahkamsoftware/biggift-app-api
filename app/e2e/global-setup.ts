@@ -11,6 +11,8 @@ import { E2E, LOGIN_ENDPOINTS, authFile, hasAccount, type Role } from "./env";
 const SESSION_CHECK: Record<Role, string> = {
   admin: "/api/v1/admin/categories",
   vendor: "/api/v1/vendor/me",
+  customer: "/api/v1/customer/profile/me",
+  employee: "/api/v1/customer/profile/me",
 };
 
 /** Seconds until the saved access token expires (0 when missing or unreadable). */

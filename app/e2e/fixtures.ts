@@ -10,11 +10,14 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import { test as base, expect, type APIRequestContext, type Locator, type Page, type Response } from "@playwright/test";
+import { test as base, expect, type APIRequestContext, type Locator, type Page, type Response, type TestInfo } from "@playwright/test";
 import { E2E, authFile, hasAccount, type Role } from "./env";
 
 type Fixtures = {
   api: APIRequestContext;
+  vendorApi: APIRequestContext;
+  customerApi: APIRequestContext;
+  employeeApi: APIRequestContext;
   cleanup: (label: string, undo: () => Promise<unknown>) => void;
   /** set false in a spec that expects a server error */
   failOnServerErrors: boolean;
@@ -24,6 +27,25 @@ type Fixtures = {
 /** Run the spec file signed in as this role; skipped when the role has no test account. */
 export function signedInAs(role: Role) {
   return { _role: role } as const;
+}
+
+/** Read the signed-in access token for a role from its saved browser state. */
+function readToken(role: Role): string {
+  const state = JSON.parse(fs.readFileSync(authFile(role), "utf8"));
+  return state.origins[0].localStorage.find((i: { name: string }) => i.name === "biggift-token").value;
+}
+
+/** Build an API client authenticated as `role`, skipping when that role has no saved session. */
+function roleApi(role: Role) {
+  return async ({ playwright }: { playwright: typeof import("playwright-core") }, use: (ctx: APIRequestContext) => Promise<void>, testInfo: TestInfo) => {
+    if (!fs.existsSync(authFile(role))) testInfo.skip(true, `no ${role} test account configured`);
+    const ctx = await playwright.request.newContext({
+      baseURL: E2E.apiURL,
+      extraHTTPHeaders: { Authorization: `Bearer ${readToken(role)}` },
+    });
+    await use(ctx);
+    await ctx.dispose();
+  };
 }
 
 export const test = base.extend<Fixtures & { _role: Role | undefined }>({
@@ -40,17 +62,10 @@ export const test = base.extend<Fixtures & { _role: Role | undefined }>({
     await use(authFile(_role));
   },
 
-  api: async ({ playwright }, use, testInfo) => {
-    if (!fs.existsSync(authFile("admin"))) testInfo.skip(true, "no admin test account configured");
-    const state = JSON.parse(fs.readFileSync(authFile("admin"), "utf8"));
-    const token = state.origins[0].localStorage.find((i: { name: string }) => i.name === "biggift-token").value;
-    const ctx = await playwright.request.newContext({
-      baseURL: E2E.apiURL,
-      extraHTTPHeaders: { Authorization: `Bearer ${token}` },
-    });
-    await use(ctx);
-    await ctx.dispose();
-  },
+  api: roleApi("admin"),
+  vendorApi: roleApi("vendor"),
+  customerApi: roleApi("customer"),
+  employeeApi: roleApi("employee"),
 
   cleanup: async ({}, use) => {
     const steps: { label: string; undo: () => Promise<unknown> }[] = [];
