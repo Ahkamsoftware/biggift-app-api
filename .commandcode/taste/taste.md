@@ -1,0 +1,3 @@
+- Prefers thorough, comprehensive test coverage — edge cases, use cases, failure paths, all API calls, database read/write, and UI — not just smoke tests. Confidence: 0.8
+- Values UI/UX quality highly and expects visual bugs (overlapping dropdowns, modals merging, unreadable options) to be found and fixed proactively, not just reported. Confidence: 0.8
+- Prefers autonomous execution: continue and work things out without waiting for approval at decision points. Confidence: 0.85
