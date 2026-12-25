@@ -226,23 +226,15 @@ class AuthService:
         self.session.add(otp)
         await self.session.commit()
 
-        # Construct email content
-        subject = f"{otp_code} is your BigGift password reset code"
-        html_content = f"""
-        <div style="font-family: sans-serif; max-width: 600px; margin: auto; padding: 20px; border: 1px solid #eee; border-radius: 10px;">
-            <h2 style="color: #333;">Password Reset Request</h2>
-            <p>Hello,</p>
-            <p>You requested to reset your password. Use the following code to complete the process:</p>
-            <div style="background: #f4f4f4; padding: 15px; text-align: center; border-radius: 5px; margin: 20px 0;">
-                <h1 style="letter-spacing: 5px; color: #000; margin: 0;">{otp_code}</h1>
-            </div>
-            <p>This code is valid for 10 minutes. If you did not request this, please ignore this email.</p>
-            <hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0;" />
-            <p style="font-size: 12px; color: #888;">BigGift Platform - Dynamic Settings Enabled</p>
-        </div>
-        """
-
+        from app.core.email.templates import EmailTemplateService
         from app.notifications.service import notification_service
+
+        user_name = user.full_name or user.email.split("@")[0]
+        html_content, _ = EmailTemplateService.render_password_reset_otp(
+            user_name=user_name,
+            otp_code=otp_code,
+        )
+        subject = f"{otp_code} is your BigGift password reset code"
 
         await notification_service.send_email(
             self.session,

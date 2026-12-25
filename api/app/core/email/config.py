@@ -65,7 +65,7 @@ class EmailServiceConfig(BaseSettings):
         description="Platform display name"
     )
     SUPPORT_EMAIL: EmailStr = Field(
-        default="support@biggift.com",
+        default="info@biggift.in",
         description="Support contact email"
     )
     COMPANY_LOGO_URL: str = Field(

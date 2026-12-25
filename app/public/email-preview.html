@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="color-scheme" content="light dark">
+    <meta name="supported-color-schemes" content="light dark">
+    <title>BigGift - Password Reset OTP</title>
+    <!--[if mso]>
+    <noscript>
+        <xml>
+            <o:OfficeDocumentSettings>
+                <o:PixelsPerInch>96</o:PixelsPerInch>
+            </o:OfficeDocumentSettings>
+        </xml>
+    </noscript>
+    <![endif]-->
+    <style>
+        :root { color-scheme: light dark; }
+
+        /* ===== DARK MODE ===== */
+        @media (prefers-color-scheme: dark) {
+            .email-wrapper { background-color: #111827 !important; }
+            .email-card { background-color: #1F2937 !important; box-shadow: 0 1px 3px rgba(0,0,0,0.3) !important; }
+            .header-bg { background-color: #161E2E !important; }
+            .header-divider { border-top-color: #374151 !important; }
+            .header-subtitle { color: #9CA3AF !important; }
+            .header-dash { color: #4B5563 !important; }
+            .tagline-text { color: #E5E7EB !important; }
+            .body-cell { background-color: #1F2937 !important; }
+            .title-text { color: #F9FAFB !important; }
+            .body-text { color: #D1D5DB !important; }
+            .user-name { color: #F9FAFB !important; }
+            .otp-box { background-color: #2D1B1A !important; border-color: #5C2D2A !important; }
+            .otp-divider { border-left-color: #5C2D2A !important; }
+            .warning-box { background-color: #2D2A1B !important; border-left-color: #F59E0B !important; }
+            .warning-text { color: #FCD34D !important; }
+            .info-text { color: #D1D5DB !important; }
+            .footer-divider { border-top-color: #374151 !important; }
+            .footer-cell { background-color: #1F2937 !important; }
+            .footer-help { color: #9CA3AF !important; }
+            .social-icon-bg { background-color: #4B5563 !important; }
+            .footer-auto { color: #9CA3AF !important; }
+        }
+
+        /* ===== MANUAL DARK TOGGLE (preview only) ===== */
+        .dark-preview .email-wrapper { background-color: #111827 !important; }
+        .dark-preview .email-card { background-color: #1F2937 !important; box-shadow: 0 1px 3px rgba(0,0,0,0.3) !important; }
+        .dark-preview .header-bg { background-color: #161E2E !important; }
+        .dark-preview .header-divider { border-top-color: #374151 !important; }
+        .dark-preview .header-subtitle { color: #9CA3AF !important; }
+        .dark-preview .header-dash { color: #4B5563 !important; }
+        .dark-preview .tagline-text { color: #E5E7EB !important; }
+        .dark-preview .body-cell { background-color: #1F2937 !important; }
+        .dark-preview .title-text { color: #F9FAFB !important; }
+        .dark-preview .body-text { color: #D1D5DB !important; }
+        .dark-preview .user-name { color: #F9FAFB !important; }
+        .dark-preview .otp-box { background-color: #2D1B1A !important; border-color: #5C2D2A !important; }
+        .dark-preview .otp-divider { border-left-color: #5C2D2A !important; }
+        .dark-preview .warning-box { background-color: #2D2A1B !important; border-left-color: #F59E0B !important; }
+        .dark-preview .warning-text { color: #FCD34D !important; }
+        .dark-preview .info-text { color: #D1D5DB !important; }
+        .dark-preview .footer-divider { border-top-color: #374151 !important; }
+        .dark-preview .footer-cell { background-color: #1F2937 !important; }
+        .dark-preview .footer-help { color: #9CA3AF !important; }
+        .dark-preview .social-icon-bg { background-color: #4B5563 !important; }
+        .dark-preview .footer-auto { color: #9CA3AF !important; }
+
+        /* ===== FORCE LIGHT (overrides system dark preference for preview) ===== */
+        .light-preview .email-wrapper { background-color: #F3F4F6 !important; }
+        .light-preview .email-card { background-color: #FFFFFF !important; box-shadow: 0 1px 3px rgba(0,0,0,0.08) !important; }
+        .light-preview .header-bg { background-color: #FAFAFA !important; }
+        .light-preview .header-divider { border-top-color: #E5E7EB !important; }
+        .light-preview .header-subtitle { color: #4B5563 !important; }
+        .light-preview .header-dash { color: #D1D5DB !important; }
+        .light-preview .tagline-text { color: #111827 !important; }
+        .light-preview .body-cell { background-color: #FFFFFF !important; }
+        .light-preview .title-text { color: #111827 !important; }
+        .light-preview .body-text { color: #6B7280 !important; }
+        .light-preview .user-name { color: #111827 !important; }
+        .light-preview .otp-box { background-color: #FEF3F2 !important; border-color: #FDE4E2 !important; }
+        .light-preview .otp-divider { border-left-color: #FDE4E2 !important; }
+        .light-preview .warning-box { background-color: #FFFBEB !important; border-left-color: #F59E0B !important; }
+        .light-preview .warning-text { color: #92400E !important; }
+        .light-preview .info-text { color: #4B5563 !important; }
+        .light-preview .footer-divider { border-top-color: #E5E7EB !important; }
+        .light-preview .footer-cell { background-color: #FFFFFF !important; }
+        .light-preview .footer-help { color: #4B5563 !important; }
+        .light-preview .social-icon-bg { background-color: #374151 !important; }
+        .light-preview .footer-auto { color: #6B7280 !important; }
+
+        /* ===== MOBILE RESPONSIVE ===== */
+        @media only screen and (max-width: 480px) {
+            .email-card { width: 100% !important; border-radius: 0 !important; }
+            .email-wrapper-cell { padding: 0 !important; }
+            .header-pad { padding: 16px 20px 12px 20px !important; }
+            .tagline-pad { padding: 10px 16px 14px 16px !important; }
+            .tagline-text { font-size: 11px !important; letter-spacing: 2px !important; }
+            .body-cell { padding: 28px 20px 24px 20px !important; }
+            .title-text { font-size: 20px !important; }
+            .body-text { font-size: 14px !important; }
+            .otp-box { padding: 16px 16px !important; }
+            .otp-code { font-size: 28px !important; letter-spacing: 6px !important; }
+            .otp-label { font-size: 11px !important; }
+            .copy-btn { padding: 6px 12px !important; font-size: 11px !important; }
+            .otp-divider { padding-left: 14px !important; }
+            .warning-box { padding: 12px 14px !important; }
+            .footer-pad { padding: 14px 20px 14px 20px !important; }
+        }
+
+        @media only screen and (max-width: 360px) {
+            .otp-code { font-size: 24px !important; letter-spacing: 4px !important; }
+            .brand-text { font-size: 18px !important; }
+            .multi-text { font-size: 11px !important; }
+        }
+
+        /* Preview toolbar */
+        .preview-bar {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 9999;
+            background: #1F2937; padding: 8px 16px;
+            display: flex; align-items: center; justify-content: center; gap: 12px;
+            font-family: -apple-system, sans-serif; font-size: 13px; color: #fff;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+        .preview-bar button {
+            padding: 6px 16px; border: none; border-radius: 6px; font-size: 13px;
+            font-weight: 600; cursor: pointer; transition: all 0.2s;
+        }
+        .preview-bar .btn-light { background: #F3F4F6; color: #111827; }
+        .preview-bar .btn-dark { background: #374151; color: #F9FAFB; }
+        .preview-bar .btn-active { outline: 2px solid #DA251C; outline-offset: 2px; }
+        .preview-bar select {
+            padding: 6px 10px; border: 1px solid #4B5563; border-radius: 6px;
+            background: #374151; color: #F9FAFB; font-size: 13px; cursor: pointer;
+        }
+        body { padding-top: 50px; }
+    </style>
+</head>
+<body style="margin: 0; padding: 0; width: 100%; -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; background-color: #F3F4F6; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;">
+
+    <!-- ===== PREVIEW TOOLBAR (remove in production) ===== -->
+    <div class="preview-bar" id="previewBar">
+        <span>Theme:</span>
+        <button class="btn-light btn-active" onclick="setTheme('light')">Light</button>
+        <button class="btn-dark" onclick="setTheme('dark')">Dark</button>
+        <span style="margin-left: 12px;">Viewport:</span>
+        <select onchange="setViewport(this.value)">
+            <option value="100%">Desktop</option>
+            <option value="768px">Tablet (768px)</option>
+            <option value="480px">Mobile (480px)</option>
+            <option value="360px">Small Mobile (360px)</option>
+        </select>
+    </div>
+    <script>
+        function setTheme(mode) {
+            var btns = document.querySelectorAll('.preview-bar button');
+            btns.forEach(function(b){ b.classList.remove('btn-active'); });
+            if (mode === 'dark') {
+                document.body.classList.remove('light-preview');
+                document.body.classList.add('dark-preview');
+                btns[1].classList.add('btn-active');
+            } else {
+                document.body.classList.remove('dark-preview');
+                document.body.classList.add('light-preview');
+                btns[0].classList.add('btn-active');
+            }
+        }
+        // Default to light preview on load
+        document.addEventListener('DOMContentLoaded', function() {
+            document.body.classList.add('light-preview');
+        });
+        function setViewport(w) {
+            var card = document.querySelector('.email-card');
+            if (w === '100%') {
+                card.style.maxWidth = '560px';
+                card.style.borderRadius = '12px';
+            } else {
+                card.style.maxWidth = w;
+                if (parseInt(w) <= 480) card.style.borderRadius = '0';
+                else card.style.borderRadius = '12px';
+            }
+        }
+    </script>
+
+    <!-- Preheader (hidden preview text in inbox) -->
+    <div style="display: none; max-height: 0; overflow: hidden; mso-hide: all;">
+        Your password reset code is 847291. Valid for 10 minutes.
+    </div>
+
+    <!-- Full-width wrapper -->
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" class="email-wrapper" style="background-color: #F3F4F6;">
+        <tr>
+            <td align="center" class="email-wrapper-cell" style="padding: 32px 16px;">
+
+                <!-- Card container: 560px max -->
+                <table role="presentation" width="560" cellspacing="0" cellpadding="0" border="0" class="email-card" style="max-width: 560px; width: 100%; background-color: #FFFFFF; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.08);">
+
+                    <!-- ============ HEADER ============ -->
+                    <tr>
+                        <td class="header-bg header-pad" style="background-color: #FAFAFA; padding: 20px 32px 14px 32px;">
+                            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                                <tr>
+                                    <td align="left" valign="middle" style="width: 52px;">
+                                        <img src="/lovable-uploads/0cbd2354-fcec-42dd-9018-4a574a4b908b.png" alt="BIGGIFT" width="52" style="display: block; height: auto;" />
+                                    </td>
+                                    <td align="left" valign="middle" style="padding-left: 14px;">
+                                        <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin: 0;">
+                                            <tr>
+                                                <td valign="middle" style="line-height: 1;">
+                                                    <span class="brand-text" style="font-size: 22px; font-weight: 800; color: #DA251C; letter-spacing: 1px; vertical-align: middle;">BIGGIFT</span>
+                                                    <span class="header-dash" style="color: #D1D5DB; font-weight: 400; font-size: 18px; vertical-align: middle;"> &ndash; </span>
+                                                    <span class="multi-text" style="font-size: 13px; font-weight: 600; color: #DA251C; letter-spacing: 1px; vertical-align: middle;">MULTI MARKETING</span>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td style="padding-top: 2px;">
+                                                    <span class="header-subtitle" style="font-size: 11px; font-weight: 500; color: #4B5563; letter-spacing: 0.5px;">A Corporate Gifting Company &amp; Your Merchandise Partner.</span>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                    <!-- Header divider (full width) -->
+                    <tr>
+                        <td class="header-bg" style="background-color: #FAFAFA; padding: 0;">
+                            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                                <tr>
+                                    <td class="header-divider" style="border-top: 1px solid #E5E7EB; height: 1px; font-size: 0; line-height: 0;">&nbsp;</td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                    <!-- Tagline -->
+                    <tr>
+                        <td class="header-bg tagline-pad" style="background-color: #FAFAFA; padding: 12px 32px 16px 32px;">
+                            <p class="tagline-text" style="margin: 0; font-size: 13px; font-weight: 400; color: #111827; text-transform: uppercase; letter-spacing: 3px; line-height: 20px; text-align: center;">THINK <span style="font-weight: 800; color: #DA251C;">BIG.</span> THINK <span style="font-weight: 800; color: #DA251C;">GIFT.</span> THINK <span style="font-weight: 900; color: #DA251C;">BIGGIFT!</span></p>
+                        </td>
+                    </tr>
+
+                    <!-- ============ BODY ============ -->
+                    <tr>
+                        <td class="body-cell" style="padding: 40px 32px 32px 32px;">
+
+                            <!-- Greeting -->
+                            <p class="title-text" style="margin: 0 0 8px 0; font-size: 22px; font-weight: 700; color: #111827; line-height: 28px;">
+                                Password Reset
+                            </p>
+                            <p class="body-text" style="margin: 0 0 24px 0; font-size: 15px; color: #6B7280; line-height: 22px;">
+                                Hi <strong class="user-name" style="color: #111827;">{{user_name}}</strong>, we received a request to reset your password. Use the code below to continue.
+                            </p>
+
+                            <!-- OTP Code Block -->
+                            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin-bottom: 24px;">
+                                <tr>
+                                    <td class="otp-box" style="padding: 20px 24px; background-color: #FEF3F2; border-radius: 10px; border: 1px solid #FDE4E2;">
+                                        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                                            <tr>
+                                                <td align="left" valign="middle">
+                                                    <p class="otp-label" style="margin: 0 0 4px 0; font-size: 12px; font-weight: 600; color: #DA251C; text-transform: uppercase; letter-spacing: 1.5px;">
+                                                        Your verification code
+                                                    </p>
+                                                    <p id="otp-code" class="otp-code" style="margin: 0; font-size: 36px; font-weight: 800; color: #DA251C; letter-spacing: 10px; font-family: 'Courier New', Courier, monospace; line-height: 1.2;">847291</p>
+                                                </td>
+                                                <td align="right" valign="middle" class="otp-divider" style="border-left: 1px solid #FDE4E2; padding-left: 20px; width: 80px;">
+                                                    <a href="#" class="copy-btn" onclick="navigator.clipboard.writeText('847291');var s=this.querySelector('span');s.textContent=' Copied!';var svg=this.querySelector('svg');svg.style.display='none';setTimeout(()=>{s.textContent=' Copy';svg.style.display='inline'},1500);return false;" style="display: inline-flex; align-items: center; padding: 8px 16px; background-color: #DA251C; color: #FFFFFF; font-size: 12px; font-weight: 600; text-decoration: none; border-radius: 6px; line-height: 16px; cursor: pointer; white-space: nowrap;">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display: inline; vertical-align: middle; margin-right: 5px;"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span> Copy</span>
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <!-- Expiry notice -->
+                            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin-bottom: 24px;">
+                                <tr>
+                                    <td class="warning-box" style="padding: 14px 16px; background-color: #FFFBEB; border-radius: 8px; border-left: 4px solid #F59E0B;">
+                                        <p class="warning-text" style="margin: 0; font-size: 13px; color: #92400E; line-height: 20px;">
+                                            <strong>Expires in 10 minutes.</strong> Do not share this code with anyone. BIGGIFT will never ask for it.
+                                        </p>
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <!-- Didn't request -->
+                            <p class="info-text" style="margin: 0; font-size: 13px; color: #4B5563; line-height: 20px;">
+                                If you didn't request a password reset, you can safely ignore this email. Your account is secure.
+                            </p>
+
+                        </td>
+                    </tr>
+
+                    <!-- ============ DIVIDER ============ -->
+                    <tr>
+                        <td style="padding: 0;">
+                            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                                <tr>
+                                    <td class="footer-divider" style="border-top: 1px solid #E5E7EB; height: 1px; font-size: 0; line-height: 0;">&nbsp;</td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+
+                    <!-- ============ FOOTER ============ -->
+                    <tr>
+                        <td class="footer-cell footer-pad" style="padding: 16px 32px 16px 32px;">
+                            <!-- Support link -->
+                            <p class="footer-help" style="margin: 0 0 10px 0; font-size: 13px; color: #4B5563; line-height: 20px; text-align: center;">
+                                Need help? Reach us at
+                                <a href="mailto:info@biggift.in" style="color: #DA251C; text-decoration: none; font-weight: 600;">info@biggift.in</a>
+                            </p>
+
+                            <!-- Social icons row -->
+                            <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin: 0 auto 10px auto;">
+                                <tr>
+                                    <!-- Instagram -->
+                                    <td style="padding: 0 4px;">
+                                        <a href="https://www.instagram.com/official_biggift/" target="_blank" style="text-decoration: none;">
+                                            <table role="presentation" cellspacing="0" cellpadding="0" border="0">
+                                                <tr>
+                                                    <td align="center" valign="middle" width="36" height="36" class="social-icon-bg" style="width: 36px; height: 36px; background-color: #374151; border-radius: 8px;">
+                                                        <img src="/images/icon-instagram.svg" alt="Instagram" width="18" height="18" style="display: block;" />
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                        </a>
+                                    </td>
+                                    <!-- Facebook -->
+                                    <td style="padding: 0 4px;">
+                                        <a href="https://www.facebook.com/BIGGIFT19" target="_blank" style="text-decoration: none;">
+                                            <table role="presentation" cellspacing="0" cellpadding="0" border="0">
+                                                <tr>
+                                                    <td align="center" valign="middle" width="36" height="36" class="social-icon-bg" style="width: 36px; height: 36px; background-color: #374151; border-radius: 8px;">
+                                                        <img src="/images/icon-facebook.svg" alt="Facebook" width="18" height="18" style="display: block;" />
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                        </a>
+                                    </td>
+                                    <!-- LinkedIn -->
+                                    <td style="padding: 0 4px;">
+                                        <a href="https://www.linkedin.com/in/biggift-in-87ab1a384/" target="_blank" style="text-decoration: none;">
+                                            <table role="presentation" cellspacing="0" cellpadding="0" border="0">
+                                                <tr>
+                                                    <td align="center" valign="middle" width="36" height="36" class="social-icon-bg" style="width: 36px; height: 36px; background-color: #374151; border-radius: 8px;">
+                                                        <img src="/images/icon-linkedin.svg" alt="LinkedIn" width="18" height="18" style="display: block;" />
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                        </a>
+                                    </td>
+                                    <!-- Threads -->
+                                    <td style="padding: 0 4px;">
+                                        <a href="https://www.threads.com/@official_biggift" target="_blank" style="text-decoration: none;">
+                                            <table role="presentation" cellspacing="0" cellpadding="0" border="0">
+                                                <tr>
+                                                    <td align="center" valign="middle" width="36" height="36" class="social-icon-bg" style="width: 36px; height: 36px; background-color: #374151; border-radius: 8px;">
+                                                        <img src="/images/icon-threads.svg" alt="Threads" width="18" height="18" style="display: block;" />
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                        </a>
+                                    </td>
+                                    <!-- Pinterest -->
+                                    <td style="padding: 0 4px;">
+                                        <a href="https://in.pinterest.com/bgift1918/" target="_blank" style="text-decoration: none;">
+                                            <table role="presentation" cellspacing="0" cellpadding="0" border="0">
+                                                <tr>
+                                                    <td align="center" valign="middle" width="36" height="36" class="social-icon-bg" style="width: 36px; height: 36px; background-color: #374151; border-radius: 8px;">
+                                                        <img src="/images/icon-pinterest.svg" alt="Pinterest" width="18" height="18" style="display: block;" />
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                        </a>
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <!-- Legal -->
+                            <p style="margin: 0; font-size: 11px; color: #DA251C; line-height: 16px; text-align: center;">
+                                &copy; 2026 BIGGIFT &middot; Multi Marketing Company<br>
+                                <span class="footer-auto" style="color: #6B7280;">This is an automated message. Please do not reply to this email.</span>
+                            </p>
+                        </td>
+                    </tr>
+
+                </table>
+                <!-- /Card -->
+
+            </td>
+        </tr>
+    </table>
+
+</body>
+</html>

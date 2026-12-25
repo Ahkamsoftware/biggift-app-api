@@ -376,32 +376,25 @@ class EmailService:
             test_recipient=test_recipient,
         )
 
-    async def send_otp_email(self, to: str, otp_code: str) -> EmailResponse:
+    async def send_otp_email(self, to: str, otp_code: str, user_name: str = "User") -> EmailResponse:
         """
-        Send a password reset OTP email.
+        Send a password reset OTP email using the branded template.
         """
-        subject = f"{otp_code} is your BigGift password reset code"
-        html_content = f"""
-        <div style="font-family: sans-serif; max-width: 600px; margin: auto; padding: 20px; border: 1px solid #eee; border-radius: 10px;">
-            <h2 style="color: #333;">Password Reset Request</h2>
-            <p>Hello,</p>
-            <p>You requested to reset your password. Use the following code to complete the process:</p>
-            <div style="background: #f4f4f4; padding: 15px; text-align: center; border-radius: 5px; margin: 20px 0;">
-                <h1 style="letter-spacing: 5px; color: #000; margin: 0;">{otp_code}</h1>
-            </div>
-            <p>This code is valid for 10 minutes. If you did not request this, please ignore this email.</p>
-            <hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0;" />
-            <p style="font-size: 12px; color: #888;">BigGift Platform - Dynamic Settings Enabled</p>
-        </div>
-        """
-        
+        from app.core.email.templates import EmailTemplateService
+
+        html_body, text_body = EmailTemplateService.render_password_reset_otp(
+            user_name=user_name,
+            otp_code=otp_code,
+        )
+
         email_request = EmailRequest(
             to=to,
-            subject=subject,
-            html_body=html_content,
-            tags={"type": "otp"}
+            subject=f"{otp_code} is your BigGift password reset code",
+            html_body=html_body,
+            text_body=text_body,
+            tags={"type": "otp"},
         )
-        
+
         return await self.send_email(email_request)
 
     def get_health_status(self) -> Dict[str, Any]:
