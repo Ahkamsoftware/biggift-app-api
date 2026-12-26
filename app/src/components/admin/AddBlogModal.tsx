@@ -1,8 +1,8 @@
 // components/admin/AddBlogModal.tsx
 import { apiErrorMessage } from "@/lib/apiError";
 import React, { useEffect } from 'react';
-import ReactQuill from 'react-quill';
-import 'react-quill/dist/quill.snow.css';
+import ReactQuill from 'react-quill-new';
+import 'react-quill-new/dist/quill.snow.css';
 import { X } from 'lucide-react';
 import cmsAdminApi from '@/api/cmsAdminApi';
 import { useToast } from '@/hooks/use-toast';

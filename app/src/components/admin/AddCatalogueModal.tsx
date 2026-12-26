@@ -1,8 +1,8 @@
 // components/admin/AddCatalogueModal.tsx
 import React, { useEffect } from 'react';
 import { FileText, ChevronDown, X } from 'lucide-react';
-import ReactQuill from 'react-quill';
-import 'react-quill/dist/quill.snow.css';
+import ReactQuill from 'react-quill-new';
+import 'react-quill-new/dist/quill.snow.css';
 import {
   Dialog,
   DialogContent,
