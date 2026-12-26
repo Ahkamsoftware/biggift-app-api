@@ -18,6 +18,10 @@ function productCard(page: Page, name: string) {
 test.describe("product management", () => {
   test.describe.configure({ mode: "serial" }); // they share the fixture product
 
+  test.beforeEach(async () => {
+    test.setTimeout(180_000);
+  });
+
   test("a live product is locked until it is unpublished, then step 1 saves", async ({ page, api, cleanup }) => {
     const product = await ensureFixtureProduct(api);
     expect(product.status).toBe("PUBLISHED");

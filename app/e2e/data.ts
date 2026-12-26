@@ -23,18 +23,28 @@ async function json<T>(res: Awaited<ReturnType<APIRequestContext["get"]>>, what:
 type Subcategory = { id: number; category_id: number };
 type AttachedOption = { option: { name: string; values: { id: number }[] } };
 
+const isColorOption = (name: string) => /^colou?r$/i.test(name.trim());
+const isSizeOption = (name: string) => /^size$/i.test(name.trim());
+
 /** A subcategory that has a Color/Size option attached, and one of its values. */
 export async function productTaxonomy(api: APIRequestContext) {
   const subs = await json<Subcategory[]>(await api.get("/api/v1/admin/categories/sub/all"), "list subcategories");
+  let fallback: { categoryId: number; subcategoryId: number; optionValueId: number } | null = null;
   for (const sub of subs) {
     const res = await api.get(`/api/v1/admin/products/options/subcategories/${sub.id}/admin-view`);
     if (!res.ok()) continue;
     const attached = unwrap<AttachedOption[]>(await res.json());
-    const withValues = attached.find((a) => a.option?.values?.length);
-    if (withValues) {
-      return { categoryId: sub.category_id, subcategoryId: sub.id, optionValueId: withValues.option.values[0].id };
+    for (const a of attached) {
+      const values = a.option?.values ?? [];
+      if (!values.length) continue;
+      const candidate = { categoryId: sub.category_id, subcategoryId: sub.id, optionValueId: values[0].id };
+      if (!fallback) fallback = candidate;
+      if (isColorOption(a.option?.name ?? "") || isSizeOption(a.option?.name ?? "")) {
+        return candidate;
+      }
     }
   }
+  if (fallback) return fallback;
   throw new Error("No subcategory has an option (Color/Size) with values: seed product options first.");
 }
 
