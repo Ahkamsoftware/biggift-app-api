@@ -20,7 +20,7 @@ services:
       - FOWNER
       - SETGID
       - SETUID
-    image: postgres:15-alpine
+    image: postgres:19-alpine
     container_name: biggift_postgres
     restart: always
     environment:
