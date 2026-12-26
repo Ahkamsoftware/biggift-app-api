@@ -120,9 +120,10 @@ export function TrustedCompaniesSection({ stats = defaultStats, className }: Tru
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           {/* Header */}
           <div className="text-center mb-16">
-            <FlipText as="h2" className="text-4xl font-bold text-gray-900 mb-4">
-              Trusted By Leading Companies
-            </FlipText>
+            <h2 className="text-4xl font-bold mb-4">
+              <FlipText as="span" className="text-gray-900">Trusted By</FlipText>{' '}
+              <FlipText as="span" className="text-primary" startDelay={0.4}>Leading Companies</FlipText>
+            </h2>
             <p className="text-xl text-gray-600 max-w-2xl mx-auto">
               Over 500+ companies worldwide trust BIGGIFT for their corporate gifting needs
             </p>

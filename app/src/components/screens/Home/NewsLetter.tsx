@@ -16,8 +16,8 @@ export default function Newsletter() {
     <section className="w-full py-10 px-4 sm:px-6 lg:px-20">
       <div className="max-w-7xl mx-auto bg-brand-100 rounded-xl shadow-sm text-center p-6 sm:p-10">
         {/* Heading */}
-        <h2 className="text-xl md:text-2xl font-bold text-gray-900 mb-3">
-          Stay Updated With Our Newsletter
+        <h2 className="text-xl md:text-2xl font-bold mb-3">
+          Stay Updated With <span className="text-primary">Our Newsletter</span>
         </h2>
         <p className="text-gray-600 mb-6">
           Get the latest corporate gifting insights, trends, and exclusive

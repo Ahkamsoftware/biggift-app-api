@@ -16,6 +16,8 @@ REPO_URL="https://github.com/Ahkamsoftware/biggift.git"   # ← change this
 BRANCH="feature/latest_prod"                         # ← change to your deploy branch
 APP_DIR="/opt/biggift"
 
+COMPOSE="docker compose -f docker-compose.prod.yml"
+
 RED='\033[0;31m'; GREEN='\033[0;32m'; YELLOW='\033[1;33m'; NC='\033[0m'
 info()    { echo -e "${GREEN}[INFO]${NC} $*"; }
 warn()    { echo -e "${YELLOW}[WARN]${NC} $*"; }
@@ -25,6 +27,33 @@ error()   { echo -e "${RED}[ERROR]${NC} $*"; exit 1; }
 # PRE-FLIGHT DISK CHECK & ROLLBACK FUNCTIONS
 # ============================================================
 MIN_DISK_SPACE_GB=2
+
+# Read a variable from .env; prints nothing (and succeeds) when it is absent.
+envval() {
+    grep -m1 "^${1}=" .env 2>/dev/null | cut -d= -f2- || echo ""
+}
+
+secure_env_files() {
+    local f
+    for f in .env .env.production; do
+        if [[ -f "$f" ]]; then chmod 600 "$f"; fi
+    done
+}
+
+# Test nginx.conf in a throwaway container, so a broken file never reaches the live edge.
+validate_nginx() {
+    $COMPOSE run --rm --no-deps -T nginx nginx -t
+}
+
+# nginx.conf is a single-file mount: "git pull" replaces the file, and the running
+# container keeps the old one until it is recreated. Reload only if nothing changed.
+apply_nginx() {
+    if $COMPOSE exec -T nginx cat /etc/nginx/nginx.conf 2>/dev/null | cmp -s - nginx/nginx.conf; then
+        $COMPOSE exec -T nginx nginx -s reload
+    else
+        $COMPOSE up -d --no-deps --force-recreate nginx
+    fi
+}
 
 check_disk_space() {
     info "Running pre-flight system disk space checks..."
@@ -59,9 +88,13 @@ check_disk_space() {
 
 rollback() {
     warn "CRITICAL: Healthcheck failed! Starting automatic rollback..."
-    info "Restoring previous stable service layers..."
-    docker compose -f docker-compose.prod.yml up -d --no-deps app celery_worker celery_beat
-    info "Rollback execution finished. System restored."
+    if docker image inspect biggift-api:previous > /dev/null 2>&1; then
+        info "Restoring the previous image..."
+        VERSION=previous $COMPOSE up -d --no-deps app celery_worker celery_beat
+        warn "Previous image restored. Database migrations are NOT reverted: see RUNBOOK-incident.md."
+    else
+        warn "No previous image to roll back to."
+    fi
 }
 
 # ============================================================
@@ -70,12 +103,27 @@ rollback() {
 if [[ "${1:-}" == "update" ]]; then
     info "--- STARTING PRODUCTION UPDATE ---"
     cd "$APP_DIR"
-    
+    secure_env_files
+
     # Run pre-flight check
     check_disk_space
     
     info "Pulling latest code..."
     git pull origin "$BRANCH"
+
+    info "Validating nginx configuration..."
+    validate_nginx || error "nginx.conf is invalid. Nothing was changed."
+
+    if docker image inspect biggift-api:latest > /dev/null 2>&1; then
+        docker tag biggift-api:latest biggift-api:previous
+    fi
+
+    if [[ -n "$(envval BACKUP_AGE_RECIPIENT)" ]]; then
+        info "Taking a pre-deploy database snapshot..."
+        ./deploy/backup.sh --local-only || error "Snapshot failed. Nothing was changed."
+    else
+        warn "BACKUP_AGE_RECIPIENT is not set: deploying WITHOUT a database snapshot."
+    fi
 
     info "Rebuilding and restarting containers (BuildKit Optimized)..."
     export DOCKER_BUILDKIT=1
@@ -98,15 +146,9 @@ if [[ "${1:-}" == "update" ]]; then
         if docker compose -f docker-compose.prod.yml exec -T app curl -sf http://localhost:8000/health/ready > /dev/null 2>&1; then
             info "App container is online and healthy!"
             
-            # 2. Reload Nginx to refresh its DNS cache for the newly recreated app container IP
-            info "Reloading Nginx to refresh upstream DNS mappings..."
-            if docker compose -f docker-compose.prod.yml exec -T nginx nginx -s reload > /dev/null 2>&1; then
-                info "Nginx reloaded successfully."
-            else
-                warn "Failed to reload Nginx. Restarting Nginx container..."
-                docker compose -f docker-compose.prod.yml restart nginx > /dev/null 2>&1 || true
-            fi
-            
+            # 2. Apply nginx config and refresh its DNS entry for the new app container
+            apply_nginx || warn "Failed to apply nginx configuration."
+
             # 3. Check health endpoint from nginx side (Port 80 maps to Nginx)
             if curl -sf http://localhost/health > /dev/null 2>&1; then
                 info "Public gateway is online and routing correctly!"
@@ -205,6 +247,7 @@ cd "$APP_DIR"
 if [[ ! -f .env ]]; then
     warn ".env not found. Copying from .env.production template..."
     cp .env.production .env
+    chmod 600 .env
     echo ""
     warn "======================================================"
     warn "  IMPORTANT: Edit .env before continuing!"
@@ -214,10 +257,13 @@ if [[ ! -f .env ]]; then
     error "Aborting. Set up .env first."
 fi
 
-# Validate required env vars
-REQUIRED_VARS=(POSTGRES_PASSWORD SECURITY_SECRET_KEY CLOUDINARY_CLOUD_NAME)
+secure_env_files
+
+# Validate required env vars (missing, empty and CHANGE_ME all fail)
+REQUIRED_VARS=(POSTGRES_PASSWORD SECURITY_SECRET_KEY SECURITY_SUPERADMIN_PASSWORD)
 for var in "${REQUIRED_VARS[@]}"; do
-    if grep -qE "^${var}=CHANGE_ME|^${var}=$" .env 2>/dev/null; then
+    value="$(envval "$var")"
+    if [[ -z "$value" || "$value" == CHANGE_ME* ]]; then
         error "Required variable ${var} is not set in .env"
     fi
 done
@@ -229,6 +275,8 @@ mkdir -p nginx/ssl
 # --- 7. Build and start -------------------------------------------------------
 info "Building Docker images (this may take a few minutes)..."
 docker compose -f docker-compose.prod.yml build
+
+validate_nginx || error "nginx.conf is invalid. Services were not started."
 
 info "Starting services..."
 docker compose -f docker-compose.prod.yml up -d postgres redis

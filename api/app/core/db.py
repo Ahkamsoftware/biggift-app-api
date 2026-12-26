@@ -1,3 +1,4 @@
+import logging
 from typing import AsyncGenerator, Any
 from urllib.parse import urlparse
 from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, AsyncSession
@@ -49,7 +50,9 @@ if settings.DATABASE_URL.startswith("postgresql"):
     )
 
 # Create Async Engines
-database_url = settings.DATABASE_URL.strip()
+database_url = (settings.RUNTIME_DATABASE_URL or settings.DATABASE_URL).strip()
+if not settings.RUNTIME_DATABASE_URL and not settings.is_local:
+    logging.getLogger(__name__).warning("APP_DATABASE_URL is not set: the app is connected as the database owner")
 
 # Ensure we use the async driver
 if database_url.startswith("postgresql://"):

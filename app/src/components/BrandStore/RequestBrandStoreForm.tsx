@@ -120,7 +120,7 @@ const RequestBrandStoreForm: React.FC = () => {
       <div className="container mx-auto px-4">
         <div className="max-w-2xl mx-auto">
           <div className="text-center mb-12">
-            <h2 className="text-4xl font-bold text-foreground mb-4">Request Your Brand Store</h2>
+            <h2 className="text-4xl font-bold mb-4">Request Your <span className="text-primary">Brand Store</span></h2>
             <p className="text-xl text-muted-foreground">
               Get started with your custom branded merchandise store today. 
               Fill out the form below and we'll create a personalized demo for you.

@@ -111,7 +111,7 @@ const BrandStorePage: React.FC = () => {
         <section className="py-16 bg-background">
           <div className="container mx-auto px-4">
             <div className="text-center mb-12">
-              <h2 className="text-4xl font-bold text-foreground mb-4">Brand Store Glimpses</h2>
+              <h2 className="text-4xl font-bold mb-4">Brand Store <span className="text-primary">Glimpses</span></h2>
               <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
                 See how different organizations have customized their brand stores. 
                 Each store reflects the unique identity and requirements of our clients.
@@ -148,7 +148,7 @@ const BrandStorePage: React.FC = () => {
         <section className="py-16 bg-secondary">
           <div className="container mx-auto px-4">
             <div className="text-center mb-12">
-              <h2 className="text-4xl font-bold text-foreground mb-4">How Brand Store Works</h2>
+              <h2 className="text-4xl font-bold mb-4">How Brand Store <span className="text-primary">Works</span></h2>
               <p className="text-xl text-muted-foreground">
                 Simple steps to get your branded merchandise store up and running
               </p>
@@ -174,8 +174,8 @@ const BrandStorePage: React.FC = () => {
         <section className="py-16 bg-gray-50">
           <div className="container mx-auto px-4">
             <div className="text-center mb-12">
-              <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-3">
-                Powerful Features For Your Team
+              <h2 className="text-2xl md:text-3xl font-bold mb-3">
+                Powerful Features For <span className="text-primary">Your Team</span>
               </h2>
               <p className="text-gray-600">
                 Everything you need to manage corporate gifting at scale

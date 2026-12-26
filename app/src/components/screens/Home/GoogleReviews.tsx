@@ -153,7 +153,7 @@ export default function GoogleReviews() {
         {/* Header */}
         <div className="flex justify-center items-center gap-2 mb-4">
           <img src="/lovable-uploads/google.svg" alt="Google" className="h-8" />
-          <h2 className="text-2xl md:text-3xl font-bold">Google Reviews</h2>
+          <h2 className="text-2xl md:text-3xl font-bold">Google <span className="text-primary">Reviews</span></h2>
         </div>
         <p className="text-gray-600 max-w-2xl mx-auto mb-10">
           What our clients say about BIGGIFT on Google Maps.

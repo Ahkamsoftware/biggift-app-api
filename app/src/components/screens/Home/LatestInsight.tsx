@@ -41,8 +41,8 @@ export default function LatestInsights() {
   return (
     <section className="w-full py-16 px-4 sm:px-6 lg:px-20 bg-gray-50">
       <div className="max-w-6xl mx-auto text-center mb-12">
-        <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-4">
-          Latest Insights
+        <h2 className="text-2xl md:text-3xl font-bold mb-4">
+          Latest <span className="text-primary">Insights</span>
         </h2>
         <p className="text-gray-600 max-w-3xl mx-auto">
           Stay informed with our latest articles on corporate gifting trends,

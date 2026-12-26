@@ -13,7 +13,7 @@ export default function VisionMission() {
               <Eye className="h-6 w-6 text-brand-600" />
             </div>
           </div>
-          <h3 className="text-xl font-semibold mb-3">Our Vision</h3>
+          <h3 className="text-xl font-semibold mb-3">Our <span className="text-primary">Vision</span></h3>
           <p className="text-gray-600 leading-relaxed">
             To become the global leader in corporate gifting solutions, enabling
             businesses worldwide to build stronger relationships and create
@@ -29,7 +29,7 @@ export default function VisionMission() {
               <Target className="h-6 w-6 text-brand-600" />
             </div>
           </div>
-          <h3 className="text-xl font-semibold mb-3">Our Mission</h3>
+          <h3 className="text-xl font-semibold mb-3">Our <span className="text-primary">Mission</span></h3>
           <p className="text-gray-600 leading-relaxed">
             To simplify corporate gifting by providing exceptional products,
             seamless customization, and outstanding service that helps our

@@ -35,7 +35,7 @@ export default function InstagramFeed() {
             className="h-8 w-8"
           />
           <h2 className="text-2xl md:text-3xl font-bold">
-            Follow Us On Instagram
+            Follow Us On <span className="text-primary">Instagram</span>
           </h2>
         </div>
         <p className="text-gray-600 max-w-2xl mx-auto mb-6">

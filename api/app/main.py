@@ -462,6 +462,7 @@ from app.core.exception_handlers import register_exception_handlers
 from app.core.router_config import register_routers
 from app.core.health_routes import router as health_router
 from app.core.utc import UTCJSONResponse
+from app.core.csp_report import router as csp_report_router
 
 
 # ============================================================================
@@ -477,10 +478,10 @@ app = FastAPI(
     # Every JSON response marks zone-less (UTC) timestamps with "Z".
     default_response_class=UTCJSONResponse,
     swagger_ui_parameters={"docExpansion": "none"},
-    # Conditional Swagger UI (disabled in production for performance)
-    # docs_url="/docs" if settings.ENV.value != "production" else None,
-    # redoc_url="/redoc" if settings.ENV.value != "production" else None,
-    # openapi_url="/openapi.json" if settings.ENV.value != "production" else None,
+    # API documentation is not exposed in production.
+    docs_url="/docs" if settings.ENV.value != "production" else None,
+    redoc_url="/redoc" if settings.ENV.value != "production" else None,
+    openapi_url="/openapi.json" if settings.ENV.value != "production" else None,
 )
 
 
@@ -504,6 +505,7 @@ register_exception_handlers(app)
 
 # Include health checks before API routers (appears first in docs)
 app.include_router(health_router)
+app.include_router(csp_report_router)
 
 
 # ============================================================================

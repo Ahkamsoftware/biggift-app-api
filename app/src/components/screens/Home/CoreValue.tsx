@@ -46,8 +46,8 @@ export default function CoreValues() {
       className="w-full py-16 px-6 lg:px-20 bg-brand-50"
     >
       <div className="max-w-6xl mx-auto text-center mb-12">
-        <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-4">
-          Our Core Values
+        <h2 className="text-2xl md:text-3xl font-bold mb-4">
+          Our <span className="text-primary">Core Values</span>
         </h2>
         <p className="text-gray-700 max-w-3xl mx-auto">
           These principles guide everything we do and shape our commitment to

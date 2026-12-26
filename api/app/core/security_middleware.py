@@ -40,7 +40,7 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         # 2. HSTS (Strict Transport Security)
         if settings.ENV != "local":
             response.headers["Strict-Transport-Security"] = (
-                "max-age=31536000; includeSubDomains"
+                "max-age=63072000; includeSubDomains"
             )
 
         # 3. Standard Security Headers

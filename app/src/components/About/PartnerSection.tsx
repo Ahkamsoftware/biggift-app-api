@@ -7,7 +7,7 @@ const PartnerSection: React.FC = () => {
       <div className="max-w-4xl mx-auto text-center">
         {/* Heading */}
         <h2 className="text-3xl md:text-4xl font-bold mb-6">
-          Ready to Partner with Us?
+          Ready to <span className="text-primary">Partner with Us?</span>
         </h2>
 
         {/* Subtext */}

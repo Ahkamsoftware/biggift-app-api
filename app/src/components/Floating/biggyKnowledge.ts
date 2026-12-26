@@ -176,7 +176,7 @@ const TOPICS: Topic[] = [
         `✉️ ${contact.emails[0]}\n` +
         `📍 ${contact.address}\n` +
         `🕘 ${contact.workingHours.replace('\n', ', ')}`,
-      actions: [whatsappAction, { label: 'Open in Maps', href: contact.addressMapUrl }],
+      actions: [whatsappAction, { label: 'Open in Maps', href: contact.addressMapUrl }, { label: 'Office View', href: contact.officeStreetViewUrl }],
       suggestions: ['Bulk order / quote', 'Browse products'],
     }),
   },

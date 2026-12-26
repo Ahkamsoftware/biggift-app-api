@@ -60,6 +60,12 @@ if [ "${RUN_MIGRATIONS:-true}" = "true" ]; then
         exit 1
     fi
     echo "Migrations complete."
+
+    # Create or refresh the restricted runtime role (needs the new tables).
+    if [ -n "${APP_DB_PASSWORD:-}" ] && [ -n "${DB_CHECK_URL:-}" ]; then
+        psql "$CLEAN_DB_URL" -q -v app_password="$APP_DB_PASSWORD" -f /app/scripts/runtime_role.sql
+        echo "Runtime database role ready."
+    fi
 fi
 
 # Execute the main command

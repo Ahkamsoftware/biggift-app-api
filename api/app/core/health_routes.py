@@ -34,7 +34,7 @@ async def health_check(db: AsyncSession = Depends(get_session)):
         if test_value != "ok":
             cache_health = {"status": "degraded", "message": "Cache read/write mismatch"}
     except Exception as e:
-        cache_health = {"status": "unhealthy", "message": f"Cache error: {str(e)}"}
+        cache_health = {"status": "unhealthy", "message": f"Cache error: {e}" if settings.is_local else "Cache error"}
 
     overall_healthy = all(
         h["status"] in ["healthy", "disabled"] 
@@ -80,7 +80,7 @@ async def readiness_probe(db: AsyncSession = Depends(get_session)):
             status_code=503,
             content={
                 "status": "not_ready",
-                "error": str(e),
+                "error": str(e) if settings.is_local else "unavailable",
                 "timestamp": datetime.utcnow().isoformat()
             }
         )

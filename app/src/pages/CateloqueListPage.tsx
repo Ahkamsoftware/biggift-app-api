@@ -92,7 +92,10 @@ const CatalogueListPage: React.FC = () => {
 
         <div className="container mx-auto px-4 relative z-10">
           <div className="text-center mb-16">
-            <FlipText as="h1" onMount className="text-5xl font-bold text-foreground mb-6">Product Catalogue</FlipText>
+            <h1 className="text-5xl font-bold mb-6">
+              <FlipText as="span" onMount className="text-foreground">Product</FlipText>{' '}
+              <FlipText as="span" onMount className="text-primary" startDelay={0.3}>Catalogue</FlipText>
+            </h1>
             <div className="max-w-3xl mx-auto flex flex-col items-center gap-6">
               <p className="text-xl text-muted-foreground leading-relaxed">
                 Discover our collection of premium corporate gifts and branded merchandise. Find the perfect products to elevate your brand.

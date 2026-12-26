@@ -28,7 +28,10 @@ const HeroSection: React.FC = () => {
       </div>
 
       <div className="container mx-auto text-center relative z-10">
-        <FlipText as="h1" onMount className="text-4xl md:text-5xl font-bold text-foreground mb-6">BIGGIFT Themes</FlipText>
+        <h1 className="text-4xl md:text-5xl font-bold mb-6">
+          <FlipText as="span" onMount className="text-foreground">BIGGIFT</FlipText>{' '}
+          <FlipText as="span" onMount className="text-primary" startDelay={0.3}>Themes</FlipText>
+        </h1>
         <p className="text-lg md:text-xl text-muted-foreground mb-8 max-w-2xl mx-auto leading-relaxed">
           Discover our extensive collection of premium corporate gifts and
           branded merchandise. Find the perfect products to elevate your brand.

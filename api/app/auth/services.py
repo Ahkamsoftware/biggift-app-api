@@ -126,10 +126,10 @@ class AuthService:
         result = await self.session.execute(select(User).where(User.email == email))
         user = result.scalar_one_or_none()
 
-        # Generic error message to prevent enumeration
+        # One message for unknown, wrong and locked, so accounts cannot be discovered
         invalid_credentials = HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Incorrect email or password",
+            detail="Incorrect email or password. Repeated failed attempts lock an account for a short time.",
             headers={"WWW-Authenticate": "Bearer"},
         )
 
@@ -139,10 +139,7 @@ class AuthService:
 
         # 3. Check Lockout
         if user.locked_until and user.locked_until > datetime.utcnow():
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail=f"Account locked until {user.locked_until.strftime('%Y-%m-%d %H:%M:%S')} UTC.",
-            )
+            raise invalid_credentials
 
         # 4. Verify Password
         if not verify_password(password, str(user.password_hash)):

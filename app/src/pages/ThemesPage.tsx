@@ -84,8 +84,8 @@ const ThemesPage: React.FC = () => {
 
       <Reveal>
       <section className="container mx-auto px-4 pb-16">
-        <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-8">
-          All Themes
+        <h2 className="text-2xl md:text-3xl font-bold mb-8">
+          Explore All <span className="text-primary">Themes</span>
        </h2>
 
         {/* Theme Cards Grid */}

@@ -11,12 +11,13 @@ export  interface Feature {
 
 interface FeaturesSectionProps {
   heading: string
+  headingHighlight?: string
   subheading: string
   features: Feature[]
   className?: string
 }
 
-export function FeaturesSection({ heading, subheading, features, className }: FeaturesSectionProps) {
+export function FeaturesSection({ heading, headingHighlight, subheading, features, className }: FeaturesSectionProps) {
      const bgStyles: Record<Feature["color"], string> = {
     blue: "bg-blue-50",
     green: "bg-green-50",
@@ -46,7 +47,7 @@ export function FeaturesSection({ heading, subheading, features, className }: Fe
     <section className={cn("w-full py-12 px-6 lg:px-24 bg-gray-50", className)}>
       {/* Heading */}
       <div className="mb-6 text-center">
-        <h2 className="text-3xl font-bold text-gray-900">{heading}</h2>
+        <h2 className="text-3xl font-bold">{headingHighlight ? (<>{heading} <span className="text-primary">{headingHighlight}</span></>) : heading}</h2>
         <p className="mt-3 text-lg text-gray-600 max-w-2xl mx-auto">{subheading}</p>
       </div>
 

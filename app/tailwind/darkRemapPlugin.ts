@@ -81,9 +81,9 @@ for (const scale of ["slate", "zinc", "neutral", "stone"]) {
   }
 }
 
-/** Brand red: tints become translucent red, text is lifted so it passes contrast on charcoal. */
-const BRAND_TEXT_600 = "#f2675f";
-const BRAND_TEXT_700 = "#f79a94";
+/** Brand red: kept as logo red (#DA251C) in dark mode for consistent branding. */
+const BRAND_TEXT_600 = "#DA251C";
+const BRAND_TEXT_700 = "#f2675f";
 const BRAND_BASE = "#DA251C";
 
 /**

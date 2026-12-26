@@ -136,7 +136,10 @@ export function EmployeeLoginPage() {
         <section className="py-8">
           <div className="container mx-auto px-4">
             <div className="text-center mb-1">
-              <FlipText as="h1" onMount className="text-4xl md:text-5xl font-bold text-foreground mb-4">Welcome Back</FlipText>
+              <h1 className="text-4xl md:text-5xl font-bold mb-4">
+                <FlipText as="span" onMount className="text-foreground">Welcome</FlipText>{' '}
+                <FlipText as="span" onMount className="text-primary" startDelay={0.3}>Back</FlipText>
+              </h1>
               <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
                 Login To Your BIGGIFT Account
               </p>

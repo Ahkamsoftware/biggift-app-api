@@ -61,9 +61,10 @@ export default function TestimonialsCarousel() {
     <section className="w-full py-16 bg-gray-50">
       {/* Header - Keep centered with padding */}
       <div className="text-center mb-12 px-6 lg:px-20">
-        <FlipText as="h2" className="text-2xl md:text-3xl font-bold text-gray-900">
-          Clients Testimonials
-        </FlipText>
+        <h2 className="text-2xl md:text-3xl font-bold">
+          <FlipText as="span" className="text-gray-900">Clients</FlipText>{' '}
+          <FlipText as="span" className="text-primary" startDelay={0.3}>Testimonials</FlipText>
+        </h2>
         <p className="text-gray-600 mt-2">
           Over 500+ companies worldwide trust BIGGIFT for their corporate
           gifting needs

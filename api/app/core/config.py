@@ -96,6 +96,11 @@ class DatabaseConfig(BaseSettings):
             "DATABASE_URL_READ_REPLICA", "DB_DATABASE_URL_READ_REPLICA"
         ),
     )
+    RUNTIME_DATABASE_URL: Optional[str] = Field(
+        default=None,
+        description="Restricted role used by the running app; migrations keep DATABASE_URL",
+        validation_alias=AliasChoices("APP_DATABASE_URL"),
+    )
     DB_POOL_SIZE: int = 5
     DB_MAX_OVERFLOW: int = 10
     DB_TIMEOUT: int = 5  # Seconds
@@ -291,6 +296,11 @@ class Settings(
                 weak.append("SECURITY_SUPERADMIN_PASSWORD")
             if weak:
                 raise ValueError("Refusing to start in production with default secrets: " + ", ".join(weak))
+            if "*" in self.BACKEND_CORS_ORIGINS:
+                raise ValueError(
+                    "Refusing to start in production with wildcard CORS origin (*). "
+                    "Set SECURITY_BACKEND_CORS_ORIGINS to the exact frontend origin(s)."
+                )
         return self
 
     model_config = SettingsConfigDict(

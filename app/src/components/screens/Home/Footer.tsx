@@ -1,6 +1,6 @@
 
           
-import { Mail, Phone, MapPin, Clock } from "lucide-react";
+import { Mail, Phone, MapPin, Clock, Eye } from "lucide-react";
 import { FaFacebookF, FaInstagram, FaLinkedinIn, FaPinterestP, FaThreads, FaXTwitter } from "react-icons/fa6";
 import { Link } from "react-router-dom";
 
@@ -45,7 +45,7 @@ export default function Footer() {
     alt="BigGift Logo"
     className="h-15 w-15 object-contain"
   />
-  <span className="text-brand-400 font-bold text-xl">MULTI MARKETING</span>
+  <span className="text-brand-600 font-bold text-xl">MULTI MARKETING</span>
 </div>
 
             
@@ -61,19 +61,30 @@ export default function Footer() {
               <div className="space-y-3 text-sm">
                 <div className="flex items-start gap-3">
                   <MapPin className="text-brand-600 h-4 w-4 shrink-0 mt-1" />
-                  <a
-                    href={brandConfig.contact.addressMapUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-gray-400 hover:text-white transition-colors"
-                  >
-                    <address className="not-italic">
-                      {brandConfig.contact.addressLines.map((line) => (
-                        <span key={line} className="block">{line}</span>
-                      ))}
-                    </address>
-                    <span className="sr-only">(opens Google Maps in a new tab)</span>
-                  </a>
+                  <div>
+                    <a
+                      href={brandConfig.contact.addressMapUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-gray-400 hover:text-white transition-colors"
+                    >
+                      <address className="not-italic">
+                        {brandConfig.contact.addressLines.map((line) => (
+                          <span key={line} className="block">{line}</span>
+                        ))}
+                      </address>
+                      <span className="sr-only">(opens Google Maps in a new tab)</span>
+                    </a>
+                    <a
+                      href={brandConfig.contact.officeStreetViewUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 mt-1.5 text-xs text-brand-600 hover:text-white transition-colors"
+                    >
+                      <Eye className="w-3 h-3" />
+                      Office View
+                    </a>
+                  </div>
                 </div>
                 
                 <div className="flex items-start gap-3">
@@ -228,7 +239,7 @@ export default function Footer() {
                 href="https://www.ahkamintellectualsolutions.com/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-brand-400 hover:text-white underline-offset-2 hover:underline transition-colors"
+                className="text-brand-600 hover:text-white underline-offset-2 hover:underline transition-colors"
               >
                 Ahkam
               </a>

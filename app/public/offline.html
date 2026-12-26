@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BIGGIFT — Connection problem</title>
+  <meta name="theme-color" content="#DA251C" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      font-family: "Poppins", "Inter", system-ui, -apple-system, sans-serif;
+      background: #0f0f10; color: #f5f5f5; padding: 24px; text-align: center;
+    }
+    .card { max-width: 420px; }
+    .mark { color: #DA251C; font-weight: 700; letter-spacing: 2px; font-size: 14px; }
+    h1 { font-size: 26px; margin: 14px 0 10px; }
+    p { color: #b8b8bd; line-height: 1.6; margin: 0 0 22px; }
+    button {
+      background: #DA251C; color: #fff; border: 0; border-radius: 8px;
+      padding: 12px 26px; font-size: 15px; font-weight: 600; cursor: pointer;
+    }
+    button:hover { background: #b81f18; }
+    .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #DA251C; margin-right: 8px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="mark">BIGGIFT</div>
+    <h1 id="title">You&rsquo;re offline</h1>
+    <p id="message">Check your internet connection. This page will reconnect automatically when the network is back.</p>
+    <button type="button" onclick="location.reload()">Retry now</button>
+  </div>
+  <script>
+    (function () {
+      var title = document.getElementById("title");
+      var message = document.getElementById("message");
+      function online() {
+        title.textContent = "Connection restored";
+        message.textContent = "Taking you back to BIGGIFT…";
+        location.reload();
+      }
+      window.addEventListener("online", online);
+      if (navigator.onLine === false) {
+        title.textContent = "You're offline";
+        message.textContent = "Check your internet connection. This page will reconnect automatically when the network is back.";
+      } else {
+        title.textContent = "BIGGIFT is temporarily unavailable";
+        message.textContent = "Our server didn't respond. We'll keep trying and reopen the site when it's back.";
+      }
+      // Auto-retry: probe the shell, then reload once it is reachable.
+      setInterval(function () {
+        if (navigator.onLine === false) return;
+        fetch("/", { cache: "no-store", method: "GET" })
+          .then(function (r) { if (r.ok) online(); })
+          .catch(function () {});
+      }, 8000);
+    })();
+  </script>
+</body>
+</html>

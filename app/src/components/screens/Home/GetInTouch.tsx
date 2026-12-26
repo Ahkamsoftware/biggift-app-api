@@ -2,7 +2,7 @@ import { apiErrorMessage } from "@/lib/apiError";
 import React, { useRef, useState } from "react"
 import { confettiFrom, tieRibbon } from "@/lib/celebrate"
 import { RibbonParts } from "@/components/ui/gift-cta"
-import { MapPin, Phone, Mail, Clock } from "lucide-react"
+import { MapPin, Phone, Mail, Clock, Eye } from "lucide-react"
 import axiosClient from "../../../api/axiosClient"
 import { useToast } from "../../../hooks/use-toast"
 import Dropdown from "@/components/atoms/Dropdown"
@@ -61,7 +61,7 @@ export default function GetInTouch() {
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="text-center mb-12">
-          <h2 className="text-2xl md:text-3xl font-bold">Get In Touch</h2>
+          <h2 className="text-2xl md:text-3xl font-bold">Get In <span className="text-primary">Touch</span></h2>
           <p className="text-gray-600 mt-2">
             Ready To Elevate Your Corporate Gifting? Let’s Discuss Your Needs
             <br />
@@ -176,12 +176,25 @@ export default function GetInTouch() {
                       <span key={line} className="block">{line}</span>
                     ))}
                   </address>
-                  <a
-                    href="#office-location"
-                    className="inline-block mt-2 text-sm font-medium text-brand-600 hover:text-brand-700"
-                  >
-                    View on map
-                  </a>
+                  <div className="flex items-center gap-4 mt-2">
+                    <a
+                      href="#office-location"
+                      className="inline-flex items-center gap-1 text-sm font-medium text-brand-600 hover:text-brand-700"
+                    >
+                      <MapPin className="w-3.5 h-3.5" />
+                      View on map
+                    </a>
+                    <span className="text-gray-300">|</span>
+                    <a
+                      href={brandConfig.contact.officeStreetViewUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-sm font-medium text-gray-600 hover:text-gray-900"
+                    >
+                      <Eye className="w-3.5 h-3.5" />
+                      Office View
+                    </a>
+                  </div>
                 </div>
               </div>
             </div>

@@ -96,11 +96,14 @@ export const ProductScreen: React.FC = () => {
         <div className="container mx-auto px-4 py-4">
             <Breadcrumb items={breadcrumbItems} />
             
-          <FlipText as="h1" onMount className="text-2xl font-bold text-gray-900 mb-1">Ultimate Corporate Gifting Hub</FlipText>
+          <h1 className="text-2xl font-bold mb-1">
+            <FlipText as="span" onMount className="text-gray-900">Ultimate Corporate</FlipText>{' '}
+            <FlipText as="span" onMount className="text-primary" startDelay={0.4}>Gifting Hub</FlipText>
+          </h1>
           <p className="text-gray-600 text-md">Transform your corporate gifting strategy with our handpicked collection.</p>
-     
- 
-            
+
+
+
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             
           
@@ -117,7 +120,10 @@ export const ProductScreen: React.FC = () => {
         <div className="max-w-full mx-auto px-6 py-4
                 sm:mx-2 md:mx-4 lg:mx-8">
           <Breadcrumb items={breadcrumbItems} />
-          <FlipText as="h1" onMount className="text-2xl font-bold text-gray-900 mb-1">Ultimate Corporate Gifting Hub</FlipText>
+          <h1 className="text-2xl font-bold mb-1">
+            <FlipText as="span" onMount className="text-gray-900">Ultimate Corporate</FlipText>{' '}
+            <FlipText as="span" onMount className="text-primary" startDelay={0.4}>Gifting Hub</FlipText>
+          </h1>
           <p className="text-gray-600 text-md">Transform your corporate gifting strategy with our handpicked collection.</p>
         </div>
       </div>

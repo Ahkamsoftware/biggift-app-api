@@ -12,6 +12,7 @@ interface Category {
 
 interface CategoriesSectionProps {
   heading: string
+  headingHighlight?: string
   subheading: string
   categories: Category[]
   className?: string
@@ -19,6 +20,7 @@ interface CategoriesSectionProps {
 
 export function CategoriesSection({
   heading,
+  headingHighlight,
   subheading,
   categories,
   className,
@@ -27,7 +29,7 @@ export function CategoriesSection({
     <section className={cn("w-full py-12 pb-0 px-6 lg:px-12 bg-white", className)}>
       {/* Heading */}
       <div className="mb-6 text-center">
-        <h2 className="text-3xl font-bold text-gray-900">{heading}</h2>
+        <h2 className="text-3xl font-bold">{headingHighlight ? (<>{heading} <span className="text-primary">{headingHighlight}</span></>) : heading}</h2>
         <p className="mt-3 text-lg text-gray-600 max-w-2xl mx-auto">
           {subheading}
         </p>

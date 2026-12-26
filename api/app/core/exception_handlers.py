@@ -20,14 +20,20 @@ async def http_exception_handler(request: Request, exc: HTTPException) -> JSONRe
     Handle HTTP exceptions with proper JSON formatting.
     
     Converts FastAPI HTTPException to standardized error response.
+    A 500's detail often carries the underlying exception, so it is logged, not sent.
     """
+    detail = exc.detail
+    if exc.status_code == 500:
+        logger.error(f"HTTP 500 on {request.method} {request.url.path}: {detail}")
+        detail = "An internal server error occurred"
     return JSONResponse(
         status_code=exc.status_code,
         content={
-            "error": exc.detail,
+            "error": detail,
             "status_code": exc.status_code,
             "path": str(request.url.path),
         },
+        headers=getattr(exc, "headers", None),
     )
 
 

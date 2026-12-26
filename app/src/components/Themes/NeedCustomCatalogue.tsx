@@ -5,8 +5,8 @@ const NeedCustomCatalogue: React.FC = () => {
   return (
     <section className="bg-brand-100 py-16 px-4">
       <div className="container mx-auto text-center">
-        <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
-          Need a Custom Catalogue?
+        <h2 className="text-3xl md:text-4xl font-bold mb-4">
+          Need a <span className="text-primary">Custom Catalogue?</span>
         </h2>
         <p className="text-lg text-muted-foreground mb-8 max-w-2xl mx-auto leading-relaxed">
           Looking for specific products or customized pricing? Our team can create a personalized 

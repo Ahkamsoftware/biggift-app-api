@@ -12,7 +12,7 @@ export default function AboutUs() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
         {/* Left Content */}
         <div>
-            <h2 className="text-3xl font-bold text-gray-900">About BIGGIFT</h2>
+            <h2 className="text-3xl font-bold">About <span className="text-primary">BIGGIFT</span></h2>
           <p className="text-gray-800 text-lg leading-relaxed mb-6">
             Founded in 2004, BIGGIFT emerged from a simple yet powerful vision: 
             to make corporate gifting meaningful, accessible, and impactful. 

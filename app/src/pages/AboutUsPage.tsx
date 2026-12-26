@@ -101,7 +101,7 @@ const companyIcon = (
       {/* Header */}
       <div className="max-w-3xl mx-auto text-center mb-10">
         <h2 className="font-bold text-2xl md:text-3xl mb-2 leading-tight">
-          Part Of The MULTI MARKETING Family
+          Part Of The <span className="text-primary">MULTI MARKETING Family</span>
         </h2>
         <p className="text-gray-600 text-sm md:text-base leading-relaxed">
           BIGGIFT is a proud brand of MULTI MARKETING Company, a dynamic organization that specializes in creating innovative solutions across multiple verticals to serve diverse business needs.
@@ -134,7 +134,7 @@ const companyIcon = (
     <Reveal>
     <section aria-labelledby="sister-brands-title" className="w-full bg-muted/40 px-4 py-14 md:py-20">
       <div className="mx-auto mb-10 max-w-3xl text-center">
-        <h2 id="sister-brands-title" className="mb-2 text-2xl font-bold text-foreground md:text-3xl">Our Sister Brands</h2>
+        <h2 id="sister-brands-title" className="mb-2 text-2xl font-bold md:text-3xl">Our <span className="text-primary">Sister Brands</span></h2>
         <p className="text-muted-foreground">
           The joy of giving, in two more forms: sustainable gifts and premium employee kits.
         </p>

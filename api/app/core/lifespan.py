@@ -18,6 +18,7 @@ from app.profiles.models import AdminProfile
 from app.users.enums import UserType, UserStatus
 from app.core.security import get_password_hash
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 import traceback
 
 logger = logging.getLogger(__name__)
@@ -130,6 +131,9 @@ async def init_super_admin(db):
 
         await db.commit()
         logger.info(f"✅ Super admin '{email}' and profile created successfully.")
+    except IntegrityError:
+        # Another worker process seeded it first.
+        await db.rollback()
     except Exception as e:
         await db.rollback()
         logger.error(f"❌ Error creating super admin: {str(e)}")

@@ -281,7 +281,8 @@ const HomeScreen: React.FC = () => {
 
         <Reveal>
           <FeaturesSection
-            heading="Why Choose BIGGIFT?"
+            heading="Why Choose"
+            headingHighlight="BIGGIFT?"
             subheading="We make corporate gifting simple, reliable, and impactful. Here's what sets us apart from the competition."
             features={features}
           />
@@ -291,7 +292,8 @@ const HomeScreen: React.FC = () => {
         </Reveal>
         <Reveal>
           <CategoriesSection
-            heading="Our Product Categories"
+            heading="Our"
+            headingHighlight="Product Categories"
             subheading="Discover our extensive range of corporate gifts designed to impress clients and motivate employees."
             categories={finalCategories}
           />

@@ -56,7 +56,7 @@ RUN if [ -f requirements-dev.txt ]; then \
 
 COPY . .
 
-RUN groupadd -r appuser && useradd -r -g appuser appuser \
+RUN groupadd -r appuser && useradd -r -m -g appuser appuser \
     && chown -R appuser:appuser /app
 
 USER appuser
@@ -85,7 +85,7 @@ RUN pip install --no-cache-dir --no-index --find-links=/wheels /wheels/* \
 COPY . .
 
 # Security & permissions
-RUN groupadd -r appuser && useradd -r -g appuser appuser \
+RUN groupadd -r appuser && useradd -r -m -g appuser appuser \
     && chmod +x /app/scripts/docker-entrypoint.sh \
     && chown -R appuser:appuser /app
 

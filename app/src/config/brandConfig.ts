@@ -40,6 +40,8 @@ export const brandConfig = {
     addressMapUrl: `https://www.google.com/maps/search/?api=1&query=${OFFICE_MAP_QUERY}`,
     /** Keyless Google Maps embed for the location section. */
     mapEmbedUrl: `https://maps.google.com/maps?q=${OFFICE_MAP_QUERY}&z=17&output=embed`,
+    /** 360° interior view of the corporate office on Google Street View. */
+    officeStreetViewUrl: "https://www.google.com/maps/@12.9585565,77.5908812,3a,75y,200h,90t/data=!3m7!1e1!3m5!1sCIABIhBzbkatKmngmkIOdqrRc4jY!2e10!3e11!7i5952!8i2976",
     phones: ["+91 7848992992", "+91 9341362214"],
     emails: ["admin@multimarketing.in", "raj@multimarketing.in"],
     workingHours: "Mon-Fri: 9:00AM-7:00PM\nSat: 10:00AM-4:00PM",

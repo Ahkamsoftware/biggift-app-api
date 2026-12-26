@@ -21,7 +21,7 @@ export function ProductThemes({ themes, className }: ProductThemesProps) {
     <section className={cn("w-full py-12 px-6 lg:px-12 bg-gray-50", className)}>
       {/* Heading */}
       <div className="mb-12 text-center">
-        <h2 className="text-3xl font-bold text-gray-900">Product Themes</h2>
+        <h2 className="text-3xl font-bold">Our Product <span className="text-primary">Themes</span></h2>
         <p className="mt-3 text-lg text-gray-600 max-w-2xl mx-auto">
           Discover our curated collection of corporate gifts organized by themes and occasions. 
           Find the perfect gifts for every business need and celebration.

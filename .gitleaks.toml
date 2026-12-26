@@ -1,0 +1,11 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Documentation and OpenAPI examples (placeholders, no real credentials)"
+paths = [
+  '''api/THEMES_FILE_UPLOAD_USER_GUIDE\.md''',
+  '''api/auth_system_and_docker\.md''',
+  '''api/app/users/bulk_schemas\.py''',
+  '''app/(scratch/|src/docs/)?openapi\.json''',
+]

@@ -41,7 +41,47 @@ function sendFile(res, filePath, contentTypePath, encoding = null, statusCode = 
   fs.createReadStream(filePath).pipe(res);
 }
 
+const CSP_REPORT_URI =
+  process.env.CSP_REPORT_URI ||
+  "https://biggift-app-api-production.up.railway.app/api/csp-report";
+
+// Defense-in-depth headers for the static/SPA host. The API and nginx set the
+// same headers for their own responses; this covers the frontend origin.
+// The CSP is report-only until the violation report volume is understood.
+function applySecurityHeaders(req, res) {
+  const proto = req.headers["x-forwarded-proto"] || "http";
+  const csp = [
+    "default-src 'self'",
+    "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://checkout.razorpay.com",
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    "font-src 'self' https://fonts.gstatic.com data:",
+    "img-src 'self' data: blob: https: http://localhost:8001",
+    "connect-src 'self' https://biggift-app-api-production.up.railway.app https://api.biggift.in https://*.razorpay.com https://nominatim.openstreetmap.org http://localhost:8001 ws://localhost:*",
+    "frame-src https://www.google.com https://maps.google.com https://www.openstreetmap.org https://checkout.razorpay.com",
+    "frame-ancestors 'self'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    `report-uri ${CSP_REPORT_URI}`,
+    "report-to csp-endpoint",
+  ].join("; ");
+
+  const headers = {
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    // The storefront uses navigator.geolocation for address detection; camera/mic are unused.
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=(self)",
+    "Content-Security-Policy-Report-Only": csp,
+    "Reporting-Endpoints": `csp-endpoint="${CSP_REPORT_URI}"`,
+  };
+  if (proto === "https") {
+    headers["Strict-Transport-Security"] = "max-age=63072000; includeSubDomains";
+  }
+  for (const [key, value] of Object.entries(headers)) res.setHeader(key, value);
+}
+
 const server = http.createServer((req, res) => {
+  applySecurityHeaders(req, res);
   const reqUrl = (req.url || "/").split("?")[0];
 
   if (reqUrl === "/health") {
