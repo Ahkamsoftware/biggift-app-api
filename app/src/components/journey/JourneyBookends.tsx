@@ -32,6 +32,15 @@ export function JourneyIntro() {
           animate={{ pathLength: 1 }}
           transition={{ duration: 2.4, ease: [0.22, 1, 0.36, 1], delay: 0.2 }}
         />
+        {/* floating sparkles along the ribbon path */}
+        {!reduce && [
+          [180, 400, 1.8], [400, 480, 2.4], [600, 380, 1.5], [800, 240, 2.1], [1000, 280, 1.9],
+        ].map(([cx, cy, dur], i) => (
+          <circle key={i} cx={cx} cy={cy} r={3} fill="currentColor" opacity={0}>
+            <animate attributeName="opacity" values="0;0.5;0" dur={`${dur}s`} begin={`${1.5 + i * 0.4}s`} repeatCount="indefinite" />
+            <animate attributeName="cy" values={`${cy};${cy - 20};${cy}`} dur={`${dur}s`} begin={`${1.5 + i * 0.4}s`} repeatCount="indefinite" />
+          </circle>
+        ))}
       </svg>
 
       <div className="relative max-w-3xl">
@@ -140,6 +149,15 @@ export function JourneyClosing() {
           viewport={{ once: true }}
           transition={{ duration: 1.8, ease: [0.22, 1, 0.36, 1] }}
         />
+        {/* closing sparkles */}
+        {!reduce && [
+          [200, 50, 2.0], [500, 30, 2.5], [700, 55, 1.8], [900, 40, 2.2], [1100, 60, 1.6],
+        ].map(([cx, cy, dur], i) => (
+          <circle key={i} cx={cx} cy={cy} r={2.5} fill="currentColor" opacity={0}>
+            <animate attributeName="opacity" values="0;0.6;0" dur={`${dur}s`} begin={`${i * 0.5}s`} repeatCount="indefinite" />
+            <animate attributeName="cy" values={`${cy};${cy - 15};${cy}`} dur={`${dur}s`} begin={`${i * 0.5}s`} repeatCount="indefinite" />
+          </circle>
+        ))}
       </svg>
       <Reveal className="relative mx-auto max-w-3xl">
         <img src={LOGO} alt="BIGGIFT" width={72} height={59} loading="lazy" className="mx-auto h-16 w-auto" />

@@ -53,7 +53,7 @@ const BrandStorePage = lazy(() => import("./pages/BrandStorePage"));
 const ThemesPage = lazy(() => import("./pages/ThemesPage"));
 const ThemeViewPage = lazy(() => import("./pages/ThemeViewPage"));
 const AboutUsPage = lazy(() => import("./pages/AboutUsPage"));
-const BrandJourneyPage = lazy(() => import("./pages/BrandJourneyPage"));
+const BrandJourneyPage = lazy(() => import("./components/journey-v3/JourneyV3Page"));
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
 const MyProfilePage = lazy(() => import("./pages/MyProfilePage"));
 const ProductDetailPage = lazy(() => import("./pages/ProductDetailPage"));
@@ -145,12 +145,13 @@ function AppLayout() {
   }, [favorites, token, dispatch]);
   // Employee portal pages live under this layout but have their own header.
   const isAdminScreen = location.pathname.startsWith("/client-employee");
+  const isImmersive = location.pathname === "/our-journey";
   return (
     // Grey page background only on the content area: the navbar strip is transparent
     // (floating Liquid Glass capsule), so it sits on the white body, not a grey band.
-    <div className="min-h-screen flex flex-col">
-      {!isAdminScreen && <Navbar />}
-      <div className="flex-1 bg-gray-50">
+    <div className={isImmersive ? "" : "min-h-screen flex flex-col"}>
+      {!isAdminScreen && !isImmersive && <Navbar />}
+      <div className={isImmersive ? "" : "flex-1 bg-gray-50"}>
         <ErrorBoundary resetKey={location.pathname}>
           <Suspense fallback={<RouteProgress />}>
             {/* Page change: old page fades out, the new one builds itself in.
@@ -162,6 +163,9 @@ function AppLayout() {
     </div>
   );
 }
+
+// Header design preview, development builds only
+const HeaderLabPage = import.meta.env.DEV ? lazy(() => import("./pages/HeaderLabPage")) : null;
 
 function App() {
   return (
@@ -194,6 +198,7 @@ function App() {
                   <Route path="themes" element={<ThemesPage />} />
                   <Route path="themes/:id" element={<ThemeViewPage />} />
                   <Route path="about-us" element={<AboutUsPage />} />
+                  {HeaderLabPage && <Route path="design/headers" element={<HeaderLabPage />} />}
                   <Route path="our-journey" element={<BrandJourneyPage />} />
                   <Route path="contact" element={<ContactPage />} />
                   <Route path="about" element={<Navigate to="/about-us" replace />} />

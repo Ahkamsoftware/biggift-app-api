@@ -7,16 +7,32 @@ import { loadBrandStoreData } from '../lib/features/brandStorreSlice';
 // Components
 import ChatFloating from '../components/Floating/ChatFloating';
 import StoreCarousel from '../components/BrandStore/StoreCarousel';
-import FeatureHighlightCard from '../components/BrandStore/FeatureHighlightCard';
 import Footer from '@/components/screens/Home/Footer';
-import HeroSection from '@/components/BrandStore/HeroSection';
+import { StorefrontHeader } from '@/components/PageHeader/StorefrontHeader';
+import { SpotlightCards } from '@/components/PageHeader/SpotlightCards';
 import StatsSection from '@/components/BrandStore/StatsSection';
 import HowItWorksStep from '@/components/BrandStore/HowItWorksStep';
 import RequestBrandStoreForm from '@/components/BrandStore/RequestBrandStoreForm';
 import WhyChooseCard from '@/components/BrandStore/WhyChooseCard';
 import ConsultationBanner from '@/components/BrandStore/ConsulationBanner';
-import { Clock, Star, Zap } from 'lucide-react';
+import { Clock, Lock, Package, Palette, Shield, ShieldCheck, Star, Store, Truck, Users, Zap, type LucideIcon } from 'lucide-react';
 import { Reveal } from "@/components/ui/Reveal";
+
+const storeFeatures = [
+  { icon: Store, title: "Branded Storefront", text: "Your company colors, logo, and curated product selection" },
+  { icon: Users, title: "Employee Portal", text: "Easy ordering for all team members with approval workflows" },
+  { icon: ShieldCheck, title: "Admin Control", text: "Complete control over budgets, approvals, and reporting" },
+];
+
+/** Icon names as they appear in the features data. */
+const featureIcons: Record<string, LucideIcon> = {
+  store: Store,
+  palette: Palette,
+  shield: Shield,
+  package: Package,
+  truck: Truck,
+  lock: Lock,
+};
 
 const BrandStorePage: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -101,10 +117,11 @@ const BrandStorePage: React.FC = () => {
   return (
     <div className="min-h-screen bg-background">
       <main>
-        {/* Hero Section */}
-        <Reveal hero>
-        <HeroSection />
-        </Reveal>
+        <StorefrontHeader />
+
+        <section aria-label="What your brand store includes" className="container mx-auto max-w-7xl px-4 pt-12">
+          <SpotlightCards className="md:grid-cols-3" cards={storeFeatures} />
+        </section>
 
         {/* Brand Store Glimpses */}
         <Reveal>
@@ -171,8 +188,8 @@ const BrandStorePage: React.FC = () => {
 
         {/* Features */}
         <Reveal>
-        <section className="py-16 bg-gray-50">
-          <div className="container mx-auto px-4">
+        <section className="py-16 bg-brand-50">
+          <div className="container mx-auto max-w-6xl px-4">
             <div className="text-center mb-12">
               <h2 className="text-2xl md:text-3xl font-bold mb-3">
                 Powerful Features For <span className="text-primary">Your Team</span>
@@ -182,20 +199,17 @@ const BrandStorePage: React.FC = () => {
               </p>
             </div>
 
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {features
-                // .filter((f) => f.category === 'highlight')
-                .map((feature) => (
-                  <FeatureHighlightCard key={feature.id} feature={feature} />
-                ))}
-            </div>
+            <SpotlightCards
+              className="sm:grid-cols-2 md:grid-cols-3"
+              cards={features.map(({ icon, title, description }) => ({ icon: featureIcons[icon] ?? Star, title, text: description }))}
+            />
           </div>
         </section>
         </Reveal>
 
         {/* Request Form */}
         <Reveal>
-        <div id="brand-store-form">
+        <div id="brand-store-form" className="scroll-mt-24">
           <RequestBrandStoreForm />
         </div>
         </Reveal>

@@ -12,14 +12,12 @@ import {
 } from '../lib/features/caseStudiesSlice';
 import { AppDispatch } from '../lib/store';
 
-import { Gift, Heart, Sparkles, Search } from 'lucide-react';
+import { ImpactHeader } from '@/components/PageHeader/ImpactHeader';
 import Breadcrumb from '@/components/Blog/Breadcrub';
 import CaseStudyCard from '@/components/CaseStudy/CaseStudyCard';
 import ConsultationBanner from '@/components/CaseStudy/ConsultationBanner';
 import Footer from '@/components/screens/Home/Footer';
-import { Input } from '@/components/ui/input';
 import { useNavigate } from 'react-router-dom';
-import FlipText from "@/motion/FlipText";
 import { Reveal } from "@/components/ui/Reveal";
 
 const CaseStudyListPage: React.FC = () => {
@@ -33,14 +31,6 @@ const CaseStudyListPage: React.FC = () => {
   const error = useSelector(selectError);
   const hasMore = useSelector(selectHasMore);
   const currentPage = useSelector(selectCurrentPage);
-
-  const bgIcons = [
-    { Icon: Gift, className: 'top-10 left-8 w-10 h-10 animate-bounce text-brand-600 opacity-60' },
-    { Icon: Gift, className: 'top-32 right-16 w-8 h-8 animate-pulse text-brand-600 opacity-40' },
-    { Icon: Heart, className: 'bottom-16 right-24 w-12 h-12 animate-bounce text-brand-600 opacity-50' },
-    { Icon: Sparkles, className: 'bottom-20 left-16 w-10 h-10 animate-spin-slow text-brand-600 opacity-40' },
-    { Icon: Heart, className: 'top-1/3 left-1/2 w-8 h-8 animate-pulse text-brand-600 opacity-40' },
-  ];
 
   // Debounce search
   useEffect(() => {
@@ -67,10 +57,6 @@ const CaseStudyListPage: React.FC = () => {
     }));
   }, [dispatch, currentPage, debouncedSearch]);
 
-  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setSearchTerm(e.target.value);
-  };
-
   const clearSearch = () => {
     setSearchTerm('');
   };
@@ -89,61 +75,34 @@ const CaseStudyListPage: React.FC = () => {
     { label: 'Case Studies' },
   ];
 
-  if (loading && caseStudies.length === 0) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
-          <p className="text-muted-foreground">Loading case studies...</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (error && caseStudies.length === 0) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <p className="text-destructive mb-4">Error loading case studies: {error}</p>
-          <button onClick={() => dispatch(fetchCaseStudies({ page: 1, page_size: 9 }))} className="btn-primary">
-            Try Again
-          </button>
-        </div>
-      </div>
-    );
-  }
+  const showResults = () => {
+    document.getElementById('case-study-list')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
   return (
     <div className="min-h-screen bg-background">
       <ChatFloating />
 
-      <Reveal hero>
-      <section className="relative bg-brand-100 py-20 overflow-hidden">
-        {bgIcons.map(({ Icon, className }, idx) => (
-          <Icon key={idx} className={`absolute ${className}`} />
-        ))}
+      <ImpactHeader searchValue={searchTerm} onSearchChange={setSearchTerm} onSearchSubmit={showResults} />
 
-        <div className="container mx-auto px-4 relative z-10">
-          <div className="text-center mb-16">
-            <h1 className="text-5xl font-bold mb-6">
-              <FlipText as="span" onMount className="text-foreground">Our Success</FlipText>{' '}
-              <FlipText as="span" onMount className="text-primary" startDelay={0.4}>Stories</FlipText>
-            </h1>
-            <p className="text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
-              Discover how organizations across industries have transformed their business relationships
-              and achieved remarkable results through strategic corporate gifting initiatives.
-            </p>
+      <main id="case-study-list" className="container mx-auto scroll-mt-24 px-4 py-8">
+        <Breadcrumb items={breadcrumbItems} />
+
+        {loading && caseStudies.length === 0 ? (
+          <div className="py-20 text-center" role="status">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
+            <p className="text-muted-foreground">Loading case studies...</p>
           </div>
-        </div>
-      </section>
-      </Reveal>
-
-      <main className="container mx-auto px-4 py-8">
-        {caseStudies.length > 0 ? (
+        ) : error && caseStudies.length === 0 ? (
+          <div className="py-20 text-center" role="alert">
+            <p className="text-destructive mb-4">Error loading case studies: {error}</p>
+            <button onClick={() => dispatch(fetchCaseStudies({ page: 1, page_size: 9, search: debouncedSearch || undefined }))} className="btn-primary">
+              Try Again
+            </button>
+          </div>
+        ) : caseStudies.length > 0 ? (
           <>
-            <Breadcrumb items={breadcrumbItems} />
-
-            <div className="mb-8 flex items-center justify-between">
+            <div className="mb-8">
               <div>
                 <h2 className="text-2xl font-bold text-foreground">
                   All Case Studies
@@ -153,28 +112,6 @@ const CaseStudyListPage: React.FC = () => {
                     </span>
                   )}
                 </h2>
-              </div>
-
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <Search className="h-5 w-5 text-gray-400" />
-                </div>
-                <Input
-                  type="text"
-                  placeholder="Search case studies..."
-                  value={searchTerm}
-                  onChange={handleSearchChange} className="pl-10 pr-10 w-64 rounded-lg"
-                />
-                {searchTerm && (
-                  <button
-                    onClick={clearSearch}
-                    className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600"
-                  >
-                    <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                  </button>
-                )}
               </div>
             </div>
 

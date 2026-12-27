@@ -5,8 +5,10 @@ import { cn } from "@/lib/utils";
 import type { Chapter, VisualKey } from "./data";
 import { VisualFrame, type P } from "./kit";
 import { sceneNumber } from "./util";
-import { FirstOrder, FirstTable, Garage, Many, MissingS, NewCity, NewName } from "./visuals/early";
-import { Beyond, Difficult, Process, Reach, Sunrise, Visibility, We } from "./visuals/later";
+import { FirstOrder, FirstTable, Garage, Many, MissingS, NewCity, NewName } from "./visuals/early-v2";
+import { Beyond, Difficult, Process, Reach, Sunrise, Visibility, We } from "./visuals/later-v2";
+
+const MIXED_CHAPTERS = new Set<VisualKey>(["first-table", "garage", "new-name", "many", "visibility", "we", "sunrise"]);
 
 const VISUALS: Record<VisualKey, React.ComponentType<{ p: P }>> = {
   "new-city": NewCity,
@@ -43,7 +45,7 @@ function FreeVisual({ chapter }: { chapter: Chapter }) {
   const Visual = VISUALS[chapter.visual];
   return (
     <div ref={ref} className="mx-auto w-full max-w-xl">
-      <VisualFrame label={chapter.visualLabel}>
+      <VisualFrame label={chapter.visualLabel} mixed={MIXED_CHAPTERS.has(chapter.visual)}>
         <Visual p={reduce ? done : scrollYProgress} />
       </VisualFrame>
     </div>
@@ -182,7 +184,7 @@ function PinnedScene({
       <div className="sticky top-0 h-screen overflow-hidden pb-8 pt-28">
         <div className="container mx-auto grid h-full grid-cols-2 items-center gap-16 px-4 pr-20">
           <div className={cn("mx-auto w-full max-w-xl", flip && "order-2")}>
-            <VisualFrame label={chapter.visualLabel}>
+            <VisualFrame label={chapter.visualLabel} mixed={MIXED_CHAPTERS.has(chapter.visual)}>
               <Visual p={visualP} />
             </VisualFrame>
           </div>

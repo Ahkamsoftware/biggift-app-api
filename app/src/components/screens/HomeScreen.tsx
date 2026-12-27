@@ -47,11 +47,57 @@ import Footer from "./Home/Footer";
 import { Reveal } from "@/components/ui/Reveal";
 import ChatFloating from "../Floating/ChatFloating";
 import Navbar from "../Navbar/Navbar";
+import { GiftBoxHero } from "../HomeHero/GiftBoxHero";
+import { UnwrapHero } from "../HomeHero/UnwrapHero";
+import { BannerHero } from "../HomeHero/BannerHero";
+import { PressHero } from "../HomeHero/PressHero";
+import { AskBiggyHero } from "../HomeHero/AskBiggyHero";
+import { BigTypeHero } from "../HomeHero/BigTypeHero";
+import { MilestoneHero } from "../HomeHero/MilestoneHero";
+import { SpotlightHero } from "../HomeHero/SpotlightHero";
+import { FlipBoardHero } from "../HomeHero/FlipBoardHero";
+import { VendingHero } from "../HomeHero/VendingHero";
+import { VersionSwitcher } from "../PageHeader/VersionSwitcher";
 import { useSelector, useDispatch } from "react-redux";
 import { RootState, AppDispatch } from "../../lib/store";
 import { fetchThemes, selectThemes } from "../../lib/features/themesSlice";
 // import Navbar from "@/components/Navbar/Navbar";
+/** TEMPORARY while the home hero designs are under review. */
+const HERO_VERSIONS = [
+  { id: "current", label: "Current" },
+  { id: "box", label: "Build your box" },
+  { id: "unwrap", label: "Unwrap" },
+  { id: "banners", label: "Seasonal banners" },
+  { id: "press", label: "Branding press" },
+  { id: "biggy", label: "Ask BIGGY" },
+  { id: "type", label: "Big type" },
+  { id: "milestones", label: "Milestones" },
+  { id: "spotlight", label: "Spotlight" },
+  { id: "board", label: "Flip board" },
+  { id: "vending", label: "Vending machine" },
+];
+const HERO_VERSION_KEY = "biggift-home-hero-version";
+/** Every version after the current hero. */
+const NEW_HEROES: Record<string, React.ComponentType> = {
+  box: GiftBoxHero,
+  unwrap: UnwrapHero,
+  banners: BannerHero,
+  press: PressHero,
+  biggy: AskBiggyHero,
+  type: BigTypeHero,
+  milestones: MilestoneHero,
+  spotlight: SpotlightHero,
+  board: FlipBoardHero,
+  vending: VendingHero,
+};
+
 const HomeScreen: React.FC = () => {
+  const [hero, setHero] = React.useState(() => localStorage.getItem(HERO_VERSION_KEY) ?? "current");
+  const chooseHero = (id: string) => {
+    localStorage.setItem(HERO_VERSION_KEY, id);
+    window.scrollTo({ top: 0, behavior: "instant" });
+    setHero(id);
+  };
   const navigate = useNavigate();
   const categories = [
     {
@@ -248,6 +294,8 @@ const HomeScreen: React.FC = () => {
 
   const finalThemes = displayThemes.length > 0 ? displayThemes : themes.slice(0, 3);
 
+  const NewHero = NEW_HEROES[hero];
+
   return (
     <>
       <Helmet>
@@ -274,7 +322,8 @@ const HomeScreen: React.FC = () => {
         
         {/* Floating Components */}
         <ChatFloating />
-        <CorporateGiftingHero {...heroData} />
+        {NewHero ? <NewHero key={hero} /> : <CorporateGiftingHero {...heroData} />}
+        <VersionSwitcher options={HERO_VERSIONS} value={hero} onChange={chooseHero} />
         <Reveal>
           <TrustedCompaniesSection />
         </Reveal>

@@ -1,4 +1,5 @@
 import React from "react"
+import { SpotlightCards } from "@/components/PageHeader/SpotlightCards"
 import { Heart, Award, Users, Globe, Shield, TrendingUp } from "lucide-react"
 
 const values = [
@@ -55,28 +56,10 @@ export default function CoreValues() {
         </p>
       </div>
 
-      {/* Values Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
-        {values.map((value, index) => (
-          <div
-            key={index}
-            style={{ ["--i" as string]: index }}
-            className="reveal-child interactive-card group bg-white p-8 rounded-xl shadow-sm text-center"
-          >
-            <div className="flex justify-center mb-4">
-              <div className="bg-brand-100 p-3 rounded-full transition-transform duration-300 ease-spring group-hover:scale-110 group-hover:-rotate-6">
-                <value.icon className="h-6 w-6 text-brand-600" />
-              </div>
-            </div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-3">
-              {value.title}
-            </h3>
-            <p className="text-gray-600 text-sm leading-relaxed">
-              {value.description}
-            </p>
-          </div>
-        ))}
-      </div>
+      <SpotlightCards
+        className="mx-auto max-w-6xl sm:grid-cols-2 md:grid-cols-3"
+        cards={values.map(({ icon, title, description }) => ({ icon, title, text: description }))}
+      />
     </section>
   )
 }

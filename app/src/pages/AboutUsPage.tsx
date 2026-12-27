@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { RootState, AppDispatch } from '@/lib/store';
 import ChatFloating from '@/components/Floating/ChatFloating';
-import HeroAbout from '@/components/About/HeroAbout';
+import { LegacyHeader } from '@/components/PageHeader/LegacyHeader';
 import StorySection from '@/components/About/StorySection';
 import JourneyTimeline from '@/components/About/JourneyTimeline';
 import LeadershipTeam from '@/components/About/LeadershipTeam';
@@ -81,9 +81,7 @@ const companyIcon = (
       </div>
       
       <main>
-        <Reveal hero>
-        <HeroAbout />
-        </Reveal>
+        <LegacyHeader />
 
 
 
