@@ -1,0 +1,19 @@
+@font-face{font-family:Poppins;font-weight:300;src:url(../assets/fonts/poppins-300.ttf)}
+@font-face{font-family:Poppins;font-weight:400;src:url(../assets/fonts/poppins-400.ttf)}
+@font-face{font-family:Poppins;font-weight:500;src:url(../assets/fonts/poppins-500.ttf)}
+@font-face{font-family:Poppins;font-weight:600;src:url(../assets/fonts/poppins-600.ttf)}
+@font-face{font-family:Poppins;font-weight:700;src:url(../assets/fonts/poppins-700.ttf)}
+@font-face{font-family:Poppins;font-weight:800;src:url(../assets/fonts/poppins-800.ttf)}
+@page{size:297mm 210mm;margin:0}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+:root{--red:#DA251C;--red-d:#B51E17;--ink:#1d1d20;--grey:#63636b;--line:#e4e2df}
+html{background:#54545a}
+body{font-family:Poppins,sans-serif;color:var(--ink)}
+.page{width:297mm;height:210mm;position:relative;overflow:hidden;background:#fff;margin:8mm auto;break-after:page}
+.page:last-child{break-after:auto}
+img{display:block}
+.fill{width:100%;height:100%;object-fit:cover}
+.abs{position:absolute}
+ul{list-style:none}
+.url{position:absolute;bottom:8mm;font-size:8pt;letter-spacing:.14em;text-transform:uppercase;color:var(--grey)}
+@media print{html{background:none}.page{margin:0}}

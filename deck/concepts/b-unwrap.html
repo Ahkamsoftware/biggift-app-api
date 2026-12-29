@@ -1,0 +1,55 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>BIGGIFT — Concept B, Unwrapping</title><link rel="stylesheet" href="base.css"><style>
+h1{font-size:40pt;line-height:1.1;font-weight:800;letter-spacing:-.02em}
+h2{font-size:32pt;line-height:1.1;font-weight:800;letter-spacing:-.02em}
+h2 em{font-style:normal;color:var(--red)}
+p{font-size:10.5pt;line-height:1.75;color:#3c3c42}
+.chip{display:inline-block;background:var(--red);color:#fff;font-size:8.5pt;font-weight:600;letter-spacing:.16em;text-transform:uppercase;padding:1.8mm 5mm;border-radius:10mm}
+.ribbon{position:absolute;left:0;top:0;width:297mm;height:210mm;pointer-events:none}
+.tag{background:#fff;border:.4mm solid var(--red);border-radius:3mm 9mm 3mm 3mm;padding:5mm 5mm 4mm;position:relative}
+.tag:after{content:"";position:absolute;right:4mm;top:4mm;width:3mm;height:3mm;border-radius:50%;border:.4mm solid var(--red)}
+.tag b{display:block;font-size:24pt;font-weight:800;color:var(--red);line-height:1.2}.tag span{font-size:8pt;color:var(--grey)}
+.box{position:absolute;background:#fff;border-radius:4mm;overflow:hidden;box-shadow:0 2mm 7mm rgba(60,10,8,.16)}
+.box img{width:100%;height:calc(100% - 12mm);object-fit:cover}
+.box div{height:12mm;display:flex;align-items:center;justify-content:center;font-size:9.5pt;font-weight:600}
+.box:after{content:"";position:absolute;left:4mm;top:0;width:2mm;height:calc(100% - 12mm);background:var(--red);opacity:.95}
+</style></head><body>
+
+<!-- one ribbon: every page leaves at y=178 and the next enters at y=178 -->
+<section class="page" style="background:var(--red)">
+  <svg class="ribbon" viewBox="0 0 297 210">
+    <rect x="203" y="0" width="14" height="210" fill="#B51E17"/>
+    <path d="M0 178 H297" stroke="#fff" stroke-width="4" fill="none"/>
+    <path d="M210 178 C168 150 160 196 210 178 C262 150 268 196 210 178 M210 178 L190 205 M210 178 L232 205" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  <img class="abs" src="../assets/big_gift_tm.svg" style="left:22mm;top:20mm;width:56mm;filter:brightness(0) invert(1)">
+  <div class="abs" style="left:22mm;top:88mm;color:#fff">
+    <h1>There's a story<br>inside every gift.</h1>
+    <div style="margin-top:8mm;font-size:12pt;font-weight:400">Company profile · Think Gift. Think Big. Think BIGGIFT.</div>
+  </div>
+</section>
+
+<section class="page">
+  <svg class="ribbon" viewBox="0 0 297 210"><path d="M0 178 C40 178 45 196 90 190 S150 168 200 186 S270 178 297 178" stroke="#DA251C" stroke-width="4" fill="none"/></svg>
+  <div class="abs" style="left:20mm;top:18mm;width:128mm">
+    <span class="chip">About us</span>
+    <h2 style="margin-top:6mm">Big on thought,<br><em>not only on size.</em></h2>
+    <p style="margin-top:6mm">BIGGIFT is a corporate gifting company in Bengaluru and a brand of Multi Marketing. We began in 2004 in a rented garage and took the BIGGIFT name in 2007.</p>
+    <p style="margin-top:4mm">Today we help 500+ organisations turn gifts into relationships. We understand the purpose, suggest the product, brand it, pack it and deliver it.</p>
+  </div>
+  <div class="box" style="right:20mm;top:18mm;width:118mm;height:98mm"><img src="../assets/first-table-raj-stall.webp"><div>Where it started</div></div>
+  <div class="abs" style="left:20mm;right:20mm;top:130mm;display:grid;grid-template-columns:repeat(4,1fr);gap:6mm">
+    <div class="tag"><b>22+</b><span>years of gifting</span></div><div class="tag"><b>500+</b><span>organisations served</span></div><div class="tag"><b>50K+</b><span>products delivered</span></div><div class="tag"><b>98%</b><span>customer satisfaction</span></div>
+  </div>
+  <div class="url" style="right:20mm">www.biggift.in</div>
+</section>
+
+<section class="page" style="background:#FDEDEC">
+  <svg class="ribbon" viewBox="0 0 297 210"><path d="M0 178 C50 178 60 168 110 186 S200 196 240 182 S280 178 297 178" stroke="#DA251C" stroke-width="4" fill="none"/></svg>
+  <div class="abs" style="left:20mm;top:18mm"><span class="chip">Open box 01</span><h2 style="margin-top:5mm">Bags &amp; <em>Leather</em></h2></div>
+  <p class="abs" style="right:20mm;top:24mm;width:110mm">Gifts that travel to work every day and carry your brand with them.<br><span style="font-size:8.5pt;color:var(--grey)">Screen print · Embroidery · Laser engraving</span></p>
+  <div class="box" style="left:20mm;top:58mm;width:80mm;height:108mm"><img src="../assets/briefcase1.jpg"><div>Laptop bags &amp; briefcases</div></div>
+  <div class="box" style="left:108.5mm;top:58mm;width:80mm;height:108mm"><img src="../assets/stock-rucksack.jpg"><div>Backpacks</div></div>
+  <div class="box" style="left:197mm;top:58mm;width:80mm;height:108mm"><img src="../assets/stock-luggage.jpg"><div>Travel &amp; luggage</div></div>
+  <div class="url" style="left:20mm">www.biggift.in</div>
+</section>
+</body></html>
