@@ -146,6 +146,7 @@ export const scenes: Scene[] = [
       "But they knew they had to begin somewhere.",
     ],
     mood: "warm",
+    imagePath: "/images/journey/scenes/starting-from-scratch.png",
     gradient:
       "linear-gradient(145deg, #1e1e30 0%, #2a2a3e 50%, #1e2a3e 100%)",
     dialogs: [
@@ -311,6 +312,7 @@ export const scenes: Scene[] = [
       "Registered as a vendor",
     ],
     mood: "warm",
+    imagePath: "/images/journey/scenes/first-order.png",
     gradient:
       "linear-gradient(145deg, #12243a 0%, #1e3850 50%, #122a40 100%)",
     dialogs: [
@@ -558,6 +560,7 @@ export const scenes: Scene[] = [
       by: "Raj",
     },
     mood: "warm",
+    imagePath: "/images/journey/scenes/visibility.png",
     gradient:
       "linear-gradient(145deg, #122030 0%, #1e3858 50%, #2a4868 100%)",
     dialogs: [
@@ -603,6 +606,7 @@ export const scenes: Scene[] = [
       by: "Lesson learned",
     },
     mood: "dramatic",
+    imagePath: "/images/journey/scenes/tirupur-fraud.png",
     gradient:
       "linear-gradient(145deg, #1e0e0e 0%, #2a1a1a 50%, #1a0a0a 100%)",
     dialogs: [
@@ -648,6 +652,7 @@ export const scenes: Scene[] = [
       by: "Raj",
     },
     mood: "dramatic",
+    imagePath: "/images/journey/scenes/trust-betrayal.png",
     gradient:
       "linear-gradient(145deg, #1e1e28 0%, #2a2a3a 50%, #3a3a4a 100%)",
     dialogs: [
@@ -684,6 +689,7 @@ export const scenes: Scene[] = [
       "Physical expansion gave way to partnerships. The network grew even when offices couldn't.",
     ],
     mood: "dramatic",
+    imagePath: "/images/journey/scenes/covid-reinvention.png",
     gradient:
       "linear-gradient(145deg, #0e1830 0%, #1e2840 50%, #0e1830 100%)",
     dialogs: [
@@ -726,6 +732,7 @@ export const scenes: Scene[] = [
       by: "Raj",
     },
     mood: "warm",
+    imagePath: "/images/journey/scenes/process.png",
     gradient:
       "radial-gradient(ellipse at 50% 50%, #2a2018 0%, #1e1410 50%, #0a0a08 100%)",
     dialogs: [
@@ -766,6 +773,7 @@ export const scenes: Scene[] = [
       by: "Dinesh, as Raj remembers it",
     },
     mood: "golden",
+    imagePath: "/images/journey/scenes/we-not-me.png",
     gradient:
       "radial-gradient(ellipse at 50% 50%, #3d3200 0%, #2a2000 50%, #1a1400 100%)",
     dialogs: [
@@ -802,6 +810,7 @@ export const scenes: Scene[] = [
       "The business grew because the people behind it grew together.",
     ],
     mood: "golden",
+    imagePath: "/images/journey/scenes/family.png",
     gradient:
       "radial-gradient(ellipse at 50% 50%, #3d2a10 0%, #2c1a08 50%, #1a1008 100%)",
     dialogs: [
@@ -833,6 +842,7 @@ export const scenes: Scene[] = [
       "Gifting should not always mean something disposable.",
     ],
     mood: "green",
+    imagePath: "/images/journey/scenes/soulgreenie.png",
     gradient:
       "linear-gradient(145deg, #0a1a0e 0%, #1a3018 50%, #0a2008 100%)",
     dialogs: [
@@ -864,6 +874,7 @@ export const scenes: Scene[] = [
       "Little Big makes employee welcomes, recognition and appreciation feel personal.",
     ],
     mood: "dark",
+    imagePath: "/images/journey/scenes/little-big.png",
     gradient:
       "linear-gradient(145deg, #0e0e1a 0%, #1a1a2e 50%, #0e0e18 100%)",
     dialogs: [
@@ -895,6 +906,7 @@ export const scenes: Scene[] = [
       "Connecting clients, products and possibilities across locations.",
     ],
     mood: "warm",
+    imagePath: "/images/journey/scenes/wider-reach.png",
     gradient:
       "linear-gradient(145deg, #0e1a30 0%, #1e3858 50%, #0e2848 100%)",
     dialogs: [
