@@ -1,6 +1,7 @@
 
 
 
+import { PageError } from "@/components/errors/BiggyState";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import React, { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
@@ -77,14 +78,7 @@ export const ProductScreen: React.FC = () => {
   };
 
   if (error) {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="text-center">
-          <h1 className="text-2xl font-bold text-destructive mb-2">Error Loading Products</h1>
-          <p className="text-muted-foreground">{error}</p>
-        </div>
-      </div>
-    );
+    return <PageError match="/product" message={error} onRetry={() => dispatch(fetchProducts())} />;
   }
 
   return (

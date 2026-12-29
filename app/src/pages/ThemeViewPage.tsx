@@ -1,3 +1,5 @@
+import { PageError } from "@/components/errors/BiggyState";
+import { BiggyLoader } from "@/components/errors/BiggyLoader";
 import { Seo } from "@/components/Seo";
 import React, { useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
@@ -31,36 +33,15 @@ const ThemeViewPage: React.FC = () => {
   ];
 
   if (loading && !themeDetail) {
-    return (
-      <div className="min-h-screen bg-background flex flex-col">
-        <main className="flex-1 flex items-center justify-center">
-          <div className="text-center">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
-            <p className="text-muted-foreground">Loading theme details...</p>
-          </div>
-        </main>
-        <Footer />
-      </div>
-    );
+    return <BiggyLoader label="Opening the theme" />;
   }
 
   if (error) {
     return (
-      <div className="min-h-screen bg-background flex flex-col">
-        <main className="flex-1 flex items-center justify-center py-12">
-          <div className="text-center">
-            <h2 className="text-2xl font-bold text-destructive mb-4">Error loading theme</h2>
-            <p className="text-muted-foreground mb-6">{error}</p>
-            <button 
-              onClick={() => slug && dispatch(fetchThemeDetail(slug))}
-              className="bg-primary text-white px-6 py-2 rounded-lg hover:bg-brand-700 transition-colors"
-            >
-              Try Again
-            </button>
-          </div>
-        </main>
+      <>
+        <PageError match="theme" message={error} onRetry={() => slug && dispatch(fetchThemeDetail(slug))} back={{ to: "/themes", label: "Back to themes" }} />
         <Footer />
-      </div>
+      </>
     );
   }
 

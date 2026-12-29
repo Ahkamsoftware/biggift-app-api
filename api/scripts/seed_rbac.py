@@ -28,6 +28,24 @@ from app.core.permissions import *
 
 # Permission definitions
 PERMISSIONS_DATA = [
+    {
+        "code": HERO_READ,
+        "module": MODULE_HERO,
+        "action": ACTION_READ,
+        "description": "View the home hero section settings",
+    },
+    {
+        "code": HERO_UPDATE,
+        "module": MODULE_HERO,
+        "action": ACTION_UPDATE,
+        "description": "Edit the home hero draft and upload its images",
+    },
+    {
+        "code": HERO_PUBLISH,
+        "module": MODULE_HERO,
+        "action": ACTION_PUBLISH,
+        "description": "Publish the home hero to customers",
+    },
     # Product permissions
     {
         "code": PRODUCT_CREATE,

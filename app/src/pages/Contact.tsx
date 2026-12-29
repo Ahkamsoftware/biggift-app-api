@@ -1,5 +1,5 @@
 import { Helmet } from "react-helmet-async";
-import GetInTouch from "@/components/screens/Home/GetInTouch";
+import GetInTouch from "@/components/screens/Home/connect/GetInTouch";
 import Footer from "@/components/screens/Home/Footer";
 import OfficeLocation from "@/components/screens/Home/OfficeLocation";
 import { Reveal } from "@/components/ui/Reveal";

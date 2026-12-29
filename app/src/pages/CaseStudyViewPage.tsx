@@ -1,3 +1,5 @@
+import { PageError } from "@/components/errors/BiggyState";
+import { BiggyLoader } from "@/components/errors/BiggyLoader";
 import { Seo } from "@/components/Seo";
 import React, { useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
@@ -60,27 +62,11 @@ const CaseStudyViewPage: React.FC = () => {
   };
 
   if (loading && !caseStudyDetail) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
-          <p className="text-muted-foreground">Loading case study...</p>
-        </div>
-      </div>
-    );
+    return <BiggyLoader label="Opening the case study" />;
   }
 
   if (error) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <p className="text-destructive mb-4">Error loading case study: {error}</p>
-          <Link to="/case-studies" className="btn-primary">
-            Back to Case Studies
-          </Link>
-        </div>
-      </div>
-    );
+    return <PageError match="case-stud" message={error} onRetry={() => slug && dispatch(fetchCaseStudyDetail(slug))} back={{ to: "/case-studies", label: "Back to case studies" }} />;
   }
 
   if (!caseStudyDetail) {

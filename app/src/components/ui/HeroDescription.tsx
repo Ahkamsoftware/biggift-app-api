@@ -2,7 +2,7 @@ import React from 'react'
 import { cn } from '@/lib/utils'
 
 interface HeroDescriptionProps {
-  text: string
+  text: React.ReactNode
   maxWidth?: string
   className?: string
 }

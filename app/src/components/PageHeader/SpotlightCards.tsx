@@ -14,15 +14,30 @@ const ICON_MOVES: TargetAndTransition[] = [
   { y: [0, -8, 0], scale: [1, 1.15, 1] },
 ];
 
+/** Full class names, so Tailwind can find them. */
+const TONES = {
+  brand: { border: "border-gray-200", flood: "bg-brand-600", icon: "bg-brand-100 text-brand-600", litIcon: "text-[#DA251C]" },
+  blue: { border: "border-blue-300", flood: "bg-blue-600", icon: "bg-blue-50 text-blue-600", litIcon: "text-blue-600" },
+  green: { border: "border-green-300", flood: "bg-green-600", icon: "bg-green-50 text-green-600", litIcon: "text-green-600" },
+  yellow: { border: "border-yellow-300", flood: "bg-yellow-600", icon: "bg-yellow-50 text-yellow-600", litIcon: "text-yellow-600" },
+  purple: { border: "border-purple-300", flood: "bg-purple-600", icon: "bg-purple-50 text-purple-600", litIcon: "text-purple-600" },
+  teal: { border: "border-teal-300", flood: "bg-teal-600", icon: "bg-teal-50 text-teal-600", litIcon: "text-teal-600" },
+  pink: { border: "border-pink-300", flood: "bg-pink-600", icon: "bg-pink-50 text-pink-600", litIcon: "text-pink-600" },
+};
+
+export type SpotlightTone = keyof typeof TONES;
+
 export interface SpotlightCard {
   icon: LucideIcon;
   title: string;
   text: string;
+  /** Colour of the card; brand red if left out. */
+  color?: SpotlightTone;
   /** Makes the card a button, with an arrow. */
   onClick?: () => void;
 }
 
-/** Cards that take turns flooding red from their icon; hovering picks one. */
+/** Cards that take turns flooding with their colour from their icon; hovering picks one. */
 export function SpotlightCards({ cards, className }: { cards: SpotlightCard[]; className?: string }) {
   const reduce = useReducedMotion();
   const { active, setActive, holdProps } = useAutoCycle(cards.length, 2600);
@@ -32,6 +47,7 @@ export function SpotlightCards({ cards, className }: { cards: SpotlightCard[]; c
       {cards.map((card, i) => {
         const lit = i === active;
         const Icon = card.icon;
+        const tone = TONES[card.color ?? "brand"];
         const Body = card.onClick ? "button" : "div";
         return (
           <m.li
@@ -45,17 +61,17 @@ export function SpotlightCards({ cards, className }: { cards: SpotlightCard[]; c
           >
             <Body
               {...(card.onClick ? { type: "button" as const, onClick: card.onClick, onFocus: () => setActive(i) } : {})}
-              className="relative flex h-full min-h-[11rem] w-full flex-col justify-between gap-6 overflow-hidden rounded-3xl border border-gray-200 bg-white p-4 text-left sm:p-5"
+              className={cn("relative flex h-full min-h-[11rem] w-full flex-col justify-between gap-6 overflow-hidden rounded-3xl border bg-white p-4 text-left sm:p-5", tone.border)}
             >
               <m.span
                 aria-hidden="true"
-                className="absolute -left-4 -top-4 h-28 w-28 rounded-full bg-brand-600"
+                className={cn("absolute -left-4 -top-4 h-28 w-28 rounded-full", tone.flood)}
                 initial={false}
                 animate={{ scale: lit ? 9 : 0 }}
                 transition={{ duration: 0.6, ease: EASE }}
               />
               <span className="relative flex w-full items-start justify-between">
-                <span className={cn("flex h-12 w-12 items-center justify-center rounded-2xl transition-colors duration-300", lit ? "bg-[#fff] text-[#DA251C]" : "bg-brand-100 text-brand-600")}>
+                <span className={cn("flex h-12 w-12 items-center justify-center rounded-2xl transition-colors duration-300", lit ? cn("bg-[#fff]", tone.litIcon) : tone.icon)}>
                   <m.span
                     className="flex"
                     animate={lit && !reduce ? ICON_MOVES[i % ICON_MOVES.length] : { x: 0, y: 0, rotate: 0, scale: 1 }}

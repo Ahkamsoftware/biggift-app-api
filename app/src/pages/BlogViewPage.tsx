@@ -1,3 +1,5 @@
+import { PageError } from "@/components/errors/BiggyState";
+import { BiggyLoader } from "@/components/errors/BiggyLoader";
 import { Seo } from "@/components/Seo";
 import React, { useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
@@ -41,27 +43,11 @@ const BlogViewPage: React.FC = () => {
   };
 
   if (loading && !blogDetail) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading article...</p>
-        </div>
-      </div>
-    );
+    return <BiggyLoader label="Opening the article" />;
   }
 
   if (error) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <p className="text-destructive mb-4">Error loading article: {error}</p>
-          <Link to="/blog" className="bg-brand-600 text-white px-6 py-2 rounded-lg hover:bg-brand-700">
-            Back to Blog
-          </Link>
-        </div>
-      </div>
-    );
+    return <PageError match="blog" message={error} onRetry={() => slug && dispatch(fetchBlogDetail(slug))} back={{ to: "/blog", label: "Back to blog" }} />;
   }
 
   if (!blogDetail) {

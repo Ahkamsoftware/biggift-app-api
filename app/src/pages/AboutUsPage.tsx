@@ -1,16 +1,18 @@
+import { PageError } from "@/components/errors/BiggyState";
+import { BiggyLoader } from "@/components/errors/BiggyLoader";
 import React, { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { RootState, AppDispatch } from '@/lib/store';
 import ChatFloating from '@/components/Floating/ChatFloating';
 import { LegacyHeader } from '@/components/PageHeader/LegacyHeader';
-import StorySection from '@/components/About/StorySection';
+import AboutSection from '@/components/screens/Home/about/AboutSection';
 import JourneyTimeline from '@/components/About/JourneyTimeline';
 import LeadershipTeam from '@/components/About/LeadershipTeam';
 import PartnerSection from '@/components/About/PartnerSection';
 import { fetchAbout } from '@/lib/features/aboutSlice';
 import Footer from '@/components/screens/Home/Footer';
 import Breadcrumb from '@/components/Blog/Breadcrub';
-import VisionMission from '@/components/screens/Home/VissionMission';
+import VisionMission from '@/components/screens/Home/about/VisionMission';
 import CoreValues from '@/components/screens/Home/CoreValue';
 import { ArrowRight, Briefcase } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -20,7 +22,7 @@ import { m } from "motion/react";
 import { Reveal } from "@/components/ui/Reveal";
 const AboutPage: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
-  const { story, vision, mission, values, journey, leadership, loading, error } = useSelector(
+  const { vision, mission, values, journey, leadership, loading, error } = useSelector(
     (state: RootState) => state.about
   );
 
@@ -38,38 +40,11 @@ const companyIcon = (
   </svg>
 );
   if (loading) {
-    return (
-      <div className="min-h-screen">
-        
-        <div className="flex items-center justify-center min-h-[50vh]">
-          <div className="text-center">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
-            <p className="text-muted-foreground">Loading...</p>
-          </div>
-        </div>
-        <Footer />
-      </div>
-    );
+    return <BiggyLoader />;
   }
 
   if (error) {
-    return (
-      <div className="min-h-screen">
-       
-        <div className="flex items-center justify-center min-h-[50vh]">
-          <div className="text-center">
-            <p className="text-destructive mb-4">Error: {error}</p>
-            <button 
-              onClick={() => dispatch(fetchAbout())}
-              className="px-4 py-2 bg-primary text-white rounded hover:bg-primary-hover"
-            >
-              Try Again
-            </button>
-          </div>
-        </div>
-        <Footer />
-      </div>
-    );
+    return <PageError match="/about" message={error} onRetry={() => dispatch(fetchAbout())} />;
   }
 
   return (
@@ -86,7 +61,7 @@ const companyIcon = (
 
 
         <Reveal>
-        <StorySection story={story} />
+        <AboutSection lead="Our" highlight="Story" />
         </Reveal>
         <Reveal>
         <VisionMission  />

@@ -22,83 +22,37 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { Helmet } from "react-helmet-async";
-import { Link, useNavigate } from "react-router-dom";
-import { CorporateGiftingHero } from "./Home/CorporateGiftingHero";
+import { Link } from "react-router-dom";
 import { Feature, FeaturesSection } from "./Home/ChooseBigGift";
 import CallToAction from "./Home/CallToAction";
 import { CategoriesSection } from "./Home/CategoriesSection";
 import { ProductThemes, Theme } from "./Home/ProductTheme";
 import CallToActionCatelogue from "./Home/CallToActionCatelogue";
-import AboutUs from "./Home/AboutComponent";
-import VisionMission from "./Home/VissionMission";
+import AboutSection from "./Home/about/AboutSection";
+import VisionMission from "./Home/about/VisionMission";
 import CoreValues from "./Home/CoreValue";
 import LatestInsights from "./Home/LatestInsight";
 import Newsletter from "./Home/NewsLetter";
 import { TrustedCompaniesSection } from "./Home/TrustedCompanies";
 
-import TestimonialsCarousel from "./Home/ClientsTestimonials";
+import Testimonials from "./Home/testimonials/Spotlight";
 import FAQSection from "./Home/FrequentlyAskedQuestions";
 import ContactSupport from "./Home/ContactSupport";
 import GoogleReviews from "./Home/GoogleReviews";
-import InstagramFeed from "./Home/InstagramComponent";
-import GetInTouch from "./Home/GetInTouch";
+import InstagramFeed from "./Home/connect/InstagramFeed";
+import GetInTouch from "./Home/connect/GetInTouch";
 import OfficeLocation from "./Home/OfficeLocation";
 import Footer from "./Home/Footer";
 import { Reveal } from "@/components/ui/Reveal";
+import ErrorBoundary from "@/components/ErrorBoundary";
 import ChatFloating from "../Floating/ChatFloating";
 import Navbar from "../Navbar/Navbar";
-import { GiftBoxHero } from "../HomeHero/GiftBoxHero";
-import { UnwrapHero } from "../HomeHero/UnwrapHero";
-import { BannerHero } from "../HomeHero/BannerHero";
-import { PressHero } from "../HomeHero/PressHero";
-import { AskBiggyHero } from "../HomeHero/AskBiggyHero";
-import { BigTypeHero } from "../HomeHero/BigTypeHero";
-import { MilestoneHero } from "../HomeHero/MilestoneHero";
-import { SpotlightHero } from "../HomeHero/SpotlightHero";
-import { FlipBoardHero } from "../HomeHero/FlipBoardHero";
-import { VendingHero } from "../HomeHero/VendingHero";
-import { VersionSwitcher } from "../PageHeader/VersionSwitcher";
+import { HomeHeroSlot } from "../HomeHero/HomeHeroSlot";
 import { useSelector, useDispatch } from "react-redux";
 import { RootState, AppDispatch } from "../../lib/store";
 import { fetchThemes, selectThemes } from "../../lib/features/themesSlice";
 // import Navbar from "@/components/Navbar/Navbar";
-/** TEMPORARY while the home hero designs are under review. */
-const HERO_VERSIONS = [
-  { id: "current", label: "Current" },
-  { id: "box", label: "Build your box" },
-  { id: "unwrap", label: "Unwrap" },
-  { id: "banners", label: "Seasonal banners" },
-  { id: "press", label: "Branding press" },
-  { id: "biggy", label: "Ask BIGGY" },
-  { id: "type", label: "Big type" },
-  { id: "milestones", label: "Milestones" },
-  { id: "spotlight", label: "Spotlight" },
-  { id: "board", label: "Flip board" },
-  { id: "vending", label: "Vending machine" },
-];
-const HERO_VERSION_KEY = "biggift-home-hero-version";
-/** Every version after the current hero. */
-const NEW_HEROES: Record<string, React.ComponentType> = {
-  box: GiftBoxHero,
-  unwrap: UnwrapHero,
-  banners: BannerHero,
-  press: PressHero,
-  biggy: AskBiggyHero,
-  type: BigTypeHero,
-  milestones: MilestoneHero,
-  spotlight: SpotlightHero,
-  board: FlipBoardHero,
-  vending: VendingHero,
-};
-
 const HomeScreen: React.FC = () => {
-  const [hero, setHero] = React.useState(() => localStorage.getItem(HERO_VERSION_KEY) ?? "current");
-  const chooseHero = (id: string) => {
-    localStorage.setItem(HERO_VERSION_KEY, id);
-    window.scrollTo({ top: 0, behavior: "instant" });
-    setHero(id);
-  };
-  const navigate = useNavigate();
   const categories = [
     {
       title: "Apparels",
@@ -160,51 +114,6 @@ const HomeScreen: React.FC = () => {
 
   const finalCategories = displayCategories.length > 0 ? displayCategories : categories.slice(0, 5);
 
-  const heroData = {
-    badge: {
-      text: "Corporate Gifting Made Simple",
-      icon: Gift,
-      color: "red" as const,
-    },
-    heading: {
-      title: "Premium Custom",
-      highlight: "Corporate Gifts",
-    },
-    description: {
-      text: "Transform your corporate relationships with personalized, high-quality branded merchandise. From employee appreciation to client gifts, we make gifting effortless.",
-    },
-    actions: {
-      primaryLabel: "Request Brand Store",
-      secondaryLabel: "Explore Catalogue",
-      onPrimaryClick: () => navigate('/brand-store#brand-store-form'),
-      onSecondaryClick: () => navigate('/catalogue'),
-    },
-    imageCard: {
-      imageSrc: "/lovable-uploads/corp.png",
-      badges: ["24h", "Order Confirmed", "Rating"],
-      alt: "Premium Corporate Gift Set",
-    },
-    stats: [
-      {
-        icon: Users,
-        value: "500+",
-        label: "Happy Clients",
-        color: "red" as const,
-      },
-      {
-        icon: Gift,
-        value: "10K+",
-        label: "Products Delivered",
-        color: "yellow" as const,
-      },
-      {
-        icon: CheckCircle,
-        value: "10K+",
-        label: "Satisfaction Rate",
-        color: "green" as const,
-      },
-    ],
-  };
   const features = [
     {
       icon: ShieldCheck,
@@ -294,8 +203,6 @@ const HomeScreen: React.FC = () => {
 
   const finalThemes = displayThemes.length > 0 ? displayThemes : themes.slice(0, 3);
 
-  const NewHero = NEW_HEROES[hero];
-
   return (
     <>
       <Helmet>
@@ -322,8 +229,9 @@ const HomeScreen: React.FC = () => {
         
         {/* Floating Components */}
         <ChatFloating />
-        {NewHero ? <NewHero key={hero} /> : <CorporateGiftingHero {...heroData} />}
-        <VersionSwitcher options={HERO_VERSIONS} value={hero} onChange={chooseHero} />
+        <ErrorBoundary compact>
+          <HomeHeroSlot />
+        </ErrorBoundary>
         <Reveal>
           <TrustedCompaniesSection />
         </Reveal>
@@ -355,7 +263,7 @@ const HomeScreen: React.FC = () => {
           <CallToActionCatelogue />
         </Reveal>
         <Reveal>
-          <AboutUs />
+          <AboutSection />
         </Reveal>
         <Reveal>
           <VisionMission />
@@ -370,7 +278,7 @@ const HomeScreen: React.FC = () => {
           <Newsletter />
         </Reveal>
         <Reveal>
-          <TestimonialsCarousel />
+          <Testimonials />
         </Reveal>
         <Reveal>
           <FAQSection />

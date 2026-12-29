@@ -1,3 +1,5 @@
+import { PageError } from "@/components/errors/BiggyState";
+import { BiggyLoader } from "@/components/errors/BiggyLoader";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import React, { useEffect, useState, useCallback } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
@@ -103,20 +105,9 @@ const BlogListPage: React.FC = () => {
 
         {/* Blog Grid */}
         {loading && blogs.length === 0 ? (
-          <div className="py-20 text-center" role="status">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
-            <p className="text-muted-foreground">Loading blogs...</p>
-          </div>
+          <BiggyLoader label="Fetching articles" />
         ) : error && blogs.length === 0 ? (
-          <div className="py-20 text-center" role="alert">
-            <p className="text-destructive mb-4">Error loading blogs: {error}</p>
-            <button
-              onClick={() => dispatch(fetchBlogs({ page: 1, page_size: 9, search: debouncedSearch || undefined }))}
-              className="btn-primary"
-            >
-              Try Again
-            </button>
-          </div>
+          <PageError match="blog" message={error} onRetry={() => dispatch(fetchBlogs({ page: 1, page_size: 9, search: debouncedSearch || undefined }))} />
         ) : blogs.length > 0 ? (
           <>
             {/* All Articles Header (search lives in the page header) */}

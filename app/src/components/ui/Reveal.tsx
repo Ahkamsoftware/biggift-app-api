@@ -1,3 +1,4 @@
+import ErrorBoundary from "@/components/ErrorBoundary";
 import React, { useState } from "react";
 import { m, useReducedMotion, type HTMLMotionProps } from "motion/react";
 import { cn } from "@/lib/utils";
@@ -43,7 +44,8 @@ export function Reveal({ delay = 0, hero = false, className, style, children, ..
       {...trigger}
       {...rest}
     >
-      {children}
+      {/* one broken section must not take the page down */}
+      <ErrorBoundary compact>{children}</ErrorBoundary>
     </m.div>
   );
 }

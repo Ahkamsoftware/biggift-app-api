@@ -1,8 +1,9 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
-import { m, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from "motion/react";
+import { m, useMotionValueEvent, useScroll, useTransform } from "motion/react";
 import { ArrowDown, ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { E, HeroLink, useHeroImage, useHeroStill } from "./edit";
+import { DEFAULTS, type HeroContent } from "./types";
 
 /** 0 before `from`, 1 after `to`. */
 const ramp = (v: number, from: number, to: number) => Math.min(1, Math.max(0, (v - from) / (to - from)));
@@ -26,8 +27,9 @@ const paper = {
 };
 
 /** Version 3: scrolling unties the bow and pulls the wrapping paper apart. */
-export function UnwrapHero() {
-  const reduce = useReducedMotion();
+export function UnwrapHero({ content: c = DEFAULTS.versions.unwrap }: { content?: HeroContent["unwrap"] }) {
+  const image = useHeroImage();
+  const reduce = useHeroStill();
   const wide = useWide();
   const section = useRef<HTMLElement>(null);
   const { scrollYProgress: p } = useScroll({ target: section, offset: ["start start", "end end"] });
@@ -66,28 +68,28 @@ export function UnwrapHero() {
           className="absolute aspect-square w-[min(72vw,34vh)] overflow-hidden rounded-[2rem] shadow-2xl shadow-black/25 lg:w-[min(40vw,66vh)]"
           style={reduce ? { left: wide ? "73%" : "50%", top: wide ? "50%" : "76%", x: "-50%", y: "-50%" } : { left: photoLeft, top: photoTop, x: photoX, y: "-50%", scale: photoScale }}
         >
-          <img src="/lovable-uploads/corp.png" alt="BIGGIFT branded notebook, bottle, pen and keychain" className="h-full w-full object-cover" />
+          <img {...image("image", c.image, DEFAULTS.versions.unwrap.image)} alt={c.imageAlt} className="h-full w-full object-cover" />
         </m.div>
 
         <m.div
           className="absolute inset-x-0 top-24 px-5 text-center lg:inset-y-0 lg:left-[6%] lg:right-auto lg:top-0 lg:flex lg:w-[40%] lg:flex-col lg:justify-center lg:px-0 lg:text-left"
           style={reduce ? undefined : { opacity: copy, y: copyY, pointerEvents: shown ? "auto" : "none" }}
         >
-          <p className="text-xs font-semibold uppercase tracking-[0.3em] text-brand-600">Corporate gifting made simple</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.3em] text-brand-600"><E p="eyebrow" v={c.eyebrow} /></p>
           <h1 className="mt-3 text-3xl font-bold leading-[1.1] tracking-tight text-gray-900 sm:text-5xl xl:text-6xl">
-            Premium custom <span className="text-brand-600">corporate gifts.</span>
+            <E p="title" v={c.title} /> <span className="text-brand-600"><E p="highlight" v={c.highlight} /></span>
           </h1>
           <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-gray-600 sm:text-lg lg:mx-0">
-            From employee appreciation to client gifts, personalised merchandise that makes gifting effortless.
+            <E p="description" v={c.description} />
           </p>
           <div className="mt-5 flex flex-wrap justify-center gap-3 lg:justify-start">
-            <Link to="/brand-store#brand-store-form" tabIndex={shown ? 0 : -1} className="group inline-flex h-12 items-center gap-2 rounded-full bg-brand-600 px-6 font-semibold text-white shadow-lg shadow-brand-600/25 hover:bg-brand-700">
-              Request Brand Store
+            <HeroLink to={c.primaryLink} tabIndex={shown ? 0 : -1} className="group inline-flex h-12 items-center gap-2 rounded-full bg-brand-600 px-6 font-semibold text-white shadow-lg shadow-brand-600/25 hover:bg-brand-700">
+              <E p="primaryLabel" v={c.primaryLabel} />
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
-            </Link>
-            <Link to="/catalogue" tabIndex={shown ? 0 : -1} className="inline-flex h-12 items-center rounded-full border border-gray-200 bg-white px-6 font-semibold text-gray-900 hover:border-brand-600 hover:text-brand-600">
-              Explore Catalogue
-            </Link>
+            </HeroLink>
+            <HeroLink to={c.secondaryLink} tabIndex={shown ? 0 : -1} className="inline-flex h-12 items-center rounded-full border border-gray-200 bg-white px-6 font-semibold text-gray-900 hover:border-brand-600 hover:text-brand-600">
+              <E p="secondaryLabel" v={c.secondaryLabel} />
+            </HeroLink>
           </div>
         </m.div>
 
@@ -109,9 +111,9 @@ export function UnwrapHero() {
             </m.div>
 
             <m.div className="absolute inset-x-0 bottom-44 flex flex-col items-center px-5 text-center text-white" style={{ opacity: coverFade, pointerEvents: open ? "none" : "auto" }}>
-              <p className="rounded-3xl bg-[#B51E17] px-6 py-3 text-2xl font-bold tracking-tight shadow-xl sm:text-4xl">Something special inside.</p>
+              <p className="rounded-3xl bg-[#B51E17] px-6 py-3 text-2xl font-bold tracking-tight shadow-xl sm:text-4xl"><E p="coverText" v={c.coverText} /></p>
               <button type="button" onClick={unwrap} tabIndex={shown ? -1 : 0} className="mt-5 inline-flex h-12 items-center gap-2 rounded-full bg-[#fff] px-6 font-semibold text-[#B51E17] shadow-xl">
-                Scroll to unwrap
+                <E p="unwrapLabel" v={c.unwrapLabel} />
                 <m.span animate={{ y: [0, 5, 0] }} transition={{ duration: 1.4, repeat: Infinity }}>
                   <ArrowDown className="h-4 w-4" aria-hidden="true" />
                 </m.span>

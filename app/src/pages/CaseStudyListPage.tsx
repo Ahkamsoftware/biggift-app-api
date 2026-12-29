@@ -1,3 +1,5 @@
+import { PageError } from "@/components/errors/BiggyState";
+import { BiggyLoader } from "@/components/errors/BiggyLoader";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import React, { useEffect, useState, useCallback } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
@@ -89,17 +91,9 @@ const CaseStudyListPage: React.FC = () => {
         <Breadcrumb items={breadcrumbItems} />
 
         {loading && caseStudies.length === 0 ? (
-          <div className="py-20 text-center" role="status">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
-            <p className="text-muted-foreground">Loading case studies...</p>
-          </div>
+          <BiggyLoader label="Fetching case studies" />
         ) : error && caseStudies.length === 0 ? (
-          <div className="py-20 text-center" role="alert">
-            <p className="text-destructive mb-4">Error loading case studies: {error}</p>
-            <button onClick={() => dispatch(fetchCaseStudies({ page: 1, page_size: 9, search: debouncedSearch || undefined }))} className="btn-primary">
-              Try Again
-            </button>
-          </div>
+          <PageError match="case-stud" message={error} onRetry={() => dispatch(fetchCaseStudies({ page: 1, page_size: 9, search: debouncedSearch || undefined }))} />
         ) : caseStudies.length > 0 ? (
           <>
             <div className="mb-8">

@@ -29,6 +29,7 @@ from app.banners.routes import router as banners_router
 from app.blogs.routes import router as blogs_admin_router
 from app.content.metrics_routes import router as content_metrics_router
 from app.vendors.brandstore_routes import router as brandstore_router
+from app.hero.routes import router as hero_router
 
 router = APIRouter(prefix="/admin")
 
@@ -52,6 +53,7 @@ router.include_router(casestudies_admin_router)
 router.include_router(banners_router)
 router.include_router(blogs_admin_router)
 router.include_router(content_metrics_router)
+router.include_router(hero_router)
 
 # Commerce & Operations
 router.include_router(products_router)

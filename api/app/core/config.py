@@ -266,6 +266,17 @@ class CeleryConfig(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="CELERY_")
 
 
+class InstagramConfig(BaseSettings):
+    """Live Instagram posts on the home page."""
+
+    # Long-lived token of the brand's Business/Creator account. Never sent to the browser.
+    INSTAGRAM_ACCESS_TOKEN: Optional[str] = Field(default=None)
+    # Seconds to cache the post list.
+    INSTAGRAM_CACHE_TTL: int = Field(default=900)
+
+    model_config = SettingsConfigDict()
+
+
 class Settings(
     AppConfig,
     DatabaseConfig,
@@ -275,6 +286,7 @@ class Settings(
     RazorpayConfig,
     CloudinaryConfig,
     GoogleConfig,
+    InstagramConfig,
     CeleryConfig,
 ):
     """

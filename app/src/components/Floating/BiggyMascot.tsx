@@ -9,8 +9,9 @@ import { cn } from '@/lib/utils';
  *   idle     — gentle bob, blinking eyes, wiggling bow
  *   thinking — eyes glance up, small "o" mouth (while composing a reply)
  *   happy    — closed happy eyes, big smile, little hop
+ *   sad      — worried brows and a frown (error screens)
  */
-export type BiggyMood = 'idle' | 'thinking' | 'happy';
+export type BiggyMood = 'idle' | 'thinking' | 'happy' | 'sad';
 
 interface BiggyMascotProps {
   mood?: BiggyMood;
@@ -78,7 +79,12 @@ const BiggyMascot: React.FC<BiggyMascotProps> = ({ mood = 'idle', size = 40, sti
                   <circle cx="41.9" cy="38.3" r="0.7" fill="#fff" />
                 </g>
               </g>
-              {mood === 'thinking' ? (
+              {mood === 'sad' && (
+                <path d="M19.5 33.5 L27 31 M44.5 33.5 L37 31" stroke="#fff" strokeWidth="2" strokeLinecap="round" />
+              )}
+              {mood === 'sad' ? (
+                <path d="M26.5 50 Q32 45 37.5 50" stroke="#fff" strokeWidth="2.4" fill="none" strokeLinecap="round" />
+              ) : mood === 'thinking' ? (
                 <ellipse cx="32" cy="48" rx="2.4" ry="2" fill="#fff" />
               ) : (
                 <path d="M26 46 Q32 51.5 38 46" stroke="#fff" strokeWidth="2.4" fill="none" strokeLinecap="round" />

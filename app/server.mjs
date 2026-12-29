@@ -57,7 +57,7 @@ function applySecurityHeaders(req, res) {
     "font-src 'self' https://fonts.gstatic.com data:",
     "img-src 'self' data: blob: https: http://localhost:8001",
     "connect-src 'self' https://biggift-app-api-production.up.railway.app https://api.biggift.in https://*.razorpay.com https://nominatim.openstreetmap.org http://localhost:8001 ws://localhost:*",
-    "frame-src https://www.google.com https://maps.google.com https://www.openstreetmap.org https://checkout.razorpay.com",
+    "frame-src 'self' https://www.google.com https://maps.google.com https://www.openstreetmap.org https://checkout.razorpay.com",
     "frame-ancestors 'self'",
     "object-src 'none'",
     "base-uri 'self'",

@@ -1,3 +1,5 @@
+import { PageError } from "@/components/errors/BiggyState";
+import { BiggyLoader } from "@/components/errors/BiggyLoader";
 import React, { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { RootState, AppDispatch } from '../lib/store';
@@ -44,30 +46,11 @@ const ProfilePage: React.FC = () => {
   }, [dispatch]);
 
   if (loading && !profile) {
-    return (
-      <div className="min-h-screen bg-background">
-        <div className="container mx-auto px-4 py-8">
-          <div className="flex items-center justify-center h-64">
-            <div className="text-center">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
-              <p className="mt-4 text-muted-foreground">Loading profile...</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
+    return <BiggyLoader label="Fetching your profile" />;
   }
 
   if (error) {
-    return (
-      <div className="min-h-screen bg-background">
-        <div className="container mx-auto px-4 py-8">
-          <div className="text-center text-destructive">
-            <p>Error loading profile: {error}</p>
-          </div>
-        </div>
-      </div>
-    );
+    return <PageError match="/profile" message={error} onRetry={() => dispatch(fetchProfile())} />;
   }
 
   if (!profile) return null;

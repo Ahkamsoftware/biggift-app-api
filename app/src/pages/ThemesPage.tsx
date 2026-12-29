@@ -1,3 +1,5 @@
+import { PageError } from "@/components/errors/BiggyState";
+import { BiggyLoader } from "@/components/errors/BiggyLoader";
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
@@ -64,17 +66,9 @@ const ThemesPage: React.FC = () => {
        </h2>
 
         {loading ? (
-          <div className="py-20 text-center" role="status">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
-            <p className="text-muted-foreground">Loading themes...</p>
-          </div>
+          <BiggyLoader label="Fetching themes" />
         ) : error ? (
-          <div className="py-20 text-center" role="alert">
-            <p className="text-destructive mb-4">Error loading themes: {error}</p>
-            <button onClick={() => dispatch(fetchThemes(search ? { search } : undefined))} className="btn-primary">
-              Try Again
-            </button>
-          </div>
+          <PageError match="theme" message={error} onRetry={() => dispatch(fetchThemes(search ? { search } : undefined))} />
         ) : themes.length === 0 ? (
           <EmptyState
             size="lg"

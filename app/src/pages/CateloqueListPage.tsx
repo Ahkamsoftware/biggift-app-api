@@ -1,3 +1,5 @@
+import { PageError } from "@/components/errors/BiggyState";
+import { BiggyLoader } from "@/components/errors/BiggyLoader";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import React, { useEffect, useState, useCallback } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
@@ -146,16 +148,9 @@ const CatalogueListPage: React.FC = () => {
         </div>
         </Reveal>
 
-        {loading && items.length === 0 && (
-          <div className="text-center py-12">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-600 mx-auto"></div>
-            <p className="text-gray-600 mt-4">Loading catalogues...</p>
-          </div>
-        )}
+        {loading && items.length === 0 && <BiggyLoader label="Fetching catalogues" />}
 
-        {error && items.length === 0 && (
-          <div className="text-center py-12 text-destructive text-lg">Failed to load catalogues: {error}</div>
-        )}
+        {error && items.length === 0 && <PageError match="catalog" message={error} />}
 
         {!loading && !error && items.length === 0 && (
            <EmptyState

@@ -6,7 +6,7 @@ import ballon from "../../assets/images/ballon.svg";
 import thread from "../../assets/images/thread.svg";
 
 interface HeroBadgeProps {
-  text: string
+  text: React.ReactNode
   icon?: LucideIcon
   color?: 'red' | 'blue' | 'green' | 'yellow'
   className?: string

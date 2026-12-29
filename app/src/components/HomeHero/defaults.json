@@ -1,0 +1,720 @@
+{
+  "mode": "single",
+  "single": {
+    "version": "current"
+  },
+  "rotate": {
+    "order": [
+      "current",
+      "box",
+      "unwrap",
+      "press",
+      "biggy",
+      "type",
+      "milestones",
+      "spotlight"
+    ],
+    "strategy": "per_visit",
+    "every": 1,
+    "unit": "days"
+  },
+  "seasonal": {
+    "slideSeconds": 3,
+    "seasons": [
+      {
+        "key": "diwali",
+        "name": "Diwali gifting",
+        "enabled": true,
+        "allYear": false,
+        "start": null,
+        "end": null,
+        "slides": [
+          {
+            "id": "diwali-1",
+            "layout": "composed",
+            "tag": "Diwali gifting",
+            "title": "Light up their festive season.",
+            "text": "Plan early and send gifts that feel personal at any scale.",
+            "ctaLabel": "Plan Diwali gifting",
+            "link": "/themes",
+            "from": "#450A0A",
+            "via": "#B45309",
+            "accent": "#FDE68A",
+            "photos": [
+              {
+                "image": "/lovable-uploads/corp.png"
+              }
+            ],
+            "desktopImage": "",
+            "mobileImage": "",
+            "alt": ""
+          }
+        ]
+      },
+      {
+        "key": "new-year",
+        "name": "New Year",
+        "enabled": true,
+        "allYear": false,
+        "start": null,
+        "end": null,
+        "slides": [
+          {
+            "id": "new-year-1",
+            "layout": "composed",
+            "tag": "New Year",
+            "title": "Begin the year with thanks.",
+            "text": "Desk gifts your clients and team will use every day.",
+            "ctaLabel": "See New Year ideas",
+            "link": "/themes",
+            "from": "#1F2937",
+            "via": "#7F1D1D",
+            "accent": "#FCD34D",
+            "photos": [
+              {
+                "image": "/images/products/pen-set1.jpg"
+              },
+              {
+                "image": "/images/products/notebook1.jpg"
+              },
+              {
+                "image": "/images/products/bottle1.jpg"
+              }
+            ],
+            "desktopImage": "",
+            "mobileImage": "",
+            "alt": ""
+          }
+        ]
+      },
+      {
+        "key": "republic-day",
+        "name": "Republic Day",
+        "enabled": true,
+        "allYear": false,
+        "start": null,
+        "end": null,
+        "slides": [
+          {
+            "id": "republic-1",
+            "layout": "composed",
+            "tag": "Republic Day",
+            "title": "Celebrate the day together.",
+            "text": "Office gifting with a touch of the tricolour.",
+            "ctaLabel": "Plan Republic Day",
+            "link": "/themes",
+            "from": "#9A3412",
+            "via": "#14532D",
+            "accent": "#FDBA74",
+            "photos": [
+              {
+                "image": "/images/products/polo1.jpg"
+              },
+              {
+                "image": "/images/products/bottle1.jpg"
+              },
+              {
+                "image": "/images/products/notebook1.jpg"
+              }
+            ],
+            "desktopImage": "",
+            "mobileImage": "",
+            "alt": ""
+          }
+        ]
+      },
+      {
+        "key": "womens-day",
+        "name": "Women's Day gifting",
+        "enabled": true,
+        "allYear": false,
+        "start": null,
+        "end": null,
+        "slides": [
+          {
+            "id": "womens-1",
+            "layout": "composed",
+            "tag": "Women's Day",
+            "title": "Celebrate the women on your team.",
+            "text": "Thoughtful hampers and personal picks.",
+            "ctaLabel": "Explore Women's Day gifting",
+            "link": "/themes",
+            "from": "#831843",
+            "via": "#6D28D9",
+            "accent": "#FBCFE8",
+            "photos": [
+              {
+                "image": "/images/products/briefcase1.jpg"
+              },
+              {
+                "image": "/images/products/welcome-kit-thumb1.jpg"
+              },
+              {
+                "image": "/images/products/bottle1.jpg"
+              }
+            ],
+            "desktopImage": "",
+            "mobileImage": "",
+            "alt": ""
+          }
+        ]
+      },
+      {
+        "key": "holi",
+        "name": "Holi gifting",
+        "enabled": true,
+        "allYear": false,
+        "start": null,
+        "end": null,
+        "slides": [
+          {
+            "id": "holi-1",
+            "layout": "composed",
+            "tag": "Holi gifting",
+            "title": "Colour their March.",
+            "text": "Bright picks to share the festival at work.",
+            "ctaLabel": "Explore Holi gifting",
+            "link": "/themes",
+            "from": "#9D174D",
+            "via": "#7C3AED",
+            "accent": "#FDE047",
+            "photos": [
+              {
+                "image": "/images/products/bottle1.jpg"
+              },
+              {
+                "image": "/images/products/notebook1.jpg"
+              },
+              {
+                "image": "/images/products/polo1.jpg"
+              }
+            ],
+            "desktopImage": "",
+            "mobileImage": "",
+            "alt": ""
+          }
+        ]
+      },
+      {
+        "key": "christmas",
+        "name": "Christmas gifting",
+        "enabled": true,
+        "allYear": false,
+        "start": null,
+        "end": null,
+        "slides": [
+          {
+            "id": "christmas-1",
+            "layout": "composed",
+            "tag": "Christmas gifting",
+            "title": "Wrap up the year with warmth.",
+            "text": "Gifts your team will be glad to open.",
+            "ctaLabel": "Explore Christmas gifting",
+            "link": "/themes",
+            "from": "#14532D",
+            "via": "#7F1D1D",
+            "accent": "#FDE68A",
+            "photos": [
+              {
+                "image": "/lovable-uploads/corp.png"
+              }
+            ],
+            "desktopImage": "",
+            "mobileImage": "",
+            "alt": ""
+          }
+        ]
+      },
+      {
+        "key": "welcome",
+        "name": "Welcome gifting",
+        "enabled": true,
+        "allYear": true,
+        "start": null,
+        "end": null,
+        "slides": [
+          {
+            "id": "welcome-1",
+            "layout": "composed",
+            "tag": "Welcome kits",
+            "title": "Make day one unforgettable.",
+            "text": "Everything a new joiner needs, carrying your brand.",
+            "ctaLabel": "Build a welcome kit",
+            "link": "/catalogue",
+            "from": "#B51E17",
+            "via": "#DA251C",
+            "accent": "#FFFFFF",
+            "photos": [
+              {
+                "image": "/images/products/welcome-kit-thumb1.jpg"
+              },
+              {
+                "image": "/images/products/notebook1.jpg"
+              },
+              {
+                "image": "/images/products/pen-set1.jpg"
+              }
+            ],
+            "desktopImage": "",
+            "mobileImage": "",
+            "alt": ""
+          }
+        ]
+      },
+      {
+        "key": "onboarding",
+        "name": "Onboarding",
+        "enabled": true,
+        "allYear": true,
+        "start": null,
+        "end": null,
+        "slides": [
+          {
+            "id": "onboarding-1",
+            "layout": "composed",
+            "tag": "Onboarding",
+            "title": "Start them off the right way.",
+            "text": "One kit per joiner, ready when they are.",
+            "ctaLabel": "Plan onboarding gifts",
+            "link": "/brand-store#brand-store-form",
+            "from": "#111827",
+            "via": "#B51E17",
+            "accent": "#FECACA",
+            "photos": [
+              {
+                "image": "/images/products/notebook1.jpg"
+              },
+              {
+                "image": "/images/products/bottle1.jpg"
+              },
+              {
+                "image": "/images/products/pen-set1.jpg"
+              }
+            ],
+            "desktopImage": "",
+            "mobileImage": "",
+            "alt": ""
+          }
+        ]
+      },
+      {
+        "key": "apparel",
+        "name": "Team apparel",
+        "enabled": true,
+        "allYear": true,
+        "start": null,
+        "end": null,
+        "slides": [
+          {
+            "id": "apparel-1",
+            "layout": "composed",
+            "tag": "Team apparel",
+            "title": "One team, one look.",
+            "text": "Polos, shirts and blazers that carry your logo well.",
+            "ctaLabel": "Browse apparel",
+            "link": "/products?category=Apparels",
+            "from": "#0F172A",
+            "via": "#1E3A8A",
+            "accent": "#BFDBFE",
+            "photos": [
+              {
+                "image": "/images/products/blazer1.jpg"
+              },
+              {
+                "image": "/images/products/shirt1.jpg"
+              },
+              {
+                "image": "/images/products/polo1.jpg"
+              }
+            ],
+            "desktopImage": "",
+            "mobileImage": "",
+            "alt": ""
+          }
+        ]
+      }
+    ]
+  },
+  "versions": {
+    "current": {
+      "badge": "Corporate Gifting Made Simple",
+      "title": "Premium Custom",
+      "highlight": "Corporate Gifts",
+      "description": "Transform your corporate relationships with personalized, high-quality branded merchandise. From employee appreciation to client gifts, we make gifting effortless.",
+      "primaryLabel": "Request Brand Store",
+      "primaryLink": "/brand-store#brand-store-form",
+      "secondaryLabel": "Explore Catalogue",
+      "secondaryLink": "/catalogue",
+      "image": "/lovable-uploads/corp.png",
+      "imageAlt": "Premium Corporate Gift Set",
+      "deliveryValue": "24h",
+      "deliveryLabel": "Fast Delivery",
+      "orderTitle": "Order Confirmed",
+      "orderText": "Just Now",
+      "ratingValue": "4.9/5",
+      "ratingLabel": "Rating",
+      "ratingText": "Fast Delivery",
+      "stats": [
+        {
+          "value": "500+",
+          "label": "Happy Clients"
+        },
+        {
+          "value": "10K+",
+          "label": "Products Delivered"
+        },
+        {
+          "value": "10K+",
+          "label": "Satisfaction Rate"
+        }
+      ]
+    },
+    "box": {
+      "eyebrow": "Corporate gifting made simple",
+      "title": "Build the gift",
+      "highlight": "they'll keep.",
+      "description": "Pick a few things, add your company name and watch your box come together.",
+      "items": [
+        {
+          "label": "Notebook",
+          "image": "/images/products/notebook1.jpg"
+        },
+        {
+          "label": "Bottle",
+          "image": "/images/products/bottle1.jpg"
+        },
+        {
+          "label": "Pen set",
+          "image": "/images/products/pen-set1.jpg"
+        },
+        {
+          "label": "Polo",
+          "image": "/images/products/polo1.jpg"
+        },
+        {
+          "label": "Briefcase",
+          "image": "/images/products/briefcase1.jpg"
+        },
+        {
+          "label": "Diary & pen",
+          "image": "/images/products/welcome-kit-thumb1.jpg"
+        }
+      ],
+      "placeholder": "Your company name",
+      "primaryLabel": "Get a quote on WhatsApp",
+      "secondaryLabel": "Explore catalogue",
+      "secondaryLink": "/catalogue"
+    },
+    "unwrap": {
+      "coverText": "Something special inside.",
+      "unwrapLabel": "Scroll to unwrap",
+      "eyebrow": "Corporate gifting made simple",
+      "title": "Premium custom",
+      "highlight": "corporate gifts.",
+      "description": "From employee appreciation to client gifts, personalised merchandise that makes gifting effortless.",
+      "primaryLabel": "Request Brand Store",
+      "primaryLink": "/brand-store#brand-store-form",
+      "secondaryLabel": "Explore Catalogue",
+      "secondaryLink": "/catalogue",
+      "image": "/lovable-uploads/corp.png",
+      "imageAlt": "BIGGIFT branded notebook, bottle, pen and keychain"
+    },
+    "press": {
+      "eyebrow": "Custom branding",
+      "title": "Plain goes in.",
+      "highlight": "Yours comes out.",
+      "description": "Type your company name and watch it land on every gift.",
+      "placeholder": "Your company name",
+      "primaryLabel": "Request Brand Store",
+      "primaryLink": "/brand-store#brand-store-form",
+      "stampText": "BIGGIFT",
+      "badgeText": "Your logo",
+      "items": [
+        {
+          "image": "/images/products/notebook1.jpg"
+        },
+        {
+          "image": "/images/products/bottle1.jpg"
+        },
+        {
+          "image": "/images/products/polo1.jpg"
+        },
+        {
+          "image": "/images/products/pen-set1.jpg"
+        },
+        {
+          "image": "/images/products/briefcase1.jpg"
+        },
+        {
+          "image": "/images/products/welcome-kit-thumb1.jpg"
+        },
+        {
+          "image": "/images/products/shirt1.jpg"
+        }
+      ]
+    },
+    "biggy": {
+      "title": "Not sure what to gift?",
+      "highlight": "Ask BIGGY.",
+      "description": "Three quick questions, one gift set to start from.",
+      "linkLabel": "Or browse the catalogue",
+      "link": "/catalogue",
+      "greeting": "Hi, I'm BIGGY! Who are you gifting?",
+      "sets": [
+        {
+          "audience": "New joiners",
+          "intro": "Here's a welcome set to start from:",
+          "items": [
+            {
+              "label": "Diary & pen",
+              "image": "/images/products/welcome-kit-thumb1.jpg"
+            },
+            {
+              "label": "Bottle",
+              "image": "/images/products/bottle1.jpg"
+            },
+            {
+              "label": "Polo",
+              "image": "/images/products/polo1.jpg"
+            }
+          ]
+        },
+        {
+          "audience": "My team",
+          "intro": "Here's a team set to start from:",
+          "items": [
+            {
+              "label": "Polo",
+              "image": "/images/products/polo1.jpg"
+            },
+            {
+              "label": "Notebook",
+              "image": "/images/products/notebook1.jpg"
+            },
+            {
+              "label": "Bottle",
+              "image": "/images/products/bottle1.jpg"
+            }
+          ]
+        },
+        {
+          "audience": "Clients",
+          "intro": "Here's a client set to start from:",
+          "items": [
+            {
+              "label": "Pen set",
+              "image": "/images/products/pen-set1.jpg"
+            },
+            {
+              "label": "Notebook",
+              "image": "/images/products/notebook1.jpg"
+            },
+            {
+              "label": "Briefcase",
+              "image": "/images/products/briefcase1.jpg"
+            }
+          ]
+        },
+        {
+          "audience": "Leadership",
+          "intro": "Here's an executive set to start from:",
+          "items": [
+            {
+              "label": "Briefcase",
+              "image": "/images/products/briefcase1.jpg"
+            },
+            {
+              "label": "Pen set",
+              "image": "/images/products/pen-set1.jpg"
+            },
+            {
+              "label": "Blazer",
+              "image": "/images/products/blazer1.jpg"
+            }
+          ]
+        }
+      ],
+      "followups": [
+        {
+          "ask": "Lovely. What's the occasion?",
+          "options": [
+            "Welcome",
+            "Festive season",
+            "Recognition",
+            "Just because"
+          ]
+        },
+        {
+          "ask": "And how many gifts do you need?",
+          "options": [
+            "Under 50",
+            "50 to 250",
+            "250 to 1000",
+            "Over 1000"
+          ]
+        }
+      ],
+      "quoteLabel": "Get a quote on WhatsApp",
+      "restartLabel": "Start again"
+    },
+    "type": {
+      "kicker": "The joy of",
+      "word1": "BIG",
+      "word2": "GIFT",
+      "madeFor": "made for your",
+      "scenes": [
+        {
+          "word": "Clients",
+          "image": "/lovable-uploads/corp.png"
+        },
+        {
+          "word": "Teams",
+          "image": "/images/journey/many-team-20th.webp"
+        },
+        {
+          "word": "Occasions",
+          "image": "/images/products/pen-set1.jpg"
+        },
+        {
+          "word": "Partners",
+          "image": "/images/products/briefcase1.jpg"
+        }
+      ],
+      "primaryLabel": "Explore Catalogue",
+      "primaryLink": "/catalogue",
+      "secondaryLabel": "Request Brand Store",
+      "secondaryLink": "/brand-store#brand-store-form"
+    },
+    "milestones": {
+      "title": "A gift for every",
+      "highlight": "milestone.",
+      "stops": [
+        {
+          "when": "Day 1",
+          "title": "Welcome aboard",
+          "text": "A kit on the desk before the first meeting.",
+          "names": "Diary, pen, bottle and notebook",
+          "images": [
+            {
+              "image": "/images/products/welcome-kit-thumb1.jpg"
+            },
+            {
+              "image": "/images/products/bottle1.jpg"
+            },
+            {
+              "image": "/images/products/notebook1.jpg"
+            }
+          ]
+        },
+        {
+          "when": "Year 1",
+          "title": "One year in",
+          "text": "Something they will carry to work every day.",
+          "names": "Team polo and drinkware",
+          "images": [
+            {
+              "image": "/images/products/polo1.jpg"
+            },
+            {
+              "image": "/images/products/bottle1.jpg"
+            },
+            {
+              "image": "/images/products/shirt1.jpg"
+            }
+          ]
+        },
+        {
+          "when": "Year 3",
+          "title": "Part of the story",
+          "text": "An upgrade for the things they reach for most.",
+          "names": "Jacket and work bag",
+          "images": [
+            {
+              "image": "/images/products/jacket1.jpg"
+            },
+            {
+              "image": "/images/products/briefcase1.jpg"
+            },
+            {
+              "image": "/images/products/notebook1.jpg"
+            }
+          ]
+        },
+        {
+          "when": "Year 5",
+          "title": "Five years strong",
+          "text": "A personal piece that says you noticed.",
+          "names": "Pen set and leather briefcase",
+          "images": [
+            {
+              "image": "/images/products/pen-set1.jpg"
+            },
+            {
+              "image": "/images/products/briefcase1.jpg"
+            },
+            {
+              "image": "/images/products/notebook1.jpg"
+            }
+          ]
+        },
+        {
+          "when": "Year 10",
+          "title": "A decade together",
+          "text": "Mark it properly, with a gift worth keeping.",
+          "names": "Blazer, briefcase and pen set",
+          "images": [
+            {
+              "image": "/images/products/blazer1.jpg"
+            },
+            {
+              "image": "/images/products/briefcase1.jpg"
+            },
+            {
+              "image": "/images/products/pen-set1.jpg"
+            }
+          ]
+        }
+      ],
+      "primaryLabel": "Plan milestone gifts",
+      "primaryLink": "/catalogue"
+    },
+    "spotlight": {
+      "eyebrow": "Corporate gifting",
+      "title": "Find the gift",
+      "title2": "they'll",
+      "highlight": "remember.",
+      "hint": "Move the light around to discover.",
+      "litText": "All of it, carrying your brand.",
+      "primaryLabel": "Explore Catalogue",
+      "primaryLink": "/catalogue",
+      "lightsOnLabel": "Lights on",
+      "lightsOffLabel": "Lights off",
+      "items": [
+        {
+          "image": "/images/products/pen-set1.jpg"
+        },
+        {
+          "image": "/images/products/bottle1.jpg"
+        },
+        {
+          "image": "/images/products/blazer1.jpg"
+        },
+        {
+          "image": "/images/products/briefcase1.jpg"
+        },
+        {
+          "image": "/lovable-uploads/corp.png"
+        },
+        {
+          "image": "/images/products/polo1.jpg"
+        },
+        {
+          "image": "/images/products/notebook1.jpg"
+        },
+        {
+          "image": "/images/products/jacket1.jpg"
+        }
+      ]
+    }
+  }
+}

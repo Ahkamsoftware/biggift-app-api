@@ -31,6 +31,7 @@ MODULE_DASHBOARD = "DASHBOARD"
 MODULE_CATALOGUE = "CATALOGUE"
 MODULE_CASESTUDY = "CASESTUDY"
 MODULE_BANNER = "BANNER"
+MODULE_HERO = "HERO"
 MODULE_BLOG = "BLOG"
 
 # ============================================================================
@@ -271,6 +272,11 @@ BANNER_DELETE = f"{MODULE_BANNER}:{ACTION_DELETE}"
 BANNER_PUBLISH = f"{MODULE_BANNER}:{ACTION_PUBLISH}"
 BANNER_VIEW_ADMIN = f"{MODULE_BANNER}:VIEW_ADMIN"
 
+# Home page hero section
+HERO_READ = f"{MODULE_HERO}:{ACTION_READ}"
+HERO_UPDATE = f"{MODULE_HERO}:{ACTION_UPDATE}"
+HERO_PUBLISH = f"{MODULE_HERO}:{ACTION_PUBLISH}"
+
 
 # ============================================================================
 # Blog Permissions
@@ -459,6 +465,10 @@ def get_all_permissions() -> list[str]:
         BANNER_DELETE,
         BANNER_PUBLISH,
         BANNER_VIEW_ADMIN,
+        # Home hero section
+        HERO_READ,
+        HERO_UPDATE,
+        HERO_PUBLISH,
         # Blog
         BLOG_CREATE,
         BLOG_READ,

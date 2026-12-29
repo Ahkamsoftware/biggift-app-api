@@ -9,6 +9,7 @@ import {
   Settings as SettingsIcon,
   FileText,
   User,
+  Image as ImageIcon,
   ShoppingCart as Cart,
   LogOut,
 } from "lucide-react";
@@ -27,6 +28,7 @@ import clsx from "clsx";
 import { vendorAdminApi } from "@/api/vendorAdminApi";
 import productRequestsAdminApi from "@/api/productRequestsAdminApi";
 import { useLogout } from "@/hooks/useLogout";
+import { heroApi } from "@/api/heroApi";
 
 interface AdminSidebarProps {
   // activeTab: string;
@@ -53,6 +55,7 @@ const sidebarItems: SidebarItem[] = [
   // { title: "Customer Inquiries", icon: UserCheck, id: "customer-inquiries", path: "/admin/customer-inquiries", badge: "3 new" },
     { title: "Content Management", icon: FileText, id: "content", path: "/admin/content-management" }, // example path
 
+  { title: "Hero Section", icon: ImageIcon, id: "hero", path: "/admin/hero-section" },
   { title: "Role Management", icon: Users, id: "roles", path: "/admin/role-management" },
   // { title: "Settings", icon: SettingsIcon, id: "settings", path: "/admin/settings" },
 ];
@@ -68,6 +71,11 @@ const AdminSidebar: React.FC<AdminSidebarProps> = ({ onTabChange }) => {
 
   const [pendingBrandStores, setPendingBrandStores] = useState(0);
   const [pendingProductRequests, setPendingProductRequests] = useState(0);
+  const [canSeeHero, setCanSeeHero] = useState(false);
+
+  useEffect(() => {
+    heroApi.access().then((access) => setCanSeeHero(access.read)).catch(() => setCanSeeHero(false));
+  }, []);
 
   useEffect(() => {
     const fetchCounts = async () => {
@@ -112,7 +120,7 @@ const AdminSidebar: React.FC<AdminSidebarProps> = ({ onTabChange }) => {
           <SidebarGroup>
             <SidebarGroupContent>
               <SidebarMenu className="space-y-1 !px-0 pt-3">
-                {sidebarItems.map((item) => {
+                {sidebarItems.filter((item) => item.id !== "hero" || canSeeHero).map((item) => {
                   const badgeText = getBadge(item.id, item.badge);
                   return (
                   <SidebarMenuItem key={item.id}>

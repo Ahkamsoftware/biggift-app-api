@@ -799,3 +799,22 @@
 .dark .text-primary {
   color: #DA251C;
 }
+
+/* BIGGY error and loading screens (components/errors) */
+.biggy-float  { animation: biggy-float 3.2s ease-in-out infinite; }
+.biggy-jump   { animation: biggy-jump 1s cubic-bezier(0.34, 1.56, 0.64, 1) infinite; }
+.biggy-shadow { animation: biggy-shadow 3.2s ease-in-out infinite; }
+.biggy-ping   { animation: biggy-ping 2.4s ease-out infinite; opacity: 0; }
+.biggy-line   { animation: biggy-line 0.35s ease-out; }
+.biggy-bubble::after { content: ""; position: absolute; left: 50%; bottom: -7px; width: 12px; height: 12px; background: inherit; border-right: 1px solid; border-bottom: 1px solid; border-color: inherit; transform: translateX(-50%) rotate(45deg); }
+.biggy-dots i { font-style: normal; animation: biggy-dot 1.2s infinite; display: inline-block; }
+.biggy-dots i:nth-child(2) { animation-delay: 0.15s; }
+.biggy-dots i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes biggy-float  { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-10px) rotate(2deg); } }
+@keyframes biggy-jump   { 0%, 100% { transform: translateY(0) scale(1.05, 0.95); } 50% { transform: translateY(-22px) scale(0.97, 1.03); } }
+@keyframes biggy-shadow { 0%, 100% { scale: 1; opacity: 1; } 50% { scale: 0.7; opacity: 0.5; } }
+@keyframes biggy-ping   { from { transform: scale(0.7); opacity: 0.8; } to { transform: scale(1.5); opacity: 0; } }
+@keyframes biggy-line   { from { opacity: 0; translate: 0 8px; } to { opacity: 1; translate: 0 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .biggy-float, .biggy-jump, .biggy-shadow, .biggy-ping, .biggy-line, .biggy-dots i { animation: none; }
+}

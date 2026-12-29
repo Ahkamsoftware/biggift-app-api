@@ -5,8 +5,8 @@ import { cn } from '@/lib/utils'
 
 interface Stat {
   icon: LucideIcon
-  value: string
-  label: string
+  value: React.ReactNode
+  label: React.ReactNode
   color: 'red' | 'yellow' | 'green'
   badge?: React.ReactNode
 }
@@ -52,7 +52,9 @@ export function StatsGrid({ stats, className }: StatsGridProps) {
 
           {/* Value + Label */}
           <div className="text-left">
-            <FlipText as="h3" startDelay={0.5 + i * 0.2} className="text-lg sm:text-xl font-bold text-foreground">{value}</FlipText>
+            {typeof value === 'string'
+              ? <FlipText as="h3" startDelay={0.5 + i * 0.2} className="text-lg sm:text-xl font-bold text-foreground">{value}</FlipText>
+              : <h3 className="text-lg sm:text-xl font-bold text-foreground">{value}</h3>}
             <p className="text-xs sm:text-sm font-medium text-muted-foreground leading-tight">{label}</p>
           </div>
         </div>

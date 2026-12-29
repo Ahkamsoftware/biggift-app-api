@@ -93,6 +93,8 @@ from app.cms.models import (
     LeadEnquiry,
 )
 from app.banners.models import Banner
+from app.hero.models import HeroConfig, HeroConfigRevision
+from app.instagram.models import InstagramToken
 from app.bulk_imports.models import BulkImport
 from app.core.email.models import EmailLog, EmailDeliveryMetrics
 from app.enquiries.models import Enquiry, EnquiryReply

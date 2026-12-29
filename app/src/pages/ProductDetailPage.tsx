@@ -1,3 +1,5 @@
+import { BiggyState, PageError } from "@/components/errors/BiggyState";
+import { BiggyLoader } from "@/components/errors/BiggyLoader";
 import { Seo } from "@/components/Seo";
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
@@ -89,52 +91,22 @@ export default function ProductDetailPage() {
   };
 
   if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
-          <p>Loading product details...</p>
-        </div>
-      </div>
-    );
+    return <BiggyLoader label="Unwrapping the product" />;
   }
 
   if (error || !product) {
-    // Only a 404 means the product doesn't exist; anything else (rate limit, timeout,
-    // offline, 5xx) is temporary and the shopper should be able to retry.
+    // Only a 404 means the product doesn't exist; anything else is temporary.
     const notFound = !error || errorStatus === 404;
+    const back = { to: "/products", label: "Browse products" };
     return (
-      <div className="min-h-screen flex items-center justify-center px-4">
+      <>
         <Seo title={notFound ? 'Product not found' : 'Product unavailable'} noindex />
-        <div className="text-center max-w-md" role={notFound ? undefined : 'alert'}>
-          <h1 className="text-2xl font-bold mb-4">
-            {notFound ? 'Product not found' : "We couldn't load this product"}
-          </h1>
-          <p className="text-muted-foreground mb-6">
-            {notFound
-              ? 'This product may have been removed or the link is incorrect.'
-              : error}
-          </p>
-          <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            {!notFound && id && (
-              <button
-                onClick={() => dispatch(fetchProductDetail(id))}
-                className="bg-primary text-primary-foreground px-6 py-2 rounded-md hover:bg-primary/90"
-              >
-                Try again
-              </button>
-            )}
-            <button
-              onClick={() => navigate('/products')}
-              className={notFound
-                ? 'bg-primary text-primary-foreground px-6 py-2 rounded-md hover:bg-primary/90'
-                : 'border border-input px-6 py-2 rounded-md hover:bg-accent'}
-            >
-              Browse products
-            </button>
-          </div>
-        </div>
-      </div>
+        {notFound ? (
+          <BiggyState kind="missing" back={back} />
+        ) : (
+          <PageError match="/product" message={error} onRetry={() => id && dispatch(fetchProductDetail(id))} back={back} />
+        )}
+      </>
     );
   }
 

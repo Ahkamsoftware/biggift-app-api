@@ -17,29 +17,21 @@ import { BrowserRouter, Routes, Route, useLocation, Outlet, Navigate } from "rea
 import Navbar from "./components/Navbar/Navbar";
 import HomeScreen from "./components/screens/HomeScreen";
 import ClientAdminLayout from "./components/admin/ClientAdminLayout";
-import { Loader2 } from "lucide-react";
+import { BiggyLoader } from "@/components/errors/BiggyLoader";
+import { OfflineGate } from "@/components/errors/OfflineGate";
 import { Toaster } from "@/components/ui/toaster";
 import ConfirmDialogHost from "@/components/feedback/ConfirmDialogHost";
 import { RouteSeo } from "@/components/Seo";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import { RequireRole, SessionExpiryHandler } from "@/components/Auth/RequireRole";
 
-// Helper Loading Screen component
-function LoadingScreen() {
-  return (
-    <div className="flex flex-col items-center justify-center min-h-[60vh] w-full bg-gray-50/50">
-      <Loader2 className="w-10 h-10 animate-spin text-brand-600 mb-2" />
-      <span className="text-sm font-medium text-gray-500">Loading page...</span>
-    </div>
-  );
-}
-
-// Inside the site layout: a slim top progress bar instead of a full-page spinner flash
+// Inside the site layout: a slim top progress bar, then BIGGY if the page is slow
 function RouteProgress() {
   return (
-    <div className="min-h-[60vh] w-full" aria-busy="true" aria-label="Loading page">
+    <>
       <div className="route-progress" />
-    </div>
+      <BiggyLoader delay={700} />
+    </>
   );
 }
 
@@ -66,6 +58,8 @@ const RoleManagementPage = lazy(() => import("./pages/admin/RoleManagementPage")
 const SettingsPage = lazy(() => import("./pages/admin/SettingsPage"));
 const UserManagementPage = lazy(() => import("./pages/admin/UserManagementPage"));
 const ContentManagementPage = lazy(() => import("./pages/admin/ContentManagementPage"));
+const HeroSectionPage = lazy(() => import("./pages/admin/HeroSectionPage"));
+const HeroPreviewPage = lazy(() => import("./pages/admin/HeroPreviewPage"));
 const IssueVoucherPage = lazy(() => import("./pages/admin/IssueVoucherPage"));
 const OrdersManagementPage = lazy(() => import("./pages/admin/OrdersManagementPage"));
 const ProfileSettingsPage = lazy(() => import("./pages/admin/ProfileSettingsPage"));
@@ -164,6 +158,9 @@ function AppLayout() {
   );
 }
 
+// Every error and loading screen, development builds only
+const ErrorLabPage = import.meta.env.DEV ? lazy(() => import("./pages/ErrorLabPage")) : null;
+
 // Header design preview, development builds only
 const HeaderLabPage = import.meta.env.DEV ? lazy(() => import("./pages/HeaderLabPage")) : null;
 
@@ -180,11 +177,15 @@ function App() {
             <ScrollToTop />
             <RouteSeo />
             <SessionExpiryHandler />
-            <Suspense fallback={<LoadingScreen />}>
+            <OfflineGate />
+            {/* also covers the navbar and screens outside the site layout */}
+            <ErrorBoundary>
+            <Suspense fallback={<BiggyLoader />}>
               <Routes>
                 {/* Main layout for public/non-admin pages */}
                 <Route path="/" element={<AppLayout />}>
                   <Route index element={<HomeScreen />} />
+                  {ErrorLabPage && <Route path="error-lab" element={<ErrorLabPage />} />}
                   <Route path="products" element={<ProductScreen />} />
                   <Route path="product/:id" element={<ProductDetailPage />} />
                   <Route path="products/:id/customize" element={<CustomizeProductPage />} />
@@ -241,7 +242,7 @@ function App() {
                   <RequireRole roles={["vendor"]}>
                     <ClientAdminLayout>
                       <ErrorBoundary resetKey="client-admin">
-                        <Suspense fallback={<LoadingScreen />}>
+                        <Suspense fallback={<BiggyLoader />}>
                           <Routes>
                             <Route path="dashboard" element={<ClientAdminDashboard />} />
                             <Route path="employees" element={<EmployeeManagement />} />
@@ -283,10 +284,13 @@ function App() {
                   <Route path="settings" element={<SettingsPage />} />
                   <Route path="user-management" element={<UserManagementPage />} />
                   <Route path="content-management" element={<ContentManagementPage />} />
+                  <Route path="hero-section" element={<HeroSectionPage />} />
+                  <Route path="hero-preview" element={<HeroPreviewPage />} />
                   <Route path="*" element={<Navigate to="/admin/dashboard" replace />} />
                 </Route>
               </Routes>
             </Suspense>
+            </ErrorBoundary>
             </ThemeProvider>
             </MotionProvider>
           </BrowserRouter>

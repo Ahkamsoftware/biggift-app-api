@@ -4,7 +4,7 @@
  * It never caches API calls or hashed /assets/ files (the browser and the server's
  * immutable headers already handle those), so a deploy is never held back by it.
  */
-const SHELL_CACHE = "biggift-shell-v2";
+const SHELL_CACHE = "biggift-shell-v3";
 const SHELL_URL = "/";
 const OFFLINE_URL = "/offline.html";
 const OFFLINE_STATUSES = [502, 503, 504];

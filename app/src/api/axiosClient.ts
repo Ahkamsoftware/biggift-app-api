@@ -1,5 +1,6 @@
 import axios, { AxiosError, AxiosRequestConfig, InternalAxiosRequestConfig } from 'axios';
 import { API_BASE_URL } from '@/config/apiConfig';
+import { watchRequests } from '@/lib/errors';
 import {
   REFRESH_ENDPOINTS,
   SESSION_EXPIRED_EVENT,
@@ -88,5 +89,9 @@ axiosClient.interceptors.response.use(
     return Promise.reject(error);
   }
 );
+
+// after the 401 handling, so only final failures are recorded
+watchRequests(axiosClient);
+watchRequests(axios); // calls that use axios directly
 
 export default axiosClient;
